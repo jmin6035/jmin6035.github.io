@@ -24,6 +24,7 @@ table.sc-t thead th { background: var(--surface-2, #eef2f7); font-weight: 700; p
 table.sc-t tr.tday td { background: color-mix(in srgb, var(--bad) 6%, transparent); color: var(--ink); } table.sc-t td i.td { font-style: normal; font-size: 13.5px; font-weight: 700; color: #fff; background: var(--bad); border-radius: 6px; padding: 1px 6px; margin-left: 6px; } table.sc-t td.neg { color: var(--bad); font-weight: 700; }
 .sc-empty { color: var(--ink-2); padding: 16px; }
 .sc-tw { overflow-x: auto; }
+table.sc-t tr.sc-gh td { background: var(--surface-2, #eef2f7); text-align: left; font-weight: 800; padding: 6px 10px !important; } table.sc-t tr.sc-gh td span { font-weight: 500; margin-left: 14px; color: var(--ink-2); } table.sc-t tr.sc-gh td b.neg { color: var(--bad); }
 .sc-wt { display: flex; justify-content: center; gap: 6px; margin: 0 0 8px; } .sc-wt button { border: 1px solid var(--line, #d6dbe3); background: var(--surface, #fff); border-radius: 8px; padding: 6px 14px; font-size: 15px; cursor: pointer; } .sc-wt button.on { background: var(--brand, #1f5fae); color: #fff; border-color: transparent; font-weight: 700; }
 #sc-main .card { margin-bottom: 14px; } #sc-main .card > h2 small { font-weight: 500; color: var(--ink-2); font-size: 14px; margin-left: 8px; }
 table.sc-t td.cfst b, table.sc-t th small, table.sc-t td.cfst small { display: block; } table.sc-t td.cfst small, table.sc-t th small { font-size: 13.5px; color: var(--ink-2); font-weight: 400; } table.sc-t td.cfst b.neg { color: var(--bad); }
@@ -39,7 +40,7 @@ html.v2 main table.sc-t td.neg { color: var(--bad) !important; font-weight: 700;
       <form class="unlock" id="sc-form" hidden><input type="password" id="sc-pw" placeholder="분석 암호" autocomplete="current-password" aria-label="분석 암호"><button type="submit">열기</button></form>
       <p class="hint" id="sc-msg"></p></div>
   </section>
-  <div id="sc-main" hidden>
+  <div id="sc-main" hidden data-notidy>
     <section class="card"><h2>주차별 생산 대상재 확정 <small>매주 수요일 오전 · 주간 관제 그룹별 물량의 주문서</small></h2><div id="sc-915"></div></section>
     <section class="card"><h2>생산 우선순위 <small>수시 · 03 순서에서 앞으로 당길 대상</small></h2><div id="sc-1016"></div></section>
     <section class="card"><h2>확정 뒤 바뀐 순서 · 날짜 <small>매일 확인</small></h2><div id="sc-head"></div><div id="sc-body"></div></section>

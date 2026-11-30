@@ -597,6 +597,7 @@
     const h1r = document.querySelector('.h1row');
     if (h1r && !document.getElementById('v2-flag')) h1r.insertAdjacentHTML('beforeend', '<a id="v2-flag" class="noprint" href="?ui=old" title="이전 양식으로 보기">이전 양식</a>');
     document.querySelectorAll('main table').forEach((t) => {
+      if (t.closest('[data-notidy]')) return;   /* 11/30: 큰 표를 스스로 서식하는 화면(03 공유)은 건너뜀 — 칸마다 스타일 재계산으로 화면이 멈췄음 */
       if (t.dataset.v2 === String(t.rows.length)) return; t.dataset.v2 = String(t.rows.length);
       const ncol = Math.max(0, ...[...t.rows].slice(0, 6).map((r) => [...r.cells].reduce((a, c) => a + (c.colSpan || 1), 0)));
       if (ncol >= 16) { t.classList.add('v2-grid'); return; }
