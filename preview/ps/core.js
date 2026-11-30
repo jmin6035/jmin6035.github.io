@@ -84,7 +84,7 @@
   function live(D) {
     const G = D.cg_order_progress, I = D.integrated, A = D.plating_actual;
     if (G && G.rows) {
-      B.orders = G.rows.filter((o) => ((o.ordT || 0) - (o.prodT || 0)) >= 1 && !o.prdEnd && ['AZ', 'AL', 'MAC'].includes(o.fam)).map((o) => [o.con, o.line || o.pline || '', o.fam, String(o.grp || '').replace('그룹', ''), Math.round(((o.ordT || 0) - (o.prodT || 0)) * 10) / 10, Math.round((o.tph || 0) * 10) / 10, o.due || '', o.st || '', o.man || '', o.dst || o.cus || '', o.pdt || '', `${o.thk}×${o.wdt}`, o.eta || o.entSche || '', o.needIn || '', o.needSrc || '', o.shp || '', o.arr || '', o.dept || '', o.cus || '', o.etaSrc || '', o.thk || 0, o.wdt || 0, o.cot || '', o.aft || '', o.grade || o.specGr || '']);
+      B.orders = G.rows.filter((o) => ((o.ordT || 0) - (o.prodT || 0)) >= 1 && !o.prdEnd && ['AZ', 'AL', 'MAC'].includes(o.fam)).map((o) => [o.con, o.line || o.pline || '', o.fam, String(o.grp || '').replace('그룹', ''), Math.round(((o.ordT || 0) - (o.prodT || 0)) * 10) / 10, Math.round((o.tph || 0) * 10) / 10, o.due || '', o.st || '', o.man || '', o.dst || o.cus || '', o.pdt || '', `${o.thk}×${o.wdt}`, o.eta || o.entSche || '', o.needIn || '', o.needSrc || '', o.shp || '', o.arr || '', o.dept || '', o.cus || '', o.etaSrc || '', o.thk || 0, o.wdt || 0, o.cot || '', o.aft || '', o.grade || o.specGr || '', o.ind || '', o.usg || '']);   /* 11/30: 내경 · 용도(03 작업지시 규칙 — 내경 바뀜 0.6t 미만 금지, M/C 날 첫 10코일 가전 금지) */
       B.ordersAsOf = G.asOf;
     }
     if (I && I.color) {
@@ -292,7 +292,7 @@
       if (dec === 'stock') { const k = `${m}|${g}|${f}`; stockUse[k] = (stockUse[k] || 0) + o[4]; continue; }
       if (dec === 'next') m = nextM(m); else if (dec === 'in') must = true; else if (dec && dec.startsWith('d:')) { pin = dec.slice(2); m = pin.slice(0, 7); must = true; }
       const thk = +o[20] || 0, wdt = +o[21] || 0;
-      const it = { k: 'o', m, con: o[0], line: o[1] === '1CGL' || o[1] === '2CGL' ? o[1] : '', fam: f, grp: g, t: o[4], left: o[4], need: nd, ready: o[12] && o[12] > asOf ? o[12] : '', eta: o[12] || '', readyNote: o[19] || '', thk, wdt, cot: o[22] || '', aft: o[23] || '', gr: o[24] || '', dec, pin, must,
+      const it = { k: 'o', m, con: o[0], line: o[1] === '1CGL' || o[1] === '2CGL' ? o[1] : '', fam: f, grp: g, t: o[4], left: o[4], need: nd, ready: o[12] && o[12] > asOf ? o[12] : '', eta: o[12] || '', readyNote: o[19] || '', thk, wdt, cot: o[22] || '', aft: o[23] || '', gr: o[24] || '', ind: o[25] || '', ge: /^GE/.test(o[26] || ''), dec, pin, must,
         cus: o[18] || o[9] || '', dst: o[9] || '', man: o[8] || '', due: o[6] || '',
         who: exp ? port.replace(/\s*\d순$/, '') : g === '자가재' ? '컬러 투입' : (o[18] || o[9] || ''), why: exp ? `${port} 배${o[16] ? ` 입항 ${PS.md(o[16])}(${PS.banLab(o[16])})` : ''}${o[17] ? ` · 출항 ${PS.md(o[17])}` : ''}` : g === '자가재' ? `컬러 라인 투입 ${o[6] ? PS.md(o[6]) : ''}` : `납기 ${o[6] ? PS.md(o[6]) : '없음'}` };
       items.push(it);
