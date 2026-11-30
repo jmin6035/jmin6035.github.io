@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>바뀐 것</title>
+<meta name="description" content="03 작업 순서 · 생산일이 확정 뒤 바뀐 것 — 하루 한 번 확인(판매그룹별, 오늘 새로 바뀐 것 먼저)">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'><defs><clipPath id='c'><rect width='40' height='40' rx='11'/></clipPath></defs><g clip-path='url(%23c)'><rect width='40' height='40' fill='%231b3f5f'/><path d='M-6 30 30-6h9L3 30z' fill='%233774a1'/><path d='M4 40 40 4v9L13 40z' fill='%236cb1d8'/><path d='M17 40 40 17v8L25 40z' fill='%23fff'/></g></svg>">
+<link rel="stylesheet" href="ui/theme.css?v=2643396107">
+<style>
+main.wrap { max-width: none; }
+html.v2 #ui-ctl { display: none !important; }
+#sc-main { font-size: 16px; text-align: center; }
+.sc-k { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 26px; margin: 2px 0 14px; color: var(--ink-2); }
+.sc-k b { color: var(--ink); font-weight: 800; font-size: 20px; } .sc-k b.neg { color: var(--bad); }
+.sc-base { color: var(--ink-2); font-size: 14px; margin: 0 0 10px; }
+details.sc-g { border: 1px solid var(--line, #d6dbe3); border-radius: 10px; margin: 0 0 8px; background: var(--surface, #fff); }
+details.sc-g > summary { cursor: pointer; display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 20px; padding: 8px 12px; font-size: 15px; list-style: none; }
+details.sc-g > summary::-webkit-details-marker { display: none; }
+details.sc-g > summary .gn { font-weight: 800; min-width: 120px; } details.sc-g > summary b.neg { color: var(--bad); }
+table.sc-t { width: 100%; border-collapse: collapse; font-size: 14px; }
+table.sc-t th, table.sc-t td { border: 1px solid var(--line, #d6dbe3); padding: 4px 6px; text-align: center; white-space: nowrap; }
+table.sc-t thead th { background: var(--surface-2, #eef2f7); font-weight: 700; position: sticky; top: var(--hd-h, 0); }
+table.sc-t tr.tday td { background: color-mix(in srgb, var(--bad) 6%, transparent); color: var(--ink); } table.sc-t td i.td { font-style: normal; font-size: 13.5px; font-weight: 700; color: #fff; background: var(--bad); border-radius: 6px; padding: 1px 6px; margin-left: 6px; } table.sc-t td.neg { color: var(--bad); font-weight: 700; }
+.sc-empty { color: var(--ink-2); padding: 16px; }
+.sc-tw { overflow-x: auto; }
+html.v2 main table.sc-t td.v2-r:not(.neg) { color: var(--ink) !important; }   /* 공통 자동 빨강(줄 전체)은 끄고 차이 칸만 */
+html.v2 main table.sc-t td.neg { color: var(--bad) !important; font-weight: 700; }
+</style>
+</head>
+<body>
+<header id="shell" data-page="seqchg" data-crumb="바뀐 것" data-title="확정 뒤 바뀐 것"></header>
+<main class="wrap">
+  <section class="card lock" id="sc-lock">
+    <div><div class="ic" aria-hidden="true">🔒</div><h2>불러오는 중…</h2>
+      <form class="unlock" id="sc-form" hidden><input type="password" id="sc-pw" placeholder="분석 암호" autocomplete="current-password" aria-label="분석 암호"><button type="submit">열기</button></form>
+      <p class="hint" id="sc-msg"></p></div>
+  </section>
+  <div id="sc-main" hidden>
+    <section class="card"><h2>확정 뒤 바뀐 순서 · 생산일</h2><div id="sc-head"></div><div id="sc-body"></div></section>
+  </div>
+</main>
+<footer class="foot"><div class="wrap"><span>POSCO STEELEON 도금·컬러 가동계획</span></div></footer>
+<script src="ui/shell.js?v=4279655333"></script>
+<script src="engine/crypto.js?v=9400621833"></script>
+<script src="seq_chg.js?v=1"></script>
+</body>
+</html>
