@@ -72,7 +72,7 @@
      11/30 사용자 '일별 가동이랑 똑같이 가는 거 맞나 · 납기 지난 것을 택한 이유': 예전 목록(주간 관제의 납기순 가상 배정)은 실제 가동과 달랐음(다음 주 2CGL 35건 중 15건이 03에 없음, 20건은 03에서 1CGL 12/18~22).
      → 도금 주문서 = 01 일별 가동계획 · 03 주간 편성이 쓰는 도금 생산 캘린더(cg_calendar) 칸 주문 그대로(11/30 처음엔 판생 달력으로 했다가 주간 편성과 달라 바꿈).
      컬러 주문서 = 01 컬러 달력(cc_calendar)에 깐 주문. 그룹 줄의 '주간 관제 계획'은 주간 관제 그룹별 물량 그대로 */
-  let SJ = null, CGP = null, CCP = null, CCAL = null, CGCAL = null; const GMERGE = { 가전내수: '컬러수출' };
+  let SJ = null, CGP = null, CCP = null, CCPG = {}, CCAL = null, CGCAL = null; const GMERGE = { 가전내수: '컬러수출' };
   const CCG = { 컬러수출그룹: '컬러수출', 컬러건재판매그룹: '컬러건재', 수요개발그룹: '수요개발', 가전내수그룹: '가전내수' }, ccg = (r) => (r.grp === '컬러수출그룹' && !r.exp ? '가전내수' : CCG[r.grp] || gname(r.grp));
   function draw915() {
     const sc = window.UI && UI.scope ? UI.scope() : 'all', W8 = SJ && SJ.wk8, ws = W8 ? (W8.weeks || []).slice(0, 2) : [];
@@ -88,7 +88,8 @@
     if (sc !== 'C' && CGCAL) for (const [ln, L] of Object.entries(CGCAL.lines || {})) for (const x of L || []) { if (x.d < from || x.d > to) continue; const o = ln0(ln, 'G'); o.plan += x.cap || 0;   /* 11/30 사용자 '주간 관제 · 주간 편성 · 작업 순서 전부 일치': 도금도 01 일별 가동계획 · 03 주간 편성과 같은 도금 생산 캘린더(cg_calendar) 칸의 주문 그대로 */
       for (const it of x.items || []) { if (!it.con || !(it.t > 0)) continue; const r = (CGP && CGP[it.con]) || {}; add(o, GMAP[it.grp] || it.grp || '그룹 미상', it.con, it.t, x.d, { fam: it.fam, thk: it.thk, wdt: it.wdt, due: it.due, dst: it.dst || it.cus || '', man: it.man || r.man || '', rg: { kind: it.kind, w10: it.w10, need: it.need, src: it.needSrc, arr: it.arr, dept: it.dept, avail: it.avail, matLate: it.matLate, late: it.late } }); } }
     if (sc !== 'G' && CCAL) for (const [ln, L] of Object.entries(CCAL.lines || {})) for (const x of L || []) { if (x.d < from || x.d > to) continue; const o = ln0(ln, 'C');   /* 11/30 사용자 '도금이랑 컬러는 왜 다른데': 컬러도 01 일별 가동(컬러 달력 cc_calendar)에 날짜별로 깐 주문 그대로 */
-      for (const it of x.items || []) { if (!it.con || !(it.t > 0)) continue; o.plan += it.t; const r = (CCP && CCP[it.con]) || {}; add(o, r.grp ? (GMERGE[ccg(r)] || ccg(r)) : '그룹 미상', it.con, it.t, x.d, { fam: '', thk: r.thk, wdt: r.wdt, due: r.due, dst: r.cus || '', man: r.man || '', st: r.st || '', top: it.color || r.top || '',   /* 탑 컬러 = 컬러 캘린더 칸 표기(주간 편성과 같은 'G·W9E1' 꼴), 없으면 주문진도 탑 코드 */ rc: { kind: it.kind || '', ready: it.ready || '', paint: it.paint || '', fixed: !!it.fixed } }); } }
+      for (const it of x.items || []) { if (!it.con || !(it.t > 0)) continue; o.plan += it.t; const r = (CCP && CCP[it.con]) || {}; const rg = r.grp ? r : CCPG[it.con];   /* 12/1 사용자 '그룹미상 왜 못 땡겨오는데': 주문량보다 더 만든 재작업 주문(예 PXCXSC26A332 색차 재생산)은 주문진도 목록에서 '잔량 0'으로 빠짐 → 주문진도 자료의 grpOf(빠진 주문의 판매그룹) */
+      add(o, rg && rg.grp ? (GMERGE[ccg(rg)] || ccg(rg)) : '그룹 미상', it.con, it.t, x.d, { fam: '', thk: r.thk, wdt: r.wdt, due: r.due, dst: r.cus || '', man: r.man || '', st: r.st || '', top: it.color || r.top || '',   /* 탑 컬러 = 컬러 캘린더 칸 표기(주간 편성과 같은 'G·W9E1' 꼴), 없으면 주문진도 탑 코드 */ rc: { kind: it.kind || '', ready: it.ready || '', paint: it.paint || '', fixed: !!it.fixed } }); } }
     const LO = Object.keys(LN).filter((l) => (sc === 'all' || (sc === 'C') === (LN[l].pl === 'C')) && (LN[l].plan >= 0.5 || Object.values(LN[l].G).some((q) => q.wk >= 0.5 || Object.keys(q.O).length))).sort((a, b) => (/CGL/.test(b) - /CGL/.test(a)) || a.localeCompare(b));
     const wait = '';
     if (!LO.length) return tabs + head + wait + '<p class="sc-empty">이 주 생산 계획 없음</p>';
@@ -170,7 +171,7 @@
       CF = {}; (await Promise.all(['cg', 'cc'].map((k) => confirmed(k, pw)))).forEach((c, i) => { if (c) CF[['cg', 'cc'][i]] = c; });
       WK = {}; (await Promise.all(['cg', 'cc'].map((k) => wk9(k, pw)))).forEach((w, i) => { if (w) WK[['cg', 'cc'][i]] = w; });
       try { SJ = await GP.decryptJSON(await GP.latest('suju.enc.json'), pw); } catch (e) { SJ = null; }
-      try { const [g9, c9] = await Promise.all(['cg_order_progress.enc.json', 'cc_order_progress.enc.json'].map(async (n) => GP.decryptJSON(await GP.latest(n), pw))); CGP = {}; for (const r of g9.rows || []) CGP[r.con] = r; CCP = {}; for (const r of c9.rows || []) CCP[r.con] = r; } catch (e) { CGP = null; CCP = null; }
+      try { const [g9, c9] = await Promise.all(['cg_order_progress.enc.json', 'cc_order_progress.enc.json'].map(async (n) => GP.decryptJSON(await GP.latest(n), pw))); CGP = {}; for (const r of g9.rows || []) CGP[r.con] = r; CCP = {}; for (const r of c9.rows || []) CCP[r.con] = r; CCPG = c9.grpOf || {}; } catch (e) { CGP = null; CCP = null; }
       try { CCAL = await GP.decryptJSON(await GP.latest('cc_calendar.enc.json'), pw); } catch (e) { CCAL = null; }
       try { CGCAL = await GP.decryptJSON(await GP.latest('cg_calendar.enc.json'), pw); } catch (e) { CGCAL = null; }
 
