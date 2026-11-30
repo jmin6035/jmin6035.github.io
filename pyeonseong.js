@@ -281,7 +281,7 @@
             /* 11/17 검토: 주 경계에서 잘린 기간('11/23~11/24') → 앞뒤 주로 이어진 실제 기간 */
             const offX = (d) => { if (kind(d) !== 'pad') return offOf(d); if (p === 'cg' && window.CG_PLANEV) return window.CG_PLANEV[`${ln}|${d}`] || null; try { const c = R.cell(ln, d); if (!c) return null; return p === 'cg' ? ((c.cap || 0) < 1 ? (String(c.event || '').replace(/\s*\(.*\)$/, '') || '정지') : null) : (c.stop ? '정지' : null); } catch (e) { return null; } };   // 표 창(2주) 밖도 일정 자료로
             let a = W[i], z = W[j]; for (let k = 0; k < 60 && offX(addD(a, -1)) === o; k++) a = addD(a, -1); for (let k = 0; k < 60 && offX(addD(z, 1)) === o; k++) z = addD(z, 1);
-            tds.push(`<td class="stopc${W.slice(i, j + 1).includes(today) ? ' td' : ''}" colspan="${j - i + 1}" title="${esc(`${ln} ${mdw(a)}${z > a ? '~' + mdw(z) : ''} ${o}`)}"><div class="wo-sl">${esc(o)}${z > a ? `<small>${md(a)}~${md(z)}</small>` : ''}</div></td>`); i = j + 1; continue; }
+            tds.push(`<td class="stopc${W.slice(i, j + 1).includes(today) ? ' td' : ''}" colspan="${j - i + 1}" title="${esc(`${ln} ${mdw(a)}${z > a ? '~' + mdw(z) : ''} ${o}`)}"><div class="sl">${esc(o)}${z > a ? `<small>${md(a)}~${md(z)}</small>` : ''}</div></td>`); i = j + 1; continue; }
           tds.push(kind(d) === 'pad' ? pad() : kind(d) === 'pst' ? `<td class="pst">${pastCell(p, R.act(ln, d), ln, d)}</td>`
             : `<td class="${tdc(d)}">${p === 'cg' ? cgCell(R.cell(ln, d), ln, d === today, R.sts && R.sts(ln, d)) : ccCell(FL[ln][d], ln, R.KD, d === today)}</td>`); i++;
         }
