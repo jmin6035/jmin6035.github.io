@@ -65,7 +65,7 @@
   /* 11/12 회의: 메뉴 순서 = 보고 순서 ① 계획 → ② 관제 → ③ 편성(docs/16 ★2). 새 양식 미리보기(V2)에서만 맨 위, 기존 메뉴는 '기타'(접힘) 아래 — 기본 화면 메뉴는 그대로 */
   const MV2 = PV ? PV.menu : V2 ? [['v1', '계획', 'supply', [['gyehoek', 'gyehoek.html', '일별 가동계획'], ['gyehoek', 'gyehoek.html#mat', '소재'], ['plan7', 'ct_plan.html#cmp', '조정'], ['status', 'status.html', '도금 가동 현황']]]   /* 11/17 사용자: 계획 규칙은 일별 가동계획 맨 아래 단추 · 11/23 통합 2단계: 도금 가동 현황(검수 1855: 월별 부하·라인 현황·월별 가동계획·7일 실적 절이 다른 화면에 같은 이름으로 없어 숨기지 않고 전체를 보임) */,
     ['v2', '현황', 'home', [['hy', 'hy.html', '현황'], ['suju', 'suju.html#dash', '그룹별'], ['suju', 'suju.html#order', '수출 선적'], ['board', 'board.html', '4분기 전망']]],
-    ['v3', '생산 편성', 'weekseq', [['wk', 'wk.html', '주간 관제'], ['pyeonseong', 'pyeonseong.html', '주간 편성'], ['seqchg', 'seq_chg.html', '주간 대상재 편성'], ['weekseq', 'week_seq.html', '작업 순서'], ['seqview', 'seq_view.html', '작업 순서 조회'], ['plan7', 'ct_plan.html?ins#cg', '미편성 넣기', 'd']]],
+    ['v3', '생산 편성', 'weekseq', [['wk', 'wk.html', '주간 관제'], ['pyeonseong', 'pyeonseong.html', '주간 편성'], ['weekseq', 'week_seq.html', '작업 순서'], ['seqview', 'seq_view.html', '작업 순서 조회'], ['plan7', 'ct_plan.html?ins#cg', '미편성 넣기', 'd']]],
     /* 11/23 04 기타 통합 2단계(docs/34 §3, 예시 사이트 preview/pv.js 와 같은 묶음): 기타 42개 → 주문·납기 4 · 소재·재고 6 · 생산 실적 5 */
     ['v4', '주문·납기', 'cgorder', [['risk', 'risk.html', '납기 위험'], ['cgorder', 'cg_order.html', '도금 주문진도'], ['ccorder', 'cc_order.html', '컬러 주문진도'], ['orders', 'ct_orders.html#cal', '납기 캘린더'], ['orders', 'ct_orders.html#track', '주문진도(전체)', 'd']]],
     ['v5', '소재·재고', 'matcal', [['matcal', 'matcal.html', '부족·발주'], ['procure', 'procure.html', '발주'], ['planstock', 'planstock.html', '계획재'], ['integrated', 'integrated.html', '제품 재고'], ['prodsum', 'ct_prod.html#ship', '출하'], ['suju', 'suju.html#mat', '포스코 룸·장납기 입력', 'd']]],
@@ -597,7 +597,6 @@
     const h1r = document.querySelector('.h1row');
     if (h1r && !document.getElementById('v2-flag')) h1r.insertAdjacentHTML('beforeend', '<a id="v2-flag" class="noprint" href="?ui=old" title="이전 양식으로 보기">이전 양식</a>');
     document.querySelectorAll('main table').forEach((t) => {
-      if (t.closest('[data-notidy]')) return;   /* 11/30: 큰 표를 스스로 서식하는 화면(03 공유)은 건너뜀 — 칸마다 스타일 재계산으로 화면이 멈췄음 */
       if (t.dataset.v2 === String(t.rows.length)) return; t.dataset.v2 = String(t.rows.length);
       const ncol = Math.max(0, ...[...t.rows].slice(0, 6).map((r) => [...r.cells].reduce((a, c) => a + (c.colSpan || 1), 0)));
       if (ncol >= 16) { t.classList.add('v2-grid'); return; }
