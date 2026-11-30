@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>바뀐 것</title>
-<meta name="description" content="03 작업 순서 · 생산일이 확정 뒤 바뀐 것 — 하루 한 번 확인(판매그룹별, 오늘 새로 바뀐 것 먼저)">
+<title>공유</title>
+<meta name="description" content="업무분장 9.15 주 확정 · 10.16 우선순위 · 12.13 확정 뒤 바뀐 것의 공유 화면">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'><defs><clipPath id='c'><rect width='40' height='40' rx='11'/></clipPath></defs><g clip-path='url(%23c)'><rect width='40' height='40' fill='%231b3f5f'/><path d='M-6 30 30-6h9L3 30z' fill='%233774a1'/><path d='M4 40 40 4v9L13 40z' fill='%236cb1d8'/><path d='M17 40 40 17v8L25 40z' fill='%23fff'/></g></svg>">
 <link rel="stylesheet" href="ui/theme.css?v=2643396107">
 <style>
@@ -19,17 +19,20 @@ details.sc-g > summary { cursor: pointer; display: flex; flex-wrap: wrap; justif
 details.sc-g > summary::-webkit-details-marker { display: none; }
 details.sc-g > summary .gn { font-weight: 800; min-width: 120px; } details.sc-g > summary b.neg { color: var(--bad); }
 table.sc-t { width: 100%; border-collapse: collapse; font-size: 14px; }
-table.sc-t th, table.sc-t td { border: 1px solid var(--line, #d6dbe3); padding: 4px 6px; text-align: center; white-space: nowrap; }
+table.sc-t th, table.sc-t td { border: 1px solid var(--line, #d6dbe3); padding: 2px 6px !important; height: auto !important; text-align: center; white-space: nowrap; }
 table.sc-t thead th { background: var(--surface-2, #eef2f7); font-weight: 700; position: sticky; top: var(--hd-h, 0); }
 table.sc-t tr.tday td { background: color-mix(in srgb, var(--bad) 6%, transparent); color: var(--ink); } table.sc-t td i.td { font-style: normal; font-size: 13.5px; font-weight: 700; color: #fff; background: var(--bad); border-radius: 6px; padding: 1px 6px; margin-left: 6px; } table.sc-t td.neg { color: var(--bad); font-weight: 700; }
 .sc-empty { color: var(--ink-2); padding: 16px; }
 .sc-tw { overflow-x: auto; }
+.sc-wt { display: flex; justify-content: center; gap: 6px; margin: 0 0 8px; } .sc-wt button { border: 1px solid var(--line, #d6dbe3); background: var(--surface, #fff); border-radius: 8px; padding: 6px 14px; font-size: 15px; cursor: pointer; } .sc-wt button.on { background: var(--brand, #1f5fae); color: #fff; border-color: transparent; font-weight: 700; }
+#sc-main .card { margin-bottom: 14px; } #sc-main .card > h2 small { font-weight: 500; color: var(--ink-2); font-size: 14px; margin-left: 8px; }
+table.sc-t td.cfst b, table.sc-t th small, table.sc-t td.cfst small { display: block; } table.sc-t td.cfst small, table.sc-t th small { font-size: 13.5px; color: var(--ink-2); font-weight: 400; } table.sc-t td.cfst b.neg { color: var(--bad); }
 html.v2 main table.sc-t td.v2-r:not(.neg) { color: var(--ink) !important; }   /* 공통 자동 빨강(줄 전체)은 끄고 차이 칸만 */
 html.v2 main table.sc-t td.neg { color: var(--bad) !important; font-weight: 700; }
 </style>
 </head>
 <body>
-<header id="shell" data-page="seqchg" data-crumb="바뀐 것" data-title="확정 뒤 바뀐 것"></header>
+<header id="shell" data-page="seqchg" data-crumb="공유" data-title="편성 공유"></header>
 <main class="wrap">
   <section class="card lock" id="sc-lock">
     <div><div class="ic" aria-hidden="true">🔒</div><h2>불러오는 중…</h2>
@@ -37,7 +40,9 @@ html.v2 main table.sc-t td.neg { color: var(--bad) !important; font-weight: 700;
       <p class="hint" id="sc-msg"></p></div>
   </section>
   <div id="sc-main" hidden>
-    <section class="card"><h2>확정 뒤 바뀐 순서 · 생산일</h2><div id="sc-head"></div><div id="sc-body"></div></section>
+    <section class="card"><h2>9.15 라인별 생산 대상재 확정 <small>매주 수요일 오전 · 주간 관제 그룹별 물량의 주문서</small></h2><div id="sc-915"></div></section>
+    <section class="card"><h2>10.16 생산 우선순위 <small>수시 · 03 순서에서 앞으로 당길 대상</small></h2><div id="sc-1016"></div></section>
+    <section class="card"><h2>12.13 확정 뒤 바뀐 순서 · 날짜 <small>매일 확인</small></h2><div id="sc-head"></div><div id="sc-body"></div></section>
   </div>
 </main>
 <footer class="foot"><div class="wrap"><span>POSCO STEELEON 도금·컬러 가동계획</span></div></footer>

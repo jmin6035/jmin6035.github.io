@@ -58,7 +58,51 @@
     return R;
   }
 
+  /* 11/30 사용자 '9.15 10.16 12.13 이것만': 메일 업무분장 세 줄의 공유 방법 — 9.15 주 확정(수요일 오전) · 10.16 우선순위(긴급 주문의 03 순서) · 12.13 바뀐 것 */
+  let WK = {};
+  const GORD = ['도금수출', '도금국내', '자동차', '자가재', '컬러건재', '컬러수출', '수요개발'];
+  async function wk9(kind, pw) {
+    try { const env = await GP.latest(`week_seq_${kind}.enc.json`); if (!env) return null; const D = await GP.decryptJSON(env, pw);
+      let V = []; try { const r = await fetch(`${API}?select=id,at,who,state&plant=eq.${kind}&week=eq.${D.week}&order=id.asc&limit=200`, { headers: H }); if (r.ok) V = await r.json(); } catch (e) { /* 저장소 못 읽음 */ }
+      const cf = V.filter((v) => v.state === 'confirm').pop(), sv = V.filter((v) => v.state === 'save').pop();
+      return { D, cf, sv };
+    } catch (e) { return null; }
+  }
+  /* 9.15 = 주간 관제 그룹별 물량(suju wk8)의 주문서 전부: 주(이번 주 · 다음 주) → 그룹 → 라인 → 계약번호-행. 주 확정 여부(03 작업 순서 확정)는 위 한 줄 */
+  let SJ = null; const GMERGE = { 가전내수: '컬러수출' }, MATN = { ok: '확보', on: '입고 예정', late: '입고 지연', wait: '입고일 미정', none: '소재 없음' };
+  function draw915() {
+    const sc = window.UI && UI.scope ? UI.scope() : 'all', W8 = SJ && SJ.wk8, ws = W8 ? (W8.weeks || []).slice(0, 2) : [];
+    if (!ws.length) return '<p class="sc-empty">주간 관제 자료 없음</p>';
+    const wi = Math.min(+(window.__w915 || 0), ws.length - 1), w = ws[wi];
+    const st = (k) => { const x = WK[k]; if (!x) return ''; const { cf, sv, D } = x; return `${k === 'cc' ? '컬러' : '도금'} ${cf ? `<b>확정</b> ${when(String(cf.at).replace(' ', 'T'))} ${esc(cf.who || '')}` : `<b class="neg">확정 안 됨</b> ${sv ? `저장 ${when(String(sv.at).replace(' ', 'T'))}` : `초안 ${when(String(D.built || '').replace(' ', 'T'))}`}`}`; };
+    const G = {}; for (const g of w.g || []) { if (sc !== 'all' && (sc === 'C') !== (g.pl === 'C')) continue; const nm = GMERGE[g.g] || g.g, o = G[nm] = G[nm] || { pl: g.pl, p: 0, o: 0, ords: [] }; o.p += g.p || 0; o.o += g.o || 0; o.ords.push(...(g.ords || [])); }
+    const GL = Object.entries(G).filter(([, o]) => o.p >= 0.5 || o.o >= 0.5);
+    const tabs = `<div class="sc-wt" role="tablist">${ws.map((x, i) => `<button type="button" role="tab" aria-selected="${i === wi}" class="${i === wi ? 'on' : ''}" data-w915="${i}">${i ? '다음 주' : '이번 주'} ${md(x.from)}~${md(x.to)}</button>`).join('')}</div>`;
+    const head = `<p class="sc-base">03 주 확정: ${['cg', 'cc'].map(st).filter(Boolean).join(' · ')} — 물량 = 주간 관제 그룹별 물량(계획 · 주문), 아래 = 그 주문서 전부</p>`;
+    if (!GL.length) return tabs + head + '<p class="sc-empty">이 주 판매재 생산 계획 없음</p>';
+    const HD = '<thead><tr><th>라인</th><th>계약번호-행</th><th>목적지 · 고객</th><th>강종</th><th>두께×폭</th><th>톤</th><th>생산 시작</th><th>납기</th><th>소재</th><th>담당</th></tr></thead>';
+    const body = GL.map(([g, o]) => { const L = o.ords.slice().sort((a, b) => String(a[2]).localeCompare(String(b[2])) || String(a[8]).localeCompare(String(b[8])));
+      const late = L.filter((x) => x[8] && x[6] && x[8] > x[6]).length, bad = L.filter((x) => ['late', 'wait', 'none'].includes(x[5])).reduce((q, x) => q + x[4], 0);
+      return `<details class="sc-g" open><summary><span class="gn">${esc(g)}</span><span>계획 <b>${n0(o.p)}</b>t</span><span>주문 <b>${n0(o.o)}</b>t · ${n0(L.length)}건</span><span>주문 부족 <b class="${o.p - o.o >= 0.5 ? 'neg' : ''}">${n0(Math.max(o.p - o.o, 0))}</b>t</span><span>소재 미확보 <b class="${bad >= 0.5 ? 'neg' : ''}">${n0(bad)}</b>t</span><span>납기 넘김 <b class="${late ? 'neg' : ''}">${n0(late)}</b>건</span></summary>`
+        + `<div class="sc-tw"><table class="sc-t">${HD}<tbody>${L.map((x) => `<tr><td>${esc(x[2] || '-')}</td><td>${esc(x[0] || '-')}</td><td>${esc(x[1] || '-')}</td><td>${esc(x[3] || '-')}</td><td>${x[9] ? `${x[9]}×${x[10] || ''}` : '-'}</td><td>${n0(x[4])}</td><td>${x[8] ? dnm(x[8]) : '-'}</td><td class="${x[8] && x[6] && x[8] > x[6] ? 'neg' : ''}">${x[6] ? dnm(x[6]) : '-'}</td><td class="${['late', 'wait', 'none'].includes(x[5]) ? 'neg' : ''}">${MATN[x[5]] || esc(x[5] || '-')}</td><td>${esc(x[7] || '-')}</td></tr>`).join('')}</tbody></table></div></details>`; }).join('');
+    return tabs + head + body;
+  }
+  function draw1016() {
+    /* 03 순서 안에서 필요일이 앞 묶음보다 이른데 뒤에 깔린 묶음 = 앞으로 당길(우선순위 지정) 대상. 이번 주 대상 묶음만, 라인 안 차례 그대로 */
+    const sc = window.UI && UI.scope ? UI.scope() : 'all', K = ['cg', 'cc'].filter((k) => WK[k] && (sc === 'all' || (sc === 'C') === (k === 'cc')));
+    const out = [];
+    for (const k of K) { const by = {}; WK[k].D.jobs.forEach((j) => { (by[j.line] = by[j.line] || []).push(j); });
+      for (const [ln, L] of Object.entries(by)) { let n = 0; const seen = []; for (const j of L) { n++; if (j.why !== 'week') continue; const rq = String(j.req || j.due || '').slice(0, 10); const later = seen.filter((x) => x.rq > rq && rq);
+        if (later.length) out.push({ k, ln, n, j, rq, cnt: later.length, first: later[0] }); if (rq) seen.push({ rq, n }); } } }
+    if (!out.length) return '<p class="sc-empty">이번 주 순서에서 필요일이 거꾸로 깔린 묶음 없음</p>';
+    const byLn = {}; out.forEach((x) => { const key = `${x.k === 'cc' ? '컬러' : '도금'} ${x.ln}`; byLn[key] = (byLn[key] || 0) + 1; });
+    return `<p class="sc-base">필요일이 앞 묶음보다 이른데 뒤에 깔린 묶음 <b class="neg">${n0(out.length)}</b>건 (${Object.entries(byLn).map(([a, b]) => `${esc(a)} ${b}`).join(' · ')}) — 앞으로 당길 대상, 03 순서 = 작업 순서 게시판의 라인 안 차례</p>`
+      + Object.keys(byLn).map((key) => { const L = out.filter((x) => `${x.k === 'cc' ? '컬러' : '도금'} ${x.ln}` === key);
+        return `<details class="sc-g"><summary><span class="gn">${esc(key)}</span><span>앞으로 당길 대상 <b class="neg">${n0(L.length)}</b>묶음 · ${n0(L.reduce((q, x) => q + (x.j.t || 0), 0))}t</span><span>가장 앞 ${L[0].n}번째 · 필요일 ${dnm(L[0].rq)}</span></summary><div class="sc-tw"><table class="sc-t"><thead><tr><th>03 순서</th><th>계약번호-행</th><th>그룹</th><th>목적지</th><th>필요일</th><th>앞에 깔린 늦은 필요일</th><th>톤</th><th>담당</th></tr></thead><tbody>${L.map((x) => `<tr><td>${x.n}번째</td><td>${esc(x.j.con || '-')}</td><td>${esc(x.k === 'cc' ? '-' : gname(String(x.j.grp || '').replace('그룹', '')))}</td><td>${esc(x.j.dst || x.j.cus || '-')}</td><td class="neg">${dnm(x.rq)}</td><td>${x.cnt}묶음 (${x.first.n}번째 ${dnm(x.first.rq)} 등)</td><td>${n0(x.j.t)}</td><td>${esc(x.j.man || '-')}</td></tr>`).join('')}</tbody></table></div></details>`; }).join('');
+  }
   function draw() {
+    $('sc-915').innerHTML = draw915(); $('sc-1016').innerHTML = draw1016();
+    document.querySelectorAll('[data-w915]').forEach((b) => { b.onclick = () => { window.__w915 = +b.dataset.w915; draw(); }; });
     const sc = window.UI && UI.scope ? UI.scope() : 'all', W = (SEQ && SEQ.weeks) || {};
     const R = rows().filter((r) => sc === 'all' || (sc === 'C') === (r.kind === 'cc'));
     const isNew = (r) => String(r.at).slice(0, 10) === today, nNew = R.filter(isNew).length, nBad = R.filter((r) => r.bad).length;
@@ -82,6 +126,8 @@
       if (!a) throw new Error('자료 없음');
       SEQ = await GP.decryptJSON(a, pw); SCH = b ? await GP.decryptJSON(b, pw).catch(() => null) : null;
       CF = {}; (await Promise.all(['cg', 'cc'].map((k) => confirmed(k, pw)))).forEach((c, i) => { if (c) CF[['cg', 'cc'][i]] = c; });
+      WK = {}; (await Promise.all(['cg', 'cc'].map((k) => wk9(k, pw)))).forEach((w, i) => { if (w) WK[['cg', 'cc'][i]] = w; });
+      try { SJ = await GP.decryptJSON(await GP.latest('suju.enc.json'), pw); } catch (e) { SJ = null; }
       try { localStorage.setItem(PW_KEY, pw); } catch (e) { /* 무시 */ }
       $('sc-lock').hidden = true; $('sc-main').hidden = false; draw();
     } catch (e) {
