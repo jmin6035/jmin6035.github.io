@@ -322,7 +322,7 @@
   function bindPS(noMini) {
     const re = () => { const y = scrollY; $('co-ps').innerHTML = progSum(noMini); bindPS(noMini); scrollTo(0, y); };
     if (noMini) {   // 11/27 검수 1035: 편성 화면 맨 위는 칸 · 막대만, 상태별 표 · 포스코 단계 · 상세 표는 접음(누르면 펼침)
-      const fold = () => document.querySelectorAll('#co-ps .pc').forEach((p) => { p.classList.toggle('pf', PF); const b = p.querySelector('.pf-b'); if (b) { b.textContent = PF ? '상태별 표 ▸' : '상태별 표 접기 ▾'; b.setAttribute('aria-expanded', String(!PF)); } });
+      const fold = () => document.querySelectorAll('#co-ps .pc').forEach((p) => { p.classList.toggle('pf', PF); const b = p.querySelector('.pf-b'); if (b) { b.textContent = PF ? '그룹별 · 상태별 ▸' : '그룹별 · 상태별 접기 ▾'; b.setAttribute('aria-expanded', String(!PF)); } });
       document.querySelectorAll('#co-ps .pc > .pch').forEach((h) => { if (!h.querySelector('.pf-b')) h.insertAdjacentHTML('beforeend', '<button type="button" class="pf-b"></button>'); h.querySelector('.pf-b').onclick = () => { PF = !PF; fold(); }; });
       fold();
     }

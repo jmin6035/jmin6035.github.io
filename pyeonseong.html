@@ -194,6 +194,8 @@ html.v2 body main table.ps-seq tr.pdue td.dl { color: var(--bad) !important; fon
 .ps-go { margin-left: 14px; font-size: 15px; font-weight: 700; color: var(--brand-2, #1f5fae); text-decoration: none; white-space: nowrap; } .ps-go:hover { text-decoration: underline; }
 .ps-line .nw { white-space: nowrap; } #ps-ordc .pt .s .nw, #ps-ordc .pt .s .bad { white-space: nowrap; }
 /* 11/17 검토 390: 주문진도 카드 큰 숫자·그룹 톤이 칸 밖으로: 좁은 화면은 한 줄에 카드 하나 */
+@media (min-width: 641px) { html.v2 main #ps-ordc .pts.p7 .pt > .v { font-size: clamp(20px, 1.85vw, 34px) !important; } html.v2 main #ps-ordc .pts.p7 .pt > .v small { font-size: 0.6em !important; } html.v2 main #ps-ordc .pts.p7 .pt { padding-left: 6px; padding-right: 6px; } }   /* 11/30: 1366 · 1500 폭 컬러 7칸 '22,627톤' 이 칸 밖으로(공개본부터 있던 것) */
+@media (min-width: 641px) and (max-width: 1100px) { html.v2 main #ps-ordc .pts .pt > .v { font-size: clamp(20px, 3vw, 34px) !important; } }
 @media (max-width: 640px) { #ps-ordc .pts, #ps-ordc .pts.p5, #ps-ordc .pts.p6, #ps-ordc .pts.p7 { grid-template-columns: minmax(0, 1fr) !important; } #ps-ordc .pts.p7 .pt .v { font-size: 26px; } }
 /* 11/17 용어 기준: 날짜·기간 = 굵은 진한 파랑 */
 .dt { font-weight: 800; color: var(--brand-2, #1f5fae); } .ps-line b.dt { color: var(--brand-2, #1f5fae); }
@@ -214,6 +216,7 @@ html.v2 body main table.ps-seq tr.pdue td.dl { color: var(--bad) !important; fon
 #ps-chgc details.chg-g > summary::-webkit-details-marker { display: none; }
 #ps-chgc table.chg-t td, #ps-chgc table.chg-t th { padding: 4px 8px; white-space: nowrap; }
 #ps-ord .pc.pf > :is(.lg2, .lg2b, details.pd) { display: none; }
+#ps-ord .pc.pf .pt .gq { display: none; }   /* 11/30: 접힌 동안 칸 안 판매그룹 내역도 접음(펼치면 보임) */
 #ps-ord .pch { position: relative; }
 #ps-ord .pf-b { position: absolute; right: 0; top: 50%; transform: translateY(-50%); border: 0; box-shadow: inset 0 0 0 1px var(--line); background: var(--surface, #fff); color: var(--ink-2); border-radius: 6px; padding: 0 10px; font: inherit; font-size: 13.5px; line-height: 28px; cursor: pointer; }
 #ps-ord .pf-b:hover { color: var(--ink); }
@@ -226,6 +229,40 @@ details.pz-d[open] > summary .pz-cap { margin-bottom: 8px; }
 details.pz-d > summary .pz-cap b::before { content: '▸'; display: inline-block; width: 1em; font-size: 0.75em; }
 details.pz-d[open] > summary .pz-cap b::before { content: '▾'; }
 .pz-cap .pz-t { font-style: normal; font-size: 15px; font-weight: 800; color: var(--ink); font-variant-numeric: tabular-nums; }
+/* 11/30 사용자 'ㄱ': 다음 주 라인 접기 · 작업 순서 접기 */
+table.psw tr.lf .cell .wn { display: none; }
+table.psw tr.lf button.cell { min-height: 0; }
+table.psw tr.lf .stopc .sl { min-height: 34px; }
+table.psw th .lnb { all: unset; cursor: pointer; font: inherit; font-weight: 800; display: inline-flex; align-items: center; gap: 4px; }
+table.psw th .lnb::before { content: '▾'; font-size: 0.7em; color: var(--ink-2); }
+table.psw tr.lf th .lnb::before { content: '▸'; }
+table.psw th .lnb:focus-visible { outline: 2px solid var(--accent, #2563eb); outline-offset: 2px; border-radius: 4px; }
+html:root body main #ps-main table.psw tbody th b.lnw { color: var(--warn, #b45309); font-weight: 700; white-space: nowrap; }
+html body main #ps-main table.psw tbody tr.lf th { padding: 3px 6px !important; line-height: 1.25; }
+html body main #ps-main table.psw tbody tr.lf th small { font-size: 13px !important; }
+table.psw tr.lf .bd { padding: 4px 6px; }
+details.pz-d:not([open]) + .ps-gap { height: 8px; }
+#ps-ed > summary { cursor: pointer; padding: 2px 4px; font-weight: 700; color: var(--ink-2); display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; }
+#ps-ed > summary b { font-size: 17px; color: var(--ink); }
+#ps-ed > summary b::before { content: '▸ '; color: var(--ink-2); font-size: 0.8em; } #ps-ed[open] > summary b::before { content: '▾ '; }
+html body main #ps-main table.psw.nxt thead th.cn small { display: block; font-size: 13px; font-weight: 600; color: var(--ink-2); }
+#ps-ed > summary .ps-go { margin-left: auto; }
+#ps-ed > summary small { font-weight: 500; margin-left: 8px; }
+#ps-ed[open] > summary { margin-bottom: 8px; }
+@media (min-width: 1100px) {   /* 11/30: 도금 · 컬러 카드 제목과 범례를 한 줄로(주간 편성 2장 안) */
+  #ps-cgc, #ps-ccc { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 18px; align-items: center; }
+  #ps-cgc > *, #ps-ccc > * { grid-column: 1 / -1; }
+  #ps-cgc > h2, #ps-ccc > h2 { grid-column: 1; margin: 0 0 10px !important; padding-bottom: 0 !important; border: 0 !important; }
+  #ps-cgc > .ps-lg, #ps-ccc > .ps-lg { grid-column: 2; margin: 0 110px 10px 0; justify-content: flex-start; }
+}
+@media (min-width: 901px) {   /* 11/30: 주문진도 카드 위 엑셀 단추 자리(60px)를 달 탭 줄과 같이 씀 · 접힌 주 머리 띠 촘촘히 */
+  html body main #ps-ordc { padding-top: 20px !important; }
+  html body main #ps-main > .card { padding-bottom: 12px !important; }
+  #ps-ordc .ps-mon { padding: 0 96px; margin-bottom: 8px; }
+  details.pz-d > summary .pz-cap { padding-top: 5px; padding-bottom: 5px; }
+  html body main #ps-main table.psw.nxt tr.dsum th small { display: inline; margin-left: 4px; }
+  html body main #ps-main table.psw.nxt tr.dsum :is(th, td) { padding-top: 4px !important; padding-bottom: 4px !important; }
+}
 </style>
 </head>
 <body>
@@ -246,8 +283,9 @@ details.pz-d[open] > summary .pz-cap b::before { content: '▾'; }
       <div class="ps-lg"><span><i class="sp"></i>정지(정기수리·휴지)</span><span><i class="tdy"></i>오늘</span><span><i class="ln" style="background:var(--bad)"></i>확인 필요</span><span><i class="pst"></i>지난 날 = 실적</span></div>
       <div class="wk" id="ps-cal-cc"></div><div class="ps-day" id="ps-day-cc" hidden></div></section>
     <dialog class="chg-dlg" id="ps-chgc"></dialog>
-    <section class="card" id="ps-editc"><h2>작업 순서 <a class="ps-go" href="week_seq.html">작업 순서 화면에서 조정 ›</a></h2>
-      <iframe id="ps-frame" title="작업 순서(보기 전용)" loading="eager"></iframe>
+    <section class="card" id="ps-editc">
+      <details id="ps-ed"><summary><b>작업 순서</b> <small>오늘부터 · 보기 전용 · 위 칸을 누르면 그날 그 라인으로 펼침</small> <a class="ps-go" href="week_seq.html">작업 순서 화면에서 조정 ›</a></summary>
+      <iframe id="ps-frame" title="작업 순서(보기 전용)" loading="eager"></iframe></details>
     </section>
   </div>
 </main>

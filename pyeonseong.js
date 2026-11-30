@@ -244,7 +244,8 @@
     return cellH({ ln, d, past: 1, t: a.t, chips, G: a.grp, band: fams.length > 1 ? `M/C ${fams.join('·')}` : '', mc: fams.length > 1, tip: `${ln} ${mdw(d)} 생산 실적(MES) ${n0(a.t)}t${a.h ? ` · ${n1(a.h)}시간` : ''}${a.pr ? ` · 품명 ${a.pr.map(([q, v]) => `${q} ${n0(v)}`).join(' · ')}` : ''}` });
   }
   /* 2주 표(11/12 사용자 '편성은 2주치로 늘려, 칸 좀 줄여서'): 열 = 이번 생산주(수~화) + 다음 생산주 14일 · 이번 주 지난 날 = 실적 · 창(월말) 밖 = 빈 칸 */
-  const WKO = {};   // 공장별 '이번 주' 표 펼침
+  const WKO = {}, LNO = {};   // 공장별 '이번 주' 표 펼침 · 다음 주 라인 펼침
+  document.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('button.lnb'); if (!b) return; const tr = b.closest('tr'), f = tr.classList.toggle('lf'); LNO[tr.dataset.k] = !f; b.setAttribute('aria-expanded', String(!f)); });   // 공장별 '이번 주' 표 펼침
   document.addEventListener('toggle', (e) => { const d = e.target; if (d.classList && d.classList.contains('pz-d')) WKO[d.dataset.p] = d.open; }, true);
   const WKT = {};                                                   // 공장별 { cur, nxt } = 아래 두 표의 합계(수~화): 위 한 줄 '다음 주 편성'
   function grid(p) {
@@ -265,6 +266,7 @@
     const pad = () => '<td class="pad" aria-hidden="true"></td>';
     /* 11/12 사용자 '이번 주·다음 주를 아래로 내려 더 직관적으로, 글 줄여': 주마다 7칸 표 하나, 위 = 이번 주 · 아래 = 다음 주 */
     const week = (W, nm) => {
+      const nx = nm === '다음 주';
       const rows = LN.map((ln) => {
         const idle = W.every((d) => kind(d) === 'pad' || (kind(d) === 'pst' ? !pastT(ln, d) : (p === 'cg' ? (R.cell(ln, d).cap || 0) < 1 : R.cell(ln, d).stop)));
         /* 11/17 사용자 '양식 다시': 하루 종일 정지(정기수리·휴지·실적 0)는 칸마다 같은 글자 대신 이어진 날을 한 칸으로 합쳐 빗금 + 이름 · 기간 */
@@ -283,7 +285,10 @@
           tds.push(kind(d) === 'pad' ? pad() : kind(d) === 'pst' ? `<td class="pst">${pastCell(p, R.act(ln, d), ln, d)}</td>`
             : `<td class="${tdc(d)}">${p === 'cg' ? cgCell(R.cell(ln, d), ln, d === today, R.sts && R.sts(ln, d)) : ccCell(FL[ln][d], ln, R.KD, d === today)}</td>`); i++;
         }
-        return `<tr class="ln${idle ? ' idle' : ''}"><th>${ln}<small>${n0(wT(ln, W))}t</small></th>` + tds.join('') + '</tr>';
+        /* 11/30 사용자 'ㄱ'(사용자_질문 11/27 추천안): 다음 주는 라인별로 날마다 톤 · 강종 · M/C 만 보이고(주의 글은 '주의 n'으로 접힘) 라인 이름을 누르면 펼침 · 지연 · 결품이 있는 라인은 처음부터 펼침 */
+        const html = tds.join(''), nW = (html.match(/class="wn"/g) || []).length, lx = nx && !idle;
+        const fold = lx && !/지연|결품/.test(html) && !LNO[`${p}|${ln}`];
+        return `<tr class="ln${idle ? ' idle' : ''}${lx ? ' lx' : ''}${fold ? ' lf' : ''}" data-k="${p}|${ln}"><th>${lx ? `<button type="button" class="lnb" aria-expanded="${!fold}" title="누르면 주의 글까지 펼침 · 접음">${ln}</button>` : ln}<small>${n0(wT(ln, W))}t${lx && nW ? ` <b class="lnw">주의 ${nW}</b>` : ''}</small></th>` + html + '</tr>';
       }).join('');
       const sumT = (d) => LN.reduce((s, l) => s + dayT(l, d), 0);
       const tot = `<tr class="dsum"><th>합계<small>${n0(LN.reduce((s, l) => s + wT(l, W), 0))}t</small></th>`
@@ -291,8 +296,8 @@
           : `<td class="${kind(d) === 'pst' ? 'pst' : tdc(d)}"><div class="tv">${n0(sumT(d))}<small>t</small></div></td>`)).join('') + '</tr>';
       const cur = nm === '이번 주';
       const cap = `<div class="pz-cap ${cur ? 'cur' : 'nxt'}"><b>${nm}</b><span>${md(W[0])}~${md(W[6])}(수~화)</span><em>${cur ? '생산 중 · 지난 날 = 실적' : '편성 계획 · 수요일 주문 마감 뒤 확정'}</em></div>`;
-      const tbl = `<table class="psw v2-grid ${cur ? 'cur' : 'nxt'}"><thead><tr class="wh"><th class="cn">${nm}</th>${W.map(dh).join('')}</tr></thead><tbody>${rows}${tot}</tbody></table>`;
-      if (!cur) return cap + tbl;   // 11/27 검수 1448: 이번 주(지난 날 실적)는 머리 줄 + 합계만, 누르면 펼침 · 다음 주 편성은 펼친 채
+      const tbl = `<table class="psw v2-grid ${cur ? 'cur' : 'nxt'}"><thead><tr class="wh"><th class="cn"${cur ? '' : ' title="편성 계획 · 수요일 주문 마감 뒤 확정"'}>${nm}${cur ? '' : `<small>${md(W[0])}~${md(W[6])}</small>`}</th>${W.map(dh).join('')}</tr></thead><tbody>${rows}${tot}</tbody></table>`;
+      if (!cur) return tbl;   // 11/30: 다음 주 머리 띠는 표 첫 칸과 겹쳐 뺌(기간은 첫 칸, 설명은 툴팁)   // 11/27 검수 1448: 이번 주(지난 날 실적)는 머리 줄 + 합계만, 누르면 펼침 · 다음 주 편성은 펼친 채
       return `<details class="pz-d" data-p="${p}"${WKO[p] ? ' open' : ''}><summary>${cap.replace('<em>', `<i class="pz-t">${n0(LN.reduce((s, l) => s + wT(l, W), 0))}t</i><em>`)}</summary>${tbl}</details>`;
     };
     const W1 = D14.slice(0, 7), W2 = D14.slice(7);
@@ -307,7 +312,7 @@
     host.querySelectorAll('button.cell[data-d]').forEach((b) => {
       const on = SEL[p] && !SEL[p].all && SEL[p].l === b.dataset.ln && SEL[p].d === b.dataset.d;
       b.classList.toggle('on', !!on); b.setAttribute('aria-expanded', on ? 'true' : 'false');
-      b.onclick = () => { SEL[p] = on ? null : { l: b.dataset.ln, d: b.dataset.d }; if (!on) line = b.dataset.ln; drawCal(p); drawDay(p); syncFrame(); };
+      b.onclick = () => { SEL[p] = on ? null : { l: b.dataset.ln, d: b.dataset.d }; if (!on) { line = b.dataset.ln; const ed = $('ps-ed'); if (ed) ed.open = true; } drawCal(p); drawDay(p); syncFrame(); };
     });
     host.querySelectorAll('th.dk[data-d]').forEach((h) => {          // 날짜 머리 = 그날 모든 라인 작업 순서
       const go = () => { const on = SEL[p] && SEL[p].all && SEL[p].d === h.dataset.d; SEL[p] = on ? null : { all: true, d: h.dataset.d }; drawCal(p); drawDay(p); };
