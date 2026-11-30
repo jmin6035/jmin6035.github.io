@@ -29,8 +29,15 @@ table.sc-t tr.sc-gh td { background: var(--surface-2, #eef2f7); text-align: left
 #sc-main .card { margin-bottom: 14px; } #sc-main .card > h2 small { font-weight: 500; color: var(--ink-2); font-size: 14px; margin-left: 8px; }
 table.sc-t td.cfst b, table.sc-t th small, table.sc-t td.cfst small { display: block; } table.sc-t td.cfst small, table.sc-t th small { font-size: 13.5px; color: var(--ink-2); font-weight: 400; } table.sc-t td.cfst b.neg { color: var(--bad); }
 html.v2 main table.sc-t td.v2-r:not(.neg) { color: var(--ink) !important; }   /* 공통 자동 빨강(줄 전체)은 끄고 차이 칸만 */
-table.sc-t td.rs { white-space: normal !important; text-align: left !important; min-width: 240px; max-width: 300px; font-size: 13.5px; line-height: 1.35; } table.sc-t td.rs b { font-weight: 700; } table.sc-t td.rs b.neg { color: var(--bad); }
+table.sc-t td.rs { white-space: normal !important; text-align: left !important; min-width: 180px; max-width: 240px; font-size: 13.5px; line-height: 1.35; } table.sc-t td.rs b { font-weight: 700; } table.sc-t td.rs b.neg { color: var(--bad); }
 html.v2 main table.sc-t td.neg { color: var(--bad) !important; font-weight: 700; }
+.sc-pg { display: flex; gap: 8px; margin: 0 0 12px; } .sc-pg button { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 10px 8px; border: 1px solid var(--line, #d6dbe3); border-radius: 10px; background: var(--surface, #fff); color: var(--ink); font-size: 17px; font-weight: 800; cursor: pointer; } .sc-pg button small { font-size: 13.5px; font-weight: 500; color: var(--ink-2); } .sc-pg button.on { background: var(--ink, #1b2a3a); color: #fff; border-color: var(--ink, #1b2a3a); } .sc-pg button.on small { color: #dfe6ee; }
+.sc-st { display: flex; justify-content: center; gap: 18px; margin: 0 0 12px; font-size: 14px; color: var(--ink-2); } .sc-st b.neg { color: var(--bad); }
+.sc-h3 { font-size: 17px; margin: 16px 0 8px; text-align: left; } .sc-h3 small { font-weight: 500; font-size: 13.5px; color: var(--ink-2); margin-left: 8px; }
+table.sc-sum tbody tr { cursor: pointer; } table.sc-sum tbody tr:hover td { background: color-mix(in srgb, var(--accent, #2b6cb0) 6%, transparent); } table.sc-sum tbody tr.on td { background: color-mix(in srgb, var(--accent, #2b6cb0) 14%, transparent); font-weight: 700; } table.sc-sum td.lb { color: var(--ink-2); } table.sc-sum tr.ln td { background: var(--surface-2, #eef2f7); } table.sc-sum tr.ln td:first-child small { display: inline; margin-left: 10px; font-size: 13.5px; color: var(--ink-2); font-weight: 400; } table.sc-sum tr.gr td:first-child { padding-left: 28px !important; }
+table.sc-t td.dst { white-space: normal !important; max-width: 130px; } table.sc-t td.mt { white-space: normal !important; max-width: 96px; font-size: 13.5px; } table.sc-t td.cn { font-size: 13.5px; } table.sc-t td.dst small, table.sc-t th small { display: block; font-size: 13.5px; color: var(--ink-2); font-weight: 400; } table.sc-sum th:first-child, table.sc-sum td:first-child { text-align: left !important; padding-left: 12px !important; }
+.sc-rule { margin-top: 12px; font-size: 13.5px; color: var(--ink-2); text-align: left; } .sc-rule summary { cursor: pointer; } .sc-rule p { margin: 6px 0 0; }
+@media (max-width: 700px) { .sc-pg { flex-direction: column; } }
 </style>
 </head>
 <body>
@@ -42,14 +49,19 @@ html.v2 main table.sc-t td.neg { color: var(--bad) !important; font-weight: 700;
       <p class="hint" id="sc-msg"></p></div>
   </section>
   <div id="sc-main" hidden data-notidy>
-    <section class="card"><h2>주차별 생산 대상재 확정 <small>매주 수요일 오전 · 주간 관제 그룹별 물량의 주문서</small></h2><div id="sc-915"></div></section>
-    <section class="card"><h2>생산 우선순위 <small>수시 · 03 순서에서 앞으로 당길 대상</small></h2><div id="sc-1016"></div></section>
-    <section class="card"><h2>확정 뒤 바뀐 순서 · 날짜 <small>매일 확인</small></h2><div id="sc-head"></div><div id="sc-body"></div></section>
+    <nav class="sc-pg" role="tablist" aria-label="주간 대상재 편성">   <!-- 12/1 사용자 '주차별 생산 대상재 확정 이걸 탭으로 빼라': 업무분장 세 항목을 탭 셋으로 -->
+      <button type="button" role="tab" data-pg="915">주차별 생산 대상재 확정<small>매주 수요일 오전</small></button>
+      <button type="button" role="tab" data-pg="1016">생산 우선순위<small>수시 · 당길 대상</small></button>
+      <button type="button" role="tab" data-pg="chg">확정 뒤 바뀐 순서 · 날짜<small>매일 확인</small></button>
+    </nav>
+    <section class="card" data-pp="915"><div id="sc-915"></div></section>
+    <section class="card" data-pp="1016" hidden><div id="sc-1016"></div></section>
+    <section class="card" data-pp="chg" hidden><div id="sc-head"></div><div id="sc-body"></div></section>
   </div>
 </main>
 <footer class="foot"><div class="wrap"><span>POSCO STEELEON 도금·컬러 가동계획</span></div></footer>
 <script src="ui/shell.js?v=4279655333"></script>
 <script src="engine/crypto.js?v=9400621833"></script>
-<script src="seq_chg.js?v=5395129291"></script>
+<script src="seq_chg.js?v=2612010940"></script>
 </body>
 </html>
