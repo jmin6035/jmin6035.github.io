@@ -72,7 +72,7 @@
      11/30 사용자 '일별 가동이랑 똑같이 가는 거 맞나 · 납기 지난 것을 택한 이유': 예전 목록(주간 관제의 납기순 가상 배정)은 실제 가동과 달랐음(다음 주 2CGL 35건 중 15건이 03에 없음, 20건은 03에서 1CGL 12/18~22).
      → 도금 주문서 = 01 일별 가동(판생 달력)에 깐 주문 그대로(이번 주는 03 작업 순서 생산일 그대로 — 판생 관문 P10 · P25 · P26 이 같은 값임을 확인), 판생 화면 계산을 숨은 창으로 돌려 읽음.
      컬러 주문서 = 주문진도 생산 예정일(MES)이 그 주인 남은 주문. 그룹 줄의 '주간 관제 계획'은 주간 관제 그룹별 물량 그대로 */
-  let SJ = null, PX = null, PXE = '', CGP = null, CCP = null; const GMERGE = { 가전내수: '컬러수출' };
+  let SJ = null, PX = null, PXE = '', CGP = null, CCP = null, CCAL = null; const GMERGE = { 가전내수: '컬러수출' };
   const CCG = { 컬러수출그룹: '컬러수출', 컬러건재판매그룹: '컬러건재', 수요개발그룹: '수요개발', 가전내수그룹: '가전내수' }, ccg = (r) => (r.grp === '컬러수출그룹' && !r.exp ? '가전내수' : CCG[r.grp] || gname(r.grp));
   function loadPan() {
     return new Promise((res) => { const f = document.createElement('iframe'); f.setAttribute('aria-hidden', 'true'); f.tabIndex = -1; f.style.cssText = 'position:absolute;left:-30000px;top:0;width:1500px;height:900px;border:0;visibility:hidden'; f.src = 'pan/plan.html'; document.body.appendChild(f);
@@ -85,13 +85,14 @@
     const wi = Math.min(+(window.__w915 || 0), ws.length - 1), w = ws[wi], from = w.from, to = w.to;
     const st = (k) => { const x = WK[k]; if (!x) return ''; const { cf, sv, D } = x; return `${k === 'cc' ? '컬러' : '도금'} ${cf ? `<b>확정</b> ${when(String(cf.at).replace(' ', 'T'))} ${esc(cf.who || '')}` : `<b class="neg">확정 안 됨</b> ${sv ? `저장 ${when(String(sv.at).replace(' ', 'T'))}` : `초안 ${when(String(D.built || '').replace(' ', 'T'))}`}`}`; };
     const tabs = `<div class="sc-wt" role="tablist">${ws.map((x, i) => `<button type="button" role="tab" aria-selected="${i === wi}" class="${i === wi ? 'on' : ''}" data-w915="${i}">${i ? '다음 주' : '이번 주'} ${md(x.from)}~${md(x.to)}</button>`).join('')}</div>`;
-    const head = `<p class="sc-base">03 주 확정: ${['cg', 'cc'].map(st).filter(Boolean).join(' · ')} <br>주문서: 도금 = 일별 가동(판생 달력)에 깐 주문, 03 작업 순서와 같음 · 컬러 = 생산 예정일(MES)</p>`;
+    const head = `<p class="sc-base">03 주 확정: ${['cg', 'cc'].map(st).filter(Boolean).join(' · ')} <br>주문서 = 01 일별 가동에 날짜별로 깐 주문(도금 = 판생 달력, 이번 주는 03 작업 순서와 같음 · 컬러 = 컬러 달력)</p>`;
     const LN = {}, ln0 = (ln, pl) => (LN[ln] = LN[ln] || { pl, plan: 0, pre: 0, G: {} }), gq = (o, g) => (o.G[g] = o.G[g] || { wk: 0, O: {} });
     for (const g of w.g || []) { const nm = GMERGE[g.g] || g.g; for (const [ln, c] of Object.entries(g.byLn || {})) gq(ln0(ln, g.pl), nm).wk += c.p || 0; }
     const add = (o, g, con, t, d, z) => { const q = gq(o, g), r = (q.O[con] = q.O[con] || Object.assign({ t: 0, d0: d, d1: d }, z)); r.t += t; if (d < r.d0) r.d0 = d; if (d > r.d1) r.d1 = d; };
     if (sc !== 'C' && PX) for (const k in PX.out) { const [ln, d] = k.split('|'); if (d < from || d > to) continue; const x = PX.out[k], o = ln0(ln, 'G'); o.plan += x.plan;
       for (const y of x.got) { if (!y[0]) { o.pre += y[1]; continue; } const [con, t, grp, fam, thk, wdt, due, dst, man] = y; add(o, grp || '그룹 미상', con, t, d, { fam, thk, wdt, due, dst, man }); } }
-    if (sc !== 'G' && CCP) for (const r of CCP.rows || []) { const d = String(r.sche || '').slice(0, 10); if (!d || d < from || d > to || !(r.remT >= 0.5) || !/CCL/.test(r.line || '')) continue; const o = ln0(r.line, 'C'); o.plan += r.remT; add(o, ccg(r), r.con, r.remT, d, { fam: '', thk: r.thk, wdt: r.wdt, due: r.due, dst: r.cus || '', man: r.man || '', st: r.st || '' }); }
+    if (sc !== 'G' && CCAL) for (const [ln, L] of Object.entries(CCAL.lines || {})) for (const x of L || []) { if (x.d < from || x.d > to) continue; const o = ln0(ln, 'C');   /* 11/30 사용자 '도금이랑 컬러는 왜 다른데': 컬러도 01 일별 가동(컬러 달력 cc_calendar)에 날짜별로 깐 주문 그대로 */
+      for (const it of x.items || []) { if (!it.con || !(it.t > 0)) continue; o.plan += it.t; const r = (CCP && CCP[it.con]) || {}; add(o, r.grp ? ccg(r) : '그룹 미상', it.con, it.t, x.d, { fam: '', thk: r.thk, wdt: r.wdt, due: r.due, dst: r.cus || '', man: r.man || '', st: r.st || '' }); } }
     const LO = Object.keys(LN).filter((l) => (sc === 'all' || (sc === 'C') === (LN[l].pl === 'C')) && (LN[l].plan >= 0.5 || Object.values(LN[l].G).some((q) => q.wk >= 0.5 || Object.keys(q.O).length))).sort((a, b) => (/CGL/.test(b) - /CGL/.test(a)) || a.localeCompare(b));
     const wait = sc !== 'C' && !PX ? `<p class="sc-empty">${PXE || '도금 일별 가동(판생 달력) 계산 중 — 10~20초'}</p>` : '';
     if (!LO.length) return tabs + head + wait + '<p class="sc-empty">이 주 생산 계획 없음</p>';
@@ -102,7 +103,7 @@
       const rows = GE.map(([g, q]) => { const L = Object.entries(q.O).sort((a, b) => String(a[1].d0).localeCompare(String(b[1].d0)) || a[0].localeCompare(b[0])), gt = L.reduce((s0, [, r]) => s0 + r.t, 0);
         const gh = `<tr class="sc-gh"><td colspan="9"><b>${esc(g)}</b><span>${q.wk >= 0.5 ? `주간 관제 계획 ${n0(q.wk)}t · ` : ''}주문 ${n0(gt)}t · ${n0(L.length)}건</span></td></tr>`;
         return gh + L.map(([c, r]) => { const m = matOf(c, r); return `<tr><td>${esc(c)}</td><td>${esc(r.dst || '-')}</td><td>${esc(r.fam === 'STS' ? 'AL-STS' : r.fam || '-')}</td><td>${r.thk ? `${r.thk}×${r.wdt || ''}` : '-'}</td><td>${n0(r.t)}</td><td>${r.d0 === r.d1 ? dnm(r.d0) : `${dnm(r.d0)}~${md(r.d1)}`}</td><td class="${late(r) ? 'neg' : ''}">${r.due ? dnm(r.due) : '-'}</td><td class="${badM(m) ? 'neg' : ''}">${esc(m)}</td><td>${esc(r.man || '-')}</td></tr>`; }).join(''); }).join('');
-      return `<details class="sc-g" open><summary><span class="gn">${esc(ln)}</span><span>${o.pl === 'C' ? '생산 예정' : '일별 가동 계획'} <b>${n0(o.plan)}</b>t</span><span>주문 <b>${n0(tot)}</b>t · ${n0(all.length)}건</span>${o.pl === 'C' ? '' : `<span>계획분(주문 전) <b>${n0(o.pre)}</b>t</span>`}<span>소재 미확보 <b class="${nb >= 0.5 ? 'neg' : ''}">${n0(nb)}</b>t</span><span>납기 넘김 <b class="${nl ? 'neg' : ''}">${n0(nl)}</b>건</span></summary><div class="sc-tw"><table class="sc-t">${HD}<tbody>${rows}</tbody></table></div></details>`; }).join('');
+      return `<details class="sc-g" open><summary><span class="gn">${esc(ln)}</span><span>일별 가동 계획 <b>${n0(o.plan)}</b>t</span><span>주문 <b>${n0(tot)}</b>t · ${n0(all.length)}건</span>${o.pl === 'C' ? '' : `<span>계획분(주문 전) <b>${n0(o.pre)}</b>t</span>`}<span>소재 미확보 <b class="${nb >= 0.5 ? 'neg' : ''}">${n0(nb)}</b>t</span><span>납기 넘김 <b class="${nl ? 'neg' : ''}">${n0(nl)}</b>건</span></summary><div class="sc-tw"><table class="sc-t">${HD}<tbody>${rows}</tbody></table></div></details>`; }).join('');
     return tabs + head + wait + body;
   }
   function draw1016() {
@@ -149,7 +150,8 @@
       CF = {}; (await Promise.all(['cg', 'cc'].map((k) => confirmed(k, pw)))).forEach((c, i) => { if (c) CF[['cg', 'cc'][i]] = c; });
       WK = {}; (await Promise.all(['cg', 'cc'].map((k) => wk9(k, pw)))).forEach((w, i) => { if (w) WK[['cg', 'cc'][i]] = w; });
       try { SJ = await GP.decryptJSON(await GP.latest('suju.enc.json'), pw); } catch (e) { SJ = null; }
-      try { const [g9, c9] = await Promise.all(['cg_order_progress.enc.json', 'cc_order_progress.enc.json'].map(async (n) => GP.decryptJSON(await GP.latest(n), pw))); CGP = {}; for (const r of g9.rows || []) CGP[r.con] = r; CCP = c9; } catch (e) { CGP = null; CCP = null; }
+      try { const [g9, c9] = await Promise.all(['cg_order_progress.enc.json', 'cc_order_progress.enc.json'].map(async (n) => GP.decryptJSON(await GP.latest(n), pw))); CGP = {}; for (const r of g9.rows || []) CGP[r.con] = r; CCP = {}; for (const r of c9.rows || []) CCP[r.con] = r; } catch (e) { CGP = null; CCP = null; }
+      try { CCAL = await GP.decryptJSON(await GP.latest('cc_calendar.enc.json'), pw); } catch (e) { CCAL = null; }
       if (!PX) loadPan().then((x) => { PX = x; if (!x) PXE = '도금 일별 가동(판생 달력)을 읽지 못함 — 판생 계획 화면을 한 번 연 뒤 다시'; draw(); });
       try { localStorage.setItem(PW_KEY, pw); } catch (e) { /* 무시 */ }
       $('sc-lock').hidden = true; $('sc-main').hidden = false; draw();
