@@ -85,7 +85,10 @@
     return RS;
   };
   const tms = (s) => { const t = Date.parse(String(s || '').replace(/\+00:00$/, 'Z')); return isNaN(t) ? 0 : t; };
+  /* 11/30 사용자 '막아'(Supabase 무료 한도 — 사람이 연 화면이 새 자료 틈에 큰 파일을 Supabase 에서 받는 몫 0 으로): 화면은 사이트 사본만 읽음. 아래 원격 비교는 쓰지 않음(되돌릴 때 REMOTE_OFF=false) */
+  const REMOTE_OFF = true;
   const remoteLatest = async (name) => {
+    if (REMOTE_OFF) return GP.fetchPublished(['published/' + name]);
     const site = await GP.fetchPublished(['published/' + name]), st = await remoteStatus();
     if (!st || !st.runAt) return site;                                                   // 원격 상태를 못 받음(402 등) = 사이트 사본만
     if (site && tms(st.runAt) <= tms(site.created || site.savedAt)) return site;          // 사이트 사본이 같거나 더 새로움
