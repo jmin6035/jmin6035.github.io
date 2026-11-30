@@ -71,7 +71,7 @@
     $('sc-body').innerHTML = [...G.entries()].sort((a, b) => b[1].filter(isNew).length - a[1].filter(isNew).length || b[1].length - a[1].length).map(([g, L]) => {
       L.sort((a, b) => (isNew(b) - isNew(a)) || String(b.at).localeCompare(String(a.at)));
       const nn = L.filter(isNew).length, nb = L.filter((r) => r.bad).length;
-      return `<details class="sc-g"${nn ? ' open' : ''}><summary><span class="gn">${esc(g)}</span><span>오늘 새로 <b class="${nn ? 'neg' : ''}">${n0(nn)}</b></span><span>전체 <b>${n0(L.length)}</b>건 · ${n0(L.reduce((q, r) => q + (+r.t || 0), 0))}t</span><span>뒤로 · 순연 · 빠짐 <b class="${nb ? 'neg' : ''}">${n0(nb)}</b></span></summary>`
+      return `<details class="sc-g"${nn || R.length <= 60 ? ' open' : ''}><summary><span class="gn">${esc(g)}</span><span>오늘 새로 <b class="${nn ? 'neg' : ''}">${n0(nn)}</b></span><span>전체 <b>${n0(L.length)}</b>건 · ${n0(L.reduce((q, r) => q + (+r.t || 0), 0))}t</span><span>뒤로 · 순연 · 빠짐 <b class="${nb ? 'neg' : ''}">${n0(nb)}</b></span></summary>`
         + `<div class="sc-tw"><table class="sc-t">${HD}<tbody>${L.map((r) => `<tr class="${isNew(r) ? 'tday' : ''}"><td>${when(r.at)}${isNew(r) ? '<i class="td">오늘</i>' : ''}</td><td>${r.kind === 'cc' ? '컬러' : '도금'}</td><td>${esc(r.con)}</td><td>${esc(r.dst || '-')}</td><td>${esc(r.line || '-')}</td><td>${esc(r.lab)}</td><td>${esc(r.from)}</td><td><b>${esc(r.to)}</b></td><td class="${r.bad ? 'neg' : ''}">${esc(r.diff)}</td><td>${n0(r.t)}</td><td>${esc(r.man || '-')}</td></tr>`).join('')}</tbody></table></div></details>`;
     }).join('');
   }
