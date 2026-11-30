@@ -110,7 +110,8 @@
       const rows = GE.map(([g, q]) => { const L = Object.entries(q.O).sort((a, b) => String(a[1].d0).localeCompare(String(b[1].d0)) || a[0].localeCompare(b[0])), gt = L.reduce((s0, [, r]) => s0 + r.t, 0);
         const gh = `<tr class="sc-gh"><td colspan="10"><b>${esc(g)}</b><span>${q.wk >= 0.5 ? `주간 관제 계획 ${n0(q.wk)}t · ` : ''}주문 ${n0(gt)}t · ${n0(L.length)}건</span></td></tr>`;
         return gh + L.map(([c, r]) => { const m = matOf(c, r); return `<tr><td>${esc(c)}</td><td>${esc(r.dst || '-')}</td><td>${esc(r.fam === 'STS' ? 'AL-STS' : r.fam || '-')}</td><td>${r.thk ? `${r.thk}×${r.wdt || ''}` : '-'}</td><td>${n0(r.t)}</td><td>${r.d0 === r.d1 ? dnm(r.d0) : `${dnm(r.d0)}~${md(r.d1)}`}</td><td class="rs">${why9(r)}</td><td class="${late(r) ? 'neg' : ''}">${r.due ? dnm(r.due) : '-'}</td><td class="${badM(m) ? 'neg' : ''}">${esc(m)}</td><td>${esc(r.man || '-')}</td></tr>`; }).join(''); }).join('');
-      return `<details class="sc-g" open><summary><span class="gn">${esc(ln)}</span><span>일별 가동 계획 <b>${n0(o.plan)}</b>t</span><span>주문 <b>${n0(tot)}</b>t · ${n0(all.length)}건</span>${o.pl === 'C' ? '' : `<span>계획분(주문 전) <b>${n0(o.pre)}</b>t</span>`}<span>소재 미확보 <b class="${nb >= 0.5 ? 'neg' : ''}">${n0(nb)}</b>t</span><span>납기 넘김 <b class="${nl ? 'neg' : ''}">${n0(nl)}</b>건</span></summary><div class="sc-tw"><table class="sc-t">${HD}<tbody>${rows}</tbody></table></div></details>`; }).join('');
+      const lz = `lz${LZN++}`; LZ[lz] = `<table class="sc-t">${HD}<tbody>${rows}</tbody></table>`;   /* 11/30: 라인 표를 다 펼치면 창 22장(관문 사진 비교 1시간 넘김) — 접어 두고 펼칠 때 그림, 라인 줄에 합계 · 납기 넘김 · 소재 미확보 */
+      return `<details class="sc-g" data-lz="${lz}"><summary><span class="gn">${esc(ln)}</span><span>일별 가동 계획 <b>${n0(o.plan)}</b>t</span><span>주문 <b>${n0(tot)}</b>t · ${n0(all.length)}건</span>${o.pl === 'C' ? '' : `<span>계획분(주문 전) <b>${n0(o.pre)}</b>t</span>`}<span>소재 미확보 <b class="${nb >= 0.5 ? 'neg' : ''}">${n0(nb)}</b>t</span><span>납기 넘김 <b class="${nl ? 'neg' : ''}">${n0(nl)}</b>건</span></summary><div class="sc-tw"></div></details>`; }).join('');
     return tabs + head + wait + body;
   }
   function draw1016() {
@@ -131,7 +132,7 @@
     document.querySelectorAll('[data-w915]').forEach((b) => { b.onclick = () => { window.__w915 = +b.dataset.w915; draw(); }; });
     const skipTidy = () => document.querySelectorAll('#sc-main table').forEach((t) => { t.dataset.v2 = String(t.rows.length); });   /* 공통 표 다듬기(칸마다 스타일 재계산)는 큰 표에서 화면을 멈춤 — 이 화면 표는 자체 서식이라 건너뜀 */
     skipTidy();
-    document.querySelectorAll('details[data-lz]').forEach((d) => { d.ontoggle = () => { const box = d.querySelector('.sc-tw'); if (d.open && box && !box.firstChild) { box.innerHTML = LZ[d.dataset.lz] || ''; skipTidy(); } }; });
+    if (!window.__lzOn) { window.__lzOn = 1; document.addEventListener('toggle', (e) => { const d = e.target; if (!d || !d.dataset || !d.dataset.lz) return; const box = d.querySelector('.sc-tw'); if (d.open && box && !box.firstChild) { box.innerHTML = LZ[d.dataset.lz] || ''; skipTidy(); } }, true); }   /* 접힌 표는 펼칠 때 그림 — 모든 칸(나중에 그리는 바뀐 것 목록 포함) */
     const sc = window.UI && UI.scope ? UI.scope() : 'all', W = (SEQ && SEQ.weeks) || {};
     const R = rows().filter((r) => sc === 'all' || (sc === 'C') === (r.kind === 'cc'));
     const isNew = (r) => String(r.at).slice(0, 10) === today, nNew = R.filter(isNew).length, nBad = R.filter((r) => r.bad).length;
@@ -144,8 +145,9 @@
     $('sc-body').innerHTML = [...G.entries()].sort((a, b) => b[1].filter(isNew).length - a[1].filter(isNew).length || b[1].length - a[1].length).map(([g, L]) => {
       L.sort((a, b) => (isNew(b) - isNew(a)) || String(b.at).localeCompare(String(a.at)));
       const nn = L.filter(isNew).length, nb = L.filter((r) => r.bad).length;
-      return `<details class="sc-g"${nn || R.length <= 60 ? ' open' : ''}><summary><span class="gn">${esc(g)}</span><span>오늘 새로 <b class="${nn ? 'neg' : ''}">${n0(nn)}</b></span><span>전체 <b>${n0(L.length)}</b>건 · ${n0(L.reduce((q, r) => q + (+r.t || 0), 0))}t</span><span>뒤로 · 순연 · 빠짐 <b class="${nb ? 'neg' : ''}">${n0(nb)}</b></span></summary>`
-        + `<div class="sc-tw"><table class="sc-t">${HD}<tbody>${L.map((r) => `<tr class="${isNew(r) ? 'tday' : ''}"><td>${when(r.at)}${isNew(r) ? '<i class="td">오늘</i>' : ''}</td><td>${r.kind === 'cc' ? '컬러' : '도금'}</td><td>${esc(r.con)}</td><td>${esc(r.dst || '-')}</td><td>${esc(r.line || '-')}</td><td>${esc(r.lab)}</td><td>${esc(r.from)}</td><td><b>${esc(r.to)}</b></td><td class="${r.bad ? 'neg' : ''}">${esc(r.diff)}</td><td>${n0(r.t)}</td><td>${esc(r.man || '-')}</td></tr>`).join('')}</tbody></table></div></details>`;
+      const lz = `lz${LZN++}`;   /* 11/30: 그룹마다 펼쳐 두면 창 17장 — 접어 두고 펼칠 때 그림(그룹 줄에 오늘 새로 · 뒤로 · 순연 · 빠짐 건수) */
+      return `<details class="sc-g" data-lz="${lz}"><summary><span class="gn">${esc(g)}</span><span>오늘 새로 <b class="${nn ? 'neg' : ''}">${n0(nn)}</b></span><span>전체 <b>${n0(L.length)}</b>건 · ${n0(L.reduce((q, r) => q + (+r.t || 0), 0))}t</span><span>뒤로 · 순연 · 빠짐 <b class="${nb ? 'neg' : ''}">${n0(nb)}</b></span></summary>`
+        + `<div class="sc-tw"></div></details>` + ((LZ[lz] = `<table class="sc-t">${HD}<tbody>${L.map((r) => `<tr class="${isNew(r) ? 'tday' : ''}"><td>${when(r.at)}${isNew(r) ? '<i class="td">오늘</i>' : ''}</td><td>${r.kind === 'cc' ? '컬러' : '도금'}</td><td>${esc(r.con)}</td><td>${esc(r.dst || '-')}</td><td>${esc(r.line || '-')}</td><td>${esc(r.lab)}</td><td>${esc(r.from)}</td><td><b>${esc(r.to)}</b></td><td class="${r.bad ? 'neg' : ''}">${esc(r.diff)}</td><td>${n0(r.t)}</td><td>${esc(r.man || '-')}</td></tr>`).join('')}</tbody></table>`), '');
     }).join('');
   }
 
