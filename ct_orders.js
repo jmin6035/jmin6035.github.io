@@ -470,7 +470,16 @@
     }
     return o;
   }
-  window.CTORD = { FILES, lineDays, mount(host, D) {
+  /* 11/30 사용자 '주간편성화면 전면수정': 03 주간 편성 '주간 대상 주문'이 주문마다 단계 · 소재 상황을 같은 함수로 읽도록 — init(D) = 자료 넣기, info(공장, 계약번호) = 그 주문의 단계 · 소재 상황 */
+  const ordInit = (D) => { D0 = D; M = CT.orders(D); CT.D = D; L = M.all.filter((o) => CT.inScope(o.pl)); byId = Object.fromEntries(M.all.map((o) => [o.id, o])); IX = null; };
+  let IX = null;
+  const ordInfo = (pl, con) => {
+    if (!IX) { IX = { C: {}, G: {} }; (((D0 || {}).cc_order_progress || {}).rows || []).forEach((r) => { if (!IX.C[r.con]) IX.C[r.con] = r; }); (M.G || []).forEach((o) => { if (!IX.G[o.id]) IX.G[o.id] = o; }); }
+    const r = IX[pl][con]; if (!r) return null;
+    if (pl === 'C') { const k = catC(r); return { r, k, cat: lab('C', k), sub: k === K0 ? msub(r) : '', mat: matTxtC(r), hrs: hrsOf(r, k), asOf: ccAsOf() }; }
+    const k = catG(r); return { r, k, cat: lab('G', k), sub: k === K0 ? gsub(r) : '', mat: matTxtG(r), hrs: hrsOf(r, k) };
+  };
+  window.CTORD = { FILES, lineDays, init: ordInit, info: ordInfo, K0, mount(host, D) {
     D0 = D; M = CT.orders(D); CT.D = D; L = M.all.filter((o) => CT.inScope(o.pl)); byId = Object.fromEntries(M.all.map((o) => [o.id, o]));
     host.innerHTML = `<div id="co-ps">${progSum(true)}</div>`; bindPS(true);
   } };

@@ -281,7 +281,7 @@
             /* 11/17 검토: 주 경계에서 잘린 기간('11/23~11/24') → 앞뒤 주로 이어진 실제 기간 */
             const offX = (d) => { if (kind(d) !== 'pad') return offOf(d); if (p === 'cg' && window.CG_PLANEV) return window.CG_PLANEV[`${ln}|${d}`] || null; try { const c = R.cell(ln, d); if (!c) return null; return p === 'cg' ? ((c.cap || 0) < 1 ? (String(c.event || '').replace(/\s*\(.*\)$/, '') || '정지') : null) : (c.stop ? '정지' : null); } catch (e) { return null; } };   // 표 창(2주) 밖도 일정 자료로
             let a = W[i], z = W[j]; for (let k = 0; k < 60 && offX(addD(a, -1)) === o; k++) a = addD(a, -1); for (let k = 0; k < 60 && offX(addD(z, 1)) === o; k++) z = addD(z, 1);
-            tds.push(`<td class="stopc${W.slice(i, j + 1).includes(today) ? ' td' : ''}" colspan="${j - i + 1}" title="${esc(`${ln} ${mdw(a)}${z > a ? '~' + mdw(z) : ''} ${o}`)}"><div class="sl">${esc(o)}${z > a ? `<small>${md(a)}~${md(z)}</small>` : ''}</div></td>`); i = j + 1; continue; }
+            tds.push(`<td class="stopc${W.slice(i, j + 1).includes(today) ? ' td' : ''}" colspan="${j - i + 1}" title="${esc(`${ln} ${mdw(a)}${z > a ? '~' + mdw(z) : ''} ${o}`)}"><div class="wo-sl">${esc(o)}${z > a ? `<small>${md(a)}~${md(z)}</small>` : ''}</div></td>`); i = j + 1; continue; }
           tds.push(kind(d) === 'pad' ? pad() : kind(d) === 'pst' ? `<td class="pst">${pastCell(p, R.act(ln, d), ln, d)}</td>`
             : `<td class="${tdc(d)}">${p === 'cg' ? cgCell(R.cell(ln, d), ln, d === today, R.sts && R.sts(ln, d)) : ccCell(FL[ln][d], ln, R.KD, d === today)}</td>`); i++;
         }
@@ -298,7 +298,7 @@
       const cap = `<div class="pz-cap ${cur ? 'cur' : 'nxt'}"><b>${nm}</b><span>${md(W[0])}~${md(W[6])}(수~화)</span><em>${cur ? '생산 중 · 지난 날 = 실적' : '편성 계획 · 수요일 주문 마감 뒤 확정'}</em></div>`;
       const tbl = `<table class="psw v2-grid ${cur ? 'cur' : 'nxt'}"><thead><tr class="wh"><th class="cn"${cur ? '' : ' title="편성 계획 · 수요일 주문 마감 뒤 확정"'}>${nm}${cur ? '' : `<small>${md(W[0])}~${md(W[6])}</small>`}</th>${W.map(dh).join('')}</tr></thead><tbody>${rows}${tot}</tbody></table>`;
       if (!cur) return tbl;   // 11/30: 다음 주 머리 띠는 표 첫 칸과 겹쳐 뺌(기간은 첫 칸, 설명은 툴팁)   // 11/27 검수 1448: 이번 주(지난 날 실적)는 머리 줄 + 합계만, 누르면 펼침 · 다음 주 편성은 펼친 채
-      return `<details class="pz-d" data-p="${p}"${WKO[p] ? ' open' : ''}><summary>${cap.replace('<em>', `<i class="pz-t">${n0(LN.reduce((s, l) => s + wT(l, W), 0))}t</i><em>`)}</summary>${tbl}</details>`;
+      return `<details class="pz-d" data-p="${p}"${WKO[p] === false ? '' : ' open'}><summary>${cap.replace('<em>', `<i class="pz-t">${n0(LN.reduce((s, l) => s + wT(l, W), 0))}t</i><em>`)}</summary>${tbl}</details>`;
     };
     const W1 = D14.slice(0, 7), W2 = D14.slice(7);
     WKT[p] = { cur: LN.reduce((s, l) => s + wT(l, W1), 0), nxt: LN.reduce((s, l) => s + wT(l, W2), 0) };
@@ -337,7 +337,7 @@
       const dl = p === 'cg' ? (i.dept ? `출항 ${ymd(i.dept)}` : i.arr ? `입항 ${ymd(i.arr)}` : i.due ? `납기 ${ymd(i.due)}` : '–') : (i.ready ? `준비 ${ymd(i.ready)}` : '–');
       /* 11/17 검토: 이미 지난 납기·생산일 뒤 납기 = 빨강(작업 순서 화면과 같은 방식) */
       const bad = p === 'cg' && dd && (dd < td0 || (day && dd < day) || i.late);
-      return `<tr class="${i.kind === '확정' || i.kind === '작업대기' ? 'fx' : ''}${bad ? ' pdue' : ''}"><td class="no">${k + 1}</td><td><i class="kd ${kc[1]}">${esc(kc[0])}</i></td><td class="cn" title="${esc([i.con, i.cus, i.dst].filter((v) => v && v !== '미상').join(' · '))}">${esc(i.con || '주문 연결 전')}</td><td title="${esc(i.grp && i.grp !== '미상' ? i.grp : '')}">${esc(i.grp && i.grp !== '미상' ? gnm(i.grp) : '')}</td><td class="sp">${sp}</td><td class="sz">${sz}</td><td class="t">${n1(i.t)}t</td><td class="dl">${dl}</td></tr>`;
+      return `<tr class="${i.kind === '확정' || i.kind === '작업대기' ? 'fx' : ''}${bad ? ' pdue' : ''}"><td class="no">${k + 1}</td><td><i class="kd ${kc[1]}">${esc(kc[0])}</i></td><td class="cn" title="${esc([i.con, i.cus, i.dst].filter((v) => v && v !== '미상').join(' · '))}">${esc(i.con || '주문 연결 전')}</td><td title="${esc(i.grp && i.grp !== '미상' ? i.grp : '')}">${esc(i.grp && i.grp !== '미상' ? gnm(i.grp) : '')}</td><td class="wo-sp">${sp}</td><td class="sz">${sz}</td><td class="t">${n1(i.t)}t</td><td class="dl">${dl}</td></tr>`;
     };
     return `<table class="ps-seq"><colgroup><col style="width:52px"><col style="width:96px"><col style="width:196px"><col style="width:104px"><col><col style="width:118px"><col style="width:74px"><col style="width:112px"></colgroup>`
       + `<thead><tr><th>순서</th><th>상태</th><th>계약</th><th>그룹</th><th>${p === 'cg' ? '강종·재질·<wbr>도금량·후처리' : '품명·색상'}</th><th>두께 × 폭</th><th>톤</th><th>${p === 'cg' ? '출항·납기' : '부자재'}</th></tr></thead><tbody>${I.map(row).join('')}</tbody></table>`;
@@ -398,9 +398,135 @@
     for (let k = 0; k < E.length; k++) D[CTORD.FILES[k].replace(/\.enc\.json$/, '')] = E[k] ? await GP.decryptJSON(E[k], PW).catch(() => null) : null;
     return D.cg_order_progress || D.cc_order_progress ? D : null;
   }
+  /* ───────── 주간 대상 주문(11/30 사용자 '주간편성화면 전면수정 · 주간 관제에 해당하는 주문서에 한해서만 · 라인별 · 소재 매치 전 · 후 · 부자재 = 도료 / 보호필름 / 슬리브'):
+     03 편성 캘린더 칸(이번 주 · 다음 주)에 깔린 주문만 라인별로. 단계 · 소재 상황은 주문진도 화면과 같은 함수(CTORD.info), 도료 · 필름 입고예정일은 작업 순서 자료(week_seq_cc) */
+  const WOS = { w: 1, f: 'all' };
+  const WGORD = ['도금수출', '도금국내', '자동차', '자가재', '컬러건재', '컬러수출', '가전내수', '수요개발'];
+  const WGMAP = { 수출: '도금수출', 국내: '도금국내' }, WCCG = { 컬러수출그룹: '컬러수출', 컬러건재판매그룹: '컬러건재', 수요개발그룹: '수요개발', 가전내수그룹: '가전내수' }, WCAPG = { '1CGL': 719, '2CGL': 927 };
+  const WSTG = [['K0', '소재 매치 전'], ['MT', '소재 매치 후'], ['WO', '작업지시']];
+  let CCJ = null;
+  const ccJob = (con) => { if (!CCJ) { CCJ = {}; ((X.cc && X.cc.D && X.cc.D.jobs) || []).forEach((x) => { if (x.con && (!CCJ[x.con] || (!CCJ[x.con].code && x.code))) CCJ[x.con] = x; }); } return CCJ[con] || null; };
+  const wDays = (p, w) => { const C = CAL[p](), R = C && C.raw && C.raw(); return R ? Array.from({ length: 7 }, (_, k) => addD(R.w0, 7 * w + k)) : []; };
+  const stOf = (o) => (!o.inf ? 'NA' : o.inf.k === CTORD.K0 ? 'K0' : o.inf.k === '작업지시량' ? 'WO' : 'MT');
+  const stNm = (o) => (!o.inf ? '주문진도 자료 없음' : o.inf.cat === '작업지시량' ? '작업지시' : o.inf.cat);
+  function woEnrich(o) {
+    const C = o.p === 'cc', inf = CTORD.info(C ? 'C' : 'G', o.con), r = inf && inf.r, it = o.it, job = C ? ccJob(o.con) : null;
+    o.inf = inf; o.job = job; o.st = stOf(o);
+    o.grp = C ? (r ? (r.grp === '컬러수출그룹' && !r.exp ? '가전내수' : WCCG[r.grp] || gnm(r.grp)) : gnm(it.grp) || '그룹 미상') : (WGMAP[it.grp] || it.grp || '그룹 미상');
+    o.cus = (C ? (r && r.cus) || (job && job.cus) : it.cus || (r && r.cus)) || '';
+    o.dst = (C ? job && job.dst : it.dst) || '';
+    o.man = (r && r.man) || it.man || (job && job.man) || '';
+    o.due = (r && r.due) || it.due || (job && job.due) || '';
+    if (C) {
+      o.top = it.full || (job && job.code) || (r && r.top) || ''; o.topS = it.color || ''; o.back = it.fullBack || (job && job.codeBack) || (r && r.back) || ''; o.pri = (job && job.primer) || (r && r.pri) || '';
+      o.pAt = (job && job.paintAt) || it.paint || ''; o.pSt = job && job.paintSts;
+      o.fNeed = job ? !!job.pfNeed : !!it.pfDate; o.fAt = (job && job.pfAt) || it.pfDate || ''; o.fSt = job && job.pfSts; o.fKnown = !!job || !!it.pfDate;
+      o.slv = (r && r.slv) || (job && job.slv) || '';
+      o.ready = it.ready || '';
+    } else { o.h = o.t / (((r && r.src && +r.src.tph) || WCAPG[o.ln] / 24) || 1); }
+    return o;
+  }
+  function woList(p, w) {
+    const days = wDays(p, w), out = {};
+    for (const ln of LINES[p]) {
+      const m = new Map();
+      for (const d of days) for (const it of dayItems(p, ln, d)) {
+        if (!it.con) continue;
+        let o = m.get(it.con); if (!o) { o = { p, ln, con: it.con, t: 0, h: 0, d0: d, d1: d, it }; m.set(it.con, o); }
+        o.t += +it.t || 0; o.h += +it.h || 0; if (d > o.d1) o.d1 = d;
+      }
+      out[ln] = [...m.values()].map(woEnrich);
+    }
+    return out;
+  }
+  const woMat = (inf, extra) => [inf && inf.sub && esc(inf.sub), inf && inf.mat && String(inf.mat).replace(/ · /g, ', '), extra].filter(Boolean).join(', ');   // 가운뎃점 나열 대신 쉼표(글 점검)
+  const woHrs = (o) => (o.p === 'cc' ? o.h : o.h || 0);
+  const woAgg = (rs) => { const a = { n: rs.length, t: 0, h: 0 }; rs.forEach((o) => { a.t += o.t; a.h += woHrs(o); }); return a; };
+  const woInDt = (at, sts, today) => {
+    const d = at ? String(at).slice(0, 10) : '', tm = at ? String(at).slice(11, 16) : '', t = d ? `${md(d)}${tm && tm !== '00:00' ? ' ' + tm : ''}` : '';
+    if (sts === 'F') return `<span class="wo-ok">입고 완료</span>${t ? ` <small>${t}</small>` : ''}`;
+    if (!t) return '<span class="wo-no">납기 미기재</span>';
+    return `<b${d < today ? ' class="neg"' : ''}>${t}</b> <small>${d < today ? '입고 예정 지남' : '입고 예정'}</small>`;
+  };
+  function woRowCC(o, today) {
+    const it = o.it, inf = o.inf, bad = o.due && o.due < o.d0;
+    const top = o.top ? `<b class="wo-code">${esc(o.top)}</b>` : o.topS ? `<span class="wo-code mu" title="상도 풀 코드 없음 — 줄인 색만">${esc(o.topS)}</span>` : '<span class="wo-no">상도 코드 없음</span>';
+    const sub2 = [o.back && `뒷면 ${esc(o.back)}`, o.pri && `프라이머 ${esc(o.pri)}`].filter(Boolean).join(' · ');
+    return `<tr class="wo-r s-${o.st}"><td class="wo-d"><div>${o.d0 === o.d1 ? dnm(o.d0) : `${dnm(o.d0)}~${md(o.d1)}`}</div><small class="${bad ? 'neg' : ''}">납기 ${o.due ? ymd(o.due) : '-'}</small></td><td class="wo-id">${esc(o.con)}</td>`
+      + `<td class="wo-who"><div>${esc(o.cus || '-')}</div><small>${esc([o.dst && o.dst !== o.cus ? o.dst : '', o.man].filter(Boolean).join(' · '))}</small></td>`
+      + `<td class="wo-sp"><b>${esc(it.item || (inf && inf.r && inf.r.pdtNm) || '')}</b><small>${it.thk ? `${(+it.thk).toFixed(2)} × ${n0(it.wdt)}` : ''}</small></td>`
+      + `<td class="wo-n"><b>${n1(o.t)}</b>t<small>${n1(o.h)}시간</small></td>`
+      + `<td class="wo-st"><span class="wo-k k-${o.st}">${esc(stNm(o))}</span><small>${woMat(inf, o.ready && `소재 준비 ${md(o.ready)}`)}</small></td>`
+      + `<td class="wo-pn"><div class="wo-cl">${top}<span class="wo-in">${woInDt(o.pAt, o.pSt, today)}</span></div>${sub2 ? `<small class="wo-sub">${sub2}</small>` : ''}</td>`
+      + `<td class="wo-pf">${o.fKnown ? (o.fNeed ? woInDt(o.fAt, o.fSt, today) : '<span class="mu">필요 없음</span>') : '<span class="mu">–</span>'}</td>`
+      + `<td class="wo-sl">${o.slv ? `<b>${esc(o.slv)}</b>` : '<span class="mu" title="슬리브 종류는 MES 주문 상세 자료 연결 전">종류 미수신</span>'}</td></tr>`;
+  }
+  function woRowCG(o, today) {
+    const it = o.it, inf = o.inf, dd = it.dept || it.arr || it.due, dl = it.dept ? `출항 ${ymd(it.dept)}` : it.arr ? `입항 ${ymd(it.arr)}` : it.due ? `납기 ${ymd(it.due)}` : '납기 –';
+    const bad = dd && (dd < today || dd < o.d0 || it.late);
+    return `<tr class="wo-r s-${o.st}"><td class="wo-d"><div>${o.d0 === o.d1 ? dnm(o.d0) : `${dnm(o.d0)}~${md(o.d1)}`}</div><small class="${bad ? 'neg' : ''}">${esc(dl)}</small></td><td class="wo-id">${esc(o.con)}</td>`
+      + `<td class="wo-who"><div>${esc(o.dst || o.cus || '-')}</div><small>${esc([o.cus && o.dst ? o.cus : '', o.man].filter(Boolean).join(' · '))}</small></td>`
+      + `<td class="wo-sp">${chip(it.fam, 'al')}${chip(GRN[it.grade] || it.grade)}${chip(it.cot)}${chip(it.aft)}<small>${it.thk ? `${(+it.thk).toFixed(2)} × ${n0(it.wdt)}` : ''}</small></td>`
+      + `<td class="wo-n"><b>${n1(o.t)}</b>t</td>`
+      + `<td class="wo-st"><span class="wo-k k-${o.st}">${esc(stNm(o))}</span><small>${woMat(inf)}</small></td></tr>`;
+  }
+  const WHD = { cc: ['생산일 · 납기', '계약번호-행', '고객 · 목적지 · 담당', '품명 · 두께×폭', '톤 · 시간', '소재 매치 · 상태', '도료 (상도 · 뒷면 · 프라이머)', '보호필름', '슬리브'],
+    cg: ['생산일 · 출항 · 납기', '계약번호-행', '목적지 · 고객 · 담당', '강종 · 재질 · 도금량 · 후처리 · 두께×폭', '톤', '소재 매치 · 상태'] };
+  const woLab = (p, html) => { let k = 0; return html.replace(/<td class="([^"]*)"/g, (m, c) => `<td class="${c}"${k++ >= 5 ? ` data-l="${esc(WHD[p][Math.min(k - 1, WHD[p].length - 1)])}"` : ''}`); };
+  function woLine(p, ln, L, today) {
+    const R = L.filter((o) => WOS.f === 'all' || o.st === WOS.f), a = woAgg(R);
+    if (!L.length) return `<details class="wo-l" open><summary><b>${ln}</b><span>이 주 편성된 주문 없음</span></summary></details>`;
+    const gs = [...new Set(R.map((o) => o.grp))].sort((x, y) => (WGORD.indexOf(x) + 1 || 99) - (WGORD.indexOf(y) + 1 || 99));
+    const body = gs.map((g) => { const G = R.filter((o) => o.grp === g).sort((x, y) => x.d0.localeCompare(y.d0) || x.con.localeCompare(y.con)), ga = woAgg(G);
+      return `<tr class="gh"><td colspan="${WHD[p].length}"><b>${esc(g)}</b> ${n0(G.length)}건 · ${n0(ga.t)}t</td></tr>` + G.map((o) => woLab(p, p === 'cc' ? woRowCC(o, today) : woRowCG(o, today))).join(''); }).join('');
+    return `<details class="wo-l" id="wo-${ln}" open><summary><b>${ln}</b><span>${n0(R.length)}건 · ${n0(a.t)}t</span>${WOS.f !== 'all' ? `<span class="mu">${esc(WSTG.find((x) => x[0] === WOS.f)[1])}만</span>` : ''}</summary>`
+      + (R.length ? `<div class="wo-tw"><table class="wo-t wo-${p}"><thead><tr>${WHD[p].map((h) => `<th>${h}</th>`).join('')}</tr></thead><tbody>${body}</tbody></table></div>` : '<p class="ps-empty">이 단계 주문 없음</p>') + '</details>';
+  }
+  function woSum(p, LS) {
+    const cell = (rs, hrs) => { const a = woAgg(rs); return a.n ? `<b>${n0(a.n)}</b>건 <span>${n0(a.t)}t</span>${hrs ? `<small>${n0(a.h)}시간 · ${(a.h / 24).toFixed(1)}일</small>` : ''}` : '<span class="mu">–</span>'; };
+    const sub = (rs, k) => rs.filter((o) => o.inf && o.inf.k === k);
+    const rows = Object.entries(LS).map(([ln, L]) => ({ ln, L })), all = rows.flatMap((r) => r.L);
+    const tr = (nm, L, cls = '') => `<tr class="${cls}"><th>${cls ? nm : `<a href="#wo-${nm}">${nm}</a>`}</th><td>${cell(L)}</td><td class="k-K0">${cell(L.filter((o) => o.st === 'K0'))}</td><td class="k-MT">${cell(L.filter((o) => o.st === 'MT'), 1)}</td>`
+      + (p === 'cc' ? `<td>${cell(sub(L, '부자재 대기'))}</td><td>${cell(sub(L, '불량'))}</td><td>${cell(sub(L, '작업 대기'))}</td>` : '') + `<td class="k-WO">${cell(L.filter((o) => o.st === 'WO'), 1)}</td></tr>`;
+    return `<table class="wo-sum"><thead><tr><th>라인</th><th>주간 주문</th><th><button type="button" data-wof="K0" aria-pressed="${WOS.f === 'K0'}">소재 매치 전</button></th><th><button type="button" data-wof="MT" aria-pressed="${WOS.f === 'MT'}">소재 매치 후</button></th>`
+      + (p === 'cc' ? '<th class="wo-sb">└ 부자재 대기</th><th class="wo-sb">└ 부자재 불량</th><th class="wo-sb">└ 부자재 준비됨</th>' : '') + `<th><button type="button" data-wof="WO" aria-pressed="${WOS.f === 'WO'}">작업지시</button></th></tr></thead><tbody>${rows.map((r) => tr(r.ln, r.L)).join('')}${rows.length > 1 ? tr('계', all, 'tot') : ''}</tbody></table>`;
+  }
+  function woCsv(name, data) {
+    const q = (v) => { const t = String(v == null ? '' : v); return /[",\n]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t; };
+    const H = Object.keys(data[0] || {}), csv = [H.map(q).join(','), ...data.map((r) => H.map((h) => q(r[h])).join(','))].join('\r\n');
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8' })); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  }
+  let WOALL = [];
+  function drawWO() {
+    const host = $('ps-wo'); if (!host) return;
+    const P = plants(), today = UI.today();
+    const R0 = X[P[0] || 'cg'] && CAL[P[0] || 'cg']() && CAL[P[0] || 'cg']().raw && CAL[P[0] || 'cg']().raw();
+    if (!R0) { host.innerHTML = ''; return; }
+    const wk = [0, 1].map((w) => [addD(R0.w0, 7 * w), addD(R0.w0, 7 * w + 6)]);
+    const data = {}; P.forEach((p) => { data[p] = woList(p, WOS.w); });
+    WOALL = P.flatMap((p) => Object.values(data[p]).flat());
+    const cnt = (k) => WOALL.filter((o) => k === 'all' || o.st === k).length;
+    const tabs = `<div class="wo-bar"><div class="wo-tabs" role="tablist" aria-label="주">${wk.map((x, i) => `<button type="button" role="tab" data-wow="${i}" aria-selected="${WOS.w === i}">${i ? '다음 주' : '이번 주'} ${md(x[0])}~${md(x[1])}</button>`).join('')}</div>`
+      + `<div class="wo-flt" role="group" aria-label="단계">${[['all', '전체'], ...WSTG].map(([k, nm]) => `<button type="button" data-wof="${k}" aria-pressed="${WOS.f === k}">${nm} <b>${n0(cnt(k))}</b></button>`).join('')}</div>`
+      + `<button type="button" class="wo-x" data-woxl="1">⤓ 엑셀</button></div>`;
+    const note = WOS.w === 0 ? '<p class="wo-note">이번 주는 지난 날이 MES 실적이라 계약별 자료가 없고, 오늘부터 편성된 주문만 나옵니다.</p>' : '';
+    const body = P.map((p) => `<div class="wo-p"><h3>${p === 'cg' ? '도금' : '컬러'}</h3>${woSum(p, data[p])}${LINES[p].map((ln) => woLine(p, ln, data[p][ln] || [], today)).join('')}</div>`).join('');
+    host.innerHTML = tabs + note + (WOALL.length ? body : '<p class="ps-empty">이 주에 편성된 주문 없음</p>');
+  }
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest && e.target.closest('#ps-wo button'); if (!b) return;
+    if (b.dataset.wow != null) { WOS.w = +b.dataset.wow; drawWO(); return; }
+    if (b.dataset.wof != null) { WOS.f = WOS.f === b.dataset.wof ? 'all' : b.dataset.wof; drawWO(); return; }
+    if (b.dataset.woxl) {
+      const rows = WOALL.filter((o) => WOS.f === 'all' || o.st === WOS.f).map((o) => { const C = o.p === 'cc', it = o.it; return Object.assign({ 공장: C ? '컬러' : '도금', 라인: o.ln, 생산일: o.d0, '계약번호-행': o.con, 판매그룹: o.grp, 고객사: o.cus, 목적지: o.dst, 담당: o.man, 품명: C ? it.item || '' : [it.fam, it.grade, it.cot, it.aft].filter(Boolean).join(' '), 두께: it.thk || '', 폭: it.wdt || '', '톤': +o.t.toFixed(1), 납기: o.due || '', 단계: stNm(o), '소재 상황': o.inf ? o.inf.mat || '' : '' },
+        C ? { 상도: o.top || o.topS, 뒷면: o.back, 프라이머: o.pri, '도료 입고': o.pAt ? String(o.pAt).slice(0, 16) : '납기 미기재', '보호필름 입고': !o.fKnown ? '' : o.fNeed ? (o.fAt ? String(o.fAt).slice(0, 16) : '납기 미기재') : '필요 없음', 슬리브: o.slv || '종류 미수신' } : {}); });
+      if (rows.length) woCsv(`주간대상주문_${WOS.w ? '다음주' : '이번주'}_${UI.today()}.csv`, rows);
+    }
+  });
   function drawOrd() {
-    const host = $('ps-ord'); $('ps-ordc').hidden = !ORD;
-    if (ORD) { try { CTORD.mount(host, ORD); } catch (e) { console.error(e); $('ps-ordc').hidden = true; } }
+    const c = $('ps-woc'); if (!c) return;
+    if (!ORD || !window.CTORD || !CTORD.init) { c.hidden = true; return; }
+    try { CTORD.init(ORD); c.hidden = false; drawWO(); } catch (e) { console.error(e); c.hidden = true; }
   }
   function drawAll() {
     drawOrd();
@@ -485,7 +611,7 @@ table.ws tr[draggable], .pl-i { cursor: default !important; }`;
   }
   async function unlock(pw) {
     try {
-      PW = pw; CCM = null;
+      PW = pw; CCM = null; CCJ = null;
       for (const p of ['cg', 'cc']) {
         const env = await GP.latest(`week_seq_${p}.enc.json`); if (!env) throw new Error('자료 없음');
         const D = await GP.decryptJSON(env, PW), J = {}; D.jobs.forEach((x) => { J[x.id] = x; });
