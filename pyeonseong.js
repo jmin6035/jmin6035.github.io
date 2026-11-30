@@ -287,7 +287,7 @@
         }
         /* 11/30 사용자 'ㄱ'(사용자_질문 11/27 추천안): 다음 주는 라인별로 날마다 톤 · 강종 · M/C 만 보이고(주의 글은 '주의 n'으로 접힘) 라인 이름을 누르면 펼침 · 지연 · 결품이 있는 라인은 처음부터 펼침 */
         const html = tds.join(''), nW = (html.match(/class="wn"/g) || []).length, lx = nx && !idle;
-        const fold = lx && !/지연|결품/.test(html) && !LNO[`${p}|${ln}`];
+        const fold = lx && LNO[`${p}|${ln}`] === false;   // 11/30 16:46 사용자 결정: 처음부터 펼침(라인 이름을 누르면 접힘)
         return `<tr class="ln${idle ? ' idle' : ''}${lx ? ' lx' : ''}${fold ? ' lf' : ''}" data-k="${p}|${ln}"><th>${lx ? `<button type="button" class="lnb" aria-expanded="${!fold}" title="누르면 주의 글까지 펼침 · 접음">${ln}</button>` : ln}<small>${n0(wT(ln, W))}t${lx && nW ? ` <b class="lnw">주의 ${nW}</b>` : ''}</small></th>` + html + '</tr>';
       }).join('');
       const sumT = (d) => LN.reduce((s, l) => s + dayT(l, d), 0);

@@ -32,7 +32,7 @@
      작업가능일 = 매치된 소재로 만들 수 있는 양(주문별 min(잔여, 매치)) ÷ 라인 하루 능력 */
   const CAPC = { '1CCL': 480, '2CCL': 400, '3CCL': 200, '4CCL': 250 }, CAPG = { '1CGL': 719, '2CGL': 927 };
   let PS = { line: '', open: '', sk: '', dir: 1, mon: '' };
-  let PF = true;   // 편성 화면 맨 위 상태별 표 접힘
+  let PF = false;   // 11/30 16:46 사용자 '라인별 작업가능일 · 전부 다 있었잖아' → 처음부터 펼침(접기 단추는 남김)
   /* 11/12 사용자 '주문진도도 월마다 나눠, 11월 이전은 11월로': 납기 달 묶음: 이번 달(지난 납기·납기 없음 포함) · 다음 달 · 그다음 달 · 그 뒤 · 전체 */
   const addM_ = (ym, k) => { const d = new Date(+ym.slice(0, 4), +ym.slice(5, 7) - 1 + k, 1); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`; };
   const monNow = () => String((M && M.asOf) || CT.today && CT.today() || '').slice(0, 7);
