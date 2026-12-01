@@ -513,7 +513,7 @@
     /* 12/1 사용자 '주간 관제 → 편성 → … 순서로 총점검': 맨 위 = 라인별 요약(주간 주문 · 소재 매치 전 · 매치 후(작업가능일) · 작업지시)만, 라인별 주문서(214건 · 창 16장)는 편성 달력 아래(#ps-wo2)로 — 달력이 17번째 창에서야 보이던 것 */
     const body = P.map((p) => `<div class="wo-p"><h3>${p === 'cg' ? '도금' : '컬러'}</h3>${woSum(p, data[p])}</div>`).join('');
     const body2 = P.map((p) => `<div class="wo-p"><h3>${p === 'cg' ? '도금' : '컬러'}</h3>${LINES[p].map((ln) => woLine(p, ln, data[p][ln] || [], today)).join('')}</div>`).join('');
-    host.innerHTML = tabs + note + (WOALL.length ? body + '<p class="wo-note">라인별 주문서는 아래 편성 달력 다음에 있음 · <a href="#ps-wol">주문서로 ↓</a></p>' : '<p class="ps-empty">이 주에 편성된 주문 없음</p>');
+    host.innerHTML = tabs + note + (WOALL.length ? body + '<p class="wo-note"><a href="seq_chg.html">라인별 주문서 ›</a></p>' : '<p class="ps-empty">이 주에 편성된 주문 없음</p>');
     const h2 = $('ps-wo2'); if (h2) { h2.innerHTML = WOALL.length ? body2 : ''; $('ps-wol').hidden = !WOALL.length; }
   }
   document.addEventListener('click', (e) => {
@@ -553,7 +553,7 @@ main.wrap { margin: 0 !important; padding: 0 !important; max-width: none !import
 table.ws input, table.ws select { pointer-events: none !important; border-color: transparent !important; background: transparent !important; }
 table.ws tr[draggable], .pl-i { cursor: default !important; }`;
   let frReady = false;
-  function fitFrame() { FR.style.height = Math.max(640, innerHeight - 96) + 'px'; }
+  function fitFrame() { if (!FR) return; FR.style.height = Math.max(640, innerHeight - 96) + 'px'; }
   addEventListener('resize', fitFrame);
   function frameLoaded() {
     const d = FR.contentDocument; if (!d) return;
@@ -563,7 +563,7 @@ table.ws tr[draggable], .pl-i { cursor: default !important; }`;
   }
   let syncT = null;
   function syncFrame() {
-    if (!line) return;
+    if (!line || !FR) return;   // 12/1: 작업 순서 iframe 은 뺌(작업 순서 화면으로 링크)
     const p = LINES.cg.includes(line) ? 'cg' : 'cc';
     if (!FR.getAttribute('src')) { FR.onload = frameLoaded; FR.src = `week_seq.html${location.search}#${p}`; return; }
     if (!frReady) return;

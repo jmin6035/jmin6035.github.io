@@ -288,6 +288,11 @@ table.ws-tr { width: auto; } table.ws-tr td, table.ws-tr th { padding: 6px 10px 
 @media (max-width: 640px) { .ws-k .kc { white-space: normal; overflow: visible; } .ws-kpis { grid-template-columns: minmax(0, 1fr); } .ws-k { min-width: 0; max-width: 100%; padding: 10px 12px; } .ws-k .v2 { font-size: 22px; column-gap: 10px; } .ws-k .kb, .ws-k .kr, .ws-k .b { min-width: 0; max-width: 100%; overflow-wrap: anywhere; } }
 .dt { font-weight: 800; color: var(--brand-2, #1f5fae); }   /* 11/17 용어 기준: 날짜·기간 = 굵은 진한 파랑 */
 @media (max-width: 640px) { .ws-k .kb { flex-wrap: wrap; row-gap: 6px; } .ws-k .kr { border-left: 0; padding-left: 0; text-align: center; } .ws-k .kr .b { white-space: normal; } }   /* 11/21 수정 방: 390 폭 '27시간 44분' 가로 넘침 · 휴대폰 카드 칸 가운데 */
+/* 12/1 사용자 'ㄱ'(생산 편성 5화면 · 한 탭 창 2장 안): 도금 작업지시 제안 표가 창 55장(4.8만 px) → 표 안에서 넘김(머리 줄 고정) */
+#wo-main .stk-box { max-height: calc(100vh - 150px); overflow: auto !important; overscroll-behavior: contain; border: 1px solid var(--line); border-radius: 8px; }
+#wo-main .stk-box table.stk thead :is(th, td) { top: 0 !important; } #wo-main .stk-box table.stk-js thead { transform: none !important; }
+#wo-main .stk-box table thead :is(th, td) { position: sticky; top: 0; z-index: 3; background: var(--surface); }
+@media print { #wo-main .stk-box { max-height: none; overflow: visible !important; } }
 </style>
 </head>
 <body>

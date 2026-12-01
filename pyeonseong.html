@@ -265,7 +265,9 @@ html body main #ps-main table.psw.nxt thead th.cn small { display: block; font-s
 }
 .ps-go { display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: 4px 12px; text-align: center; max-width: 100%; box-sizing: border-box; margin: 0 0 12px; padding: 10px 14px; border: 1px solid var(--line, #d6dbe3); border-radius: 10px; background: var(--surface, #fff); color: var(--ink); font-weight: 800; font-size: 16px; text-decoration: none; } .ps-go span { font-weight: 500; font-size: 14px; color: var(--ink-2); } .ps-go:hover { border-color: var(--accent, #2b6cb0); }
 /* 11/30 사용자 '주간편성화면 전면수정': 주간 대상 주문(라인별 · 소재 매치 전 · 후 · 부자재 = 도료 / 보호필름 / 슬리브) */
-#ps-woc, #ps-wol { text-align: left; }
+#ps-woc { text-align: left; }
+#ps-next > h2 { text-align: left !important; justify-content: flex-start !important; font-size: 18px !important; margin: 0 0 8px !important; }
+#ps-next p { display: flex; gap: 14px; align-items: baseline; margin: 6px 0; font-size: 14px; color: var(--ink-2); } #ps-next .ps-go { font-weight: 700; min-width: 11em; }
 #ps-wol > h2, #ps-woc > h2 { text-align: left !important; justify-content: flex-start !important; font-size: 18px !important; margin: 0 0 12px !important; }
 #ps-wol > h2 small, #ps-woc > h2 small { font-size: 14px; font-weight: 500; color: var(--ink-2); margin-left: 10px; }
 .wo-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; margin: 0 0 12px; }
@@ -368,7 +370,7 @@ html body main :is(#ps-woc, #ps-wol) table.wo-t td.wo-id { white-space: normal !
       <p class="hint" id="ps-msg"></p></div>
   </section>
   <div id="ps-main" hidden>
-    <section class="card" id="ps-woc" data-noexport hidden><h2>주간 대상 주문 <small>03 편성 칸에 깔린 주문만 · 라인별 · 소재 매치와 부자재(도료 · 보호필름 · 슬리브)</small></h2><div id="ps-wo"></div></section>
+    <section class="card" id="ps-woc" data-noexport hidden><h2>주간 대상 주문 <small>라인별 · 소재 매치 · 부자재(도료 · 보호필름 · 슬리브)</small></h2><div id="ps-wo"></div></section>
     <div class="ps-line" id="ps-line"></div>
     <section class="card" id="ps-cgc"><h2>도금</h2>
       <div class="ps-lg"><span><i class="mc"></i>M/C</span><span><i class="ev"></i>S/D·수리 등 특이사항</span><span><i class="sp"></i>정지(정기수리·휴지)</span><span><i class="tdy"></i>오늘</span><span><i class="ln" style="background:var(--bad)"></i>확인 필요</span><span><i class="pst"></i>지난 날 = 실적</span></div>
@@ -376,12 +378,10 @@ html body main :is(#ps-woc, #ps-wol) table.wo-t td.wo-id { white-space: normal !
     <section class="card" id="ps-ccc"><h2>컬러</h2>
       <div class="ps-lg"><span><i class="sp"></i>정지(정기수리·휴지)</span><span><i class="tdy"></i>오늘</span><span><i class="ln" style="background:var(--bad)"></i>확인 필요</span><span><i class="pst"></i>지난 날 = 실적</span></div>
       <div class="wk" id="ps-cal-cc"></div><div class="ps-day" id="ps-day-cc" hidden></div></section>
-    <section class="card" id="ps-wol" data-noexport hidden><h2>주간 대상 주문 · 라인별 주문서 <small>생산일 · 출항 · 납기 순 · 소재 매치와 부자재(도료 · 보호필름 · 슬리브)</small></h2><div id="ps-wo2"></div></section>
     <dialog class="chg-dlg" id="ps-chgc"></dialog>
-    <section class="card" id="ps-editc">
-      <details id="ps-ed" open><summary><b>작업 순서</b> <small>오늘부터 · 보기 전용 · 위 칸을 누르면 그날 그 라인으로 펼침</small> <a class="ps-go" href="week_seq.html">작업 순서 화면에서 조정 ›</a></summary>
-      <iframe id="ps-frame" title="작업 순서(보기 전용)" loading="eager"></iframe></details>
-    </section>
+    <section class="card ps-next" id="ps-next"><h2>다음 단계</h2>   <!-- 12/1 사용자 'ㄱ'(생산 편성 5화면 · 화면 하나에 결정 하나): 주문서 → 생산 대상재 편성, 작업 순서 → 작업 순서 화면(전엔 이 화면 아래에 둘 다 있어 창 19장) -->
+      <p><a class="ps-go" href="seq_chg.html">생산 대상재 편성 ›</a><span>라인 · 그룹별 대상재 · 주문서</span></p>
+      <p><a class="ps-go" href="week_seq.html">작업 순서 ›</a><span>라인별 작업 순서 · 조정 · 확정</span></p></section>
   </div>
 </main>
 <footer class="foot"><div class="wrap"><span>POSCO STEELEON 도금·컬러 가동계획</span></div></footer>

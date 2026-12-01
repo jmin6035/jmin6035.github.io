@@ -43,10 +43,10 @@
       + `<td class="l wr">${(x.downs || []).length ? ((x.downs.length > 1 && dn) ? `<div class="wo-ds">합계 ${n0(x.downMin)}분</div>` : '') + x.downs.filter((d) => d.m).map((d) => `<div class="wo-dl" title="${esc(d.b)}">${esc(String(d.c).replace(/^\d{4}\s*/, '').replace(/\s*—.*$/, '').replace(/\s*\(.*?\)\s*/g, ' ').trim())} <span class="wo-dm">${d.m}분</span></div>`).join('') : '<span class="bk">없음</span>'}</td>`
       + `<td class="l">${prep.join('<br>') || '<span class="bk">-</span>'}</td></tr>`;
   }
-  const HEAD = '<thead><tr><th>순서</th><th>시간</th><th class="l">품명 · 그룹</th><th class="l">두께 × 폭 · 색</th><th>톤 · 생산</th><th class="l">앞 작업과 바뀌는 것</th><th class="l">생기는 휴지</th><th class="l">준비 (도료·PF·부자재)</th></tr></thead>';
+  const HEAD = '<thead><tr><th>순서</th><th>시간</th><th class="l">품명 · 그룹</th><th class="l">두께 × 폭 · 색</th><th>톤 · 생산</th><th class="l">앞 작업 대비 변경</th><th class="l">전환 휴지</th><th class="l">준비 (도료·PF·부자재)</th></tr></thead>';
   const NC = 8;
-  const LEG = '<div class="strip-lg"><span>날짜 줄 아래 막대 = 그날 07시부터 다음날 07시까지 라인 사용:</span><span><i class="sr"></i>생산(숫자 = 순서)</span><span><i class="sd"></i>전환 휴지</span><span><i class="sp"></i>휴지계획</span><span><i class="sw"></i>기다림(도료·PF 준비 전)</span><span><i class="sc"></i>이미 확정된 지시 작업</span></div>';
-  // 하루 띠: 07시~다음날 07시 위에 생산(파랑)·휴지(주황)·휴지계획(회색)·기다림(빨강)
+  const LEG = '<div class="strip-lg"><span>막대 = 07시~익일 07시 라인 가동:</span><span><i class="sr"></i>생산(숫자 = 순서)</span><span><i class="sd"></i>전환 휴지</span><span><i class="sp"></i>휴지계획</span><span><i class="sw"></i>대기(도료·PF 준비 전)</span><span><i class="sc"></i>이미 확정된 지시 작업</span></div>';
+  // 하루 띠: 07시~다음날 07시 위에 생산(파랑)·휴지(주황)·휴지계획(회색)·대기(빨강)
   const mins = (s, d) => { if (!s) return 0; const y = +d.slice(0, 4), t = Date.UTC(y, +s.slice(0, 2) - 1, +s.slice(3, 5), +s.slice(6, 8), +s.slice(9, 11)), b = Date.UTC(y, +d.slice(5, 7) - 1, +d.slice(8, 10), 7, 0); return Math.max(0, Math.min(1440, (t - b) / 6e4)); };   // 하루 = 07시~다음날 07시(MES 일수 기준, 10/22 사용자)
   function strip(v, ph, d, byS, first) {
     const seg = []; let x0min = null;
@@ -54,7 +54,7 @@
       seg.push(`<i class="${cls}" style="left:${(x0 / 14.4).toFixed(2)}%;width:${((x1 - x0) / 14.4).toFixed(2)}%" title="${esc(tip)}">${lab && x1 - x0 >= 40 ? `<b>${lab}</b>` : ''}</i>`); };
     (v.events || []).forEach((e) => {
       if (e.kind === 'job') { const x = byS[e.seq]; if (!x) return; if (x.downMin > 0.5) add(x.downStart, x.start, 'sd', `${x.seq} 앞 전환 휴지 ${n0(x.downMin)}분`); add(x.start, x.end, 'sr', `${x.seq}번 ${x.item} ${x.color} ${x.t}t · ${tm(x.start, d)}~${tm(x.end, d)}`, x.seq); }
-      else if (e.ph === ph) add(e.start, e.end, e.kind === 'plan' ? 'sp' : 'sw', `${e.kind === 'plan' ? '휴지계획' : '기다림(준비 안 된 지시)'} ${n0(e.min)}분`, e.kind === 'plan' ? '휴지' : '대기');
+      else if (e.ph === ph) add(e.start, e.end, e.kind === 'plan' ? 'sp' : 'sw', `${e.kind === 'plan' ? '휴지계획' : '대기(준비 안 된 지시)'} ${n0(e.min)}분`, e.kind === 'plan' ? '휴지' : '대기');
     });
     if (first && x0min > 0) seg.unshift(`<i class="sc" style="left:0;width:${(x0min / 14.4).toFixed(2)}%" title="작업대기(MES 작업지시 내려감: 제안 대상 아님)">${x0min >= 90 ? '<b>작업대기</b>' : ''}</i>`);
     return `<div class="strip">${seg.join('')}<span class="h0">7시</span><span class="h6">13시</span><span class="h12">19시</span><span class="h18">1시</span><span class="h24">7시</span></div>`;
@@ -70,14 +70,14 @@
         const first = curDay == null;
         curDay = d;
         const s = ((v.days || {})[ph] || {})[d] || {};
-        h += `<tr class="day" data-day="${ph}${d}" tabindex="0" aria-expanded="${openDays.has(ph + d)}"><td colspan="${NC}"><div class="dayh"><i class="wo-ch">▸</i><b>${dayNm(d)}</b><span>${n0(s.n)}건 · ${n0(s.t)}t · 생산 ${hm(s.run || 0)} · <em>휴지 ${n0(s.down)}분</em>${s.plan ? ` · 휴지계획 ${hm(s.plan)}` : ''}${s.wait ? ` · 기다림 ${hm(s.wait)}` : ''}</span></div>${strip(v, ph, d, byS, first)}</td></tr>`;
+        h += `<tr class="day" data-day="${ph}${d}" tabindex="0" aria-expanded="${openDays.has(ph + d)}"><td colspan="${NC}"><div class="dayh"><i class="wo-ch">▸</i><b>${dayNm(d)}</b><span>${n0(s.n)}건 · ${n0(s.t)}t · 생산 ${hm(s.run || 0)} · <em>휴지 ${n0(s.down)}분</em>${s.plan ? ` · 휴지계획 ${hm(s.plan)}` : ''}${s.wait ? ` · 대기 ${hm(s.wait)}` : ''}</span></div>${strip(v, ph, d, byS, first)}</td></tr>`;
       }
       const hid = openDays.has(ph + curDay) ? '' : ' hidden';
       if (e.kind === 'job') { h += row(byS[e.seq], curDay).replace('<tr', `<tr data-of="${ph}${curDay}"${hid}`); return; }
-      h += `<tr data-of="${ph}${curDay}"${hid} class="ev ${e.kind}"><td class="c">—</td><td class="tm">${tm(e.start, curDay)} – ${tm(e.end, curDay)}</td><td colspan="${NC - 2}"><b>${e.kind === 'plan' ? '휴지계획' : '라인 멈춤(기다림)'} ${hm(e.min)}</b> · ${esc(e.why)}</td></tr>`;
+      h += `<tr data-of="${ph}${curDay}"${hid} class="ev ${e.kind}"><td class="c">—</td><td class="tm">${tm(e.start, curDay)} – ${tm(e.end, curDay)}</td><td colspan="${NC - 2}"><b>${e.kind === 'plan' ? '휴지계획' : '라인 멈춤(대기)'} ${hm(e.min)}</b> · ${esc(e.why)}</td></tr>`;
     });
     return `<div class="scroll"><table class="t wo"><colgroup><col style="width:5%"><col style="width:10%"><col style="width:13%"><col style="width:12%"><col style="width:9%"><col style="width:17%"><col style="width:23%"><col style="width:11%"></colgroup>${HEAD}<tbody>${h}</tbody></table></div>`
-      + '<p class="hint lg"><i class="sr"></i>생산 <i class="sd"></i>휴지(앞 작업과 바뀜) <i class="sp"></i>휴지계획 <i class="sw"></i>기다림</p>';
+      + '<p class="hint lg"><i class="sr"></i>생산 <i class="sd"></i>전환 휴지 <i class="sp"></i>휴지계획 <i class="sw"></i>대기</p>';
   }
 
   // 편성 조건(순서대로) + 휴지 계산표: 사용자 10/20: 조건을 1. 2. 순번으로, 첨부 파일 이름까지
@@ -157,7 +157,7 @@
       const fr = q.items.filter((x) => !x.fixed);
       return `<tr class="ln${l === line ? ' on' : ''}" data-l="${l}" tabindex="0"><td><b>${l}</b></td><td>${q.stop ? `<span class="wo-st off">휴지</span>` : '<span class="wo-st on">가동</span>'}</td><td><b>${nf}</b>건 · ${n0(q.tFixed)}t</td><td>${nf ? esc(tm(q.fixedUntil)) : '-'}</td><td><b>${q.nFree}</b>건 · ${n0(q.tFree)}t</td><td>${q.nFree ? `${esc(tm(fr[0].start))}부터 ${esc(tm(q.until))}까지` : '-'}</td><td><b>${hm(q.downFreeSum || 0)}</b></td><td>${q.nFree ? `<b class="${g >= 0 ? 'wo-g' : 'wo-b'}">${g >= 0 ? '−' : '+'}${hm(Math.abs(g))}</b>` : '-'}</td><td>${q.waitN ? `<b class="wo-w">${q.waitN}건</b>` : '-'}</td></tr>`; }).join('');
     const allCard = `<section class="card"><h2>전체</h2>
-      <div class="scroll"><table class="t wo-all"><thead><tr><th>라인</th><th>상태</th><th>작업대기</th><th>작업대기 끝</th><th>편성 제안</th><th>제안 기간</th><th>예상 휴지</th><th title="같은 지시를 MES 작업예정일·순번대로 돌릴 때와 비교(휴지 + 도료 기다림)">MES 순서 대비</th><th title="도료·PF 준비를 기다리는 지시">준비 대기</th></tr></thead><tbody>${all}
+      <div class="scroll"><table class="t wo-all"><thead><tr><th>라인</th><th>상태</th><th>작업대기</th><th>작업대기 끝</th><th>편성 제안</th><th>제안 기간</th><th>예상 휴지</th><th title="같은 지시를 MES 작업예정일·순번대로 돌릴 때와 비교(휴지 + 도료 대기)">MES 순서 대비</th><th title="도료·PF 준비를 기다리는 지시">준비 대기</th></tr></thead><tbody>${all}
       <tr class="tot-r"><td><b>합계</b></td><td></td><td><b>${tot.fx}</b>건 · ${n0(tot.tfx)}t</td><td></td><td><b>${tot.n}</b>건 · ${n0(tot.t)}t</td><td></td><td><b>${hm(tot.dn)}</b></td><td><b class="${tot.gain >= 0 ? 'wo-g' : 'wo-b'}">${tot.gain >= 0 ? '−' : '+'}${hm(Math.abs(tot.gain))}</b></td><td>${tot.wait ? `<b class="wo-w">${tot.wait}건</b>` : '-'}</td></tr></tbody></table></div></section>`;
     $('wo-main').innerHTML = tabs() + allCard + (O.missing && O.missing.length ? `<div class="miss"><b>아직 안 들어온 자료</b>: ${O.missing.map(esc).join(' / ')}</div>` : '')
       + (ns.length ? `<div class="miss"><b>순서에서 뺀 지시 ${ns.length}건: 계약 상세(두께·폭)가 MES 에 없음</b>: ${ns.map((x) => `${esc(x.con)} ${esc(x.item)} ${x.t}t(지시 ${/^\d{4}-/.test(String(x.drtDate || '')) && (Date.now() - Date.parse(x.drtDate)) / 864e5 > 90 ? String(x.drtDate).slice(2, 4) + '/' : ''}${md(x.drtDate)})`).join(' · ')}. 오래전 지시가 종료되지 않고 남은 것으로 보임: MES 정리 확인</div>` : '')
@@ -167,10 +167,10 @@
       + `<div class="kpi"><div class="l">이번 제안(편성 대상)</div><div class="v">${v.nFree}<small>건 · ${n0(v.tFree)}t</small></div><div class="b">${v.nFree ? `${esc(tm(free[0].start))} → ${esc(tm(v.until))}` : '편성할 지시 없음'}${v.waitN ? ` · 도료·PF 준비 기다리는 지시 ${v.waitN}건` : ''}</div></div>`
       + `<div class="kpi"><div class="l">예상 휴지(제안 순서)</div><div class="v wv">${v.downFreeSum >= 60 ? `${n0(Math.floor(v.downFreeSum / 60))}<small>시간</small> ${Math.round(v.downFreeSum % 60)}<small>분</small>` : `${n0(v.downFreeSum)}<small>분</small>`}</div><div class="b">${dz}</div></div>`
       + '</div>'
-      + (v.nFree ? `<div class="wo-cmp${gain < 0 ? ' bad' : ''}"><b>MES 순서와 비교</b>: 같은 ${v.nFree}건을 MES 에 지금 들어가 있는 작업예정일·순번대로 돌리면 휴지 ${n0(v.mes.down)}분${v.mes.wait ? ` + 도료 기다림 ${n0(v.mes.wait)}분` : ''} → 제안이 <b>${gain >= 0 ? `${n0(gain)}분 짧음` : `${n0(-gain)}분 김`}</b></div>` : '')
+      + (v.nFree ? `<div class="wo-cmp${gain < 0 ? ' bad' : ''}"><b>MES 순서 대비</b> ${v.nFree}건 · MES 작업예정일 · 순번 기준 휴지 ${n0(v.mes.down)}분${v.mes.wait ? ` + 도료 대기 ${n0(v.mes.wait)}분` : ''} → 제안 휴지 <b>${gain >= 0 ? `${n0(gain)}분 단축` : `${n0(-gain)}분 증가`}</b></div>` : '')
       + '</section>'
       + (v.nFree ? `<section class="card"><h2>${line} 제안 순서 <button type="button" class="btn sm" id="wc-exp" style="margin-left:10px">모두 펼치기·접기</button></h2>${LEG}${table(v, free, 'free')}</section>` : '')
-      + (fx.length ? `<section class="card"><details class="fx"><summary>작업대기 ${fx.length}건 ${n0(v.tFixed)}t: MES 순서 그대로 (${esc(tm(v.from))} → ${esc(tm(v.fixedUntil))})</summary>${table(v, fx, 'fixed')}</details></section>` : '');
+      + (fx.length ? `<section class="card"><details class="fx"><summary>작업대기 ${fx.length}건 ${n0(v.tFixed)}t · MES 순서 유지(${esc(tm(v.from))} → ${esc(tm(v.fixedUntil))})</summary>${table(v, fx, 'fixed')}</details></section>` : '');
     $('wo-lines').querySelectorAll('button').forEach((b) => b.onclick = () => { line = b.dataset.l; render(); });
     $('wo-main').querySelectorAll('tr.ln').forEach((r) => { const f = () => { line = r.dataset.l; render(); const c = $('wo-lines'); if (c) c.scrollIntoView({ block: 'start', behavior: 'smooth' }); }; r.onclick = f; r.onkeydown = (e) => { if (e.key === 'Enter') f(); }; });
     $('wo-main').querySelectorAll('tr.day').forEach((r) => { const f = () => { const k = r.dataset.day; if (openDays.has(k)) openDays.delete(k); else openDays.add(k); const on = openDays.has(k); r.setAttribute('aria-expanded', on);

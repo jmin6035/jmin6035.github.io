@@ -134,7 +134,7 @@
       const ev = sim(l), js = ev.filter((v) => v.k === 'j');
       const load = {};
       ev.forEach((v) => { if (v.k === 'w') return; const d = dayOf(v.s); const m = v.k === 'j' ? v.e - v.ds : (v.e2 || v.e) - v.s; load[d] = (load[d] || 0) + m; });   // 그날 시작한 작업·휴지 합(기다림 제외)
-      Object.entries(load).forEach(([d, m]) => { if (m > 1440.5 && tms(d + ' 07:00') < W1) add('warn', '하루 1,440분 초과', l, null, `${l} ${dnm(d)} 그날 시작한 작업·휴지 ${n0(m)}분: 다음날로 ${n0(m - 1440)}분 넘어감`); });
+      Object.entries(load).forEach(([d, m]) => { if (m > 1440.5 && tms(d + ' 07:00') < W1) add('warn', '하루 1,440분 초과', l, null, `${l} ${dnm(d)} 그날 시작한 작업·휴지 ${n0(m)}분: 익일 이월 ${n0(m - 1440)}분 넘어감`); });
       js.forEach((v) => { if (v.e > W1) add('warn', '기간 초과', l, v.x, `${l} ${conOf(v.x)} 끝 ${md(iso(v.e))} ${hhmm(v.e)}: 기간 끝 ${md(iso(W1))} 07:00 초과`); });
       js.forEach((v) => {
         const x = v.x, end = dayOf(v.e), due = plant === 'cg' ? x.dlv : x.due;
@@ -258,7 +258,7 @@
     const lsel = plant === 'cc' ? `<select data-a="line" data-i="${v.i}" title="다른 라인으로">${LINES.cc.map((y) => `<option${y === l ? ' selected' : ''}>${y}</option>`).join('')}</select>` : '';
     return `<tr class="j${x.fixed || x.issued ? ' fx' : ''}${hl === x.id ? ' hl' : bad ? ' bad' : ''}" draggable="true" data-i="${v.i}" data-id="${esc(x.id)}">`
       + `<td class="hd" title="끌어서 옮기기">⋮⋮</td><td class="no">${n}</td>`
-      + `<td class="tm"><b>${hhmm(v.s)}</b>–${hhmm(v.e)}${dayOf(v.e) !== dayOf(v.s) ? '<div class="sub">다음날 끝남</div>' : ''}</td>`
+      + `<td class="tm"><b>${hhmm(v.s)}</b>–${hhmm(v.e)}${dayOf(v.e) !== dayOf(v.s) ? '<div class="sub">익일 종료</div>' : ''}</td>`
       + `<td class="c-con"><div class="cn">${esc(x.con || '계약 미연결')}</div><div class="cd">${tag}${due ? `<span class="${due < dayOf(v.e) ? 'cp bd' : 'cp'}" title="납기">납기 ${md(due)}</span>` : ''}</div><div class="sub">${sub}</div></td>`
       + `<td class="c-sp"><div class="sp">${chips(x)}</div></td>`
       + (plant === 'cg' ? `<td class="nm"><b>${n1(x.t)}<small>t</small></b><div class="sub"><span class="nw">${hrs(v.rm)}</span> · <span class="nw">${n1(x.tph)}t/시간</span></div></td>`
@@ -310,7 +310,7 @@
     const stsH = (d) => { const x = (((R && R.stsPlan) || {})[line] || {})[d]; if (!x || !(x[0] >= 0.5)) return '';   // AL-STS 날(재계획, 11/13): 청록 칩 + 예약(판매계획 물량, 주문 D-3 확정)
       return `<span class="stsc" title="재계획 AL-STS ${n0(x[0])}t${x[1] >= 0.5 ? ` · 그중 예약 ${n0(x[1])}t = 판매계획 물량(외부 소재처 주문 D-3 확정)` : ' · 주문'}">AL-STS ${n0(x[0])}t${x[1] >= 0.5 ? ` · 예약 ${n0(Math.min(x[1], x[0]))}t(D-3 확정)` : ''}</span>`; };
     const dayHead = (d) => { const o = dsum[d] || { n: 0, t: 0, run: 0, dn: 0 }; const over = o.run + o.dn > 1440.5;
-      return `<tr class="dh" data-d="${d}"><td colspan="7"><div class="dhh"><b>${d === 'over' ? `기간 끝(${md(iso(W1))} 07:00) 초과` : dnm(d)}</b><span>작업 ${o.n}건 · ${n0(o.t)}t</span><span>생산 ${hrs(o.run)} · 휴지 ${hrs(o.dn)}</span>${stsH(d)}${over && d !== 'over' ? `<em title="그날 시작한 작업·휴지 합이 1,440분 초과"> 다음날로 ${hrs(o.run + o.dn - 1440)}</em>` : ''}</div>${d === 'over' ? '' : bar(d)}</td></tr>`; };
+      return `<tr class="dh" data-d="${d}"><td colspan="7"><div class="dhh"><b>${d === 'over' ? `기간 끝(${md(iso(W1))} 07:00) 초과` : dnm(d)}</b><span>작업 ${o.n}건 · ${n0(o.t)}t</span><span>생산 ${hrs(o.run)} · 휴지 ${hrs(o.dn)}</span>${stsH(d)}${over && d !== 'over' ? `<em title="그날 시작한 작업·휴지 합이 1,440분 초과"> 익일 이월 ${hrs(o.run + o.dn - 1440)}</em>` : ''}</div>${d === 'over' ? '' : bar(d)}</td></tr>`; };
     const shown = new Set();
     ev.forEach((q) => {
       const d = q.s >= W1 ? 'over' : dayOf(q.s);

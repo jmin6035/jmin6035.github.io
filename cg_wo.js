@@ -47,7 +47,7 @@
       + `<td class="l wr">${gatesHtml(x)}</td>`
       + `<td class="l wr">${dn ? `<div class="wo-dum"><b>${n1(x.exp)}분</b>${x.dumT >= 0.05 ? ` · 약 ${n1(x.dumT)}t` : ''}</div>` + (x.downs || []).map((d) => `<div class="bk">${esc(d.c)} ${n1(d.m)}분: ${esc(d.b)}</div>`).join('') : (x.exp >= 0.05 ? `<span class="bk">거의 없음(${n1(x.exp)}분)</span>` : '<span class="bk">없음</span>')}</td></tr>`;
   }
-  const HEAD = '<thead><tr><th class="l">순서 · 시간</th><th class="l">계약번호-행번 · 소재</th><th class="l">사양</th><th>생산 예상<br><small class="bk">톤 · 분</small></th><th class="l">선정 이유 · 조건 <small class="bk">앞 코일 대비</small></th><th class="l">예상 더미<br><small class="bk">분 · 톤 · 근거</small></th></tr></thead>';
+  const HEAD = '<thead><tr><th class="l">순서 · 시간</th><th class="l">계약번호-행번 · 소재</th><th class="l">사양</th><th>생산 예상<br><small class="bk">톤 · 분</small></th><th class="l">선정 사유 · 조건 <small class="bk">앞 코일 대비</small></th><th class="l">예상 더미<br><small class="bk">분 · 톤 · 근거</small></th></tr></thead>';
   const NC = 6;
   const mins = (s, d) => { if (!s) return 0; const y = +d.slice(0, 4), t = Date.UTC(y, +s.slice(0, 2) - 1, +s.slice(3, 5), +s.slice(6, 8), +s.slice(9, 11)), b = Date.UTC(y, +d.slice(5, 7) - 1, +d.slice(8, 10), 7, 0); return Math.max(0, Math.min(1440, (t - b) / 6e4)); };   // 하루 = 07시~다음날 07시(MES 일수 기준, 10/22 사용자)
   function strip(v, d, byS) {
@@ -68,7 +68,7 @@
       h += row(x, cur);
     });
     return `<div class="scroll"><table class="t wo cgwo"><colgroup><col style="width:8%"><col style="width:16%"><col style="width:15%"><col style="width:10%"><col style="width:31%"><col style="width:20%"></colgroup>${HEAD}<tbody>${h}</tbody></table></div>`
-      + '<p class="hint lg"><i class="sr"></i>생산 <i class="sd"></i>예상 더미(앞 코일과 바뀜)</p>';
+      + '<p class="hint lg"><i class="sr"></i>생산 <i class="sd"></i>예상 더미(앞 코일 대비 변경)</p>';
   }
 
   function conditions(l) {
@@ -146,18 +146,18 @@
     const ev = (B.eval || {})[l], ux = (B.unexp || {})[l];
     const pc = (v) => (v == null ? '-' : `${(+v).toFixed(0)}%`);
     const dd = (s) => (s && s.length === 8 ? `${+s.slice(4, 6)}/${+s.slice(6, 8)}` : md(s));
-    let h = `<section class="card"><h2>현장 시계 · 지난 작업 돌아보기 <small class="bk">${l} · 지난 1년 생산 기록과 매일 비교</small></h2><div class="wb-g">`;
-    h += `<div class="wb"><h3>강종 연속 생산 · AL-STS</h3>${ck.length ? ck.map((c) => `<p class="wb-ck"><b class="gt ${c.kind === 'STS' ? 'gt2' : 'gt1'}">${c.kind === 'STS' ? 'AL-STS' : '강종'}</b> ${esc(c.text)} <span class="bk">(${md(c.date)} 기준)</span></p>`).join('') : '<p class="bk">자료 없음</p>'}</div>`;
-    h += `<div class="wb"><h3>제안 순서 vs 실제 작업지시</h3>${ev ? `<p class="bk">${dd(ev.day)} 대상 ${n0(ev.pool)}코일 중 실제로 작업지시된 ${n0(ev.issued)}코일 기준</p>`
-      + '<table class="t cond wb-t"><thead><tr><th class="l"></th><th>이 화면 제안</th><th>화면에 올라온 순서</th></tr></thead><tbody>'
+    let h = `<section class="card"><h2>작업 실적 비교 <small class="bk">${l} · 최근 1년 실적 대비</small></h2><div class="wb-g">`;
+    h += `<div class="wb"><h3>강종 연속 생산 · AL-STS</h3>${ck.length ? ck.map((c) => `<p class="wb-ck"><b class="gt ${c.kind === 'STS' ? 'gt2' : 'gt1'}">${c.kind === 'STS' ? 'AL-STS' : '강종'}</b> ${esc(String(c.text || '').replace(/^강종 /, '').replace(/\((\d+\/\d+)부터\)\.?\s*지난\s*1년\s*\S+\s*(?:캠페인|연속\s*생산)은\s*/u, '($1~) · 최근 1년 ').replace(/\((\d+)번\)/, '($1회)'))} <span class="bk">(${md(c.date)} 기준)</span></p>`).join('') : '<p class="bk">자료 없음</p>'}</div>`;
+    h += `<div class="wb"><h3>제안 순서 vs 실제 작업지시</h3>${ev ? `<p class="bk">${dd(ev.day)} 대상 ${n0(ev.pool)}코일 · 작업지시 ${n0(ev.issued)}코일 기준</p>`
+      + '<table class="t cond wb-t"><thead><tr><th class="l"></th><th>제안 순서</th><th>MES 등록 순서</th></tr></thead><tbody>'
       + `<tr><td class="l">바로 다음 코일을 맞힌 비율</td><td class="num"><b>${pc(ev.next_p)}</b></td><td class="num">${pc(ev.next_m)}</td></tr>`
       + `<tr><td class="l">실제 지시된 코일이 앞쪽에 든 비율</td><td class="num"><b>${pc(ev.top_p)}</b></td><td class="num">${pc(ev.top_m)}</td></tr></tbody></table>`
-      + `<p class="hint">${(ev.next_p ?? 0) < (ev.next_m ?? 0) ? '화면 등록 순서보다 적중률 낮음: 어떤 주문을 먼저 지시할지(납기·주문 사정)는 순서 계산에 들어 있지 않음.' : '화면 등록 순서보다 적중률 높음.'}</p>` : '<p class="bk">작업지시 3코일 이상인 날 없음</p>'}</div>`;
+      + `<p class="hint">${(ev.next_p ?? 0) < (ev.next_m ?? 0) ? 'MES 등록 순서 대비 적중률 낮음(납기 · 주문 우선순위 미반영)' : 'MES 등록 순서 대비 적중률 높음'}</p>` : '<p class="bk">작업지시 3코일 이상인 날 없음</p>'}</div>`;
     h += '</div>';
     if (ux && ux.items && ux.items.length) {
-      h += `<h3>${md(ux.date)} 규칙과 다르게 넘어간 곳 <small class="bk">${ux.items.length}곳 · 이유별 (괄호 = 지난 1년)</small></h3><div class="wb-cats">`
+      h += `<h3>${md(ux.date)} 규칙 예외 <small class="bk">${ux.items.length}곳 · 사유별(괄호 = 최근 1년)</small></h3><div class="wb-cats">`
         + ux.cats.map((c) => `<span class="cgb" title="${esc(c.desc || '')}"><b>${esc(c.cat)}</b> ${c.n}곳${c.n1y ? ` <span class="bk">(${n0(c.n1y)})</span>` : ''}</span>`).join('') + '</div>'
-        + '<details class="fx"><summary>한 곳씩 보기</summary><div class="scroll"><table class="t cond wbx"><thead><tr><th>시각</th><th class="l">앞 코일 → 다음 코일</th><th class="l">어긴 규칙</th><th class="l">이유</th><th class="l">그때 규칙대로 이을 수 있던 코일</th></tr></thead><tbody>'
+        + '<details class="fx"><summary>상세</summary><div class="scroll"><table class="t cond wbx"><thead><tr><th>시각</th><th class="l">앞 코일 → 다음 코일</th><th class="l">예외 규칙</th><th class="l">이유</th><th class="l">규칙 준수 시 다음 코일</th></tr></thead><tbody>'
         + ux.items.map((x) => `<tr><td>${esc(x.time)}</td><td class="l">${esc(x.a_spec)} → ${esc(x.b_spec)}</td><td class="l">${esc(x.rule)}</td><td class="l">${esc(x.why_s)}<div class="bk">${esc(x.ctx_s || '')}</div></td><td class="l bk">${esc(x.alt_s || '')}</td></tr>`).join('')
         + '</tbody></table></div></details>';
     }
@@ -214,13 +214,13 @@
       + `<div class="kpi"><div class="l">제안 순서대로면</div><div class="v">${v.until ? esc(tm(v.until)) : '-'}<small>까지</small></div><div class="b">${esc(tm(v.from))} 출발${v.after1030 ? `(이미 지시된 코일 ${n1(v.after1030)}시간 뒤)` : ''} · 생산 ${hm(v.runSum || 0)}${v.ours >= 0.5 ? ` + 예상 더미 ${n0(v.ours)}분` : ''}</div></div>`
       + `<div class="kpi"><div class="l">예상 더미 (제안 순서)</div><div class="v wv">${n1(v.ours)}<small>분</small></div><div class="b">더미 약 ${n1(v.oursDumT)}t · 사양 바뀜 ${n0(v.oursChg)}번</div></div>`
       + '</div>' + grpBars(v)
-      + (v.n ? `<div class="wo-cmp${gain < 0 ? ' bad' : ''}"><b>화면에 올라온 순서와 비교</b>: 같은 ${n0(v.n)}코일을 대상 선정 화면에 올라온 순서대로 돌리면 예상 더미 ${n1(v.mes)}분 (사양 바뀜 ${n0(v.mesChg)}번) → 제안이 <b>${gain >= 0 ? `${n1(gain)}분 짧음` : `${n1(-gain)}분 김`}</b></div>` : '')
+      + (v.n ? `<div class="wo-cmp${gain < 0 ? ' bad' : ''}"><b>MES 등록 순서와 비교</b>: 같은 ${n0(v.n)}코일을 대상 선정 MES 등록 순서대로 돌리면 예상 더미 ${n1(v.mes)}분 (사양 바뀜 ${n0(v.mesChg)}번) → 제안이 <b>${gain >= 0 ? `${n1(gain)}분 짧음` : `${n1(-gain)}분 김`}</b></div>` : '')
       + (blk ? `<div class="cgbs"><span class="bk">표면사상 묶음</span> ${blk}</div>` : '')
       + '</section>'
       + (v.n ? `<section class="card"><h2>${v.issued ? `이미 지시된 순서 점검 <small class="bk">대상 선정 화면 자료 없음(작업지시 전량 완료): 지시 후 생산 대기 코일을 MES 지시 순서대로 조건 점검</small>` : '제안 순서'}</h2>`
-        + ((v.runs || []).length ? `<details class="wo-runs"><summary><b>짜는 방식</b> · 폭 내려가는 단위 ${v.runs.length}개</summary>조건(두께·폭·재질·후처리·내경)을 모두 지키는 코일 중 <b>지금 폭에 가장 가까운 코일</b>을 다음으로 → 넓은 폭에서 좁은 폭으로 길게 내려감. 더 내려갈 코일이 없으면 남은 코일 중 가장 넓은 폭으로 새 단위.<ol>`
+        + ((v.runs || []).length ? `<details class="wo-runs"><summary><b>편성 방식</b> · 폭 단위 ${v.runs.length}개</summary>조건(두께·폭·재질·후처리·내경)을 모두 지키는 코일 중 <b>지금 폭에 가장 가까운 코일</b>을 다음으로 → 넓은 폭에서 좁은 폭으로 길게 내려감. 더 내려갈 코일이 없으면 남은 코일 중 가장 넓은 폭으로 새 단위.<ol>`
           + v.runs.map((r) => `<li><b>${r.from}번부터 ${n0(r.n)}코일 · ${n0(r.t)}t</b>: 폭 ${n0(r.w0)} → ${n0(r.w1)} · 두께 ${r.th0 === r.th1 ? r.th0 : `${r.th0}~${r.th1}`}t${r.down >= 1 ? ` · 예상 더미 ${n1(r.down)}분` : ''}</li>`).join('') + '</ol></details>' : '')
-        + `<div class="strip-lg"><span>날짜 줄 아래 막대 = 그날 07시~다음날 07시 라인 사용:</span><span><i class="sr"></i>생산(코일)</span><span><i class="sd"></i>예상 더미</span><span>빈 칸 = 제안 대상 아닌 시간(앞 지시 작업·대기)</span></div>${table(v)}</section>` : (O.schOld ? `<section class="card"><p><b>${esc(line)} 대상 선정 목록: 다음 자동 실행부터 나옵니다.</b> 지금까지 받은 목록이 '담당자가 편성해 둔 소재'로 걸러져 있어 ${esc(line)}가 빠졌음(10/28 조회 고침: 작업지시 대상 선정 화면 목록 = 도금생산예정일 표 전부).</p></section>`
+        + `<div class="strip-lg"><span>막대 = 07시~익일 07시 라인 가동:</span><span><i class="sr"></i>생산(코일)</span><span><i class="sd"></i>예상 더미</span><span>빈 칸 = 제안 대상 아닌 시간(앞 지시 작업·대기)</span></div>${table(v)}</section>` : (O.schOld ? `<section class="card"><p><b>${esc(line)} 대상 선정 목록: 다음 자동 실행부터 나옵니다.</b> 지금까지 받은 목록이 '담당자가 편성해 둔 소재'로 걸러져 있어 ${esc(line)}가 빠졌음(10/28 조회 고침: 작업지시 대상 선정 화면 목록 = 도금생산예정일 표 전부).</p></section>`
         : `<section class="card"><p>지금 대상 선정 목록에 ${esc(line)} 코일이 없습니다(생산예정일 내일까지 · 이미 지시된 소재 제외)${v.issuedWait ? `: 지시 후 생산 대기 <b>${n0(v.issuedWait)}코일</b>` : ''}.</p></section>`))
       + boardCard(line);
     $('wo-lines').querySelectorAll('button').forEach((b) => b.onclick = () => { line = b.dataset.l; render(); });

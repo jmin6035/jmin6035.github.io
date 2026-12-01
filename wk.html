@@ -73,14 +73,15 @@ table.k-m td { border-top: 1px solid var(--k-line); padding: 6px; vertical-align
 .k-rsg .h { font-size: 15px; font-weight: 800; color: var(--k-ink); } .k-rsg .h small { font-size: 13.5px; font-weight: 500; color: var(--k-mute); } .k-rsg .v { font-size: 22px; font-weight: 800; }  .k-rsg .s { font-size: 13.5px; color: var(--k-mute); }
 .k-more { font-size: 13.5px; color: var(--k-mute); padding-top: 6px; }
 .k-ft { font-size: 13.5px; color: var(--k-mute); margin-top: 12px; line-height: 1.6; }
-.k-wk { display: flex; flex-wrap: wrap; gap: 6px; overflow-x: auto; padding-bottom: 2px; margin-bottom: 14px; }
-.k-wk button { font: inherit; flex: 0 0 auto; text-align: left; border: 1px solid var(--k-line); background: var(--surface); color: var(--k-sub); border-radius: 10px; padding: 6px 12px; cursor: pointer; min-width: 104px; }
+.k-wk { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(152px, 1fr); gap: 6px; overflow-x: auto; padding-bottom: 2px; margin-bottom: 14px; }   /* 12/1 사용자 'ㄱ': 주 고르기는 한 줄(전엔 2줄 · 화면 위 1/4 차지) */
+.k-wk button em { font-style: normal; font-size: 12px; font-weight: 700; color: var(--k-sub); margin-left: 6px; } .k-wk button .mm .t { display: none; }
+.k-wk button { font: inherit; text-align: left; border: 1px solid var(--k-line); background: var(--surface); color: var(--k-sub); border-radius: 10px; padding: 5px 10px; cursor: pointer; min-width: 0; white-space: nowrap; }
 .k-pg { display: flex; flex-wrap: wrap; gap: 6px; margin: -6px 0 14px; }
 .k-pg .pg { flex: 1 1 auto; display: flex; justify-content: center; align-items: baseline; gap: 6px; border: 1px solid var(--k-line); border-radius: 10px; padding: 6px 8px; background: var(--surface); font-size: 13.5px; color: var(--k-sub); white-space: nowrap; }
 .k-pg .pg b { font-size: 14.5px; color: var(--k-ink); } .k-pg .pg i { font-style: normal; font-weight: 700; color: var(--k-ink); font-variant-numeric: tabular-nums; } .k-pg .pg i.bad { color: var(--bad, #c0392b); } .k-pg .pg i.warn { color: var(--warn, #b7791f); }
 .k-pg .pg.all { border-color: var(--k-ink); } .k-pg .pg.hd { background: none; border-style: dashed; }
 .k-wk button b { display: block; font-size: 14.5px; color: var(--k-ink); } .k-wk button span { font-size: 13.5px; } .k-wk button.on { border-color: var(--k-ink); box-shadow: inset 0 0 0 1px var(--k-ink); }
-.k-wk button .mm { display: flex; gap: 8px; font-variant-numeric: tabular-nums; font-size: 13.5px; margin-top: 2px; }
+.k-wk button .mm { display: flex; gap: 6px; font-variant-numeric: tabular-nums; font-size: 13.5px; margin-top: 2px; }
 table.k-d { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
 table.k-d th, table.k-d td { white-space: nowrap; padding: 9px 8px; text-align: right; border-top: 1px solid var(--k-line); font-size: 15px; }
 table.k-d thead th { border-top: 0; font-size: 13.5px; font-weight: 700; color: var(--k-mute); padding-bottom: 4px; vertical-align: bottom; }
@@ -93,7 +94,7 @@ table.k-d .sep { border-left: 1px solid var(--k-line); }
 .k-ask { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 14px; }
 .k-ask .k-card h2 { justify-content: space-between; } .k-ask .k-card h2 .who { font-size: 13.5px; font-weight: 700; color: var(--k-sub); background: var(--k-soft); border-radius: 6px; padding: 1px 8px; }
 .k-ask .tt { font-size: 26px; font-weight: 800; font-variant-numeric: tabular-nums; } .k-ask .tt small { font-size: 14px; color: var(--k-mute); font-weight: 600; margin-left: 4px; }
-@media (min-width: 1900px) { .k-ask { grid-template-columns: repeat(4, minmax(0, 1fr)); } } @media (max-width: 700px) { .k-ask { grid-template-columns: minmax(0, 1fr); } .k-dscroll { overflow-x: auto; } }
+@media (min-width: 1300px) { .k-ask { grid-template-columns: repeat(4, minmax(0, 1fr)); } }   /* 12/1: 1366 도 네 칸 한 줄(창 2.5장 안) */ @media (max-width: 700px) { .k-ask { grid-template-columns: minmax(0, 1fr); } .k-dscroll { overflow-x: auto; } }
 :root[data-theme="dark"] .k-tag.none { background: #4c1d1d; color: #fecaca; } :root[data-theme="dark"] .k-tag.late { background: #4a3410; color: #fde68a; } :root[data-theme="dark"] .k-tag.sub { background: #262a4f; color: #c7d2fe; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .k-tag.none { background: #4c1d1d; color: #fecaca; } :root:not([data-theme="light"]) .k-tag.late { background: #4a3410; color: #fde68a; } :root:not([data-theme="light"]) .k-tag.sub { background: #262a4f; color: #c7d2fe; } }
 @media (max-width: 1100px) { .k-body { grid-template-columns: minmax(0, 1fr); } }
@@ -126,6 +127,7 @@ table.k-dl tr.lnh th small, table.k-d thead th small, .k-tag, ol.k-act .who, .k-
 .k-li .t, .k-wk button b, .k-wk .mm span, .k-more, .tt { white-space: nowrap; }
 @media (max-width: 700px) { html body main table.k-d td.na { text-align: left !important; } }   /* 390: 넓은 합친 칸 가운데 글자가 화면 밖 → 왼쪽부터 */
 /* 11/25 수정 방 2(검수 2055 표 머리 꺾임): 넓은 화면만 한 줄(1366 은 표가 넘쳐 두 줄 그대로) */ @media (min-width: 1500px) { html body main table.k-dl.k-dl.k-dl thead tr th { white-space: nowrap !important; } html body main table.k-dl.k-dl.k-dl thead tr th.gsep:not(.sep) { font-size: 13.5px !important; padding-left: 4px !important; padding-right: 4px !important; } }
+.k-ask .k-li .n { white-space: normal !important; overflow: visible !important; text-overflow: clip !important; word-break: keep-all; overflow-wrap: break-word; }   /* 12/1: 네 칸이라 이름 말줄임 대신 줄바꿈 */
 </style>
 </head>
 <body>

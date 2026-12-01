@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>주간 대상재 편성</title>
+<title>생산 대상재 편성</title>
 <meta name="description" content="주차별 생산 대상재 확정 · 생산 우선순위 · 확정 뒤 바뀐 것">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'><defs><clipPath id='c'><rect width='40' height='40' rx='11'/></clipPath></defs><g clip-path='url(%23c)'><rect width='40' height='40' fill='%231b3f5f'/><path d='M-6 30 30-6h9L3 30z' fill='%233774a1'/><path d='M4 40 40 4v9L13 40z' fill='%236cb1d8'/><path d='M17 40 40 17v8L25 40z' fill='%23fff'/></g></svg>">
 <link rel="stylesheet" href="ui/theme.css?v=2643396107">
@@ -53,7 +53,7 @@ table.sc-t td.dst { white-space: normal !important; max-width: 130px; } table.sc
 </style>
 </head>
 <body>
-<header id="shell" data-page="seqchg" data-crumb="주간 대상재 편성" data-title="주간 대상재 편성"></header>
+<header id="shell" data-page="seqchg" data-crumb="생산 대상재 편성" data-title="생산 대상재 편성"></header>
 <main class="wrap">
   <section class="card lock" id="sc-lock">
     <div><div class="ic" aria-hidden="true">🔒</div><h2>불러오는 중…</h2>
@@ -61,10 +61,10 @@ table.sc-t td.dst { white-space: normal !important; max-width: 130px; } table.sc
       <p class="hint" id="sc-msg"></p></div>
   </section>
   <div id="sc-main" hidden data-notidy>
-    <nav class="sc-pg" role="tablist" aria-label="주간 대상재 편성">   <!-- 12/1 사용자 '주차별 생산 대상재 확정 이걸 탭으로 빼라': 업무분장 세 항목을 탭 셋으로 -->
+    <nav class="sc-pg" role="tablist" aria-label="생산 대상재 편성">   <!-- 12/1 사용자 '주차별 생산 대상재 확정 이걸 탭으로 빼라': 업무분장 세 항목을 탭 셋으로 -->
       <button type="button" role="tab" data-pg="915">주차별 생산 대상재 확정<small>매주 수요일 오전</small></button>
-      <button type="button" role="tab" data-pg="1016">생산 우선순위<small>수시 · 당길 대상</small></button>
-      <button type="button" role="tab" data-pg="chg">확정 뒤 바뀐 순서 · 날짜<small>매일 확인</small></button>
+      <button type="button" role="tab" data-pg="1016">생산 우선순위<small>수시 · 선행 대상</small></button>
+      <button type="button" role="tab" data-pg="chg">확정 후 변경 내역<small>매일 확인</small></button>
     </nav>
     <section class="card" data-pp="915"><div id="sc-915"></div></section>
     <section class="card" data-pp="1016" hidden><div id="sc-1016"></div></section>
