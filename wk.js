@@ -24,7 +24,7 @@
     const seg = [['ok', (v.ok || 0) + (v.on || 0)], ['late', v.late], ['none', v.none], ['wait', v.wait], ['gap', Math.max(0, p - v.o)]];
     return `<div class="kb">${seg.filter(([, t]) => t > 0.5).map(([k, t]) => `<i class="${k}" style="width:${(t / p * 100).toFixed(1)}%"></i>`).join('')}</div>`;
   }
-  let SEL = null, VIEW = 'a';   /* 12/1 사용자 'ㄱ'(생산 편성 5화면): 주간 관제는 다음 주(W+1, 수요일 오전 마감 → 확정) 준비를 보는 화면 → 처음 열면 다음 주 */
+  let SEL = null, VIEW = 'a', ASKL = '';   /* ASKL = 요청 카드 라인 고르기(12/1 사용자 '마케팅 소재 공정출하 이것도 라인별로') */   /* 12/1 사용자 'ㄱ'(생산 편성 5화면): 주간 관제는 다음 주(W+1, 수요일 오전 마감 → 확정) 준비를 보는 화면 → 처음 열면 다음 주 */
   try { VIEW = sessionStorage.getItem('wk-v') || 'a'; } catch (e) { /* 무시 */ }
   const addd = (s, n) => { const d = new Date(s + 'T00:00:00'); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); };
   function render(D) {
@@ -83,23 +83,25 @@ ${PS.includes('C') ? `<div><div class="l">부자재 준비(컬러)</div><div cla
     const gWhy = () => { const L = (w.lines || []).filter((y) => /CGL/.test(y.line));
       const t = L.map((y) => (!y.runD ? `${y.line} 정지` : `${y.line} ${(y.fams || []).join('·')}${(y.fams || []).some((f) => /AZ/.test(f)) ? '(컬러 소재용)' : ''}`)).join(' · ');
       return GS.some((y) => y.pl === 'G' && y.p) || !t ? '이 주 생산 계획 없음' : `이 주 생산 계획 없음: ${t}`; };   // 도금 판매재가 그 주에 하나도 없을 때만 라인 사정
-    const none_ = GS.filter((x) => !x.p).map((x) => { const lt = Object.entries(K.left || {}).filter(([g]) => (GMAP[g] || g) === x.g).reduce((a_, [, v]) => a_ + v, 0); return `<tr class="gr"><th>${esc(x.g)}</th><td colspan="${PS.includes('C') ? 13 : 11}" class="na">${x.pl === 'G' ? gWhy() : `이 주 계획 없음${lt >= 50 ? ` · 미계획 주문 ${n0(lt)}t` : ''}`}</td></tr>`; }).join('');
+    const none_ = GS.filter((x) => !x.p).map((x) => { const lt = Object.entries(K.left || {}).filter(([g]) => (GMAP[g] || g) === x.g).reduce((a_, [, v]) => a_ + v, 0); const why_ = x.pl === 'G' ? gWhy().replace(/^이 주 생산 계획 없음:?\s*/, '') : (lt >= 50 ? `미계획 주문 ${n0(lt)}t` : ''); return `<span>${esc(x.g)}${why_ ? `<small>${why_}</small>` : ''}</span>`; }).join('');
     const dtab = `<div class="k-card"><h2><b class="dt">${part(w) ? `${md(restFrom(w))}~${md(w.to)}` : `${md(w.from)}~${md(w.to)}`}</b> ${part(w) ? '잔여일 ' : ''}라인별 생산 계획(톤)${part(w) ? `<small style="font-weight:400;margin-left:8px">${md(w.from)}~${md(ASO)} 실적 ${n0(actW(w))}톤은 위 주 생산에 포함</small>` : ''}</h2><div class="k-dscroll"><table class="k-d k-dl">
 <thead><tr class="grp"><th></th><th class="gs">생산</th><th colspan="2" class="gs">주문</th><th colspan="7" class="gs">소재</th>${PS.includes('C') ? '<th colspan="2" class="gs">부자재(컬러)</th>' : ''}<th class="gs">납기</th></tr>
 <tr><th></th><th>계획</th><th>주문</th><th>주문 부족</th><th class="sep">소재 확보율</th><th>확보</th><th>입고 예정</th><th>입고 지연</th><th>입고일 미정<small>발주 완료</small></th><th>소재 배정 전<small>자가재·입고분</small></th><th>미발주</th>${PS.includes('C') ? '<th class="sep">준비</th><th>대기</th>' : ''}<th>납기 지연(신규)</th></tr></thead>
-<tbody>${body_}${none_}<tr class="tot"><th>합계</th>${cells({ ...TT, ...Object.fromEntries(['p', 'o', 'ok', 'on', 'late', 'wait', 'none', 'so', 'sw', 'sb', 'sn'].map((k_) => [k_, T[k_] || 0])) }, PS.includes('C') ? 'C' : 'G', lnGap)}</tr></tbody></table></div>
-<div class="k-lg"><span class="bad">빨강 = 주문 부족·미발주</span><span class="warn">주황 = 입고 지연·입고일 미정</span><span class="self">연보라 = 소재 배정 전</span>${PS.includes('C') ? '<span class="subc">남색 = 부자재 대기</span>' : ''}<span class="dlc">보라 = 납기 지연(신규)</span></div></div>`;
+<tbody>${body_}<tr class="tot"><th>합계</th>${cells({ ...TT, ...Object.fromEntries(['p', 'o', 'ok', 'on', 'late', 'wait', 'none', 'so', 'sw', 'sb', 'sn'].map((k_) => [k_, T[k_] || 0])) }, PS.includes('C') ? 'C' : 'G', lnGap)}</tr></tbody></table></div>
+${none_ ? `<div class="k-none"><b>이 주 계획 없음</b>${none_}</div>` : ''}<div class="k-lg"><span class="bad">빨강 = 주문 부족·미발주</span><span class="warn">주황 = 입고 지연·입고일 미정</span><span class="self">연보라 = 소재 배정 전</span>${PS.includes('C') ? '<span class="subc">남색 = 부자재 대기</span>' : ''}<span class="dlc">보라 = 납기 지연(신규)</span></div></div>`;
     // 독촉할 곳: 마케팅(빈 곳) · 소재(늦음·없음·부자재 대기) · 공정·출하(납기 넘김)
-    const ALL = V.flatMap(([, v]) => v.iss);
-    const grp = (L) => Object.values(L.reduce((a, it) => { const k = `${it.dept}|${it.k}|${it.dst || it.cus}|${it.man || ''}`; const g = a[k] || (a[k] = { ...it, t: 0, n: 0, pd: [], due: [], eta: [], items: [] }); g.items.push(it); g.t += it.t; g.n += 1; g.pd.push(it.pd); g.due.push(it.due); if (it.eta) g.eta.push(it.eta); return a; }, {})).sort((a, b) => b.t - a.t);
+    const ALL0 = V.flatMap(([, v]) => v.iss), ALN = [...new Set(ALL0.map((it) => it.ln).filter(Boolean))].sort((a_, b_) => (/CGL/.test(b_) - /CGL/.test(a_)) || a_.localeCompare(b_));
+    if (ASKL && !ALN.includes(ASKL)) ASKL = '';
+    const ALL = ASKL ? ALL0.filter((it) => it.ln === ASKL) : ALL0;
+    const grp = (L) => Object.values(L.reduce((a, it) => { const k = `${it.ln || ''}|${it.dept}|${it.k}|${it.dst || it.cus}|${it.man || ''}`; const g = a[k] || (a[k] = { ...it, t: 0, n: 0, pd: [], due: [], eta: [], items: [] }); g.items.push(it); g.t += it.t; g.n += 1; g.pd.push(it.pd); g.due.push(it.due); if (it.eta) g.eta.push(it.eta); return a; }, {})).sort((a, b) => b.t - a.t);
     const rng = (L, f = md) => { const s_ = [...L].filter(Boolean).sort(); return !s_.length ? '' : s_[0] === s_[s_.length - 1] ? f(s_[0]) : `${f(s_[0])}~${f(s_[s_.length - 1])}`; };
     let uid = 0;
-    const li = (g, extra) => { const id = `kx${uid++}`; return `<div class="k-li op" data-x="${id}"><div class="n"><span class="k-tag ${g.k}">${KN[g.k]}</span>${esc(g.dst || g.cus || '')}</div><div class="t">${n0(g.t)}t <span class="cv">▾</span></div><div class="d">${esc(g.dept)} · ${esc(g.man || '담당 미정')} · ${g.n}건 · ${extra(g)}</div></div>
+    const li = (g, extra) => { const id = `kx${uid++}`; return `<div class="k-li op" data-x="${id}"><div class="n"><span class="k-tag ${g.k}">${KN[g.k]}</span>${g.ln && !ASKL ? `<b class="k-ln">${esc(g.ln)}</b>` : ''}${esc(g.dst || g.cus || '')}</div><div class="t">${n0(g.t)}t <span class="cv">▾</span></div><div class="d">${esc(g.dept)} · ${esc(g.man || '담당 미정')} · ${g.n}건 · ${extra(g)}</div></div>
 ${((he) => `<div class="k-con ${he ? '' : 'ne'}" id="${id}" hidden><div class="r h"><span>계약번호</span><span>톤</span><span>생산</span>${he ? '<span>입고</span>' : ''}<span>납기</span></div>${g.items.sort((a, b) => b.t - a.t).map((it) => `<div class="r"><span>${esc(it.con || '–')}</span><span>${n0(it.t)}</span><span>${md(it.pd)}</span>${he ? `<span class="${it.eta && it.eta < K.today ? 'bad' : ''}">${it.eta ? md(it.eta) + (it.eta < K.today ? ' 지남' : '') : ''}</span>` : ''}<span class="${it.due < it.pd ? 'dlc' : ''}">${md(it.due)}</span></div>`).join('')}</div>`)(g.items.some((it) => it.eta))}`; };
     const TOPN = 3;   // 12/1 사용자 'ㄱ'(한 탭 창 2장 안): 요청 카드는 큰 순 3곳 · 나머지는 '외 n곳'을 누르면 펼침(전엔 8곳 · 다음 주는 카드 한 줄이 660px)
     const more = (R, row) => (R.length ? `<details class="k-dt"><summary>외 ${R.length}곳 · ${n0(R.reduce((a, g) => a + g.t, 0))}t</summary>${R.map(row).join('')}</details>` : '');
     const list = (L, extra, empty) => (L.length ? L.slice(0, TOPN).map((g) => li(g, extra)).join('') + more(L.slice(TOPN), (g) => li(g, extra)) : `<div class="k-more">${empty}</div>`);
-    const GAPS = V.flatMap(([d, v]) => (d[2] === 'G' ? v.rows.filter((r) => r.p - r.o > 0.5).map((r) => ({ dept: d[0], dst: r.d, t: r.p - r.o, p: r.p })) : (v.p - v.o > 0.5 ? [{ dept: d[0], dst: `시장 ${v.mkt.slice(0, 3).map(([a]) => a).join('·')}`, t: v.p - v.o, p: v.p }] : []))).sort((a, b) => b.t - a.t);
+    const GAPS = ASKL ? w.g.filter((x) => PS.includes(x.pl) && x.byLn && x.byLn[ASKL]).map((x) => ({ dept: x.g, dst: ASKL, t: (x.byLn[ASKL].p || 0) - (x.byLn[ASKL].o || 0), p: x.byLn[ASKL].p || 0 })).filter((x) => x.t > 0.5).sort((a_, b_) => b_.t - a_.t) : V.flatMap(([d, v]) => (d[2] === 'G' ? v.rows.filter((r) => r.p - r.o > 0.5).map((r) => ({ dept: d[0], dst: r.d, t: r.p - r.o, p: r.p })) : (v.p - v.o > 0.5 ? [{ dept: d[0], dst: `시장 ${v.mkt.slice(0, 3).map(([a]) => a).join('·')}`, t: v.p - v.o, p: v.p }] : []))).sort((a, b) => b.t - a.t);
     const gapT = GAPS.reduce((a, g) => a + g.t, 0);
     const MAT = grp(ALL.filter((it) => ['none', 'late', 'wait'].includes(it.k) && !it.self && !it.rcv)),   // 배정 전(자가재 재고·입고분 매치 안 됨)은 입고 독촉 대상 아님: 표 '배정 전' 칸
     matT = MAT.reduce((a, g) => a + g.t, 0);
@@ -109,7 +111,8 @@ ${((he) => `<div class="k-con ${he ? '' : 'ne'}" id="${id}" hidden><div class="r
     const sumD = (o) => DP.map((d) => [d[0], d[1].reduce((a_, g) => a_ + ((o || {})[g] || 0), 0)]).filter(([, t]) => t >= 50).sort((a_, b_) => b_[1] - a_[1]);
     const LF = sumD(K.left), ST = sumD(K.stale);
     const outL = (A, c, sb) => `<div class="tt">${n0(A.reduce((a_, z_) => a_ + z_[1], 0))}<small>톤</small></div><div class="k-more" style="padding:0 0 4px">${sb}</div>${A.map(([n, t]) => `<div class="k-li"><div class="n">${esc(n)}</div><div class="t ${c}">${n0(t)}t</div></div>`).join('')}`;
-    const ask = `<div class="k-ask">
+    const askl = ALN.length ? `<div class="k-askl" role="group" aria-label="라인"><span>라인</span>${['', ...ALN].map((l) => `<button type="button" data-askl="${l}" aria-pressed="${ASKL === l}">${l || '전체'}</button>`).join('')}</div>` : '';
+    const ask = `${askl}<div class="k-ask">
 <div class="k-card k-side"><h2>마케팅: 납기 조정<span class="who">고객 협의</span></h2><div class="tt">${n0(dlT)}<small>톤 · 납기 지연 ${DLs.length}곳</small></div>
 ${list(DLs, (g) => `납기 <b class="dt">${rng(g.due)}</b> → 생산 <b class="dt">${rng(g.pd)}</b>${g.dept.startsWith('컬러') || g.dept === '수요개발' ? '(추정)' : ''}`, '신규 납기 지연 없음')}
 <details class="k-dt"><summary>납기 경과 ${n0(oldT)}t · ${OLDs.length}곳 <small>출하 일정 안내</small></summary>${list(OLDs, (g) => `납기 <b class="dt">${rng(g.due)}</b> → 생산 <b class="dt">${rng(g.pd)}</b>${g.dept.startsWith('컬러') || g.dept === '수요개발' ? '(추정)' : ''}`, '없음')}</details></div>
@@ -218,6 +221,7 @@ ${false && (LF.length || ST.length) ? `<div class="k-ask">${LF.length ? `<div cl
 ${chips}${prog}${body}`;
     m.querySelectorAll('[data-v]').forEach((e) => e.addEventListener('click', () => { VIEW = e.dataset.v; try { sessionStorage.setItem('wk-v', VIEW); } catch (x) { /* 무시 */ } render(D); }));
     m.querySelectorAll('[data-i]').forEach((e) => e.addEventListener('click', () => { SEL = +e.dataset.i; render(D); }));
+    m.querySelectorAll('[data-askl]').forEach((e) => e.addEventListener('click', () => { ASKL = e.dataset.askl; const y = scrollY; render(D); scrollTo(0, y); }));
     m.querySelectorAll('.k-li.op').forEach((e) => e.addEventListener('click', () => { const c = document.getElementById(e.dataset.x); c.hidden = !c.hidden; e.classList.toggle('open', !c.hidden); }));
   }
   let LD = null, SUB = false;

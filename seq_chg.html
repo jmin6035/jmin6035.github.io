@@ -50,6 +50,9 @@ table.sc-sum tbody tr { cursor: pointer; } table.sc-sum tbody tr:hover td { back
 table.sc-t td.dst { white-space: normal !important; max-width: 130px; } table.sc-t td.mt { white-space: normal !important; max-width: 96px; font-size: 13.5px; } table.sc-t td.cn { font-size: 13.5px; } table.sc-t td.dst small, table.sc-t th small { display: block; font-size: 13.5px; color: var(--ink-2); font-weight: 400; } table.sc-sum th:first-child, table.sc-sum td:first-child { text-align: left !important; padding-left: 12px !important; }
 .sc-rule { margin-top: 12px; font-size: 13.5px; color: var(--ink-2); text-align: left; } .sc-rule summary { cursor: pointer; } .sc-rule p { margin: 6px 0 0; }
 @media (max-width: 700px) { .sc-pg { flex-direction: column; } }
+/* 12/1 사용자 '레이아웃 이게 최선이가': 보충 후보 표를 촘촘히(줄 높이 50 → 30px) · 그룹은 목적지 옆 작은 글씨 */
+html main table.sc-t.g9c :is(th, td), html.v2 main table.sc-t.g9c :is(th, td) { padding: 4px 8px !important; line-height: 1.3 !important; height: auto !important; font-size: 13px !important; }
+table.g9c td.dst small { display: inline !important; margin-left: 6px; color: var(--ink-2); font-size: 12px; }
 </style>
 </head>
 <body>

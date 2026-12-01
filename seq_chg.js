@@ -99,11 +99,11 @@
     const CK = { 작업대기: '작업지시 나감', 지시대기: '지시대기(부자재 입고 후)', '부자재 입고대기': '부자재 입고대기', 계획편성: '계획 편성' };
     const why9 = (r) => { if (r.rc) { const c = r.rc; return [CK[c.kind] || esc(c.kind || '계획 편성'), c.ready ? `소재 ${md(c.ready)}` : '', c.paint ? `도료 ${md(c.paint)}` : ''].filter(Boolean).join(' · '); }
       if (r.rg) { const g = r.rg, NS = { 출항: '출항', 입항: '입항', 납기: '납기' }, ov = g.need && g.need < r.d0 ? Math.round((new Date(r.d0) - new Date(g.need)) / 864e5) : 0;
-        const k = g.kind === '확정' ? '<b>작업지시 확정 순서</b>' : g.w10 ? '<b>작업지시 순서안(1010)</b>' : g.kind === '편성' ? '소재 있음' : `소재 입고 예정${g.avail ? ` ${md(g.avail)}` : ''}${g.matLate ? ' <b class="neg">생산일 뒤</b>' : ''}`;
-        return [k, g.need ? `필요일 ${md(g.need)}${g.src && NS[g.src] ? `(${NS[g.src]} 기준${g.src === '출항' && g.dept ? ` ${md(g.dept)}` : g.src === '입항' && g.arr ? ` ${md(g.arr)}` : ''})` : ''}${ov ? ` <b class="neg">${ov}일 지남</b>` : ''}` : ''].filter(Boolean).join(' · '); }
+        const k = g.kind === '확정' ? '<b>작업지시 확정(MES 1030)</b>' : g.w10 ? '<b>지시대기(MES 1010)</b>' : g.kind === '편성' ? '소재 있음' : `소재 입고 예정${g.avail ? ` ${md(g.avail)}` : ''}${g.matLate ? ' <b class="neg">생산일 뒤</b>' : ''}`;
+        return [k, g.need ? `필요일 ${md(g.need)}${g.src && NS[g.src] ? `(${NS[g.src]} 기준${g.src === '출항' && g.dept ? ` ${md(g.dept)}` : g.src === '입항' && g.arr ? ` ${md(g.arr)}` : ''})` : ''}${ov ? ` <b class="neg">${ov}일 경과</b>` : ''}` : ''].filter(Boolean).join(' · '); }
       const z = r.rs || {}; if (z.only) return '<b>03 작업 순서 생산일</b>'; if (z.pin) return `<b>날 지정 ${md(z.pin)}</b>`;
       const ov = z.need && z.need < r.d0 ? Math.round((new Date(r.d0) - new Date(z.need)) / 864e5) : 0;
-      return [`필요일 ${md(z.need)}${ov ? ` <b class="neg">${ov}일 지남</b>` : ''}`, esc(String(z.why || '').replace(/\(\d+월 \d반순\)/, '').replace(/ 1순 배/, ' 배')), z.ready ? `소재 입고 ${md(z.ready)} 뒤` : '', z.dec === 'in' ? '이달 넣기 결정' : ''].filter(Boolean).join(' · '); };
+      return [`필요일 ${md(z.need)}${ov ? ` <b class="neg">${ov}일 경과</b>` : ''}`, esc(String(z.why || '').replace(/\(\d+월 \d반순\)/, '').replace(/ 1순 배/, ' 배')), z.ready ? `소재 입고 ${md(z.ready)} 뒤` : '', z.dec === 'in' ? '이달 넣기 결정' : ''].filter(Boolean).join(' · '); };
     const matOf = (con, r) => (r.st != null ? r.st : ((CGP && CGP[con]) || {}).st || '-'), badM = (m) => /미발주|소재 없음|지연/.test(m), late = (r) => r.due && r.d0 > r.due;
     /* 12/1 사용자 '이따구로 화면 구성하면 내가 어떻게 이해하는데 · 사용자 입장에서': 맨 위 = 주간 관제와 같은 그룹별 물량 표(계획 · 대상재 · 차이 · 라인별) — 줄을 누르면 아래 주문서가 그 그룹만.
        아래 = 라인별 주문서(생산일 순). 배정 규칙 글은 맨 아래 접어 둠 */
@@ -140,15 +140,15 @@
         const one = GE.length <= 1 && o.stopD;   // 정기수리로 더미만 남은 라인 = 그룹 줄 접음
         const AC = SUM.find((Z) => Z.ln === ln).act, X = AC ? Object.assign({}, tot, { wk: AC.wkFull, t: AC.a + tot.t, wk0: tot.wk }) : tot; if (AC) AC.t9 = tot.t;
         return row9(`${ln}|`, `<b>${esc(ln)}</b>${stop}`, X, 'ln', cd, AC) + (one ? '' : GE.map(([g, q], k) => row9(`${ln}|${g}`, esc(g), S[k], 'gr', null)).join('')); }).join('') + '</tbody></table>'
-      + `<p class="g9f">${hasAct ? `<b>이번 주 = 지난 날 실적(MES) + 잔여일(${md(cal0(SUM.find((L) => L.act)))}~) — 주간 관제 '판매재 주 생산'과 같은 식, 잔여일 계획은 주간 관제 '잔여일 라인별 생산 계획'과 같은 숫자.</b> ` : ''}<a href="wk.html">주간 관제</a>가 라인 · 그룹별 계획 · 주문 · 소재 준비를, 이 표는 그 계획에 실제로 깐 주문(대상재)과 모자란 만큼 채울 주문을 봄 · 잔여일 계획: 컬러 = 주간 관제 · 도금 자가재 = 01 일별 가동계획(주간 관제는 판매재만) · 대상재 = 01 · 03 생산 캘린더에 이 주 깐 주문 · 보충 후보 = 같은 라인에 소재가 있는데(컬러 소재 있음 · 매치 완료, 도금 입고 완료) 이 주에 안 들어간 주문 잔량</p>`;
+      + `<p class="g9f">잔여일 계획 = <a href="wk.html">주간 관제</a> 라인별 생산 계획(도금 자가재 = 01 일별 가동계획)${hasAct ? ' · 주 합계 = 실적(MES) + 잔여일' : ''} · 대상재 = 01 · 03 생산 캘린더 편성 주문 · 보충 후보 = 같은 라인 소재 확보 · 타 주차 주문</p>`;
     /* 12/1 사용자 '이렇게 빈 공간 만들어 주는 게 사용자 입장에서 좋은가': 넓은 화면 오른쪽 빈자리에 = 고른 라인(처음엔 차이가 가장 큰 라인)의 보충 후보 주문(납기 빠른 순) — 모자란 만큼 무엇으로 채울지 바로 */
     const gapOf = (L) => (L.tot.wk >= 0.5 ? L.tot.t - L.tot.wk : 0);
     const pick = SUM.find((L) => L.ln === sL) || SUM.slice().sort((a, b) => gapOf(a) - gapOf(b))[0] || SUM[0];
     const side = !pick ? '' : (() => { const gap = gapOf(pick), L = pick.cd.L, today = (window.CT && CT.today && CT.today()) || new Date(Date.now() + 9 * 36e5).toISOString().slice(0, 10);
-      let acc = 0; const need = gap < 0 ? -gap : 0;
-      const rows = L.slice(0, 18).map((x) => { acc += x.t; const fill = need >= 0.5 && acc - x.t < need; return `<tr class="${fill ? 'fill' : ''}"><td class="cn">${esc(x.con)}</td><td class="dst">${esc(x.dst || '-')}<small>${esc(x.g || '')}</small></td><td>${esc(x.sp || '-')}</td><td class="r">${n0(x.t)}</td><td class="${x.due && today && x.due < today ? 'neg' : ''}">${x.due ? dnm(x.due) : '-'}</td></tr>`; }).join('');
-      return `<aside class="g9side"><h4>보충 후보 · <b>${esc(pick.ln)}</b> <small>${gap <= -0.5 ? `부족 <b class="neg">${n0(-gap)}t</b> · ` : ''}소재 확보 · 타 주차 ${n0(pick.cd.n)}건 ${n0(pick.cd.t)}t · 납기순${L.length > 18 ? ' · 상위 18건' : ''}</small></h4>`
-        + (L.length ? `<table class="sc-t g9c"><thead><tr><th>계약번호-행</th><th>목적지 · 고객<small>그룹</small></th><th>${pick.o.pl === 'C' ? '탑 컬러' : '강종'}</th><th class="r">톤</th><th>납기</th></tr></thead><tbody>${rows}</tbody></table>${need >= 0.5 ? '<p class="g9f">진한 줄 = 부족량 보충 대상(납기순)</p>' : ''}` : '<p class="g9f">보충 후보 없음</p>')
+      let acc = 0; const need = gap < 0 ? -gap : 0, hasSp = L.slice(0, 12).some((x) => x.sp);   // 탑 컬러 · 강종이 다 빈 칸이면 열을 뺌
+      const rows = L.slice(0, 12).map((x) => { acc += x.t; const fill = need >= 0.5 && acc - x.t < need; return `<tr class="${fill ? 'fill' : ''}"><td class="cn">${esc(x.con)}</td><td class="dst">${esc(x.dst || '-')}<small>${esc(x.g || '')}</small></td>${hasSp ? `<td>${esc(x.sp || '-')}</td>` : ''}<td class="r">${n0(x.t)}</td><td class="${x.due && today && x.due < today ? 'neg' : ''}">${x.due ? dnm(x.due) : '-'}</td></tr>`; }).join('');
+      return `<aside class="g9side"><h4>보충 후보 · <b>${esc(pick.ln)}</b> <small>${gap <= -0.5 ? `부족 <b class="neg">${n0(-gap)}t</b> · ` : ''}소재 확보 · 타 주차 ${n0(pick.cd.n)}건 ${n0(pick.cd.t)}t · 납기순${L.length > 12 ? ' · 상위 12건' : ''}</small></h4>`
+        + (L.length ? `<table class="sc-t g9c"><thead><tr><th>계약번호-행</th><th>목적지 · 고객<small>그룹</small></th>${hasSp ? `<th>${pick.o.pl === 'C' ? '탑 컬러' : '강종'}</th>` : ''}<th class="r">톤</th><th>납기</th></tr></thead><tbody>${rows}</tbody></table>${need >= 0.5 ? '<p class="g9f">진한 줄 = 부족량 보충 대상(납기순)</p>' : ''}` : '<p class="g9f">보충 후보 없음</p>')
         + '</aside>'; })();
     const body = LO.filter((ln) => !sL || ln === sL).map((ln) => { const o = LN[ln], R = [], C = o.pl === 'C'; for (const [g, q] of Object.entries(o.G)) if (!sG || g === sG) for (const [c, r] of Object.entries(q.O)) R.push([g, c, r]);
       if (!R.length) return ''; R.sort((a, b) => String(a[2].d0).localeCompare(String(b[2].d0)) || (GORD.indexOf(a[0]) - GORD.indexOf(b[0])) || a[1].localeCompare(b[1]));
