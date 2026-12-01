@@ -118,34 +118,31 @@
       L.sort((a, b) => String(a.due || '9').localeCompare(String(b.due || '9')) || b.t - a.t);
       return { t, n, L }; };
     const st9 = (q, f = 1) => { const x = { wk: q.wk >= 0.5 ? q.wk * f : (q.p01 || 0), t: 0, n: 0, late: 0, lateT: 0, bad: 0 }; for (const [c, r] of Object.entries(q.O)) { x.t += r.t; x.n++; if (late(r)) { x.late++; x.lateT += r.t; } if (badM(matOf(c, r))) x.bad += r.t; } return x; };
-    const SUM = LO.map((ln) => { const o = LN[ln], GE = Object.entries(o.G).filter(([, q]) => q.wk >= 0.5 || (q.p01 || 0) >= 0.5 || Object.keys(q.O).length).sort((a, b) => (GORD.indexOf(a[0]) + 1 || 99) - (GORD.indexOf(b[0]) + 1 || 99)), nD = Math.round((new Date(to) - new Date(from)) / 864e5) + 1, f = o.pl === 'C' && o.ds && o.ds.size < nD ? o.ds.size / nD : 1, S = GE.map(([, q]) => st9(q, f));   /* 12/1: 이번 주는 달력이 남은 날만 있음(11/30~) → 주간 관제 계획도 남은 날 몫(계획 × 남은 날 ÷ 7)으로 비교 */
+    const SUM = LO.map((ln) => { const o = LN[ln], GE = Object.entries(o.G).filter(([, q]) => q.wk >= 0.5 || (q.p01 || 0) >= 0.5 || Object.keys(q.O).length).sort((a, b) => (GORD.indexOf(a[0]) + 1 || 99) - (GORD.indexOf(b[0]) + 1 || 99)), nD = Math.round((new Date(to) - new Date(from)) / 864e5) + 1, f = 1,   /* 12/1: 주간 관제 '잔여일 라인별 생산 계획'이 이미 남은 날 몫 → 그대로(같은 숫자) */ S = GE.map(([, q]) => st9(q, f));   /* 12/1: 이번 주는 달력이 남은 날만 있음(11/30~) → 주간 관제 계획도 남은 날 몫(계획 × 남은 날 ÷ 7)으로 비교 */
       const tot = S.reduce((a, x) => ({ wk: a.wk + x.wk, t: a.t + x.t, n: a.n + x.n, late: a.late + x.late, lateT: a.lateT + x.lateT, bad: a.bad + x.bad }), { wk: 0, t: 0, n: 0, late: 0, lateT: 0, bad: 0 });
       return { ln, o, GE, S, tot, cd: cand(ln, o.pl === 'C'), f, dn: o.ds ? o.ds.size : 0, nD }; });
     const part = SUM.find((L) => L.f < 1);
     /* 12/1 사용자 '11/25~12/1 일주일 생산이 1,000톤도 안 되나': 이번 주 라인 줄 = 지난 날 실적(MES, 수주 자료 daily) + 남은 날 대상재 = 한 주 합계, 주 계획 전체와 비교 */
     const today9 = new Date(Date.now() + 9 * 36e5).toISOString().slice(0, 10);
     const cal0 = (L) => (L.o.ds && L.o.ds.size ? [...L.o.ds].sort()[0] : (((CGCAL && CGCAL.lines && CGCAL.lines[L.ln]) || [])[0] || {}).d || today9);
-    /* 라인 계획 = 01 일별 가동계획(수주 자료 daily 의 계획 칸, 같은 날짜) — 그 달 자료가 없는 날(다음 달 첫날 등)은 도금 = 생산 캘린더 계획(planGrp) · 컬러 = 주간 관제 주 계획 ÷ 7 */
-    for (const L of SUM) { const c0 = cal0(L); if (!(from < c0)) continue; let a = 0, nd = 0, pl = 0; const D9 = {}; for (const r of ((SJ && SJ.daily && SJ.daily[L.ln]) || [])) D9[r[0]] = r;
-      for (let d = from; d <= to; d = new Date(new Date(d).getTime() + 864e5).toISOString().slice(0, 10)) { const r = D9[d];
-        if (d < c0) { if (r) { a += +r[2] || 0; nd++; } }
-        pl += r ? (+r[1] || 0) : L.o.pl === 'G' ? ((L.o.pd || {})[d] || 0) : L.tot.wk / (L.f || 1) / 7; }
-      L.act = { a, nd, c0, wkFull: pl }; }
+    /* 12/1 사용자 '라인 그룹별 물량은 주간 관제에 나와야 되는 거 아니냐': 주간 관제와 같은 식 — 주 = 지난 날 실적(MES) + 잔여일 계획(주간 관제 표와 같은 숫자), 대상재는 잔여일 계획과 비교 */
+    for (const L of SUM) { const c0 = cal0(L); if (!(from < c0)) continue; let a = 0, nd = 0; for (const r of ((SJ && SJ.daily && SJ.daily[L.ln]) || [])) if (r[0] >= from && r[0] < c0 && r[0] <= to) { a += +r[2] || 0; nd++; }
+      L.act = { a, nd, c0, wkFull: a + L.tot.wk }; }
     const hasAct = SUM.some((L) => L.act);
     const hasBad = SUM.some((L) => L.tot.bad >= 0.5);
     const bar = (x) => { if (!(x.wk >= 0.5)) return `<b>${n0(x.t)}</b>`; const p = Math.round(x.t / x.wk * 100), w = Math.min(100, p), cl = p < 80 ? 'lo' : p > 110 ? 'hi' : 'ok';
       return `<b>${n0(x.t)}</b><small class="${cl === 'lo' ? 'neg' : ''}">${p}%</small><span class="g9b"><i class="${cl}" style="width:${w}%"></i></span>`; };
-    const row9 = (key, lab, x, cls, cd, ac) => { const d = x.t - x.wk; return `<tr class="${cls}${sel === key ? ' on' : ''}" data-g915="${esc(key)}"><td class="g9n">${lab}</td><td class="r">${x.wk >= 0.5 ? n0(x.wk) : '-'}</td>${hasAct ? `<td class="r">${ac ? `${n0(ac.a)}<small>${ac.nd}일</small>` : ''}</td><td class="r">${ac ? n0(ac.t9) : n0(x.t)}</td>` : ''}<td class="r g9t">${bar(x)}</td><td class="r ${x.wk >= 0.5 && d <= -0.5 ? 'neg' : ''}">${x.wk >= 0.5 ? (d > 0 ? '+' : '') + n0(d) : '-'}</td>`
+    const row9 = (key, lab, x, cls, cd, ac) => { const d = x.t - x.wk; return `<tr class="${cls}${sel === key ? ' on' : ''}" data-g915="${esc(key)}"><td class="g9n">${lab}</td><td class="r">${(x.wk0 != null ? x.wk0 : x.wk) >= 0.5 ? n0(x.wk0 != null ? x.wk0 : x.wk) : '-'}</td>${hasAct ? `<td class="r">${ac ? `${n0(ac.a)}<small>${ac.nd}일</small>` : ''}</td><td class="r">${ac ? n0(ac.t9) : n0(x.t)}</td>` : ''}<td class="r g9t">${bar(x)}</td><td class="r ${x.wk >= 0.5 && d <= -0.5 ? 'neg' : ''}">${x.wk >= 0.5 ? (d > 0 ? '+' : '') + n0(d) : '-'}</td>`
       + `<td class="r">${cd ? (cd.t >= 0.5 ? `<b>${n0(cd.t)}</b><small>${n0(cd.n)}건</small>` : '0') : ''}</td><td class="r">${n0(x.n)}</td><td class="r ${x.late ? 'neg' : ''}">${x.late ? `${n0(x.late)}건<small>${n0(x.lateT)}t</small>` : '0'}</td>${hasBad ? `<td class="r ${x.bad >= 0.5 ? 'neg' : ''}">${n0(x.bad)}</td>` : ''}</tr>`; };
-    const gtab = `<table class="sc-t sc-sum"><thead><tr><th class="g9n">라인 · 그룹</th><th class="r">계획<small>${hasAct ? '라인 = 01 일별 주 전체 · 그룹 = 남은 날 몫' : 't'}</small></th>${hasAct ? `<th class="r">실적<small>${md(from)}~ 지난 날</small></th><th class="r">대상재<small>남은 날</small></th><th class="r">합계<small>라인 = 실적 + 대상재 · 계획 대비</small></th>` : '<th class="r">대상재<small>t · 계획 대비</small></th>'}<th class="r">차이<small>t</small></th><th class="r">보충 후보<small>소재 있음 · 이 주 밖</small></th><th class="r">건수</th><th class="r">납기 넘김</th>${hasBad ? '<th class="r">소재 미확보<small>t</small></th>' : ''}</tr></thead><tbody>`
+    const gtab = `<table class="sc-t sc-sum"><thead><tr><th class="g9n">라인 · 그룹</th><th class="r">잔여일 계획<small>주간 관제와 같음 · t</small></th>${hasAct ? `<th class="r">실적<small>${md(from)}~ 지난 날</small></th><th class="r">대상재<small>남은 날</small></th><th class="r">주 합계<small>실적 + 대상재 · 실적 + 잔여일 계획 대비</small></th>` : '<th class="r">대상재<small>t · 계획 대비</small></th>'}<th class="r">차이<small>t</small></th><th class="r">보충 후보<small>소재 있음 · 이 주 밖</small></th><th class="r">건수</th><th class="r">납기 넘김</th>${hasBad ? '<th class="r">소재 미확보<small>t</small></th>' : ''}</tr></thead><tbody>`
       + `<tr class="all${sel ? '' : ' on'}" data-g915=""><td class="g9n" colspan="${(hasBad ? 8 : 7) + (hasAct ? 2 : 0)}"><b>전체 보기</b> <small>줄을 누르면 아래 주문서가 그 라인 · 그룹만</small></td></tr>`
       + SUM.map(({ ln, o, GE, S, tot, cd }) => { const stop = o.stopD ? ` <em class="g9s">${esc(o.stopNm || '정지')} ${o.stopD}일</em>` : '';
         const one = GE.length <= 1 && o.stopD;   // 정기수리로 더미만 남은 라인 = 그룹 줄 접음
-        const AC = SUM.find((Z) => Z.ln === ln).act, X = AC ? Object.assign({}, tot, { wk: AC.wkFull, t: AC.a + tot.t }) : tot; if (AC) AC.t9 = tot.t;
+        const AC = SUM.find((Z) => Z.ln === ln).act, X = AC ? Object.assign({}, tot, { wk: AC.wkFull, t: AC.a + tot.t, wk0: tot.wk }) : tot; if (AC) AC.t9 = tot.t;
         return row9(`${ln}|`, `<b>${esc(ln)}</b>${stop}`, X, 'ln', cd, AC) + (one ? '' : GE.map(([g, q], k) => row9(`${ln}|${g}`, esc(g), S[k], 'gr', null)).join('')); }).join('') + '</tbody></table>'
-      + `<p class="g9f">${hasAct ? `<b>이번 주 라인 줄 = 지난 날 실적(MES) + 남은 날(생산 캘린더 ${md(cal0(SUM.find((L) => L.act)))}~) 대상재, 같은 날짜의 01 일별 가동계획 합과 비교 · 그룹 줄은 실적을 그룹으로 못 나눠 남은 날 몫(계획 × 남은 날 ÷ 7)으로 비교.</b> ` : ''}계획: 컬러 = 주간 관제 그룹별 물량 · 도금 = 01 일별 가동계획 그룹별 · 대상재 = 01 · 03 생산 캘린더에 이 주 깐 주문 · 보충 후보 = 같은 라인에 소재가 있는데(컬러 소재 있음 · 매치 완료, 도금 입고 완료) 이 주에 안 들어간 주문 잔량</p>`;
+      + `<p class="g9f">${hasAct ? `<b>이번 주 = 지난 날 실적(MES) + 잔여일(${md(cal0(SUM.find((L) => L.act)))}~) — 주간 관제 '판매재 주 생산'과 같은 식, 잔여일 계획은 주간 관제 '잔여일 라인별 생산 계획'과 같은 숫자.</b> ` : ''}<a href="wk.html">주간 관제</a>가 라인 · 그룹별 계획 · 주문 · 소재 준비를, 이 표는 그 계획에 실제로 깐 주문(대상재)과 모자란 만큼 채울 주문을 봄 · 잔여일 계획: 컬러 = 주간 관제 · 도금 자가재 = 01 일별 가동계획(주간 관제는 판매재만) · 대상재 = 01 · 03 생산 캘린더에 이 주 깐 주문 · 보충 후보 = 같은 라인에 소재가 있는데(컬러 소재 있음 · 매치 완료, 도금 입고 완료) 이 주에 안 들어간 주문 잔량</p>`;
     /* 12/1 사용자 '이렇게 빈 공간 만들어 주는 게 사용자 입장에서 좋은가': 넓은 화면 오른쪽 빈자리에 = 고른 라인(처음엔 차이가 가장 큰 라인)의 보충 후보 주문(납기 빠른 순) — 모자란 만큼 무엇으로 채울지 바로 */
-    const gapOf = (L) => (L.act ? L.act.a + L.tot.t - L.act.wkFull : L.tot.wk >= 0.5 ? L.tot.t - L.tot.wk : 0);
+    const gapOf = (L) => (L.tot.wk >= 0.5 ? L.tot.t - L.tot.wk : 0);
     const pick = SUM.find((L) => L.ln === sL) || SUM.slice().sort((a, b) => gapOf(a) - gapOf(b))[0] || SUM[0];
     const side = !pick ? '' : (() => { const gap = gapOf(pick), L = pick.cd.L, today = (window.CT && CT.today && CT.today()) || new Date(Date.now() + 9 * 36e5).toISOString().slice(0, 10);
       let acc = 0; const need = gap < 0 ? -gap : 0;
