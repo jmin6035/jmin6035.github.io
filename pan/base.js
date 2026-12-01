@@ -127,15 +127,19 @@
     const b = $('g-box'); if (b) { b.innerHTML = grBox(); grBind(); }
   }
   const grCur = () => { const L = GR.L && String(GR.L.at) > DEF_AT ? GR.L : null; return Object.assign({}, GDEF, (GR.A && GR.A.grade) || {}, (L && L.grade) || {}); };
+  /* 12/1 판생 회의(docs/64 9-1): 담당자 재고 기준 = 익월 판매의 50~60%. 상한 일수 ÷ 익월 일수로 같은 단위로 보여 줌(표시만, 값은 안 바꿈) */
+  const NDM = (() => { const t = new Date(); return new Date(t.getFullYear(), t.getMonth() + 2, 0).getDate(); })();
+  const gPct = (v) => { const n = num(v); if (n == null || !isFinite(n)) return ''; const p = Math.round(n / NDM * 100); return p < 50 ? `<b class="lo">${p}%</b>` : p > 60 ? `<b class="hi">${p}%</b>` : `${p}%`; };
   function grBox() {
     if (GR.st) return `<p class="none">${esc(GR.st)}</p>`;
     const A = (GR.A && GR.A.grade) || {}, C = grCur(), L = GR.L;
-    const rows = GRK.map(([k, nm]) => `<tr><td class="nm">${esc(nm)}</td><td class="num">${A[k] != null ? `${A[k]}일` : '<span class="mu">그룹 일수</span>'}</td><td class="in"><input inputmode="numeric" data-g="${esc(k)}" value="${C[k]}" aria-label="${esc(nm)} 상한 일수"></td></tr>`).join('');
-    return `<div class="xw"><table class="x"><thead><tr><th>판매 그룹, 강종</th><th>지금 계획</th><th>바꿀 값(일)</th></tr></thead><tbody>${rows}</tbody></table></div>
+    const rows = GRK.map(([k, nm]) => `<tr><td class="nm">${esc(nm)}</td><td class="num">${A[k] != null ? `${A[k]}일` : '<span class="mu">그룹 일수</span>'}</td><td class="in"><input inputmode="numeric" data-g="${esc(k)}" value="${C[k]}" aria-label="${esc(nm)} 상한 일수"></td><td class="num" data-gp="${esc(k)}">${gPct(C[k])}</td></tr>`).join('');
+    return `<div class="xw"><table class="x"><thead><tr><th>판매 그룹, 강종</th><th>지금 계획</th><th>바꿀 값(일)</th><th>= 익월 판매의<small>${NDM}일 달 기준, 담당자 기준 50~60%</small></th></tr></thead><tbody>${rows}</tbody></table></div>
       <p class="sub">${L ? `마지막 저장 ${esc(String(L.at).slice(5, 16).replace('T', ' '))} ${esc(L.who || '')}${L.apply ? ', 적용 요청' : ''}` : '저장 기록 없음'}${GR.msg ? ` · <b>${esc(GR.msg)}</b>` : ''}</p>
       <div class="tb"><button type="button" class="b1" id="g-apply">저장하고 적용</button><a href="rules.html#edit">가동포털 계획 규칙에서 보기</a></div>`;
   }
   function grBind() {
+    document.querySelectorAll('input[data-g]').forEach((i) => { i.oninput = () => { const c = document.querySelector(`[data-gp="${i.dataset.g}"]`); if (c) c.innerHTML = gPct(i.value); }; });
     const b = $('g-apply'); if (!b) return;
     b.onclick = async () => {
       const g = {}; let bad = false;

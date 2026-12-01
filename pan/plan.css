@@ -999,3 +999,10 @@ body.xlb .xl-hd a { color: var(--pan-g-t) !important; background: none !importan
 .t.glt td b, .t.glt td small { display: block; line-height: 1.3; } .t.glt td { vertical-align: top !important; padding-top: 6px !important; padding-bottom: 6px !important; }
 .L3.tabv .btm > .sq { padding: 6px 14px; margin-bottom: 10px; } .L3.tabv .btm > nav.subt { margin-bottom: 8px; }   /* 11/30 검수 2237: 소재 단계 길이 */
 .L3.tabv .btm .fcp .t th, .L3.tabv .btm .fcp .t td { padding-top: 3px !important; padding-bottom: 3px !important; } .L3.tabv .btm .fcp { padding-top: 10px; padding-bottom: 10px; }   /* 11/30 소재 단계 길이(1366) */
+/* 12/1 판생 회의: 조정 내역 구분 — 담당자 엑셀 노랑(조정) · 주황(확인) */
+.x0.lgk, .x0.lgk:hover { background: #fbe7a1; color: #011e10; border-color: #d9b94f; box-shadow: none; min-width: 3.2em; }
+.x0.lgk.ck, .x0.lgk.ck:hover { background: #f4b98a; border-color: #d98b52; }
+.t tbody tr.gsum td.bad { background: transparent; }
+.L3.tabv > .rgt.ovl { display: block !important; }   /* 12/1: 단계 탭 화면에서 조정 내역 · 월 계획 조정 창이 숨던 것 */
+.sdf td.sug { color: var(--tx3); white-space: nowrap; } .sdf td.sug .x0 { margin-left: 6px; }   /* 12/1 판생 회의: 제안은 회색 */
+.L3 .rgt.ovl .dw, .L3 .rgt.ovl .dw .dws { overflow: visible; }   /* 12/1: 조정 내역 창 아래가 잘리던 것 — 바깥 창이 스크롤 */
