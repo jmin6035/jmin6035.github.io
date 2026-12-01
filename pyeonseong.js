@@ -225,7 +225,7 @@
   }
   function ccCell(x, ln, KD, rem) {
     const c = x.c;
-    if (c.stop) return cellH({ ln, d: x.d, off: '정지', tip: `${ln} ${mdw(x.d)} 정지(휴지·수리)` });
+    if (c.stop) { const pend = !(c.down || []).length && x.d < new Date(Date.now() + 9 * 36e5).toISOString().slice(0, 10); return cellH({ ln, d: x.d, off: pend ? '실적 집계 전' : '정지', tip: pend ? `${ln} ${mdw(x.d)} 지난 날 · MES 실적이 아직 안 들어옴` : `${ln} ${mdw(x.d)} 정지(휴지·수리)` }); }
     const P = {}; x.items.forEach((i) => { if (i.item) P[i.item] = (P[i.item] || 0) + (+i.t || 0); });
     const top = Object.entries(P).sort((a, b) => b[1] - a[1])[0], em = Math.round(x.empty * 10) / 10;
     return cellH({ ln, d: x.d, rem, fl: c.woShort > 0 || em >= 1, t: x.t, chips: top ? `<span class="fam">${esc(top[0])}</span>` : '',
@@ -273,7 +273,7 @@
         const offOf = (d) => { if (kind(d) === 'pad') return null;
           if (kind(d) === 'pst') { const a = R.act(ln, d); return a && !(a.t >= 0.5) ? '정지' : null; }
           if (p === 'cg') { const c = R.cell(ln, d); return (c.cap || 0) < 1 ? (String(c.event || '').replace(/\s*\(.*\)$/, '') || '정지') : null; }
-          return R.cell(ln, d).stop ? '정지' : null; };
+          const c9 = R.cell(ln, d); return c9.stop ? (!(c9.down || []).length && d < new Date(Date.now() + 9 * 36e5).toISOString().slice(0, 10) ? '실적 집계 전' : '정지') : null; };   /* 12/1: 지난 날인데 실적이 아직 안 온 날(달력이 다 지난 날로 0시간 처리)을 '정지'로 보이던 것 */
         const tds = []; let i = 0;
         while (i < W.length) {
           const d = W[i], o = offOf(d);
@@ -510,11 +510,14 @@
       + `<div class="wo-flt" role="group" aria-label="단계">${[['all', '전체'], ...WSTG].map(([k, nm]) => `<button type="button" data-wof="${k}" aria-pressed="${WOS.f === k}">${nm} <b>${n0(cnt(k))}</b></button>`).join('')}</div>`
       + `<button type="button" class="wo-x" data-woxl="1">⤓ 엑셀</button></div>`;
     const note = WOS.w === 0 ? '<p class="wo-note">이번 주는 지난 날이 MES 실적이라 계약별 자료가 없고, 오늘부터 편성된 주문만 나옵니다.</p>' : '';
-    const body = P.map((p) => `<div class="wo-p"><h3>${p === 'cg' ? '도금' : '컬러'}</h3>${woSum(p, data[p])}${LINES[p].map((ln) => woLine(p, ln, data[p][ln] || [], today)).join('')}</div>`).join('');
-    host.innerHTML = tabs + note + (WOALL.length ? body : '<p class="ps-empty">이 주에 편성된 주문 없음</p>');
+    /* 12/1 사용자 '주간 관제 → 편성 → … 순서로 총점검': 맨 위 = 라인별 요약(주간 주문 · 소재 매치 전 · 매치 후(작업가능일) · 작업지시)만, 라인별 주문서(214건 · 창 16장)는 편성 달력 아래(#ps-wo2)로 — 달력이 17번째 창에서야 보이던 것 */
+    const body = P.map((p) => `<div class="wo-p"><h3>${p === 'cg' ? '도금' : '컬러'}</h3>${woSum(p, data[p])}</div>`).join('');
+    const body2 = P.map((p) => `<div class="wo-p"><h3>${p === 'cg' ? '도금' : '컬러'}</h3>${LINES[p].map((ln) => woLine(p, ln, data[p][ln] || [], today)).join('')}</div>`).join('');
+    host.innerHTML = tabs + note + (WOALL.length ? body + '<p class="wo-note">라인별 주문서는 아래 편성 달력 다음에 있음 · <a href="#ps-wol">주문서로 ↓</a></p>' : '<p class="ps-empty">이 주에 편성된 주문 없음</p>');
+    const h2 = $('ps-wo2'); if (h2) { h2.innerHTML = WOALL.length ? body2 : ''; $('ps-wol').hidden = !WOALL.length; }
   }
   document.addEventListener('click', (e) => {
-    const b = e.target.closest && e.target.closest('#ps-wo button'); if (!b) return;
+    const b = e.target.closest && e.target.closest('#ps-wo button, #ps-wo2 button'); if (!b) return;
     if (b.dataset.wow != null) { WOS.w = +b.dataset.wow; drawWO(); return; }
     if (b.dataset.wof != null) { WOS.f = WOS.f === b.dataset.wof ? 'all' : b.dataset.wof; drawWO(); return; }
     if (b.dataset.woxl) {

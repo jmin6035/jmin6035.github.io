@@ -89,7 +89,10 @@
     // 표: 생산주(수~화) 구분줄 → 날짜 구분줄(요일·건수·톤) → 줄
     const rs = R[line], wk0 = wkOf(TODAY);
     const wkNm = (w) => (w === wk0 ? '이번 주' : w === addD(wk0, 7) ? '다음 주' : w === addD(wk0, -7) ? '지난 주' : '');
-    const CW0 = innerWidth < 1500 ? [44, 128, 44, 50, 54, 50, 64, 76, 60, 112, 84, 84, 56, 50, 100, 100, 80] : [52, 136, 58, 62, 68, 66, 72, 110, 80, 210, 104, 104, 58, 62, 112, 112, 96];   // 1366px: 목적지까지 보이고 시작·종료·상태는 오른쪽 고정
+    const NARROW = [44, 128, 44, 50, 54, 50, 64, 76, 60, 112, 84, 84, 56, 50, 100, 100, 80], WIDE = [52, 136, 58, 62, 68, 66, 72, 110, 80, 210, 104, 104, 58, 62, 112, 112, 96];
+    /* 12/1 총점검: 창 폭(1500)이 아니라 표가 들어갈 자리 폭으로 고름 — 1500 에서 넓은 칸(1,296px)이 자리(1,154px)를 넘어 시작 · 종료 · 상태가 잘려 보이던 것 */
+    const HID0 = plant === 'cg' ? [10, 11, 12] : [], room = (($('sv-tbl') || {}).parentElement || {}).clientWidth || innerWidth - 300, sumW = (a) => a.filter((_, i) => !HID0.includes(i)).reduce((q, w) => q + w, 0);
+    const CW0 = sumW(WIDE) <= room ? WIDE : sumW(NARROW) <= room ? NARROW.map((w) => Math.floor(w * room / sumW(NARROW))) : NARROW;   // 1366px: 목적지까지 보이고 시작·종료·상태는 오른쪽 고정
     const HID = plant === 'cg' ? [10, 11, 12] : [], vis = (a) => a.filter((_, i) => !HID.includes(i)), NC = 17 - HID.length;   // 11/17 검토: 도금은 색 칸 없음 → 숨김, 목적지 폭 고정
     const CW = vis(CW0);
     $('sv-tbl').dataset.stk = plant === 'cc' && innerWidth >= 1500 ? '1' : '';   // 11/17 검토: 도금은 한 화면에 다 들어감: 오른쪽 고정은 컬러 넓은 화면만(1366 에선 앞면·뒷면 색이 고정 칸 밑에 가려짐 → 가로로 넘김)
