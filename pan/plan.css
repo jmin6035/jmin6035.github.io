@@ -1023,3 +1023,4 @@ body.xlb .xl-hd a { color: var(--pan-g-t) !important; background: none !importan
 .hmw .hgo.on { box-shadow: inset 3px 0 0 #e34222; }
 /* 12/3 도금 관리 단계 1: 일일 표 — 미달 · 맞음 개수, 0 줄 접기 단추 */
 .dly h2 small.dsum { margin-left: 6px; background: #f6d7c1; color: #b1331b; }
+.btm p.dgo { display: flex; align-items: center; gap: 10px; margin: 0 0 10px; }
