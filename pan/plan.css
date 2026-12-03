@@ -1075,3 +1075,6 @@ body.xlb .xl-hd a { color: var(--pan-g-t) !important; background: none !importan
 .t.gt.pmt thead tr:first-child th { height: 30px; box-sizing: border-box; } .t.gt.pmt thead tr + tr th { top: 30px; }
 
 .t.gt.pmt th.pmn { white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.25; }
+/* 도금가동 시트 묶음 */
+.dgb { margin: 0 0 12px; border: 1px solid #c3cfb4; border-radius: 10px; padding: 0 10px 10px; background: #fcf6ed; } .dgb > summary { cursor: pointer; padding: 8px 0; font-size: 15px; list-style: none; } .dgb > summary b { margin-right: 10px; } .dgb > summary small { color: #2e4334; }
+.dgb .dgh { margin: 0 0 6px; } .dgb .dgs { margin: 8px 0; font-weight: 700; } .t.mct td b.mmk { background: #ffe9a8; padding: 0 2px; border-radius: 4px; } .t.mct td.hdiff { background: #ffe9a8; } .t.dgq th, .t.dgq td { padding: 4px 6px; text-align: center; white-space: nowrap; } .t.dgq td { font-variant-numeric: tabular-nums; } .dgw .t.mct th.mt[rowspan] { font-size: 12.5px; }
