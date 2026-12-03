@@ -1044,3 +1044,10 @@ body.xlb .xl-hd a { color: var(--pan-g-t) !important; background: none !importan
 /* 12/3 검수 1420 어긋남 5: 1366 폭 일일 표가 카드 밖으로 나감 */
 @media (max-width: 1400px) { .pn.dly { padding-left: 6px; padding-right: 6px; } .t.dt td:not(.dnt) { min-width: 47px; } .t.dt input.dn0 { min-width: 47px; } }
 .mtg .mconc span.ref b { color: var(--tx2, #2e4334); }
+/* 12/3 단계 3: 도금가동 · 월차 탭 */
+.t.mct td.rl { color: #0b3fa8; } .t.mct td b.mbad { color: #b1331b; background: #f6d7c1; padding: 0 4px; border-radius: 4px; } .t.mct td b.mwarn { background: #ffe9a8; padding: 0 4px; border-radius: 4px; }
+.mcchip { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0 0 10px; } .mcchip b { padding: 3px 10px; border-radius: 999px; font-size: 13.5px; border: 1px solid #c3cfb4; } .mcchip b.cbad { color: #b1331b; background: #fbeee9; border-color: #b1331b; } .mcchip b.cwarn { background: #ffe9a8; } .mcchip b.cok { color: #046a38; background: #eef5e2; } .mcchip small { color: #2e4334; font-size: 13.5px; }
+.t.mct tr.nt td.nt { color: #b1331b; } .t.mct th small { display: block; font-weight: 400; font-size: 12px; }
+.dgw .t.mct th, .dgw .t.mct td { padding: 4px 1px; } .dgw .t.mct tbody th[scope=row], .dgw .t.mct th.mh { min-width: 56px; padding: 4px 4px; } .dgw .t.mct td.mt, .dgw .t.mct th.mt { min-width: 44px; padding: 4px 3px; } .dgw .t.mct td b.mbad, .dgw .t.mct td b.mwarn { padding: 0 2px; }
+.dgw .t.mct th, .dgw .t.mct td { padding: 4px 0; } .dgw .t.mct th.mt, .dgw .t.mct td.mt { white-space: normal; min-width: 44px; padding: 4px 2px; line-height: 1.25; }
+.dgw .t.mct th, .dgw .t.mct td, .mcw .t.mct td { font-size: 13.5px !important; }
