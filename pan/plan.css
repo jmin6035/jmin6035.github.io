@@ -1060,7 +1060,7 @@ body.xlb .xl-hd a { color: var(--pan-g-t) !important; background: none !importan
 
 .t.gt.pmt th.pmn { white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.25; }
 /* 12/3 검수 1420 어긋남 5: 1366 폭 일일 표가 카드 밖으로 나감 */
-@media (max-width: 1400px) { .pn.dly { padding-left: 6px; padding-right: 6px; } .t.dt td:not(.dnt) { min-width: 47px; } .t.dt input.dn0 { min-width: 47px; } }
+@media (max-width: 1400px) { .pn.dly { padding-left: 6px; padding-right: 6px; } .t.dt td:not(.dnt) { min-width: 46px; } .t.dt input.dn0 { min-width: 46px; } }
 .mtg .mconc span.ref b { color: var(--tx2, #2e4334); }
 /* 12/3 단계 3: 도금가동 · 월차 탭 */
 .t.mct td.rl { color: #0b3fa8; } .t.mct td b.mbad { color: #b1331b; background: #f6d7c1; padding: 0 4px; border-radius: 4px; } .t.mct td b.mwarn { background: #ffe9a8; padding: 0 4px; border-radius: 4px; }

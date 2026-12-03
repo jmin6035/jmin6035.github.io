@@ -87,7 +87,7 @@
         <div id="g-box">${grBox()}</div></section>
       <section class="xl" id="s6"><div class="hd"><span class="no">6</span><h2>수정 내역</h2></div><p class="sub">기본값과 다른 값, 가동포털 엔진 반영은 승인 뒤</p>
         <div class="chg">${chg}</div></section>
-      <section class="xl" id="s7"><div class="hd"><span class="no">7</span><h2>규칙 장부</h2></div><p class="sub">도금 관리 엑셀 메뉴얼 시트(42) 글 그대로 + 사용자 결정. 위반 수는 지금 게시 계획에서 센 값입니다</p>
+      <section class="xl" id="s7"><div class="hd"><span class="no">7</span><h2>규칙 장부</h2></div>
         <div id="rl-box">${rlBox()}</div></section>
       <div id="x-act" class="x-act" hidden></div><div id="x-toast" class="x-toast" role="status" hidden></div>`;
     document.querySelectorAll('input[data-k]').forEach((i) => {
@@ -170,7 +170,7 @@
     let last = '';
     const rows = R.map((r) => { const h = r.sec !== last ? `<tr class="grp"><td colspan="5">${esc(r.sec)}</td></tr>` : ''; last = r.sec;
       const v = r.viol == null ? `<span class="none" title="${esc(r.why)}">판정 못 함</span>` : r.viol ? `<b class="lo" title="${esc((r.list || []).join(', '))}">${r.viol}건</b><small>${esc((r.list || []).slice(0, 3).join(', '))}</small>` : '0건';
-      return `${h}<tr><td class="nm">${esc(r.text)}</td><td>${esc(r.src)}</td><td>${esc(r.grade)}</td><td>${/확인 필요/.test(r.conf) ? `<b class="lo">${esc(r.conf)}</b>` : esc(r.conf)}</td><td>${v}</td></tr>`; }).join('');
+      return `${h}<tr><td class="nm">${esc(String(r.text).replace(/\s*\(\?\)/g, '').replace(/\s*\?(?=\))/g, '').replace(/(\w)\?\)/g, '$1)'))}</td><td>${esc(r.src)}</td><td>${esc(r.grade)}</td><td>${/확인 필요/.test(r.conf) ? `<b class="lo">${esc(r.conf)}</b>` : esc(r.conf)}</td><td>${v}</td></tr>`; }).join('');
     return `<p class="sub">위반 ${bad}건 · 판정 못 함 ${na}건 · 담당자 확인 필요 ${ask}건 (계획 ${esc(String(RL.D.asOf).slice(5))} 이후 날짜, 판 ${esc(RL.D.book.date)})</p><div class="xw"><table class="x"><thead><tr><th>규칙</th><th>근거</th><th>등급</th><th>확인 상태</th><th>지금 계획 위반</th></tr></thead><tbody>${rows}</tbody></table></div>`; }
   PS.on(() => { if (B) draw(); });
   PS.boot((b) => { if (!b) { $('ct-main').innerHTML = '<p>자료 없음</p>'; return; } B = b; draw(); grLoad(); rlLoad(); if (location.hash) { const t = document.querySelector(location.hash); if (t) t.scrollIntoView(); } });
