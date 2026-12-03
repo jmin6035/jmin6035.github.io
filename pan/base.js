@@ -64,7 +64,7 @@
     $('ct-main').innerHTML = `
       <div class="xl-top"><h1>기준값</h1><p class="lead">초록 입력란 수정 후 저장</p>
         <div class="counts"><div><span>배선일정 목적지</span><b>${nAll}건</b></div><div><span>T/Hr</span><b>${Object.keys(T.rate).filter((k) => k.split('|').length === 4).length}건</b></div><div><span>소재 리드타임</span><b>${LD.length}건</b></div><div class="${fixed.length ? 'on' : ''}"><span>수정한 값</span><b>${fixed.length}건</b></div></div>
-        <nav><a href="pan/base.html#s1">배선일정</a><a href="pan/base.html#s2">T/Hr</a><a href="pan/base.html#s3">소재 리드타임</a><a href="pan/base.html#s4">전환 규칙값</a><a href="pan/base.html#s5">상한 일수</a><a href="pan/base.html#s6">수정 내역</a></nav></div>
+        <nav><a href="pan/base.html#s1">배선일정</a><a href="pan/base.html#s2">T/Hr</a><a href="pan/base.html#s3">소재 리드타임</a><a href="pan/base.html#s4">전환 규칙값</a><a href="pan/base.html#s5">상한 일수</a><a href="pan/base.html#s6">수정 내역</a><a href="pan/base.html#s7">규칙 장부</a></nav></div>
       <section class="xl" id="s1"><div class="hd"><span class="no">1</span><h2>배선일정, 목적지별 출항 기간</h2></div>
         <p class="sub">출처: 배선일정 엑셀(정리_배선일정, 정리_판매데이터)</p>
         <div class="tb"><label>목적지 검색<input id="b-q" type="search" placeholder="목적지, 국가, 강종" value="${esc(st.q || '')}"></label>
@@ -87,6 +87,8 @@
         <div id="g-box">${grBox()}</div></section>
       <section class="xl" id="s6"><div class="hd"><span class="no">6</span><h2>수정 내역</h2></div><p class="sub">기본값과 다른 값, 가동포털 엔진 반영은 승인 뒤</p>
         <div class="chg">${chg}</div></section>
+      <section class="xl" id="s7"><div class="hd"><span class="no">7</span><h2>규칙 장부</h2></div><p class="sub">도금 관리 엑셀 메뉴얼 시트(42) 글 그대로 + 사용자 결정. 위반 수는 지금 게시 계획에서 센 값입니다</p>
+        <div id="rl-box">${rlBox()}</div></section>
       <div id="x-act" class="x-act" hidden></div><div id="x-toast" class="x-toast" role="status" hidden></div>`;
     document.querySelectorAll('input[data-k]').forEach((i) => {
       i.addEventListener('input', () => { const k = i.dataset.k, v = num(i.value), d = i.dataset.d === '' ? null : +i.dataset.d, cur = PS.get(k, d);
@@ -158,6 +160,18 @@
       } catch (e) { GR.msg = e.message; const x = $('g-box'); if (x) { x.innerHTML = grBox(); grBind(); } }
     };
   }
+  /* 7. 규칙 장부(12/3 「도금 관리」 단계 6, 91 2-M) — published/pan_rules.enc.json(tools/pan_rules.py). 원문 = 엑셀 메뉴얼 시트 */
+  let RL = { st: '불러오는 중', D: null };
+  async function rlLoad() { try { RL.D = await GP.decryptJSON(await GP.latest('pan_rules.enc.json'), PWv()); RL.st = RL.D ? '' : '자료 없음'; } catch (e) { RL.st = `불러오지 못했습니다(${e.message})`; }
+    const b = $('rl-box'); if (b) b.innerHTML = rlBox(); }
+  function rlBox() {
+    if (!RL.D) return `<p class="none">${esc(RL.st)}</p>`;
+    const R = RL.D.rules, bad = R.filter((r) => r.viol).length, na = R.filter((r) => r.viol == null).length, ask = R.filter((r) => /확인 필요/.test(r.conf)).length;
+    let last = '';
+    const rows = R.map((r) => { const h = r.sec !== last ? `<tr class="grp"><td colspan="5">${esc(r.sec)}</td></tr>` : ''; last = r.sec;
+      const v = r.viol == null ? `<span class="none" title="${esc(r.why)}">판정 못 함</span>` : r.viol ? `<b class="lo" title="${esc((r.list || []).join(', '))}">${r.viol}건</b><small>${esc((r.list || []).slice(0, 3).join(', '))}</small>` : '0건';
+      return `${h}<tr><td class="nm">${esc(r.text)}</td><td>${esc(r.src)}</td><td>${esc(r.grade)}</td><td>${/확인 필요/.test(r.conf) ? `<b class="lo">${esc(r.conf)}</b>` : esc(r.conf)}</td><td>${v}</td></tr>`; }).join('');
+    return `<p class="sub">위반 ${bad}건 · 판정 못 함 ${na}건 · 담당자 확인 필요 ${ask}건 (계획 ${esc(String(RL.D.asOf).slice(5))} 이후 날짜, 판 ${esc(RL.D.book.date)})</p><div class="xw"><table class="x"><thead><tr><th>규칙</th><th>근거</th><th>등급</th><th>확인 상태</th><th>지금 계획 위반</th></tr></thead><tbody>${rows}</tbody></table></div>`; }
   PS.on(() => { if (B) draw(); });
-  PS.boot((b) => { if (!b) { $('ct-main').innerHTML = '<p>자료 없음</p>'; return; } B = b; draw(); grLoad(); if (location.hash) { const t = document.querySelector(location.hash); if (t) t.scrollIntoView(); } });
+  PS.boot((b) => { if (!b) { $('ct-main').innerHTML = '<p>자료 없음</p>'; return; } B = b; draw(); grLoad(); rlLoad(); if (location.hash) { const t = document.querySelector(location.hash); if (t) t.scrollIntoView(); } });
 })();
