@@ -66,11 +66,11 @@
      ② AL-STS: from 부터 칸 날짜(MAC→AL 복귀 뒤 gap일·정지 날 뺌)에만, 칸당 cap t 이하 ③ AL-STS 지연 기준 = 칸 끝(행에는 원래 납기) */
   const MR = (GP.macRule = {});
   MR.months = (a, b) => { const out = []; let y = +a.slice(0, 4), m = +a.slice(5, 7); while (`${y}-${String(m).padStart(2, '0')}` <= b.slice(0, 7)) { out.push(`${y}-${String(m).padStart(2, '0')}`); if (m === 12) { y++; m = 1; } else m++; } return out; };
-  MR.windows = (rule, D1) => MR.months(rule.from, D1).map((m) => { const s = `${m}-${String(+((rule.dayOf || {})[m] || rule.day || 11)).padStart(2, '0')}`; return [s, GP.addDays(s, rule.len)]; });
+  MR.windows = (rule, D1, P) => MR.months(rule.from, D1).map((m) => { let s = `${m}-${String(+((rule.dayOf || {})[m] || rule.day || 11)).padStart(2, '0')}`; if (P) s = GP.mcOk(P, s); return [s, P ? GP.mcOk(P, GP.addDays(s, rule.len)) : GP.addDays(s, rule.len)]; });   // 12/2: 시작 · 복귀일이 금지 날이면 다음 가능 날
   MR.setup = function (P, H, act, rule, MO, notes) {
     const l = rule.line, t0 = act.t0, D1 = H.D1, fam = rule.fam, base = rule.base, mac = rule.mac !== false;
     const lock = mac ? (MO.lock = MO.lock || {}) : (MO.lock || {});
-    const k = lock[l] || { from: GP.addDays(t0, 1), days: {} }, W = MR.windows(rule, D1);
+    const k = lock[l] || { from: GP.addDays(t0, 1), days: {} }, W = MR.windows(rule, D1, P);
     if (mac) {
       const want = (d) => (W.some(([s, e]) => s <= d && d < e) ? fam : base);
       const st0 = GP.addDays(MO.freezeUntil || t0, 1), start = rule.from > st0 ? rule.from : st0;
