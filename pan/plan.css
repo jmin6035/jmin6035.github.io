@@ -1041,3 +1041,6 @@ body.xlb .xl-hd a { color: var(--pan-g-t) !important; background: none !importan
 .t.mct td.nt { color: #b1331b; } .mcw .mcnote { margin: 8px 0 0; font-size: 13.5px; color: #2e4334; }
 /* 12/3 검수 어긋남 4: 일일 표 1366 폭 줄바꿈 줄임(창 2장 안) */
 @media (max-width: 1520px) { .t.dt td, .t.dt th { padding-left: 2px !important; padding-right: 2px !important; } .t.dt td { white-space: nowrap !important; } .t.dt thead th small { white-space: normal; } .t.dt td:not(.dnt) { min-width: 49px; } .t.dt input.dn0 { min-width: 49px; padding-left: 0; padding-right: 0; } .t.dt td, .t.dt th { overflow: visible !important; } }
+/* 12/3 검수 1420 어긋남 5: 1366 폭 일일 표가 카드 밖으로 나감 */
+@media (max-width: 1400px) { .pn.dly { padding-left: 6px; padding-right: 6px; } .t.dt td:not(.dnt) { min-width: 47px; } .t.dt input.dn0 { min-width: 47px; } }
+.mtg .mconc span.ref b { color: var(--tx2, #2e4334); }
