@@ -512,7 +512,7 @@
       { const TG9 = Object.assign({ '도금수출 AL': 15, '도금수출 AZ': 8, '도금수출 MAC': 8, '도금국내 AL': 25, '도금국내 AZ': 13, '도금국내 MAC': 13, '자동차 AL': 35, '자동차 MAC': 40 }, window.__tfg || {}), U9 = (it) => { const F = it.fam === 'STS' ? 'AL' : it.fam; return TG9[`${/수출/.test(it.grp) ? '도금수출' : /국내/.test(it.grp) ? '도금국내' : /자동차/.test(it.grp) ? '자동차' : ''} ${F}`]; }, ER = [];
         for (const c in WHEN) { const it = A.items.find((x) => x.k === 'o' && x.con === c); if (!it || !it.need || WHEN[c] <= today) continue; const u = U9(it); if (u != null && dd(it.need, WHEN[c]) > u) ER.push(it); }
         if (ER.length) T.push({ w: '판생', t: ER.reduce((q, x) => q + x.t, 0), h: `상한 일수보다 일찍 깐 주문 ${ER.length}건 ${f0(ER.reduce((q, x) => q + x.t, 0))}t`, s: `재고로 쌓임, 예 ${ER[0].con} 필요일 ${md(ER[0].need)}에 ${md(WHEN[ER[0].con])} 생산` }); }
-      if (PRG) { const P9 = PRGH(); const fcM = P9.match(/계획 대비 ([+-][\d,]+)t/); if (fcM && fcM[1][0] === '-') T.push({ w: '생산', t: +fcM[1].replace(/[^\d]/g, ''), h: `${PS.mLab(cm)} 월말 전망 계획 대비 ${fcM[1]}t`, s: '남은 날 정지·속도 확인' }); }
+      if (PRG) { const P9 = PRGH(); const fcM = P9.match(/계획 대비 ([+-][\d,]+)t/); if (fcM && fcM[1][0] === '-') T.push({ w: '생산', t: +fcM[1].replace(/[^\d]/g, ''), h: `${PS.mLab(cm)} 월말 전망 계획 대비 ${fcM[1]}t`, s: '잔여일수 정지·속도 확인' }); }
       window.__la = LA.length; return T; })();
     const SNAP = (() => { const cur = {}; for (const x of A.items) if (x.k === 'o' && x.con) cur[x.con] = [Math.round(x.t), x.need || '', arrOf(x) || '', x.ready || '']; const at = String(B0.ordersAsOf || ''); let S0 = null;
       try { S0 = JSON.parse(localStorage.getItem('pan-snap') || 'null'); } catch (e) { S0 = null; }
