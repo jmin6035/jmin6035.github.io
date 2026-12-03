@@ -343,10 +343,20 @@
     // 기준일: 지정 없으면 마지막 완결일(다음날 06시까지 코일이 있는 날)
     let t0 = '';
     {
+      const xs = {};
       for (const l of P.lines) {
         const cs = coils.filter((c) => c.line === l); if (!cs.length) continue;
         const last = cs[cs.length - 1], d = last.day, endOk = last.e >= toMin(GP.addDays(d, 1)) + 360;
-        const x = endOk ? d : GP.addDays(d, -1);
+        xs[l] = endOk ? d : GP.addDays(d, -1);
+      }
+      const tmax = Object.values(xs).reduce((m, v) => (v > m ? v : m), '');
+      for (const l of Object.keys(xs)) {
+        let x = xs[l];
+        // 12/3 장치 방: 계획상 쉬는 라인(정기수리 등 — 그 뒤 계획 생산 0)은 시작점을 끌어내리지 않음(cglplan/mes.py 와 같음)
+        if (x < tmax && R.rows.filter((r) => r[1] === l && r[0] > x && r[0] <= tmax).reduce((a, r) => a + r[4], 0) < 1) {
+          checks.push({ level: 'info', msg: `${l} ${GP.md(GP.addDays(x, 1))}~${GP.md(tmax)} 계획 생산 없음(정지) — 실적 기준일을 ${GP.md(tmax)}로` });
+          x = tmax;
+        }
         if (!t0 || x < t0) t0 = x;
       }
     }
