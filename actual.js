@@ -66,13 +66,15 @@
     const pl0 = 56, pr = W > 800 ? 170 : 104, pt = 16, pb = 34, n = data.length, bw = (W - pl0 - pr) / n;
     const mx = Math.max(...data.map((d) => d.v || 0), ...refs.map((r) => r.v || 0), 1), sc = UI.scale(mx), ym = sc.hi;
     const y = (v) => pt + (H - pt - pb) * (1 - v / ym);
-    let g = '', lv = '';
+    let g = '', lv = '', ly0 = null, lx0 = -1e9;   // 12/3 장치 방(검수 1420): 촘촘한 막대(32일)의 값 글자가 이웃과 3~10px 포개짐 → 가까우면 15px 위로 엇갈림
     for (const v of sc.ticks) g += `<line class="gl" x1="${pl0}" x2="${W - pr}" y1="${y(v)}" y2="${y(v)}"/><text x="${pl0 - 8}" y="${y(v) + 4}" text-anchor="end">${UI.tick(v, sc.step)}</text>`;
     const every = Math.max(1, Math.ceil(n / ((W - pl0 - pr) / 46)));
     data.forEach((d, i) => {
       const v = d.v || 0, x = pl0 + i * bw + bw * 0.16, w = Math.max(2, bw * 0.68);
       if (v > 0) g += `<rect class="bar" style="--i:${i}" x="${x}" y="${y(v)}" width="${w}" height="${Math.max(0, y(0) - y(v))}" rx="3" fill="${color}" opacity="${d.dim ? 0.45 : 1}"/>`;
-      if (v > 0 && (bw >= 40 || !d.dim)) lv += `<text x="${x + w / 2}" y="${y(v) - 5}" text-anchor="middle" class="bv" style="font-size:14px;font-weight:700;fill:var(--ink-2)">${fmt(v)}</text>`;   // 막대 값(11/2 사용자 '숫자 보이게'): 11/13: 13.5px 이상 · 좁은 막대(주별 18주)는 지난주만 · 기준선 위에 흰 테로 겹침 방지
+      let yl_ = y(v) - 5; if (ly0 != null && x - lx0 < 40 && Math.abs(yl_ - ly0) < 15) yl_ = Math.max(12, ly0 - 15);
+      if (v > 0 && (bw >= 40 || !d.dim)) { ly0 = yl_; lx0 = x; }
+      if (v > 0 && (bw >= 40 || !d.dim)) lv += `<text x="${x + w / 2}" y="${yl_}" text-anchor="middle" class="bv" style="font-size:14px;font-weight:700;fill:var(--ink-2)">${fmt(v)}</text>`;   // 막대 값(11/2 사용자 '숫자 보이게'): 11/13: 13.5px 이상 · 좁은 막대(주별 18주)는 지난주만 · 기준선 위에 흰 테로 겹침 방지
       g += `<rect class="hit" x="${pl0 + i * bw}" y="${pt}" width="${bw}" height="${H - pt - pb}" data-tip="${tipf ? tipf(d) : `<b>${xl(d)}</b> ${fmt(v)}`}"/>`;
       if ((n - 1 - i) % every === 0) g += `<text x="${x + w / 2}" y="${H - 12}" text-anchor="middle" class="${d.we ? 'we' : ''}">${xl(d)}</text>`;
     });
