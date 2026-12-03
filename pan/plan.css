@@ -1055,3 +1055,23 @@ body.xlb .xl-hd a { color: var(--pan-g-t) !important; background: none !importan
 @media (max-width: 1520px) { .dly .dcd > div { padding-top: 6px; padding-bottom: 6px; } .dly .dcd b { line-height: 1.1; } .dly .dcd small { line-height: 1.25; } }
 @media (max-width: 1520px) { .t.dt td, .t.dt tbody th { line-height: 1.3; } .t.dt input.dn0 { line-height: 1.3; height: auto; } }
 .dglk { margin-left: auto; text-decoration: none; align-self: center; }
+
+/* 단계 2 회의 · 제품재고 · 세부판매계획(pan/meet.js) */
+
+/* 12/3 단계 2: 회의 · 제품재고 · 세부판매계획 시트 양식(pan/meet.js) — 왼쪽 이름 칸 · 위 머리 고정, 촘촘히 */
+.pmw .pmx { overflow: auto; max-height: 78vh; } .pmt { border-collapse: separate; border-spacing: 0; font-size: 12px; }
+.t.gt.pmt th, .t.gt.pmt td { font-size: 12.5px; padding: 3px 3px; white-space: nowrap; text-align: center; border-bottom: 1px solid var(--line, rgb(255 255 255 / .08)); }
+.pmt thead th { position: sticky; top: 0; z-index: 3; } .pmt thead tr + tr th { top: 26px; }
+.pmt .pmn { position: sticky; left: 0; z-index: 2; text-align: left; background: #fcf6ed; color: #1f2a37; min-width: 118px; } .pmt thead .pmn { z-index: 4; background: var(--brand, #006a37); color: #fff; }
+.pmt th small { display: block; font-weight: 400; color: var(--tx3); } .pmt th.pmh { cursor: pointer; border-left: 2px solid rgb(255 255 255 / .14); } .pmt th.pms { color: var(--tx2); }
+.pmt tr.sum th, .pmt tr.sum td { font-weight: 700; background: color-mix(in srgb, var(--brand) 12%, transparent); } .pmt tr.dsub th, .pmt tr.dsub td { font-weight: 600; } .pmt td.bad, .pmt tr.bad td { color: var(--danger); font-weight: 700; } .pmt .pmf { color: var(--tx3); }
+.pmk { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 8px; } .pmc { padding: 2px 8px; border-radius: 10px; font-size: 12.5px; background: rgb(255 255 255 / .06); } .pmc.bad { color: var(--danger); font-weight: 700; } .pmc.ok { color: var(--tx2); } .pmh3 { margin: 12px 0 4px; font-size: 14px; }
+.pmt th.pmn { text-align: left; }
+
+.t.gt.pmt th small, .t.gt.pmt td small { font-size: 11px; } .t.gt.pmt th.pmn { max-width: 150px; }
+
+.pn .xw .t.gt.pmt th, .pn .xw .t.gt.pmt td { font-size: 12px; padding-inline: 2px !important; } .t.gt.pmt th.pmn { max-width: 132px; min-width: 0 !important; }
+
+.t.gt.pmt thead tr:first-child th { height: 30px; box-sizing: border-box; } .t.gt.pmt thead tr + tr th { top: 30px; }
+
+.t.gt.pmt th.pmn { white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.25; }
