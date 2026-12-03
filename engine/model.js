@@ -137,6 +137,8 @@
           lp.fix(sv, 0, 0);
         } else {
           for (const f of LF[l]) lp.con([[1, z[`${l}|${f}|${d}`]], [-1, z[`${l}|${f}|${p}`]], [-1, sv]], '<=', 0);
+          const lk = O.lock && O.lock[l], locked = lk && d >= lk.from;   // 아래 M/C 고정과 같은 범위(웹은 'to' 를 안 봄)
+          if (GP.mcBan(P, d) && !locked && !(O.freezeUntil && d <= O.freezeUntil)) lp.fix(sv, 0, 0);   // 12/2: 금 · 토 · 일 · 공휴일 M/C 금지(사람이 고정한 M/C · 동결 구간은 그대로)
         }
       });
     }

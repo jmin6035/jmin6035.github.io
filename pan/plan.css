@@ -927,7 +927,8 @@ select.de option { background: #fcf6ed !important; color: #011e10 !important; }
 .hmg small { font-size: 13.5px; color: #046a38; line-height: 1.3; } .hmg em { font-style: normal; font-size: 13.5px; font-weight: 700; } .hmg .bad em { color: #b1331b; } .hmg .warn em { color: #b1331b; } .hmg .ok em { color: #046a38; }
 .hmg .hma { align-self: center; color: #c7bcac; font-style: normal; font-size: 20px; }
 @media (max-width: 1100px) { .hmg { flex-wrap: wrap; } .hmg .hmt { flex: 1 1 30%; } .hmg .hma { display: none; } }
-.sq { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 24px; padding: 10px 14px; margin-bottom: var(--space-md); border: 1px solid #c3cfb4; border-left: 5px solid #c7bcac; border-radius: 10px; background: #fcf6ed; }
+/* 12/3: 요약 상자 .sq 가 같은 이름 표(table.t.sq)까지 flex · 테두리로 만들어 표 머리와 칸 줄이 어긋났음 — 표는 뺌 */
+.sq:not(table) { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 24px; padding: 10px 14px; margin-bottom: var(--space-md); border: 1px solid #c3cfb4; border-left: 5px solid #c7bcac; border-radius: 10px; background: #fcf6ed; }
 .sq.bad { border-left-color: #b1331b; } .sq.warn { border-left-color: #b1331b; } .sq.ok { border-left-color: #046a38; }
 .sq p { margin: 0; display: flex; gap: 10px; align-items: center; } .sq p b { font-size: 16px; } .sq p em { font-style: normal; font-weight: 700; font-size: 13.5px; } .sq.bad p em { color: #b1331b; } .sq.warn p em { color: #b1331b; } .sq.ok p em { color: #046a38; }
 .sq .sqk { display: flex; gap: 22px; margin-left: auto; } .sq .sqk span { display: grid; justify-items: center; } .sq .sqk b { font-size: 20px; font-variant-numeric: tabular-nums; } .sq .sqk small { font-size: 13.5px; color: #2e4334; }
