@@ -1069,3 +1069,11 @@ body.xlb .xl-hd a { color: var(--pan-g-t) !important; background: none !importan
 .dgw .t.mct th, .dgw .t.mct td { padding: 4px 1px; } .dgw .t.mct tbody th[scope=row], .dgw .t.mct th.mh { min-width: 56px; padding: 4px 4px; } .dgw .t.mct td.mt, .dgw .t.mct th.mt { min-width: 44px; padding: 4px 3px; } .dgw .t.mct td b.mbad, .dgw .t.mct td b.mwarn { padding: 0 2px; }
 .dgw .t.mct th, .dgw .t.mct td { padding: 4px 0; } .dgw .t.mct th.mt, .dgw .t.mct td.mt { white-space: normal; min-width: 44px; padding: 4px 2px; line-height: 1.25; }
 .dgw .t.mct th, .dgw .t.mct td, .mcw .t.mct td { font-size: 13.5px !important; }
+/* 12/3 장치 방 단계 5(pan/mat.js): 시트 색 뜻 — 실적 달 회색 · '27 합 남색 강조 · 계 줄 굵게 · 원장 머리 */
+.t.pmt td.pmo, .t.pmt th.pmo { background: #f1f2f0; color: #3b4a3f; }
+.t.pmt td.pmy, .t.pmt th.pmy { background: #eef1f8; font-weight: 700; color: #1f2f5a; }
+.t.pmt tr.pmz th, .t.pmt tr.pmz td { font-weight: 700; border-top: 2px solid #9fb08f !important; }
+.t.pmt th.pm3 { text-align: left; font-weight: 400; padding-left: 20px; }
+.t.pmt th small { display: block; font-weight: 400; color: #5b6b60; font-size: 13.5px; }
+.t.pmt td.bad { color: var(--danger); font-weight: 700; }
+.pml-h { display: flex; gap: 12px; align-items: center; margin: 10px 0 4px; flex-wrap: wrap; }
