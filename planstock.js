@@ -96,7 +96,9 @@
     if (D.future.length) g += `<polyline fill="none" stroke="var(--s1)" stroke-width="3" stroke-dasharray="4 6" opacity=".75" points="${[[n - 1, D.stock[n - 1]]].concat(D.future.map((f, j) => [n + j, f[1]])).map(([i, v]) => `${x(i)},${y(v)}`).join(' ')}"/>`;
     xs.forEach((d, i) => { if (i % every === 0 && i < xs.length - 1) { const v = i >= n ? D.future[i - n][1] : D.stock[i]; g += `<text x="${x(i) + (i ? 0 : 4)}" y="${y(v) - 9}" text-anchor="${i ? 'middle' : 'start'}" style="font-size:13.5px;font-weight:700;fill:var(--ink-2);paint-order:stroke;stroke:var(--surface);stroke-width:3.5px">${n0(v)}</text>`; } });   // 날짜 눈금마다 값(11/2 사용자 '숫자 보이게')
     const lv = D.future.length ? D.future[D.future.length - 1][1] : D.stock[n - 1];
-    g += `<text x="${x(xs.length - 1) + 8}" y="${y(lv) - 10}" class="lab">${D.future.length ? '월말 예상 ' : ''}${n0(lv)}</text>`;
+    let ly_ = y(lv) - 10; const ty_ = y(O.tot.target) + 5;   // 12/3 장치 방(검수 1420): 월말 예상이 목표 가까이면 두 글자가 포개짐 → 목표 글자 아래(위)로 비킴
+    if (Math.abs(ly_ - ty_) < 16) ly_ = ty_ + (y(lv) >= y(O.tot.target) ? 17 : -17);
+    g += `<text x="${x(xs.length - 1) + 8}" y="${ly_}" class="lab">${D.future.length ? '월말 예상 ' : ''}${n0(lv)}</text>`;
     xs.forEach((d, i) => {
       const f = i >= n; const v = f ? D.future[i - n][1] : D.stock[i];
       const tp = f ? `<b>${md(d)} 예상</b><br>재고 ${n0(v)}t` : `<b>${md(d)}</b><br>재고 ${n0(v)}t<br>생산 ${n0(D.prod[i])}t · 출하 ${n0(D.ship[i])}t`;
