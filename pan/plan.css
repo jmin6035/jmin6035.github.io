@@ -1025,3 +1025,18 @@ body.xlb .xl-hd a { color: var(--pan-g-t) !important; background: none !importan
 .dly h2 small.dsum { margin-left: 6px; background: #f6d7c1; color: #b1331b; }
 .btm p.dgo { display: flex; align-items: center; gap: 10px; margin: 0 0 10px; }
 .dly p.dstale { margin: 0 0 10px; padding: 8px 12px; border: 1px solid #b1331b; border-radius: 8px; background: #fbeee9; color: #b1331b; font-weight: 700; }
+/* 12/3 월차比(16 양식, 날짜 가로 31열) */
+.dsubt { display: flex; gap: 8px; margin: 0 0 10px; } .dsubt button { min-height: 0; padding: 6px 14px; }
+.mcw .mcs { overflow-x: auto; max-width: 100%; } .t.mct { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 13.5px; table-layout: auto; }
+.t.mct th, .t.mct td { padding: 4px 3px; text-align: center; white-space: nowrap; border-right: 1px solid #c3cfb4; border-bottom: 1px solid #c3cfb4; font-variant-numeric: tabular-nums; }
+.t.mct thead th { background: #f9ebd7; }
+.t.mct tbody th[scope=row], .t.mct th.mh { position: sticky; left: 0; z-index: 2; background: #fcf6ed; text-align: left; padding-left: 8px; padding-right: 8px; min-width: 128px; }
+.t.mct th.mh { z-index: 4; background: #f9ebd7; } .t.mct td.mt, .t.mct th.mt { min-width: 52px; font-weight: 700; background: #f9ebd7; }
+.t.mct .hol { color: #b1331b; background: #fbeee9; } .t.mct th.to { box-shadow: inset 0 -3px 0 #046a38; } .t.mct tr.ln td, .t.mct tr.ln th { font-weight: 700; } .t.mct tr.hr td { color: #2e4334; }
+.t.mct td.mkk { background: #ffe9a8; font-weight: 700; } .t.mct td.bad { color: #b1331b; font-weight: 700; } .t.mct tr.nt td { max-width: 0; overflow: hidden; text-overflow: clip; }
+.t.mct tr.sep th { background: #dfe6cf; text-align: left; position: sticky; left: 0; } .t.mct tr.cm td, .t.mct tr.cm th { background: #f9ebd7; }
+.mcw .mcf { display: flex; gap: 12px; align-items: baseline; margin: 10px 0; font-size: 15px; } .mcw .mcn { font-weight: 800; }
+.t.mcb { width: auto; min-width: 520px; } .t.mcb td.bad { color: #b1331b; font-weight: 700; } .t.mcb th[scope=row] small { margin-left: 4px; font-weight: 400; }
+.t.mct td.nt { color: #b1331b; } .mcw .mcnote { margin: 8px 0 0; font-size: 13.5px; color: #2e4334; }
+/* 12/3 검수 어긋남 4: 일일 표 1366 폭 줄바꿈 줄임(창 2장 안) */
+@media (max-width: 1520px) { .t.dt td, .t.dt th { padding-left: 2px !important; padding-right: 2px !important; } .t.dt td { white-space: nowrap !important; } .t.dt thead th small { white-space: normal; } .t.dt td:not(.dnt) { min-width: 49px; } .t.dt input.dn0 { min-width: 49px; padding-left: 0; padding-right: 0; } .t.dt td, .t.dt th { overflow: visible !important; } }
