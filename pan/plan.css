@@ -1081,3 +1081,4 @@ body.xlb .xl-hd a { color: var(--pan-g-t) !important; background: none !importan
 /* 주문 차수 · 종합 시트 뷰어 */
 .ods-w { overflow: auto; max-height: 72vh; } .ods-t { border-collapse: separate; border-spacing: 0; font-size: 13.5px; } .ods-t th, .ods-t td { padding: 3px 6px; white-space: nowrap; border-right: 1px solid #c3cfb4; border-bottom: 1px solid #c3cfb4; text-align: center; font-size: 13.5px !important; } .ods-t td.nu { text-align: right; font-variant-numeric: tabular-nums; }
 .ods-t thead th { position: sticky; top: 0; z-index: 2; background: #f9ebd7; } .ods-t thead th small { display: block; font-weight: 400; } .ods-t th.xr { position: sticky; left: 0; z-index: 1; background: #fcf6ed; color: #667; min-width: 36px; } .ods-t thead th.xr { z-index: 3; background: #f9ebd7; } .ods-t i.oe { color: #9aa; font-style: normal; } .ods-n { flex-wrap: wrap; }
+.t.mct td b.mst { color: #6b7a6f; font-weight: 600; }
