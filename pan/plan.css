@@ -1113,3 +1113,8 @@ body.xlb .xl-hd a { color: var(--pan-g-t) !important; background: none !importan
 .xlbar{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:flex-end;margin:0 0 8px}
 .xlbar .btn{font-size:13.5px;padding:6px 12px}.xlchip{font-size:13.5px;color:#1f3d2b;background:#eef4ea;border-radius:999px;padding:4px 12px}
 .xlchip.bad{background:#fbe9e7;color:#b3261e}.xlchip small{margin-left:8px;color:#5c6b5a;font-size:12.5px}.xlchip.bad small{color:#b3261e}
+.pmh3 .mo{display:block;margin-top:3px;font-size:13.5px;font-weight:400;color:#5c6b5a}.dgdc{margin:4px 0 8px;font-size:13.5px}
+.jsum{display:flex;flex-wrap:wrap;gap:8px 22px;margin:0 0 10px;padding:8px 12px;background:#fbf7ee;border:1px solid #e6dcc6;border-radius:10px}.jsum span{display:flex;flex-direction:column}.jsum b{font-size:20px}.jsum small{font-size:13.5px;color:#5c6b5a}
+.pml-b{margin:12px 0 0;padding:10px 12px;border-top:1px dashed #cdbf9d}.pml-b .pml-h b{font-size:14px;margin-right:10px}
+.pml-f{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:flex-end;margin:8px 0}.pml-f label{display:flex;flex-direction:column;font-size:13.5px;color:#3d4a3b;gap:2px}
+.pml-f select,.pml-f input{font-size:13.5px;padding:5px 8px;border:1px solid #cdbf9d;border-radius:8px;background:#fff;min-width:90px}.pml-f .pml-w input{min-width:220px}.pml-e{color:#b3261e;font-size:13.5px}
