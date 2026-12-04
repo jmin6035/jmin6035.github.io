@@ -186,7 +186,7 @@
       // 처음 위치: 오늘 2일 앞 날짜 칸이 고정 칸(라인·구분) 바로 오른쪽에 딱 붙게(칸 폭이 소수라 '칸 수 × 폭'은 앞 칸이 잘려 비침: 11/17 검토)
       const days = [...w.querySelectorAll('thead tr:first-child th.dn')], i0 = days.findIndex((x) => x.classList.contains('tdy')), c1 = tb.querySelector('thead th.c1');
       const mx = w.scrollWidth - w.clientWidth, at = (k) => Math.ceil(w.scrollLeft + days[k].getBoundingClientRect().left - c1.getBoundingClientRect().right);   // c1 은 고정 칸이라 오른쪽 끝 자리가 그대로
-      const k = i0 < 0 || !c1 ? -1 : Math.max(0, i0 - 2), x = k < 0 ? 0 : Math.max(0, at(k));
+      const k = -1, x = 0;   /* 12/4 사용자 '캘린더가 오른쪽으로 자동 당겨져 보기 불편' — 처음 위치는 왼쪽 끝(달 첫날부터) */
       if (x > mx) {                                                        // 끝까지 밀어도 칸 경계에 못 닿으면 오른쪽 끝에 빈 자리를 조금 덧댐(잘린 칸이 고정 칸 옆에 비치지 않게)
         const sp = w.querySelector('.gk-xs') || w.appendChild(Object.assign(document.createElement('i'), { className: 'gk-xs' }));
         Object.assign(sp.style, { position: 'absolute', top: '0', width: '1px', height: '1px', left: (x + w.clientWidth - 1) + 'px' });

@@ -182,7 +182,7 @@
       const sc = $('m4-cal').querySelector('.m4-sc'), th = sc && sc.querySelector('thead th.td'), ths = sc ? [...sc.querySelectorAll('thead th')] : [], k = th ? ths.indexOf(th) : -1;
       if (!sc || k < 0 || sc.scrollWidth <= sc.clientWidth + 1) return;
       const fx = ths[1].getBoundingClientRect().right, tg = ths[Math.max(2, k - 2)];
-      sc.scrollLeft = Math.max(0, Math.ceil(sc.scrollLeft + tg.getBoundingClientRect().left - fx));
+      sc.scrollLeft = 0;   /* 12/4 사용자: 자동으로 오른쪽 당기지 않음 */
     });
     $('m4-cal').querySelectorAll('[data-go]').forEach((b) => b.onclick = () => { const tr = $('m4-cal').querySelector(`tr[data-row="${b.dataset.go}"]`); if (!tr) return; tr.scrollIntoView({ behavior: 'smooth', block: 'center' }); $('m4-cal').querySelectorAll('tr.hl').forEach((x) => x.classList.remove('hl')); let x = tr; for (let i = 0; i < 3 && x; i++, x = x.nextElementSibling) x.classList.add('hl'); });
     $('m4-cal').querySelectorAll('span[data-c]').forEach((el) => el.onclick = () => { if (S.typeDetail) { S.typeDetail(el.dataset.c, el.dataset.d, el.dataset.k); const d2 = $('s-det2'); if (d2) d2.scrollIntoView({ behavior: 'smooth', block: 'start' }); } });
