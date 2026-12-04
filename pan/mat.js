@@ -18,7 +18,8 @@
     const ROWS = [[11, 'pm1'], [12, ''], [13, 'pm2'], [23, ''], [24, ''], [25, 'pm2'], [26, ''], [28, ''], [30, 'pm2'], [33, ''], [34, 'pm1'], [35, 'pm1'], [36, 'pm1']];
     const head = `<tr><th class="pmn">( 톤 )</th>${ks.map((k) => `<th class="${cls(k)}">${mLab(k)}<small>${k < CUR ? '실적' : k === CUR ? '당월' : '계획'}</small></th>`).join('')}<th class="pmy">'27년 합</th></tr>`;
     const body = ROWS.map(([r, c]) => { const R = A.rows[r]; if (!R) return ''; return `<tr><th class="${c || 'pm3'}">${esc(R.name)}</th>${ks.map((k) => `<td class="n ${cls(k)}">${f0(R.m[k])}</td>`).join('')}<td class="n pmy">${f0(R.sum27)}</td></tr>`; }).join('')
-      + `<tr class="pmz"><th class="pm2">사용량<small>전월 재고 + 구매량 계 − 월말 재고</small></th>${ks.map((k) => `<td class="n ${cls(k)}">${f0(A.use[k])}</td>`).join('')}<td class="n pmy"></td></tr>`;
+      + `<tr class="pmz"><th class="pm2">사용량<small>전월 재고 + 구매량 계 − 월말 재고</small></th>${ks.map((k) => `<td class="n ${cls(k)}">${f0(A.use[k])}</td>`).join('')}<td class="n pmy"></td></tr>`
+      + (A.real ? `<tr><th class="pm3">실재고<small>재고현황 · 실적 달만</small></th>${ks.map((k) => `<td class="n ${cls(k)}">${A.real[k] != null ? f0(A.real[k]) : ''}</td>`).join('')}<td class="n pmy"></td></tr><tr><th class="pm3">차이<small>실재고 − 월말 소재 재고</small></th>${ks.map((k) => { const v = A.real[k] != null && A.rows[36] && A.rows[36].m[k] != null ? A.real[k] - A.rows[36].m[k] : null; return `<td class="n ${cls(k)}">${v == null ? '' : sg(v)}</td>`; }).join('')}<td class="n pmy"></td></tr>` : '');
     const L = A.ledger || [], lk = A.months.filter((k) => L.some((x) => x.m[k]));
     const led = `<div class="pml-h"><button type="button" class="x0" data-pmled="1" aria-expanded="${st.led}">조정 원장 ${L.length}건 ${st.led ? '접기' : '펼치기'}</button><span class="u">달 합 ${lk.map((k) => `${mLab(k)} ${sg(L.reduce((q, x) => q + (x.m[k] || 0), 0))}`).join(' · ')}</span></div>`
       + (st.led ? `<div class="xw pmx"><table class="t gt pml"><thead><tr><th class="pmn">이름</th><th>날짜</th>${lk.map((k) => `<th>${mLab(k)}</th>`).join('')}<th class="pmn">사유</th></tr></thead><tbody>${L.map((x) => `<tr><th class="pm3">${esc(x.name)}</th><td>${esc(x.date)}</td>${lk.map((k) => `<td class="n">${sg(x.m[k])}</td>`).join('')}<td class="l">${esc(x.why)}</td></tr>`).join('')}</tbody></table></div>` : '');
@@ -43,8 +44,22 @@
     const KY = K.filter(([c]) => !['posco', 'etc'].includes(c));   /* '27 합계는 자가재 · 계 · 사용량 · 재고 4칸(1366 폭에 가로로 밀지 않게) */
     const head2 = `<tr>${ks.map(() => K.map(([, n]) => `<th>${n}</th>`).join('')).join('')}${KY.map(([, n]) => `<th class="pmy">${n}</th>`).join('')}</tr>`;
     const body = C.groups.map((g) => `<tr${g.row === 81 ? ' class="pmz"' : ''}><th class="${g.row === 81 ? 'pm1' : 'pm2'}">${esc(g.name)}</th><td class="n">${f0(g.safe)}</td>${ks.map((k) => K.map(([c]) => `<td class="n${c === 'stock' && g.safe && g.m27[k].stock < g.safe ? ' bad' : ''}">${f0(g.m27[k][c])}</td>`).join('')).join('')}${KY.map(([c]) => `<td class="n pmy">${f0((g.sum27 || {})[c])}</td>`).join('')}</tr>`).join('');
+    const CK = C.check || {}, ckm = Object.keys(CK).sort(), ckBad = ckm.filter((k) => ['MAC', 'AZ', 'AL'].some((f) => Math.abs((CK[k] || {})[f] || 0) >= 0.5));
+    const chk = `<div class="pmck"><b>회의 자가 대비</b>${ckBad.length ? ckBad.map((k) => `<span class="bad">${mLab(k)} ${['MAC', 'AZ', 'AL'].filter((f) => Math.abs(CK[k][f]) >= 0.5).map((f) => `${f} ${sg(CK[k][f])}t`).join(' · ')}</span>`).join('') : '<span>전 달 0</span>'}<small>컬러 자가재 − 회의 자가 계획(톤), 0 이면 같음</small></div>`;
+    const sub = `<nav class="btn dsubt" role="tablist" aria-label="컬러소재수급 표"><button type="button" role="tab" class="${st.cb ? 'x0' : 'pri'}" data-pmcb="" aria-selected="${!st.cb}">소재수급/생산/재고</button><button type="button" role="tab" class="${st.cb ? 'pri' : 'x0'}" data-pmcb="1" aria-selected="${!!st.cb}">경영계획 대비</button></nav>`;
+    const G6 = [['in', '계'], ['use', '소재사용량'], ['stock', '월말 재고']];
+    const bizT = () => { const Bz = C.biz || {}, gn = Object.keys(Bz), ms = ks; if (!gn.length) return '';
+      const hd = `<tr><th rowspan="2" class="pmn">그룹</th><th rowspan="2" class="pmn">구분</th>${ms.map((k) => `<th colspan="3" class="pmh">${mLab(k)}</th>`).join('')}</tr><tr>${ms.map(() => G6.map(([, n]) => `<th>${n}</th>`).join('')).join('')}</tr>`;
+      const bd = gn.map((g) => ['경영계획', '판생', '증감'].map((r, i) => `<tr${r === '증감' ? ' class="pmz"' : ''}>${i === 0 ? `<th rowspan="3" class="pm2">${esc(g)}</th>` : ''}<th class="pm3">${r}</th>${ms.map((k) => G6.map(([c]) => { const v = ((Bz[g][r] || {})[k] || {})[c]; return `<td class="n${r === '증감' && v != null && Math.abs(v) >= 0.5 ? ' bad' : ''}">${r === '증감' ? sg(v) : f0(v)}</td>`; }).join('')).join('')}</tr>`).join('')).join('');
+      return `<div class="xw pmx"><table class="t gt pmt"><thead>${hd}</thead><tbody>${bd}</tbody></table></div>`; };
+    const m26 = () => { const mk = (C.months26 || []).filter((k) => k >= '2026-07'); if (!mk.length) return '';
+      const hd = `<tr><th rowspan="2" class="pmn">그룹</th>${mk.map((k) => `<th colspan="3" class="pmh">${mLab(k)}</th>`).join('')}</tr><tr>${mk.map(() => G6.map(([, n]) => `<th>${n}</th>`).join('')).join('')}</tr>`;
+      const bd = C.groups.map((g) => `<tr${g.row === 81 ? ' class="pmz"' : ''}><th class="${g.row === 81 ? 'pm1' : 'pm2'}">${esc(g.name)}</th>${mk.map((k) => G6.map(([c]) => `<td class="n">${f0(((g.m26 || {})[k] || {})[c])}</td>`).join('')).join('')}</tr>`).join('');
+      return `<div class="xw pmx"><table class="t gt pmt"><thead>${hd}</thead><tbody>${bd}</tbody></table></div>`; };
+    const fold = `<div class="pml-h"><button type="button" class="x0" data-pm26="1" aria-expanded="${!!st.m26}">'26 하반기 실적 ${st.m26 ? '접기' : '펼치기'}</button><span class="u">달마다 입고 계 · 소재사용량 · 월말 재고</span></div>${st.m26 ? m26() : ''}`;
+    if (st.cb) return `<section class="pn pmw" id="pm-cmat63"><header><h2>■ 컬러공장 소재수급/생산/재고 Balance</h2><span class="u">톤, 경영계획 대비 판생 — 증감이 0 이 아니면 빨강</span></header>${chk}${sub}${bizT()}</section>`;
     return `<section class="pn pmw" id="pm-cmat63"><header><h2>■ 컬러공장 소재수급/생산/재고 Balance</h2><span class="u">톤, 「도금 관리」 엑셀 (신버전)컬러소재수급 시트(63) 그룹 소계 줄 · '27 6칸 틀, 월말 재고가 적정 아래면 빨강</span></header>
-      <div class="xw pmx"><table class="t gt pmt"><thead>${head1}${head2}</thead><tbody>${body}</tbody></table></div></section>`;
+      ${chk}${sub}<div class="xw pmx"><table class="t gt pmt"><thead>${head1}${head2}</thead><tbody>${body}</tbody></table></div>${fold}</section>`;
   }
 
   /* 44 자가재 실적: 용처 → 강종 · 1~11월 실적 · 12월 전망 · 합계, 맨 아래 회의 자가 계획 대비 차이(엑셀 TRUE/FALSE 대신 톤) */
@@ -64,6 +79,11 @@
   document.addEventListener('click', (e) => {
     const b = e.target.closest('[data-pmled]'); if (!b) return;
     st.led = !st.led; const s = document.getElementById('pm-mat62'); if (s) s.outerHTML = mat62();
+  });
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-pmcb],[data-pm26]'); if (!b) return;
+    if (b.hasAttribute('data-pmcb')) st.cb = !!b.getAttribute('data-pmcb'); else st.m26 = !st.m26;
+    const s = document.getElementById('pm-cmat63'); if (s) s.outerHTML = cmat63();
   });
   window.PANMAT = { set: (r) => { B = r; }, mat62, alt68, cmat63, self44, data: () => B };
 })();

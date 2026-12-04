@@ -1108,3 +1108,5 @@ body.xlb .xl-hd a { color: var(--pan-g-t) !important; background: none !importan
 .t.pmt th small { display: block; font-weight: 400; color: #5b6b60; font-size: 13.5px; }
 .t.pmt td.bad { color: var(--danger); font-weight: 700; }
 .pml-h { display: flex; gap: 12px; align-items: center; margin: 10px 0 4px; flex-wrap: wrap; }
+.pmck{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline;padding:6px 4px;font-size:13.5px}
+.pmck b{font-weight:700}.pmck .bad{color:#b3261e;font-weight:700}.pmck small{color:#6b6b60;font-size:12.5px}
