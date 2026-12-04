@@ -1110,3 +1110,6 @@ body.xlb .xl-hd a { color: var(--pan-g-t) !important; background: none !importan
 .pml-h { display: flex; gap: 12px; align-items: center; margin: 10px 0 4px; flex-wrap: wrap; }
 .pmck{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline;padding:6px 4px;font-size:13.5px}
 .pmck b{font-weight:700}.pmck .bad{color:#b3261e;font-weight:700}.pmck small{color:#6b6b60;font-size:12.5px}
+.xlbar{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:flex-end;margin:0 0 8px}
+.xlbar .btn{font-size:13.5px;padding:6px 12px}.xlchip{font-size:13.5px;color:#1f3d2b;background:#eef4ea;border-radius:999px;padding:4px 12px}
+.xlchip.bad{background:#fbe9e7;color:#b3261e}.xlchip small{margin-left:8px;color:#5c6b5a;font-size:12.5px}.xlchip.bad small{color:#b3261e}
