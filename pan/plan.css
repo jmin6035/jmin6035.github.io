@@ -1120,3 +1120,7 @@ body.xlb .xl-hd a { color: var(--pan-g-t) !important; background: none !importan
 .pml-f select,.pml-f input{font-size:13.5px;padding:5px 8px;border:1px solid #cdbf9d;border-radius:8px;background:#fff;min-width:90px}.pml-f .pml-w input{min-width:220px}.pml-e{color:#b3261e;font-size:13.5px}
 .ods-t tr.hold th.xr small{display:block;font-size:11px;color:#7a5c00;font-weight:400}.ods-t tr.hold td{background:#fbf3dc}
 .jw-t td.l,.jd-t td.l{text-align:left;white-space:normal}.jw-t tr.bad td{background:#fbe9e7}
+.sq .xlbar{margin:0 0 0 14px;flex:none;align-self:center}.sq .xlbar .btn{padding:4px 10px}
+@media (max-width:1400px){.dly .dcd>div{padding-top:5px!important;padding-bottom:5px!important;min-height:0!important}.dly .dcd>div>b{line-height:1.1!important}.dly .dxl{margin:0!important}}
+@media (max-width:1400px){.dly table.dt tbody td,.dly table.dt tbody th{padding-top:3px!important;padding-bottom:3px!important}}
+@media (max-width:1400px){.dly table.dt input{height:22px!important;padding-top:0!important;padding-bottom:0!important;line-height:20px!important}}
