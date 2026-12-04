@@ -1124,3 +1124,5 @@ body.xlb .xl-hd a { color: var(--pan-g-t) !important; background: none !importan
 @media (max-width:1400px){.dly .dcd>div{padding-top:5px!important;padding-bottom:5px!important;min-height:0!important}.dly .dcd>div>b{line-height:1.1!important}.dly .dxl{margin:0!important}}
 @media (max-width:1400px){.dly table.dt tbody td,.dly table.dt tbody th{padding-top:3px!important;padding-bottom:3px!important}}
 @media (max-width:1400px){.dly table.dt input{height:22px!important;padding-top:0!important;padding-bottom:0!important;line-height:20px!important}}
+.dgdm{margin:8px 0}.dgdm>summary{cursor:pointer;font-size:14px;font-weight:700;padding:6px 10px;background:#eef2e6;border-radius:8px;list-style:revert}
+.dgw>header{position:relative}.dgw>header .xlbar{position:absolute;right:92px;top:-6px;margin:0}
