@@ -1118,3 +1118,5 @@ body.xlb .xl-hd a { color: var(--pan-g-t) !important; background: none !importan
 .pml-b{margin:12px 0 0;padding:10px 12px;border-top:1px dashed #cdbf9d}.pml-b .pml-h b{font-size:14px;margin-right:10px}
 .pml-f{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:flex-end;margin:8px 0}.pml-f label{display:flex;flex-direction:column;font-size:13.5px;color:#3d4a3b;gap:2px}
 .pml-f select,.pml-f input{font-size:13.5px;padding:5px 8px;border:1px solid #cdbf9d;border-radius:8px;background:#fff;min-width:90px}.pml-f .pml-w input{min-width:220px}.pml-e{color:#b3261e;font-size:13.5px}
+.ods-t tr.hold th.xr small{display:block;font-size:11px;color:#7a5c00;font-weight:400}.ods-t tr.hold td{background:#fbf3dc}
+.jw-t td.l,.jd-t td.l{text-align:left;white-space:normal}.jw-t tr.bad td{background:#fbe9e7}
