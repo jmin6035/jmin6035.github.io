@@ -10,7 +10,7 @@
   let B = null, B0 = null, LK = ''; const st = { led: false };
   /* 12/4 조정 원장(공유 저장 'pan-mat-led', 확정 건만): 시트 값 + 원장 합으로 다시 셈 — pan/mat_led.js 하나를 관문(pan_stage5.py)도 씀 */
   const sync = () => { if (!B0) return; let L = []; try { L = JSON.parse(localStorage.getItem('pan-mat-led') || '[]') || []; } catch (e) { L = []; } const k = JSON.stringify(L); if (k === LK && B) return; LK = k; B = window.PANLED && L.length ? PANLED.apply(B0, L) : B0; };
-  const ledNote = () => (B && B.ledN ? `<p class="u">조정 원장 확정 ${B.ledN}건 반영(시트 값 + 원장 합)</p>` : '');
+  const ledNote = () => (B && B.ledN ? `<p class="u">조정 이력 확정 ${B.ledN}건 반영(시트 값 + 조정 합)</p>` : '');
   const CUR = '2026-12';   /* 당월(노랑 머리) — 시트 기준일 '26.12.01 */
   const cls = (k) => (k < CUR ? 'pmo' : k === CUR ? 'pac' : '');   /* 실적 달 회색 · 당월 노랑 · 계획 흰색(91 1-1-가 색 뜻) */
 
@@ -42,7 +42,7 @@
       + `<tr class="pmz"><th class="pm2">사용량<small>전월 재고 + 구매량 계 − 월말 재고</small></th>${ks.map((k) => `<td class="n ${cls(k)}">${f0(A.use[k])}</td>`).join('')}<td class="n pmy"></td></tr>`
       + (A.real ? `<tr><th class="pm3">실재고<small>재고현황 · 실적 달만</small></th>${ks.map((k) => `<td class="n ${cls(k)}">${A.real[k] != null ? f0(A.real[k]) : ''}</td>`).join('')}<td class="n pmy"></td></tr><tr><th class="pm3">차이<small>실재고 − 월말 소재 재고</small></th>${ks.map((k) => { const v = A.real[k] != null && A.rows[36] && A.rows[36].m[k] != null ? A.real[k] - A.rows[36].m[k] : null; return `<td class="n ${cls(k)}">${v == null ? '' : sg(v)}</td>`; }).join('')}<td class="n pmy"></td></tr>` : '');
     const L = A.ledger || [], lk = A.months.filter((k) => L.some((x) => x.m[k]));
-    const led = `<div class="pml-h"><button type="button" class="x0" data-pmled="1" aria-expanded="${st.led}">조정 원장 ${L.length}건 ${st.led ? '접기' : '펼치기'}</button><span class="u">달 합 ${lk.map((k) => `${mLab(k)} ${sg(L.reduce((q, x) => q + (x.m[k] || 0), 0))}`).join(' · ')}</span></div>`
+    const led = `<div class="pml-h"><button type="button" class="x0" data-pmled="1" aria-expanded="${st.led}">조정 이력 ${L.length}건 ${st.led ? '접기' : '펼치기'}</button><span class="u">달 합 ${lk.map((k) => `${mLab(k)} ${sg(L.reduce((q, x) => q + (x.m[k] || 0), 0))}`).join(' · ')}</span></div>`
       + (st.led ? `<div class="xw pmx"><table class="t gt pml"><thead><tr><th class="pmn">이름</th><th>날짜</th>${lk.map((k) => `<th>${mLab(k)}</th>`).join('')}<th class="pmn">사유</th></tr></thead><tbody>${L.map((x) => `<tr><th class="pm3">${esc(x.name)}</th><td>${esc(x.date)}</td>${lk.map((k) => `<td class="n">${sg(x.m[k])}</td>`).join('')}<td class="l">${esc(x.why)}</td></tr>`).join('')}</tbody></table></div>` : '');
     return ledNote() + `<section class="pn pmw" id="pm-mat62"><header><h2>${esc(A.title || '■ FH소재 수급 실적 및 계획')}<small class="mo">${esc(String(A.asOf || '').replace(/^[\s-]+/, ''))}</small></h2><span class="u">톤, 「도금 관리」 엑셀 도금소재수급 시트(62) 양식 — 실적 회색 · 당월 노랑 · 계획 흰색</span></header>
       <div class="xw pmx"><table class="t gt pmt"><thead>${head}</thead><tbody>${body}</tbody></table></div>${led}${ledBox('62')}</section>`;
