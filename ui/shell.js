@@ -71,8 +71,8 @@
     ['v5', '소재·재고', 'matcal', [['matcal', 'matcal.html', '부족·발주'], ['procure', 'procure.html', '발주'], ['planstock', 'planstock.html', '계획재'], ['integrated', 'integrated.html', '제품 재고'], ['prodsum', 'ct_prod.html#ship', '출하'], ['suju', 'suju.html#mat', '포스코 룸·장납기 입력', 'd']]],
     ['v6', '생산 실적', 'platact', [['platact', 'plating_actual.html', '도금 실적'], ['coloract', 'color_actual.html', '컬러 실적'], ['prodsum', 'ct_prod.html#run', '가동·휴지'], ['perf', 'ct_perf.html#cause', '미달 원인'], ['plan7', 'ct_plan.html#load', '라인 부하']]]] : [];
   /* 12/4 사용자 '사장님 보신다 — 미완성 전부 숨겨라 · 주간편성 무조건 숨겨라': 숨길 화면(메뉴에서 빼고, 주소로 열면 홈으로) */
-  const HIDE = ['wk.html', 'pyeonseong.html', 'seq_chg.html', 'week_seq.html', 'seq_view.html', 'pan/dg.html'];
-  if (!PV) { for (let i = MV2.length - 1; i >= 0; i--) { MV2[i][3] = MV2[i][3].filter((t) => !HIDE.includes(t[1].split(/[?#]/)[0])); if (MV2[i][0] === 'v3' || !MV2[i][3].length) MV2.splice(i, 1); }
+  const HIDE = ['pyeonseong.html', 'seq_chg.html', 'pan/dg.html'];   /* 12/4 사용자: 주간 편성 · 생산 대상재 편성만 없애고 작업 순서 · 주간 관제 · 작업 순서 조회는 살림 */
+  if (!PV) { for (let i = MV2.length - 1; i >= 0; i--) { MV2[i][3] = MV2[i][3].filter((t) => !HIDE.includes(t[1].split(/[?#]/)[0])); if (!MV2[i][3].length) MV2.splice(i, 1); }
     const _f = location.pathname.replace(/^.*?\/(pan\/)?([^/]*)$/, (m, a, b) => (a || '') + b);
     if (HIDE.includes(_f)) { document.documentElement.style.visibility = 'hidden'; location.replace((_f.startsWith('pan/') ? '../' : '') + 'hy.html'); return; } }
   const ETC = PV ? '관리' : '기타', MENUS = [...MV2, ...MENU];
