@@ -1043,7 +1043,7 @@ body.xlb .xl-hd a { color: var(--pan-g-t) !important; background: none !importan
 @media (max-width: 1520px) { .t.dt td, .t.dt th { padding-left: 2px !important; padding-right: 2px !important; } .t.dt td { white-space: nowrap !important; } .t.dt thead th small { white-space: normal; } .t.dt td:not(.dnt) { min-width: 49px; } .t.dt input.dn0 { min-width: 49px; padding-left: 0; padding-right: 0; } .t.dt td, .t.dt th { overflow: visible !important; } }
 
 /* 12/3 단계 2: 회의 · 제품재고 · 세부판매계획 시트 양식(pan/meet.js) — 왼쪽 이름 칸 · 위 머리 고정, 촘촘히 */
-.pmw .pmx { overflow: auto; max-height: 78vh; } .pmt { border-collapse: separate; border-spacing: 0; font-size: 12px; }
+.pmw .pmx { overflow: auto; max-height: 84vh; }   /* 12/5: 63 표에 소재 종류 줄을 더해 724px — 78vh(702px) 상자에 갇혀 잘림 */ .pmt { border-collapse: separate; border-spacing: 0; font-size: 12px; }
 .t.gt.pmt th, .t.gt.pmt td { font-size: 12.5px; padding: 3px 3px; white-space: nowrap; text-align: center; border-bottom: 1px solid var(--line, rgb(255 255 255 / .08)); }
 .pmt thead th { position: sticky; top: 0; z-index: 3; } .pmt thead tr + tr th { top: 26px; }
 .pmt .pmn { position: sticky; left: 0; z-index: 2; text-align: left; background: #fcf6ed; color: #1f2a37; min-width: 118px; } .pmt thead .pmn { z-index: 4; background: var(--brand, #006a37); color: #fff; }
@@ -1077,7 +1077,7 @@ body.xlb .xl-hd a { color: var(--pan-g-t) !important; background: none !importan
 /* 단계 2 회의 · 제품재고 · 세부판매계획(pan/meet.js) */
 
 /* 12/3 단계 2: 회의 · 제품재고 · 세부판매계획 시트 양식(pan/meet.js) — 왼쪽 이름 칸 · 위 머리 고정, 촘촘히 */
-.pmw .pmx { overflow: auto; max-height: 78vh; } .pmt { border-collapse: separate; border-spacing: 0; font-size: 12px; }
+.pmw .pmx { overflow: auto; max-height: 84vh; }   /* 12/5: 63 표에 소재 종류 줄을 더해 724px — 78vh(702px) 상자에 갇혀 잘림 */ .pmt { border-collapse: separate; border-spacing: 0; font-size: 12px; }
 .t.gt.pmt th, .t.gt.pmt td { font-size: 12.5px; padding: 3px 3px; white-space: nowrap; text-align: center; border-bottom: 1px solid var(--line, rgb(255 255 255 / .08)); }
 .pmt thead th { position: sticky; top: 0; z-index: 3; } .pmt thead tr + tr th { top: 26px; }
 .pmt .pmn { position: sticky; left: 0; z-index: 2; text-align: left; background: #fcf6ed; color: #1f2a37; min-width: 118px; } .pmt thead .pmn { z-index: 4; background: var(--brand, #006a37); color: #fff; }
