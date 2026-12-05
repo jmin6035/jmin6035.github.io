@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>세부판매계획</title>
+<meta name="description" content="수출 판매계획을 포트별로 나누고 입항일 · 최대 재고 일수로 생산 가능 기간을 보여 줌(도금 · 컬러)">
+<link rel="stylesheet" href="ui/theme.css?v=2643396107">
+<style>
+/* 판생 화면과 같은 엑셀식 표(12/5 사용자 '판생 사이트처럼 · 세부판매계획 시트랑 똑같이') — theme 의 table.t 를 쓰지 않음 */
+.sp-tb { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin: 4px 0 12px; color: var(--ink-2); font-size: 13.5px; }
+.sp-tb button { font: inherit; font-weight: 700; padding: 5px 14px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); color: var(--ink); cursor: pointer; }
+.sp-sb { margin: 0 0 22px; }
+.sp-sh { display: flex; align-items: baseline; gap: 14px; margin: 0 0 6px; }
+.sp-sh h2 { margin: 0; font-size: 18px; color: var(--ink); } .sp-sh span { color: var(--ink-2); font-size: 14px; } .sp-sh b { color: var(--bad); }
+.sp-xw { border: 1px solid #9aa6b5; background: #fff; }
+table.xs { width: 100%; border-collapse: collapse; font-size: 12px; color: #1d2733; font-variant-numeric: tabular-nums; }
+table.xs th { position: sticky; top: 0; z-index: 2; background: #2f3e52; color: #fff; font-weight: 700; font-size: 13.5px; padding: 5px 6px; border: 1px solid #56667c; text-align: center; white-space: nowrap; }
+table.xs th small { display: block; font-weight: 400; font-size: 12px; color: #c9d3df; }
+table.xs td { padding: 3px 6px; border: 1px solid #d3d9e1; text-align: center; white-space: nowrap; background: #fff; }
+table.xs td.sp-n { text-align: right; }
+table.xs td.sp-c0 { text-align: left; min-width: 150px; }
+table.xs td small { display: block; font-size: 12px; color: #6b7686; white-space: normal; max-width: 260px; }
+table.xs td em { font-style: normal; color: #6b7686; font-weight: 400; margin-left: 6px; }
+table.xs tr.sp-gr td { background: #dfe6ef; font-weight: 800; font-size: 13.5px; color: #24364d; border-top: 2px solid #2f3e52; }
+table.xs tr.sp-rg td { background: #f1f4f8; font-weight: 700; cursor: pointer; }
+table.xs tr.sp-rg:hover td { background: #e6ecf3; }
+table.xs tr.sp-rg .sp-tg { display: inline-block; width: 14px; color: #4a5a70; }
+table.xs tr.sp-po td.sp-c0 { padding-left: 26px; }
+table.xs tr.sp-po:hover td { background: #fbf7e6; }
+table.xs tr.sp-mo td { color: #5a6676; }
+table.xs tr.sp-st td { background: #e9edf2; font-weight: 800; border-top: 1.5px solid #8b98a9; }
+table.xs tr.sp-tt td { background: #ffe9a8; font-weight: 800; border-top: 2px solid #2f3e52; }
+table.xs td.sp-w { color: #1f4f8a; font-weight: 600; }
+table.xs .sp-na { color: #b4232a; font-weight: 700; }
+.sp-src { margin: 6px 0 0; color: var(--ink-3); font-size: 12px; }
+@media (max-width: 1100px) { .sp-xw { overflow-x: auto; } table.xs th { position: static; } }
+</style>
+</head>
+<body>
+<header id="shell" data-page="sale" data-crumb="계획" data-title="세부판매계획" data-sub="수출 판매계획을 포트별로 · 입항일 −최대 재고 일수 ~ −1일 안에 생산"></header>
+<main class="wrap"><div id="ct-main"></div></main>
+<script src="ui/shell.js?v=6392335024"></script>
+<script src="engine/crypto.js?v=9400621833"></script>
+<script src="ui/ct.js?v=4825786268"></script>
+<script src="sale.js?v=2612051755"></script>
+</body>
+</html>

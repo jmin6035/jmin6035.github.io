@@ -1,0 +1,90 @@
+/* 세부판매계획(12/5 사용자 '세부판매계획 따로 빼라, 도금 · 컬러 동시에 · 포트별 출하 · 최대 입항일 −1~−N일 안에만 생산'
+   · '세부판매계획 시트랑 똑같이 · 판생 사이트처럼'): 시트 「세부판매계획」 5. 도금수출그룹과 같은 줄 순서
+   (강종 블록 MAC → AZ → 일반 AL, 블록 안 지역은 시트 순서, 블록 끝에 강종 계), 달은 가로. 지역 줄 밑에 포트 줄.
+   포트 톤 = 지역 판매계획 × 포트 비율, 생산 가능 기간 = 입항 −최대 재고 일수 ~ 입항 −1일.
+   자료 = published/pan_sale.enc.json(gadong-plan/tools/pan_sale.py). 날짜를 까는 것은 엔진(작업 규칙). */
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const t0 = (v) => (v == null || Math.abs(v) < 0.5 ? '–' : Math.round(v).toLocaleString('ko-KR'));
+  const ML = (k) => `${+k.slice(5)}월`;
+  const REG = ['중국', '유럽', '북미', '서남아', '중남미', '중동', '일본', '동남아', '대양주', '아프리카', '기타', '그 밖'];
+  const GRADE = [['MAC', 'MAC'], ['AZ', 'A Z'], ['AL', '일반 AL']];
+  const SHUT = new Set();   // 접은 지역
+  let S;
+  const win = (m, a, b, N) => {
+    const [y, mo] = m.split('-').map(Number), d = (x) => new Date(y, mo - 1, x), f = (x) => `${x.getMonth() + 1}/${x.getDate()}`;
+    const s = d(a), e = d(b); s.setDate(s.getDate() - N); e.setDate(e.getDate() - 1); return `${f(s)}~${f(e)}`;
+  };
+  const asof = (v) => { const d = new Date(v); return isNaN(d) ? String(v || '') : `${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
+  const ri = (r) => { const i = REG.indexOf(r); return i < 0 ? 99 : i; };
+  const NC = () => 3 + S.months.length * 2 + 3 + 1;   // 칸 수(구분 · 비율 · 입항 · 달 톤 · 순 3 · 달 기간 · 최대 재고)
+
+  function head() {
+    const M = S.months, cur = M[0];
+    return `<thead><tr><th rowspan="2" class="sp-c0">구분</th><th rowspan="2">포트<br>비율</th><th colspan="${M.length}">판매계획(톤)</th>`
+      + `<th rowspan="2">입항일</th><th colspan="3">${ML(cur)} 입항 톤</th><th colspan="${M.length}">생산 가능 기간<small>입항 −최대 재고 일수 ~ −1일</small></th><th rowspan="2">최대<br>재고<small>일</small></th></tr><tr>`
+      + M.map((m) => `<th>${ML(m)}</th>`).join('') + '<th>상순</th><th>중순</th><th>하순</th>' + M.map((m) => `<th>${ML(m)}</th>`).join('') + '</tr></thead>';
+  }
+  /* 지역 1줄 + 포트 줄 */
+  function region(side, g) {
+    const M = S.months, cur = M[0], key = side + '|' + g.reg + '|' + g.grade, shut = SHUT.has(key);
+    const tot = g.ports.reduce((a, p) => a + p.share, 0) || 1;
+    const ban = [0, 0, 0];
+    for (const p of g.ports) { const b = (p.arr && p.arr.ban) || [1 / 3, 1 / 3, 1 / 3]; b.forEach((x, i) => { ban[i] += (p.t[cur] || 0) * x; }); }
+    let h = `<tr class="sp-rg" data-k="${esc(key)}"><td class="sp-c0"><span class="sp-tg">${shut ? '▸' : '▾'}</span>${esc(g.reg)}<em>${g.ports.length}곳</em>${g.fb ? `<small>포트 비율: ${esc(g.fb)}</small>` : ''}</td><td></td>`
+      + M.map((m) => `<td class="sp-n">${t0(g.plan[m])}</td>`).join('') + '<td></td>' + ban.map((x) => `<td class="sp-n">${t0(x)}</td>`).join('')
+      + M.map(() => '<td></td>').join('') + `<td class="sp-n">${g.N}</td></tr>`;
+    if (shut) return h;
+    const big = g.ports.filter((p) => p.share / tot >= 0.05).sort((a, b) => b.share - a.share), small = g.ports.filter((p) => p.share / tot < 0.05);
+    for (const p of big) {
+      const a = p.arr, bt = a && a.ban ? a.ban.map((x) => (p.t[cur] || 0) * x) : null;
+      const arr = a ? `${a.a === a.b ? a.a + '일' : a.a + '~' + a.b + '일'} <em>${esc(a.src)}${a.n ? ' ' + a.n + '척' : ''}</em>` : '<span class="sp-na">자료 없음</span>';
+      h += `<tr class="sp-po"><td class="sp-c0">${esc(p.port)}</td><td class="sp-n">${Math.round(p.share / tot * 100)}%</td>` + M.map((m) => `<td class="sp-n">${t0(p.t[m])}</td>`).join('')
+        + `<td>${arr}</td>` + [0, 1, 2].map((i) => `<td class="sp-n">${bt ? t0(bt[i]) : '–'}</td>`).join('')
+        + M.map((m) => `<td class="sp-w">${a && (p.t[m] || 0) >= 0.5 ? win(m, a.a, a.b, g.N) : '–'}</td>`).join('') + '<td></td></tr>';
+    }
+    if (small.length) {
+      const ts = M.map((m) => small.reduce((x, p) => x + (p.t[m] || 0), 0));
+      h += `<tr class="sp-po sp-mo"><td class="sp-c0" title="${esc(small.map((p) => p.port).join(', '))}">그 밖 ${small.length}곳 <em>5% 미만</em></td><td class="sp-n">${Math.round(small.reduce((x, p) => x + p.share, 0) / tot * 100)}%</td>`
+        + ts.map((x) => `<td class="sp-n">${t0(x)}</td>`).join('') + `<td colspan="${4 + M.length + 1}"></td></tr>`;
+    }
+    return h;
+  }
+  const sumRow = (cls, label, G) => {
+    const M = S.months, cur = M[0], ban = [0, 0, 0];
+    for (const g of G) for (const p of g.ports) { const b = (p.arr && p.arr.ban) || [1 / 3, 1 / 3, 1 / 3]; b.forEach((x, i) => { ban[i] += (p.t[cur] || 0) * x; }); }
+    return `<tr class="${cls}"><td class="sp-c0">${esc(label)}</td><td></td>` + M.map((m) => `<td class="sp-n">${t0(G.reduce((a, g) => a + (g.plan[m] || 0), 0))}</td>`).join('')
+      + '<td></td>' + ban.map((x) => `<td class="sp-n">${t0(x)}</td>`).join('') + `<td colspan="${S.months.length + 1}"></td></tr>`;
+  };
+  function block(side) {
+    const G = S[side] || [], dept = side === 'cg' ? '도금수출' : '컬러수출', src = S.src || {};
+    const cur = S.months[0], noArr = G.reduce((a, g) => a + g.ports.filter((p) => !p.arr).reduce((x, p) => x + (p.t[cur] || 0), 0), 0);
+    let body = '';
+    if (side === 'cg') {
+      for (const [k, lab] of GRADE) {
+        const GG = G.filter((g) => g.grade === k).sort((a, b) => ri(a.reg) - ri(b.reg));
+        if (!GG.length) continue;
+        body += `<tr class="sp-gr"><td class="sp-c0" colspan="${NC()}">${esc(lab)}</td></tr>` + GG.map((g) => region(side, g)).join('') + sumRow('sp-st', `${lab} 계`, GG);
+      }
+    } else {
+      body += G.slice().sort((a, b) => ri(a.reg) - ri(b.reg)).map((g) => region(side, g)).join('');
+    }
+    body += sumRow('sp-tt', `${dept} 계`, G);
+    const why = side === 'cg' ? `판매계획 ${src.cgPlan || ''} · 포트 비율 ${src.cgShare || ''}` : `판매계획 ${src.ccPlan || ''} · 포트 비율 ${src.ccShare || ''}`;
+    return `<section class="sp-sb"><div class="sp-sh"><h2>${dept}</h2><span>${ML(cur)} ${t0(G.reduce((a, g) => a + (g.plan[cur] || 0), 0))}톤 · 포트 ${G.reduce((a, g) => a + g.ports.length, 0)}곳`
+      + `${noArr >= 0.5 ? ` · <b>입항 자료 없음 ${t0(noArr)}톤</b>` : ''}</span></div>`
+      + `<div class="sp-xw"><table class="xs">${head()}<tbody>${body}</tbody></table></div><p class="sp-src">${esc(why)} · 입항일 ${esc(src.arr || '')}</p></section>`;
+  }
+  function draw() {
+    const y = scrollY;
+    $('ct-main').innerHTML = `<div class="sp-tb"><span>기준 ${esc(asof(S.asOf))} · 지역 줄을 누르면 포트를 접고 폅니다</span><button type="button" id="fold">${SHUT.size ? '포트 모두 펴기' : '포트 모두 접기'}</button></div>` + block('cg') + block('cc');
+    document.querySelectorAll('tr.sp-rg').forEach((r) => { r.onclick = () => { const k = r.dataset.k; if (SHUT.has(k)) SHUT.delete(k); else SHUT.add(k); draw(); }; });
+    $('fold').onclick = () => {
+      if (SHUT.size) SHUT.clear(); else for (const s of ['cg', 'cc']) for (const g of S[s] || []) SHUT.add(s + '|' + g.reg + '|' + g.grade);
+      draw();
+    };
+    scrollTo(0, y);
+  }
+  CT.boot(['pan_sale.enc.json'], (D) => { S = D.pan_sale; if (!S) { $('ct-main').innerHTML = '<p>자료 없음</p>'; return; } draw(); });
+})();
