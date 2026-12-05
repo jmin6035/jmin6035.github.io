@@ -1126,3 +1126,5 @@ body.xlb .xl-hd a { color: var(--pan-g-t) !important; background: none !importan
 @media (max-width:1400px){.dly table.dt input{height:22px!important;padding-top:0!important;padding-bottom:0!important;line-height:20px!important}}
 .dgdm{margin:8px 0}.dgdm>summary{cursor:pointer;font-size:14px;font-weight:700;padding:6px 10px;background:#eef2e6;border-radius:8px;list-style:revert}
 .dgw>header{position:relative}.dgw>header .xlbar{position:absolute;right:92px;top:-6px;margin:0}
+#ct-main .btm table small,#ct-main .btm .pn small.u,#ct-main .btm .dgb small{font-size:12px!important}
+.dgdm>summary small{font-size:12.5px!important;margin-left:8px;font-weight:400;color:#5c6b5a}
