@@ -77,8 +77,8 @@
       + `<div class="sp-xw"><table class="xs">${head()}<tbody>${body}</tbody></table></div><p class="sp-src">${esc(why)} · 입항일 ${esc(src.arr || '')}</p></section>`;
   }
   function draw() {
-    const y = scrollY;
-    $('ct-main').innerHTML = `<div class="sp-tb"><span>기준 ${esc(asof(S.asOf))} · 지역 줄을 누르면 포트를 접고 폅니다</span><button type="button" id="fold">${SHUT.size ? '포트 모두 펴기' : '포트 모두 접기'}</button></div>` + block('cg') + block('cc');
+    const y = scrollY, sc = (window.UI && UI.scope && UI.scope()) || 'all';   // 머리 '전체 · 도금 · 컬러'
+    $('ct-main').innerHTML = `<div class="sp-tb"><span>기준 ${esc(asof(S.asOf))} · 지역 줄을 누르면 포트를 접고 폅니다</span><button type="button" id="fold">${SHUT.size ? '포트 모두 펴기' : '포트 모두 접기'}</button></div>` + (sc === 'C' ? '' : block('cg')) + (sc === 'G' ? '' : block('cc'));
     document.querySelectorAll('tr.sp-rg').forEach((r) => { r.onclick = () => { const k = r.dataset.k; if (SHUT.has(k)) SHUT.delete(k); else SHUT.add(k); draw(); }; });
     $('fold').onclick = () => {
       if (SHUT.size) SHUT.clear(); else for (const s of ['cg', 'cc']) for (const g of S[s] || []) SHUT.add(s + '|' + g.reg + '|' + g.grade);
@@ -86,5 +86,5 @@
     };
     scrollTo(0, y);
   }
-  CT.boot(['pan_sale.enc.json'], (D) => { S = D.pan_sale; if (!S) { $('ct-main').innerHTML = '<p>자료 없음</p>'; return; } draw(); });
+  CT.boot(['pan_sale.enc.json'], (D) => { S = D.pan_sale; if (!S) { $('ct-main').innerHTML = '<p>자료 없음</p>'; return; } draw(); if (window.UI && UI.onScope) UI.onScope(() => draw()); });
 })();
