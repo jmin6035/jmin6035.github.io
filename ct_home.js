@@ -137,7 +137,7 @@
           + `<td>${z ? `<span title="${esc((RK.causeDef || {})[z[0]] || '')}">${esc(cn(z[0]))}</span> <b class="k2-t">${n0(z[1])}t</b>${cz.length > 1 ? ` <span class="k2-m">외 ${cz.length - 1}</span>` : ''}` : '–'}</td><td title="${esc(z ? itTip(z[4]) : '')}">${z ? when(z[4]) : '–'}</td></tr>`
           + (cz.length ? `<tr class="k2-det" data-r="${i}" hidden><td colspan="6">${det}<a class="k2-go" href="risk.html">납기 위험 화면에서 주문 보기 →</a></td></tr>` : '');
       };
-      return `<div class="ct-wrap"><table class="ct-t k2-rkt"><colgroup><col style="width:170px"><col style="width:110px"><col style="width:110px"><col style="width:80px"><col style="width:330px"><col></colgroup><thead><tr><th>그룹</th><th class="n">미결</th><th class="n">위험</th><th class="n">비율</th><th>주요 원인</th><th>언제 풀리나</th></tr></thead><tbody>${gs.map(row).join('') || '<tr><td colspan="6">미결 주문 없음</td></tr>'}</tbody></table></div>`;
+      return `<div class="ct-wrap"><table class="ct-t k2-rkt"><colgroup><col style="width:170px"><col style="width:110px"><col style="width:110px"><col style="width:80px"><col style="width:330px"><col></colgroup><thead><tr><th>그룹</th><th class="n">미결</th><th class="n">위험</th><th class="n">비율</th><th>주요 원인</th><th>해소 예정일</th></tr></thead><tbody>${gs.map(row).join('') || '<tr><td colspan="6">미결 주문 없음</td></tr>'}</tbody></table></div>`;
     })() : null;
     const K = [
       RKT ? { label: '납기 위험', v: n0(RKT.will + RKT.past), unit: 't', sub: `미결 ${n0(RKT.t)}t 중 ${RKT.t ? Math.round((RKT.will + RKT.past) / RKT.t * 100) : 0}% · 납기 지남 ${n0(RKT.past)} · 지연 예상 ${n0(RKT.will)}`, tone: RKT.will + RKT.past >= 0.5 ? 'bad' : 'ok', href: 'risk.html' }
@@ -430,7 +430,7 @@
     const fold = (title, sub, body, open) => `<details class="fold ct-f"${open ? ' open' : ''}><summary>${title}${sub ? ` <small>${sub}</small>` : ''}</summary>${body}</details>`;
     const defs = `<ul class="ct-ul">`
       + `<li><b>납기 위험</b> = 지연 예상 + 납기 지남(미결 주문, 납기 60일 넘게 지난 미종결 제외): 납기 위험 화면과 같은 판정${RK ? `(${md(RK.asOf)})` : ''}. ${V2 ? '위험 숫자 색' : '그룹 색'}: 위험 ÷ 미결 30% 이상 빨강 · 15% 이상 주황</li>`
-      + `<li><b>주요 원인</b> = ${V2 ? '위험 톤이 가장 큰 원인(나머지는 줄을 눌러 펼침), 언제 풀리나 = 그 원인 중 가장 큰 몫의 다음 생산일·입고 예정일' : '위험 톤이 큰 원인 2개, 옆 = 언제 풀리나(다음 생산일·입고 예정일)'}${RK ? `<ul>${Object.entries(RK.causeNm || {}).map(([k, v]) => `<li><b>${esc(v)}</b>${(RK.causeDef || {})[k] ? ` = ${esc(RK.causeDef[k])}` : ''} → ${esc((RK.dept || {})[k] || '')}</li>`).join('')}</ul>` : ''}</li>`
+      + `<li><b>주요 원인</b> = ${V2 ? '위험 톤이 가장 큰 원인(나머지는 줄을 눌러 펼침), 해소 예정일 = 그 원인 중 가장 큰 몫의 다음 생산일·입고 예정일' : '위험 톤이 큰 원인 2개, 옆 = 언제 풀리나(다음 생산일·입고 예정일)'}${RK ? `<ul>${Object.entries(RK.causeNm || {}).map(([k, v]) => `<li><b>${esc(v)}</b>${(RK.causeDef || {})[k] ? ` = ${esc(RK.causeDef[k])}` : ''} → ${esc((RK.dept || {})[k] || '')}</li>`).join('')}</ul>` : ''}</li>`
       + `<li><b>생산 진도</b> = ${PMv ? `이달 = 실적 ÷ 월 계획(지금 계획의 ${+asOf.slice(5, 7)}월 합계 = 지난 날 실적 + 앞날 계획, 6라인) · 전일·이번 주·색 = 실적 ÷ 같은 날들의 월차(그 달 첫 계획) 계획: 02 현황과 같은 값` : '라인 실적 ÷ 일정 누계'} · 월차 대비 98% 이상 정상 · 90% 이상 주의</li>`
       + `<li><b>출하 미달</b> = 판매그룹 출하 실적 ÷ 오늘까지 기준(월 계획 × 그룹 월중 출하 실적 패턴): 판매그룹 관제판과 같은 값</li>`
       + `<li><b>소재 부족</b> = 발주 마감이 지난 부족(소재 화면과 같은 값)</li></ul>`;
