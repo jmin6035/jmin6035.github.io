@@ -14,10 +14,10 @@ main.wrap { max-width: none; }
 .pos { color: var(--good); } .neg { color: var(--bad); } .wrn { color: var(--warn); }
 .pp-2 { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: 16px; } .pp-2 .card { margin: 0; } .pp-2 table.ct-t td { white-space: nowrap; }   /* 12/6: 미출하 목록 고객사가 세 줄로 접혀 화면이 길어짐 → 왼쪽 넓게 · 한 줄 */
 @media (max-width: 1100px) { .pp-2 { grid-template-columns: minmax(0, 1fr); } }
-td.pp-bar { width: 120px; min-width: 80px; } td.pp-bar i { display: block; height: 10px; border-radius: 3px; background: var(--brand-2, #046a38); } td.pp-bar i.c { background: var(--ink-2); }
+td.pp-bar { width: 120px; min-width: 80px; } td.pp-bar i { display: block; height: 10px; border-radius: 3px; background: var(--brand-2, #1f5fae); } td.pp-bar i.c { background: var(--ink-2); }
 .pp-scope { margin: 4px 2px 12px; font-size: 14px; color: var(--ink-2); } .pp-scope b { color: var(--ink); margin-right: 8px; }
 .pp-tag { display: inline-block; border: 1px solid var(--warn); color: var(--warn); border-radius: 6px; padding: 0 7px; margin-right: 10px; font-size: 13.5px; font-weight: 700; white-space: nowrap; }
-.card h2 small a { color: var(--brand-2, #046a38); font-weight: 700; }
+.card h2 small a { color: var(--brand-2, #1f5fae); font-weight: 700; }
 td.id small { display: block; }
 details.pp-g { border: 1px solid var(--line); border-radius: 10px; margin: 0 0 10px; overflow: clip; }
 html body details.pp-g table.ct-t td:nth-child(2) { white-space: normal !important; word-break: keep-all; min-width: 90px; } html body details.pp-g table.ct-t th, html body details.pp-g table.ct-t td { padding-left: 7px; padding-right: 7px; }   /* 11/10 점검: 상태 배지 '소재 입고 지…' 잘림 */

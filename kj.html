@@ -12,9 +12,9 @@
 /* 관제(5차): 글자 3단계만: 큰 숫자 34 · 제목 18 · 본문 16(표·그래프 라벨·캘린더·범례 모두) / 간격 16px / 모든 글자 가운데 */
 main.wrap { max-width: none; }
 #ui-ctl, html.v2 #ui-ctl { display: none !important; }   /* 공통 관제 알약 줄: 이 화면 내용과 겹침 */
-:root { --kj-ac: #046a38; --kj-stk: #4a5561; --kj-ov: #eb6834; --kj-ovt: #c2410c; --kj-tk: #011e10; --kj-sl: #b3ad97; --kj-g: 16px; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --kj-ac: #72a480; --kj-stk: #b3ad97; --kj-ov: #d95926; --kj-ovt: #f2884f; --kj-tk: #f2f5f8; --kj-sl: #667085; } }
-:root[data-theme="dark"] { --kj-ac: #72a480; --kj-stk: #b3ad97; --kj-ov: #d95926; --kj-ovt: #f2884f; --kj-tk: #f2f5f8; --kj-sl: #667085; }
+:root { --kj-ac: #2a6fc9; --kj-stk: #4a5561; --kj-ov: #eb6834; --kj-ovt: #c2410c; --kj-tk: #101828; --kj-sl: #98a2b3; --kj-g: 16px; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --kj-ac: #3a7fe0; --kj-stk: #aab3be; --kj-ov: #d95926; --kj-ovt: #f2884f; --kj-tk: #f2f5f8; --kj-sl: #667085; } }
+:root[data-theme="dark"] { --kj-ac: #3a7fe0; --kj-stk: #aab3be; --kj-ov: #d95926; --kj-ovt: #f2884f; --kj-tk: #f2f5f8; --kj-sl: #667085; }
 :root { --kj-pl: color-mix(in srgb, var(--kj-ac) 14%, var(--surface)); --kj-spl: color-mix(in srgb, var(--kj-stk) 12%, var(--surface)); }
 #ct-main, #ct-main * { font-size: 16px; }
 #ct-main { text-align: center; }
@@ -96,7 +96,7 @@ html.v2 main .ct-kpi.kj-k > .s b { color: var(--ink); } html.v2 main .ct-kpi.kj-
 .kj-svg .tk { stroke: var(--kj-tk); stroke-width: 3; pointer-events: none; } .kj-svg .tk.d { stroke-dasharray: 5 3; }
 .kj-svg .hit { fill: transparent; cursor: default; outline: none; }
 .kj-svg .hit:hover, .kj-svg .hit:focus-visible { fill: color-mix(in srgb, var(--ink) 5%, transparent); }
-#kj-tip { position: fixed; z-index: 50; background: var(--surface); border: 1px solid var(--v2-line, var(--line)); border-radius: 8px; box-shadow: 0 6px 20px rgba(1, 30, 16, .16); padding: 10px 14px; font-size: 16px; pointer-events: none; min-width: 200px; text-align: center; }
+#kj-tip { position: fixed; z-index: 50; background: var(--surface); border: 1px solid var(--v2-line, var(--line)); border-radius: 8px; box-shadow: 0 6px 20px rgba(16, 24, 40, .16); padding: 10px 14px; font-size: 16px; pointer-events: none; min-width: 200px; text-align: center; }
 #kj-tip .t { font-weight: 700; color: var(--ink-2); margin: 0 0 6px; }
 #kj-tip .r { display: flex; justify-content: center; gap: 10px; align-items: baseline; line-height: 1.6; } #kj-tip .r b { color: var(--ink); white-space: nowrap; } #kj-tip .r span { color: var(--ink-2); }
 
@@ -150,7 +150,7 @@ html body main table.kj-cal.kjpa tbody tr.r2 :is(td, th) { height: 34px; }
 html body main table.kj-cal td.pp { color: var(--ink-2); } html body main table.kj-cal td.aa { font-weight: 800; color: var(--ink); background: color-mix(in srgb, var(--kj-ac) 9%, var(--surface)); }
 html body main table.kj-cal th.kd.ka { color: var(--kj-ac); }
 html body main table.kj-cal :is(.lab.l1, td.o1) { border-bottom: 0 !important; } html body main table.kj-cal :is(.lab.l2, td.o2) { border-top: 0 !important; }
-.kj-lg i.idl { background: #c7bcac; } .kj-lg i.now { background: color-mix(in srgb, var(--kj-ac) 26%, var(--surface)); box-shadow: inset 2px 0 0 var(--kj-ac), inset -2px 0 0 var(--kj-ac); } .kj-lg i.rep { background: #c0392b; }
+.kj-lg i.idl { background: #fff2a8; } .kj-lg i.now { background: color-mix(in srgb, var(--kj-ac) 26%, var(--surface)); box-shadow: inset 2px 0 0 var(--kj-ac), inset -2px 0 0 var(--kj-ac); } .kj-lg i.rep { background: #c0392b; }
 html body main table.kj-cal .sumc { width: 72px; font-weight: 700; border-left: 2px solid color-mix(in srgb, var(--ink) 40%, var(--surface)) !important; } .kj-cal td.sumc b { font-weight: 800; }
 html body main table.kj-cal tbody .lab { box-shadow: -12px 0 0 0 var(--surface); } html body main table.kj-cal tr.tot .lab { box-shadow: -12px 0 0 0 color-mix(in srgb, var(--ink) 4%, var(--surface)); }
 html body main table.kj-cal thead .lab { box-shadow: -12px 0 0 0 var(--v2-th, var(--sub)); background: var(--v2-th, var(--sub)); font-weight: 600; white-space: normal; }
@@ -159,10 +159,10 @@ html body main table.kj-cal tbody tr:not(.sec) td, html body main table.kj-cal t
 .kj-cal td.pa span, .kj-cal td.pa b { display: block; } .kj-cal td.pa span { color: var(--ink-2); } .kj-cal td.pa b { color: var(--ink); }
 .kj-cal td.pa { background: color-mix(in srgb, var(--kj-ac) 10%, var(--surface)); } .kj-cal td.pl { background: var(--surface); } .kj-cal td.pl b { font-weight: 600; }
 .kj-cal td.id, .kj-cal td.nd { color: var(--ink-2); }
-html body main table.kj-cal td.idl { background: #c7bcac; color: #c7bcac; font-weight: 700; text-align: center; white-space: nowrap; }
+html body main table.kj-cal td.idl { background: #fff2a8; color: #5c4a00; font-weight: 700; text-align: center; white-space: nowrap; }
 html body main table.kj-cal td.rep { background: #c0392b; color: #fff; font-weight: 700; text-align: center; white-space: nowrap; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) table.kj-cal td.idl { background: #c7bcac; color: #c7bcac; } }
-:root[data-theme="dark"] table.kj-cal td.idl { background: #c7bcac; color: #c7bcac; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) table.kj-cal td.idl { background: #5c4d0a; color: #fff3b0; } }
+:root[data-theme="dark"] table.kj-cal td.idl { background: #5c4d0a; color: #fff3b0; }
 html body main table.kj-cal tr.sec th { height: 36px; background: var(--v2-th, var(--sub)); text-align: center; font-weight: 700; border-top: 2px solid var(--v2-line, var(--line)); overflow: visible; }
 .kj-cal tr.sec th span { padding: 0 12px; }
 html body main table.kj-cal tr.tot :is(td, th) { background: color-mix(in srgb, var(--ink) 4%, var(--surface)); font-weight: 700; }
@@ -175,19 +175,19 @@ html body main table.kj-cal :is(td, th).now { background: color-mix(in srgb, var
 html:root body main table.kj-cal :is(td, th) { border-color: #808080 !important; }
 html:root body main table.kj-cal thead th, html:root body main table.kj-cal thead th.now { background: #fff !important; color: #000 !important; }
 html:root body main table.kj-cal thead th :is(b, span), html:root body main .kj-cal thead th.now :is(b, span) { color: #000 !important; }
-html:root body main table.kj-cal thead th.we { background: #c7bcac !important; } html:root body main .kj-cal thead th.we :is(b, span) { color: #c00000 !important; font-weight: 800; }
+html:root body main table.kj-cal thead th.we { background: #ffff00 !important; } html:root body main .kj-cal thead th.we :is(b, span) { color: #c00000 !important; font-weight: 800; }
 html:root body main table.kj-cal tbody tr:not(.sec) :is(th.lab, th.kd) { background: #ebf1de !important; color: #000 !important; box-shadow: -12px 0 0 0 #ebf1de; }
-html:root body main table.kj-cal tbody tr:not(.sec) th.kd.ka { color: #046a38 !important; font-weight: 800; }
+html:root body main table.kj-cal tbody tr:not(.sec) th.kd.ka { color: #1f3864 !important; font-weight: 800; }
 html:root body main table.kj-cal td.pl, html:root body main table.kj-cal td.aa:not(.pst) { background: #fff !important; color: #000; }
 html:root body main table.kj-cal td.pst { background: #ededed !important; }   /* 지난 날 = rgba(0,0,0,.07) 덮개와 같은 색 */
 html:root body main table.kj-cal td.pp { color: #475467; } html:root body main table.kj-cal td.aa { color: #000; }
 html:root body main table.kj-cal tr.tot > :is(td, th) { background: #f2f2f2 !important; color: #000 !important; font-weight: 800; }
-html:root body main table.kj-cal td.stp { background: #046a38 !important; color: #fff !important; font-weight: 800; white-space: nowrap; }
-html:root body main table.kj-cal td.mc { background: #c7bcac !important; color: #046a38 !important; font-weight: 800; }
-html:root body main table.kj-cal :is(td, th).now { box-shadow: inset 2px 0 0 #046a38, inset -2px 0 0 #046a38 !important; border-left: 1px solid #808080 !important; border-right: 1px solid #808080 !important; }
-html:root body main table.kj-cal thead th.now { box-shadow: inset 0 0 0 2px #046a38 !important; }
+html:root body main table.kj-cal td.stp { background: #1f3864 !important; color: #fff !important; font-weight: 800; white-space: nowrap; }
+html:root body main table.kj-cal td.mc { background: #ffff00 !important; color: #1f3864 !important; font-weight: 800; }
+html:root body main table.kj-cal :is(td, th).now { box-shadow: inset 2px 0 0 #1f3864, inset -2px 0 0 #1f3864 !important; border-left: 1px solid #808080 !important; border-right: 1px solid #808080 !important; }
+html:root body main table.kj-cal thead th.now { box-shadow: inset 0 0 0 2px #1f3864 !important; }
 html.v2:root body main #ct-main .kj-c table.kj-cal tbody td:not(.sumc), html:root body main table.kj-cal tbody td:not(.sumc) { font-size: 15px !important; letter-spacing: -.3px; padding: 0 2px; }   /* 쉼표 넣은 4자리(1,418)가 옆 칸과 붙지 않게 */
-.kj-lg i.mc { background: #c7bcac; box-shadow: inset 0 0 0 1px #808080; } .kj-lg i.stp { background: #046a38; } .kj-lg i.now { background: #fff !important; box-shadow: inset 0 0 0 2px #046a38 !important; }
+.kj-lg i.mc { background: #ffff00; box-shadow: inset 0 0 0 1px #808080; } .kj-lg i.stp { background: #1f3864; } .kj-lg i.now { background: #fff !important; box-shadow: inset 0 0 0 2px #1f3864 !important; }
 
 /* 8. 조치 */
 html.v2 body main .kj-act td:nth-child(3) { white-space: normal; word-break: keep-all; }

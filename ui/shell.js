@@ -161,7 +161,7 @@
   };
   const icon = (k) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${IC[k] || IC.docs}"/></svg>`;
   /* 마크: 겹친 강판 띠(도금층·도장층)를 형상화한 자체 도안 — 공식 CI 파일을 받으면 여기만 바꾸면 됨 */
-  const MARK = '<svg class="mk" viewBox="0 0 40 40" aria-hidden="true"><defs><clipPath id="mkc"><rect width="40" height="40" rx="11"/></clipPath></defs><g clip-path="url(#mkc)"><rect width="40" height="40" fill="#03532c"/><path d="M-6 30 30-6h9L3 30z" fill="#046a38"/><path d="M4 40 40 4v9L13 40z" fill="#72a480"/><path d="M17 40 40 17v8L25 40z" fill="#ffffff" opacity=".92"/></g></svg>';
+  const MARK = '<svg class="mk" viewBox="0 0 40 40" aria-hidden="true"><defs><clipPath id="mkc"><rect width="40" height="40" rx="11"/></clipPath></defs><g clip-path="url(#mkc)"><rect width="40" height="40" fill="#1b3f5f"/><path d="M-6 30 30-6h9L3 30z" fill="#3774a1"/><path d="M4 40 40 4v9L13 40z" fill="#6cb1d8"/><path d="M17 40 40 17v8L25 40z" fill="#ffffff" opacity=".92"/></g></svg>';
   const GRPCLR = { 도금: 'var(--gc-g)', 컬러: 'var(--gc-c)', 소재: 'var(--gc-m)', '계획 계산': 'var(--gc-x)' };
   const DOCSP = (pg) => (DOCS.includes(pg) ? 'docs' : pg);
   /* 지금 화면의 메뉴 칸: 화면 id + 주소 # 가 같은 칸 → 없으면 # 없는 칸 → 그 화면의 첫 칸 */
@@ -610,7 +610,7 @@
   function v2Tidy() {
     if (!V2) {   // 11/13 사용자 '되돌리는 기능은 왜 없냐' — 이전 양식에서도 새 양식으로 돌아가는 단추
       const h0 = document.querySelector('.h1row');
-      if (h0 && !document.getElementById('v2-back')) h0.insertAdjacentHTML('beforeend', '<a id="v2-back" class="noprint" href="?ui=v2" title="새 양식으로 돌아가기" style="margin-left:14px;align-self:center;font-size:14px;font-weight:700;color:#fff;background:#046a38;border-radius:999px;padding:4px 14px;text-decoration:none">새 양식으로</a>');
+      if (h0 && !document.getElementById('v2-back')) h0.insertAdjacentHTML('beforeend', '<a id="v2-back" class="noprint" href="?ui=v2" title="새 양식으로 돌아가기" style="margin-left:14px;align-self:center;font-size:14px;font-weight:700;color:#fff;background:#1f5fae;border-radius:999px;padding:4px 14px;text-decoration:none">새 양식으로</a>');
       return;
     }
     const pg = (document.getElementById('shell') || {}).dataset || {};
