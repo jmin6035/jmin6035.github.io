@@ -108,7 +108,7 @@
         </div></div></section>
       <section class="card"><h2 title="납기 기준: 도금 내수 납기월 말일 · 도금 수출 출항 전일 · 컬러 주문 납기일 · 줄을 누르면 원인별·${'강종(품명)'}별 내역">판매그룹별</h2>
         <div class="scroll"><table class="v2t rk2-g"><colgroup><col style="width:200px"><col style="width:110px"><col style="width:110px"><col style="width:76px"><col><col style="width:150px"></colgroup>
-        <thead><tr><th>그룹</th><th class="n">미결(t)</th><th class="n">위험(t)</th><th class="n">비율</th><th>주요 원인</th><th class="n">언제 풀리나</th></tr></thead><tbody>
+        <thead><tr><th>그룹</th><th class="n">미결(t)</th><th class="n">위험(t)</th><th class="n">비율</th><th>주요 원인</th><th class="n">해소 예정일</th></tr></thead><tbody>
         ${G.map((g) => { const key = g.pl + g.g, on = open === key, p = pct(g.risk, g.t), z = (g.cz || []).find((x) => x[0] === g.top), w = whenOf(g);
           return `<tr class="rk2-x${on ? ' on' : ''}" data-k="${esc(key)}" tabindex="0" title="${esc(g.msg || '')}"><td><i class="ch">▸</i>${esc(gnm(g.g))} <small class="mu">${n0(g.n)}건</small></td><td class="n">${n0(g.t)}</td><td class="n">${g.risk >= 0.5 ? `<b class="rk-bad">${n0(g.risk)}</b>` : '-'}</td><td class="n">${pc(p)}</td>`
             + `<td>${z ? `${esc(D.causeNm[z[0]])} <span class="mu">${n0(z[1])}t</span>` : '<span class="mu">위험 없음</span>'}</td><td class="n" title="${esc(w[1] || '')}">${z ? w[0] : ''}${w[2] ? `<small class="mu rk2-l2">${w[2]}</small>` : ''}</td></tr>`

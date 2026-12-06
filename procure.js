@@ -66,7 +66,7 @@
       <span class="sp"></span>
       <button type="button" class="btn primary" id="p-export">구매 요청서 내보내기(.xlsx)</button></div>`;
     const GRP = { adjust: 0, nosup: 0, alt: 0, check: 1, ok: 3, pos: 4 }, gi = (j) => (GRP[j.kind] != null ? GRP[j.kind] : 2);   // 조치 묶음: 0 지금 조치 · 1 발주 완료분 확인 · 2 정상 발주 · 3 충당 · 4 발주 대상 아님
-    const GH = ['지금 조치: 추가 발주로 못 맞춤(재고 전환·투입 순서·대체 업체)', '발주 완료분 확인: 입고예정 확인 필요', '발주 예정: 마감 전 발주', '재고 충분: 재고·입고 예정으로 충분', '발주 대상 아님'];
+    const GH = ['지금 조치: 추가 발주 불가(재고 전환·투입 순서·대체 업체)', '발주 완료분 확인: 입고예정 확인 필요', '발주 예정: 마감 전 발주', '재고 충분: 재고·입고 예정으로 충분', '발주 대상 아님'];
     const VR = (onlyShort ? V.filter((j) => j.short >= 1) : V).slice().sort((a, b) => gi(a) - gi(b) || (a.first < b.first ? -1 : a.first > b.first ? 1 : 0));
     let lastG = -1;
     const rows = VR.map((j) => {
