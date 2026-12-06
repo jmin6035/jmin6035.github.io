@@ -49,8 +49,8 @@
     const MC = mcList(), nmc = Object.values(MC).reduce((a, L) => a + L.length, 0);
     const mon = +ym.slice(5);
     $('k-h').innerHTML = `도금 계산 결과 <small>실적 <b class="dt">${md(rp.t0)}</b>까지 · 재계획 ${esc(kst((LP && LP.savedAt) || PO.built))}</small>`;
-    $('k-row').innerHTML = kpi('남은 M/C', `${n0(nmc)}<small>회</small>`, `고정 ${md(lockTo())}까지 · 그 뒤 엔진이 정함`, '')
-      + kpi('결품', `${n0(now.short)}<small>t</small>`, `주문 ${n0(now.orderShort)}t · 판매계획 보충 ${n0(now.fillShort)}t`, now.orderShort > 0 ? 'bad' : now.short > 0 ? 'warn' : 'ok', (now.shortBy || []).join(' · '))
+    $('k-row').innerHTML = kpi('남은 M/C', `${n0(nmc)}<small>회</small>`, `M/C 날짜 고정(판생 확정) ${md(lockTo())}까지 · 그 뒤 엔진이 정함`, '')
+      + kpi('결품', `${n0(now.short)}<small>t</small>`, `주문 ${n0(now.orderShort)}t · 판매계획 보충분(계획 기간 전체, 주문 연결 전) ${n0(now.fillShort)}t`, now.orderShort > 0 ? 'bad' : now.short > 0 ? 'warn' : 'ok', (now.shortBy || []).join(' · '))
       + kpi('납기 지연', `${n0(now.late)}<small>톤·일</small>`, `${now.orderLateT >= 0.5 ? `늦게 만드는 주문 ${n0(now.orderLateT)}t` : '주문 지연 0t: 지연은 판매계획 보충분(주문 연결 전)'} → <a href="risk.html">납기 위험</a>`, now.late > 0 ? 'warn' : 'ok', '원래 납기 기준: 홈·가동 현황과 같은 값')
       + kpi('빼고 계산한 잔량', `${n0(Object.values((R.orderDemand || {}).skip || {}).reduce((a, v) => a + v, 0))}<small>t</small>`, Object.keys((R.orderDemand || {}).skip || {}).map(esc).join(' · ') || '없음', '');
     // 그룹 월 계획 + 수요 구성
@@ -62,13 +62,13 @@
       ['s', 'tg', 'b', 'p'].forEach((k) => { tot[k] += x[k] || 0; }); tot.o += o; tot.f += f;
       return `<tr><td class="l"><b>${esc(nm)}</b></td><td class="n">${n0(x.s)}</td><td class="op">+</td><td class="n" title="${x.days != null ? `월말 목표 = ${x.days}일치` : ''}">${n0(x.tg)}</td><td class="op">−</td><td class="n">${n0(x.b)}</td><td class="op">=</td><td class="n eq">${n0(x.p)}</td><td class="n">${n0(o)}</td><td class="n">${n0(f)}</td><td class="nt">${esc(x.note ? x.note.replace(/^월 계획 [\d,]+t\(.*?\) · /, '') : '')}</td></tr>`;
     }).join('');
-    $('f-tab').innerHTML = `<thead><tr><th class="l">그룹</th><th class="n" title="판매생산속보 월 판매 · 자가재 = 컬러 사용량">판매</th><th></th><th class="n" title="다음 달 하루 판매 × 목표 일수(상한)">목표 재고</th><th></th><th class="n" title="전달 말 MES 재고현황">기초 재고</th><th></th><th class="n">월 계획</th><th class="n" title="생산 안 된 주문 잔량: 필요일이 이번 달인 것">남은 주문</th><th class="n" title="주문이 판매계획보다 적은 만큼 채운 양">판매계획 보충</th><th class="l">비고</th></tr></thead><tbody>${rows}`
+    $('f-tab').innerHTML = `<thead><tr><th class="l">그룹</th><th class="n" title="판매생산속보 월 판매 · 자가재 = 컬러 사용량">판매</th><th></th><th class="n" title="다음 달 하루 판매 × 목표 일수(상한)">목표 재고</th><th></th><th class="n" title="전달 말 MES 재고현황">기초 재고</th><th></th><th class="n">월 계획</th><th class="n" title="생산 안 된 주문 잔량: 필요일이 이번 달인 것">남은 주문</th><th class="n" title="주문이 판매계획보다 적은 만큼 채운 양 — 필요일이 이번 달인 것만">판매계획 보충<small>이번 달</small></th><th class="l">비고</th></tr></thead><tbody>${rows}`
       + `<tr class="gh"><td class="l">합계</td><td class="n">${n0(tot.s)}</td><td class="op">+</td><td class="n">${n0(tot.tg)}</td><td class="op">−</td><td class="n">${n0(tot.b)}</td><td class="op">=</td><td class="n eq">${n0(tot.p)}</td><td class="n">${n0(tot.o)}</td><td class="n">${n0(tot.f)}</td><td></td></tr></tbody>`;
     $('f-lg').innerHTML = `월 계획 = 그룹 생산 목표(한 달 고정) · 도금 일정은 남은 주문 + 판매계획 보충을 필요일 순으로 깔고 결품 → 지연 → M/C → 앞당김 생산 최소로 정함 · 진도 → <a href="supply.html">월간 가동</a>`;
     // M/C
     const P = R.P || {}, sd = P.shutdowns || [];
     $('mc-sec').hidden = false;
-    $('mc-sub').textContent = `${md(rp.t0)} 뒤 · 강종 고정 ${md(rp.freezeUntil)}까지`;
+    $('mc-sub').textContent = `${md(rp.t0)} 뒤 · 매일 재계획 강종 고정(앞 며칠) ${md(rp.freezeUntil)}까지`;
     $('mc-body').innerHTML = (P.lines || ['1CGL', '2CGL']).map((l) => `<div class="ln">${l}</div><div class="cs">${[...(MC[l] || []).map((x) => ({ d: x.d, h: `<span class="c${x.fx ? ' fx' : ''}"><b>${md(x.d)}</b> ${esc(x.a)} → ${esc(x.b)}${x.sel ? ' <em>지정</em>' : ''}</span>` })),
       ...sd.filter((x) => x.line === l && x.end > rp.t0).map((x) => ({ d: x.start, h: `<span class="c sd"><b>${md(x.start)}~${md(x.end)}</b> 정기수리</span>` }))].sort((a, b) => a.d.localeCompare(b.d)).map((x) => x.h).join('') || '<span class="muted">없음</span>'}</div>`).join('');
   }

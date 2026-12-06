@@ -196,3 +196,6 @@ html.v2 main .wo-sum td.neg, html.v2 main .wo-sum td.neg b { color: var(--bad) !
 
 /* 부족·발주 고정 머리 줄 밑으로 위 줄 알약이 비치던 것(검토 D) — 고정 칸 바탕 채움 */
 html.v2 main table.sc thead th { background: #e8e5cf !important; }
+/* 주문진도(전체) 라인별 작업가능일 '(123시간 )' 괄호가 다음 줄로 떨어지던 것(검토 B) · 납기 위험 그룹 이름 말줄임 */
+html.v2 main .nw1, html.v2 main .nw1 * { white-space: nowrap !important; }
+html.v2 main table.rk-s td.l, html.v2 main table.rk-s th.l { white-space: normal !important; overflow: visible !important; text-overflow: clip !important; min-width: 150px; }
