@@ -13,7 +13,7 @@
 }
 body.xlb { background: var(--bg); color: var(--tx); padding-bottom: 0; } body.xlb::before { display: none; }
 .xl-hd { background: var(--nav); box-shadow: none; } .xl-hd b::before { display: none; } .xl-hd a { opacity: 1; color: var(--bd2); border-radius: var(--r2); } .xl-hd a.on { background: var(--nav2); color: var(--on); box-shadow: none; }
-#ct-main.pg0 { max-width: 1880px; margin-inline: auto; padding: var(--space-lg) var(--space-lg) var(--space-3xl); display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-lg); }
+#ct-main.pg0 { max-width: 1880px; margin-inline: auto; padding: var(--space-lg) var(--space-lg) var(--space-lg); display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-lg); }
 .pg0 :focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; } .pg0 button { font-family: var(--font-body); cursor: pointer; }
 .pg0 h1, .pg0 h2 { text-wrap: balance; max-width: none; } .dot { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: var(--space-xs); }
 .dot.az { background: var(--fam-az); } .dot.al { background: var(--fam-al); } .dot.sts { background: var(--fam-sts); } .dot.mac { background: var(--fam-mac); }
@@ -1133,3 +1133,5 @@ body.xlb .xl-hd a { color: var(--pan-g-t) !important; background: none !importan
 #ct-main .btm .xlchip small,#ct-main .btm .pmk .pmc,#ct-main .btm .dga>summary small,#ct-main .btm .dgdm>summary small,#ct-main .btm .pmck small,#ct-main .btm details.dgb>summary small{font-size:13.5px!important}
 .dgsh{margin:6px 12px 0;font-size:13.5px;color:#b3261e;font-weight:600}
 .pmgap { margin: 6px 0 0; font-size: 13.5px; color: var(--tx2); }   /* 12/6: 원본 그룹 계 − 소재 합 차이 */
+
+@media (max-width: 90rem) { .btn.steps { gap: 4px; } .btn.steps button { padding: 7px 10px; gap: 6px; font-size: 14px; } .btn.steps button small { font-size: 13.5px; } }   /* 12/6: 1366 에서 단추 9개 한 줄 */
