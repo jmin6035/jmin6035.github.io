@@ -74,10 +74,13 @@ ${PS.includes('C') ? `<div><div class="l">부자재 준비(컬러)</div><div cla
     const cells = (c, pl, gT) => { const ms = c.o ? pc((c.ok || 0) + (c.on || 0), c.o) : null; return `<td class="pp">${n0(c.p || 0)}</td>${z(c.o || 0)}${z(gT != null ? gT : gapI(c.p, c.o), 'bad')}<td class="sep ${ms != null && ms < 50 ? 'bad' : ms != null && ms < 80 ? 'warn' : ''}">${ms != null ? ms + '%' : '–'}</td>${z(c.ok || 0)}${z(c.on || 0)}${z(c.late || 0, 'warn')}${z(c.wait || 0, 'warn')}${z(c.noneSelf || 0, 'self')}${z(Math.max(0, (c.none || 0) - (c.noneSelf || 0)), 'bad')}${!PS.includes('C') ? '' : pl === 'G' ? '<td class="sep z">–</td><td class="z">–</td>' : `<td class="sep">${(c.so || 0) + (c.sw || 0) + (c.sb || 0) > 0.5 ? n0(c.so || 0) : '–'}</td>${z((c.sw || 0) + (c.sb || 0), 'subc')}`}${z(c.dln || 0, 'dlc')}`; };
     const lnInfo = (l) => { const x = (w.lines || []).find((y) => y.line === l); return x ? [x.fams && x.fams.length ? x.fams.join('·') : '', x.runD < 7 ? `가동 ${x.runD}일` : ''].filter(Boolean).join(' · ') : ''; };
     const TT = {};
+    const WX = window.WKC && WKC.lines ? WKC.lines(SEL) : null; let SELF_ALL = 0;
     const body_ = LNO.map((l) => {
       const pl = /CGL/.test(l) ? 'G' : 'C', gs = GS.filter((x) => (x.byLn || {})[l]), LT = gs.reduce((a_, x) => addc(a_, x.byLn[l]), {});
       addc(TT, LT);
-      return `<tr class="lnh ${pl}"><th class="lnm" rowspan="${gs.length + 1}"><b>${esc(l)}</b><small>${esc(lnInfo(l))}</small></th><th class="gsum">계</th>${cells(LT, pl)}</tr>${gs.map((x) => `<tr class="gr"><th>${esc(x.g)}</th>${cells(x.byLn[l], pl)}</tr>`).join('')}`;   /* 12/6 사용자 '표 양식부터 바꿔라': 판생 표처럼 라인 = 세로로 합친 칸 · 그 옆 부서 · 격자 */
+      /* 12/6 사용자 '주간 관제 라인별 생산계획으로 주간 편성 · 대상재 편성': 도금 라인에 자가재(01 일별 가동계획) 줄 — 라인 계획 = 판매재 + 자가재 = 주간 편성 · 대상재 편성 계획과 같은 값(위 흐름 띠) */
+      const sf = pl === 'G' && WX && WX.by[l] ? WX.by[l].self : 0; SELF_ALL += sf;
+      return `<tr class="lnh ${pl}"><th class="lnm" rowspan="${gs.length + 1 + (sf >= 0.5 ? 1 : 0)}"><b>${esc(l)}</b><small>${esc(lnInfo(l))}</small></th><th class="gsum">계</th>${cells({ ...LT, p: (LT.p || 0) + sf }, pl, gapI(LT.p, LT.o))}</tr>${gs.map((x) => `<tr class="gr"><th>${esc(x.g)}</th>${cells(x.byLn[l], pl)}</tr>`).join('')}${sf >= 0.5 ? `<tr class="gr gself"><th title="01 일별 가동계획 자가재(컬러 소재) — 주문 · 소재는 판매재만">자가재</th>${cells({ p: sf }, pl, 0)}</tr>` : ''}`;   /* 12/6 사용자 '표 양식부터 바꿔라': 판생 표처럼 라인 = 세로로 합친 칸 · 그 옆 부서 · 격자 */
     }).join('');
     // 11/18 사용자 '이 주 판매재 계획 없음: 무슨 말이야': 도금 라인이 그 주에 무엇을 하는지(정지·자가재)를 같이 적음
     const gWhy = () => { const L = (w.lines || []).filter((y) => /CGL/.test(y.line));
@@ -87,7 +90,7 @@ ${PS.includes('C') ? `<div><div class="l">부자재 준비(컬러)</div><div cla
     const dtab = `<div class="k-card"><h2><b class="dt">${part(w) ? `${md(restFrom(w))}~${md(w.to)}` : `${md(w.from)}~${md(w.to)}`}</b> ${part(w) ? '잔여일 ' : ''}라인별 생산 계획(톤)${part(w) ? `<small style="font-weight:400;margin-left:8px">${md(w.from)}~${md(ASO)} 실적 ${n0(actW(w))}톤은 위 주 생산에 포함</small>` : ''}</h2><div class="k-dscroll"><table class="k-d k-dl">
 <thead><tr class="grp"><th colspan="2" rowspan="2" class="lh">라인 · 부서</th><th class="gs">생산</th><th colspan="2" class="gs">주문</th><th colspan="7" class="gs">소재</th>${PS.includes('C') ? '<th colspan="2" class="gs">부자재(컬러)</th>' : ''}<th class="gs">납기</th></tr>
 <tr><th>계획</th><th>주문</th><th>주문 부족</th><th class="sep">소재 확보율</th><th>확보</th><th>입고 예정</th><th>입고 지연</th><th>입고일 미정<small>발주 완료</small></th><th>소재 배정 전<small>자가재·입고분</small></th><th>미발주</th>${PS.includes('C') ? '<th class="sep">준비</th><th>대기</th>' : ''}<th>납기 지연(신규)</th></tr></thead>
-<tbody>${body_}<tr class="tot"><th colspan="2">합계</th>${cells({ ...TT, ...Object.fromEntries(['p', 'o', 'ok', 'on', 'late', 'wait', 'none', 'so', 'sw', 'sb', 'sn'].map((k_) => [k_, T[k_] || 0])) }, PS.includes('C') ? 'C' : 'G', lnGap)}</tr></tbody></table></div>
+<tbody>${body_}<tr class="tot"><th colspan="2">합계</th>${cells({ ...TT, ...Object.fromEntries(['p', 'o', 'ok', 'on', 'late', 'wait', 'none', 'so', 'sw', 'sb', 'sn'].map((k_) => [k_, T[k_] || 0])), p: (T.p || 0) + SELF_ALL }, PS.includes('C') ? 'C' : 'G', lnGap)}</tr></tbody></table></div>
 ${none_ ? `<div class="k-none"><b>이 주 계획 없음</b>${none_}</div>` : ''}<div class="k-lg"><span class="bad">빨강 = 주문 부족·미발주</span><span class="warn">주황 = 입고 지연·입고일 미정</span><span class="self">연보라 = 소재 배정 전</span>${PS.includes('C') ? '<span class="subc">남색 = 부자재 대기</span>' : ''}<span class="dlc">보라 = 납기 지연(신규)</span></div></div>`;
     // 독촉할 곳: 마케팅(빈 곳) · 소재(늦음·없음·부자재 대기) · 공정·출하(납기 넘김)
     const ALL0 = V.flatMap(([, v]) => v.iss), ALN = [...new Set(ALL0.map((it) => it.ln).filter(Boolean))].sort((a_, b_) => (/CGL/.test(b_) - /CGL/.test(a_)) || a_.localeCompare(b_));
@@ -225,6 +228,7 @@ ${chips}${prog}${body}`;
       if (!E.length) return; let p = 0; const G = [...t.tHead.rows[0].cells].slice(1).map((g) => { const a_ = p; p += g.colSpan; return [g, a_, p]; });
       E.forEach((c) => { hr.cells[c].hidden = true; B.forEach((r) => { r[c].hidden = true; }); const g = G.find(([, a_, b_]) => c >= a_ && c < b_); if (g) { if (g[0].colSpan > 1) g[0].colSpan -= 1; else g[0].hidden = true; } });
       const nm = E.map((c) => hr.cells[c].childNodes[0].textContent.trim()).join(' · '), lg = t.closest('.k-card') && t.closest('.k-card').querySelector('.k-lg'); if (lg) { const hn = nm.split(' · '); lg.querySelectorAll('span').forEach((sp) => { const r = (sp.textContent.split('=')[1] || '').split('·').map((x) => x.trim()).filter(Boolean); if (r.length && r.every((x) => hn.includes(x))) sp.remove(); }); lg.insertAdjacentHTML('afterbegin', `<span class="k-emp">값 없는 칸 숨김: ${esc(nm)}</span>`); } });
+    if (window.WKC) { if (!WKC._m) { WKC._m = 1; WKC.mount('wk', () => SEL, () => render(D)); } else WKC.redraw(); }   /* 12/6: 생산 편성 흐름 띠(주간 관제 → 주간 편성 → 대상재 편성 → 작업 순서, 같은 주 · 같은 계획) */
     m.querySelectorAll('[data-v]').forEach((e) => e.addEventListener('click', () => { VIEW = e.dataset.v; try { sessionStorage.setItem('wk-v', VIEW); } catch (x) { /* 무시 */ } render(D); }));
     m.querySelectorAll('[data-i]').forEach((e) => e.addEventListener('click', () => { SEL = +e.dataset.i; render(D); }));
     m.querySelectorAll('[data-askl]').forEach((e) => e.addEventListener('click', () => { ASKL = e.dataset.askl; const y = scrollY; render(D); scrollTo(0, y); }));

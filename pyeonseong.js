@@ -142,7 +142,7 @@
     /* 11/17 검토: '편성량'이 작업 순서 기간(오늘부터 7일) 합이라 아래 수~화 주와 안 맞던 것 → 아래 '다음 주' 표 합계(수~화, 다음 마감 뒤 주)와 같은 값 ·
        작업대기 = MES 작업지시가 내려간 작업 순서 줄(납기 전체: 위 주문진도 '작업지시량'은 고른 납기 달만) */
     const nx = P.reduce((s, p) => s + ((WKT[p] || {}).nxt || 0), 0), w1 = addD(D0.week, 6);
-    $('ps-line').innerHTML = `<span>지난 마감 <b class="dt">${dnm(addD(D0.week, -7))}</b></span><span class="ar">→</span><span>다음 마감 <b class="dt">${dnm(D0.week)}</b></span><span class="nw">다음 주 <b class="dt">${md(D0.week)}~${md(w1)}</b> 편성 <b>${n0(nx)}t</b></span><span class="nw" title="MES 작업지시가 내려간 작업(납기 전체)">작업대기${P.includes('cg') ? ` 도금 <b>${n0(nF.cg)}건</b>` : ''}${P.includes('cc') ? `${P.includes('cg') ? ' ·' : ''} 컬러 <b>${n0(nF.cc)}건</b>` : ''}</span>`;
+    $('ps-line').innerHTML = `<span>지난 마감 <b class="dt">${dnm(addD(D0.week, -7))}</b></span><span class="ar">→</span><span>다음 마감 <b class="dt">${dnm(D0.week)}</b></span><span class="nw" title="MES 작업지시가 내려간 작업(납기 전체)">작업대기${P.includes('cg') ? ` 도금 <b>${n0(nF.cg)}건</b>` : ''}${P.includes('cc') ? `${P.includes('cg') ? ' ·' : ''} 컬러 <b>${n0(nF.cc)}건</b>` : ''}</span>`;
   }
   // 캘린더: 표 양식(행 = 라인·하루 합, 열 = 수~화)은 생산 일정 화면과 같고, 칸 안은 편성 화면용으로 다시 그림
   // 11/12 사용자 '자가재 빼고, 막대그래프 필요없다, 날짜 누르면 그날 작업, 컬러랑 도금 양식 똑같이, 이어짐 쓰지 말고 전날로 넘겨라'
@@ -492,9 +492,12 @@
     const rDays = (L) => woAgg(L.filter((o) => o.st === 'MT' || o.st === 'WO')).h / 24;
     const pdC = (nm, L, tot) => { const pd = tot ? rows.reduce((s, r) => s + (pDays(r.ln) || 0), 0) : pDays(nm); return pd == null ? '<td><span class="mu">–</span></td>' : `<td><b>${pd}</b>일</td>`; };
     const gapC = (nm, L, tot) => { const pd = tot ? rows.reduce((s, r) => s + (pDays(r.ln) || 0), 0) : pDays(nm); if (pd == null) return '<td><span class="mu">–</span></td>'; if (!pd) return '<td><span class="mu">정지</span></td>'; const g = rDays(L) - pd; return `<td class="${g < -0.05 ? 'neg' : ''}"><b>${g >= 0 ? '+' : '−'}${Math.abs(g).toFixed(1)}</b>일</td>`; };
-    const tr = (nm, L, cls = '') => `<tr class="${cls}"><th>${cls ? nm : `<a href="#wo-${nm}">${nm}</a>`}</th>${pdC(nm, L, !!cls)}<td>${cell(L)}</td><td class="k-K0">${cell(L.filter((o) => o.st === 'K0'))}</td><td class="k-MT">${cell(L.filter((o) => o.st === 'MT'), 1)}</td>`
+    /* 12/6 사용자 '주간 관제 라인별 생산계획으로 주간 편성': 라인별 계획 톤(주간 관제 판매재 + 자가재 = 위 흐름 띠와 같은 값) · 달력에 깐 편성 톤 */
+    const WX = window.WKC && WKC.lines ? WKC.lines(WOS.w) : null, lv = (nm, tot, k) => (!WX ? null : tot ? rows.reduce((q, r) => q + ((WX.by[r.ln] || {})[k] || 0), 0) : (WX.by[nm] || {})[k] || 0);
+    const plC = (nm, tot) => { const a = lv(nm, tot, 'plan'), b = lv(nm, tot, 'cal'); if (a == null) return '<td><span class="mu">–</span></td><td><span class="mu">–</span></td>'; const r = a >= 0.5 ? Math.round(b / a * 100) : null; return `<td><b>${n0(a)}</b>t</td><td class="${r != null && r < 95 ? 'neg' : ''}"><b>${n0(b)}</b>t${r != null ? `<small>${r}%</small>` : ''}</td>`; };
+    const tr = (nm, L, cls = '') => `<tr class="${cls}"><th>${cls ? nm : `<a href="#wo-${nm}">${nm}</a>`}</th>${plC(nm, !!cls)}${pdC(nm, L, !!cls)}<td>${cell(L)}</td><td class="k-K0">${cell(L.filter((o) => o.st === 'K0'))}</td><td class="k-MT">${cell(L.filter((o) => o.st === 'MT'), 1)}</td>`
       + (p === 'cc' ? `<td>${cell(sub(L, '부자재 대기'))}</td><td>${cell(sub(L, '불량'))}</td><td>${cell(sub(L, '작업 대기'))}</td>` : '') + `<td class="k-WO">${cell(L.filter((o) => o.st === 'WO'), 1)}</td>${gapC(nm, L, !!cls)}</tr>`;
-    return `<table class="wo-sum"><thead><tr><th>라인</th><th title="그 주 달력에서 가동하는 날(정지 · 휴지 · 정기수리 뺌)">계획 가동일</th><th>주간 주문</th><th><button type="button" data-wof="K0" aria-pressed="${WOS.f === 'K0'}">소재 매치 전</button></th><th><button type="button" data-wof="MT" aria-pressed="${WOS.f === 'MT'}">소재 매치 후</button></th>`
+    return `<table class="wo-sum"><thead><tr><th>라인</th><th title="주간 관제 라인별 생산 계획(판매재) + 자가재(01 일별 가동계획) — 위 흐름 띠 '계획'과 같은 값">계획(t)</th><th title="그 주 달력에 깐 주문 톤 · 계획 대비">편성(t)</th><th title="그 주 달력에서 가동하는 날(정지 · 휴지 · 정기수리 뺌)">계획 가동일</th><th>주간 주문</th><th><button type="button" data-wof="K0" aria-pressed="${WOS.f === 'K0'}">소재 매치 전</button></th><th><button type="button" data-wof="MT" aria-pressed="${WOS.f === 'MT'}">소재 매치 후</button></th>`
       + (p === 'cc' ? '<th class="wo-sb">└ 부자재 대기</th><th class="wo-sb">└ 부자재 불량</th><th class="wo-sb">└ 부자재 준비됨</th>' : '') + `<th><button type="button" data-wof="WO" aria-pressed="${WOS.f === 'WO'}">작업지시</button></th><th title="(소재 매치 후 + 작업지시 작업시간) ÷ 24 − 계획 가동일. 부족하면 빨강">과부족(일)</th></tr></thead><tbody>${rows.map((r) => tr(r.ln, r.L)).join('')}${rows.length > 1 ? tr('계', all, 'tot') : ''}</tbody></table>`;
   }
   function woCsv(name, data) {
@@ -524,7 +527,7 @@
   }
   document.addEventListener('click', (e) => {
     const b = e.target.closest && e.target.closest('#ps-wo button, #ps-wo2 button'); if (!b) return;
-    if (b.dataset.wow != null) { WOS.w = +b.dataset.wow; drawWO(); return; }
+    if (b.dataset.wow != null) { WOS.w = +b.dataset.wow; drawWO(); if (window.WKC) WKC.redraw(); return; }
     if (b.dataset.wof != null) { WOS.f = WOS.f === b.dataset.wof ? 'all' : b.dataset.wof; drawWO(); return; }
     if (b.dataset.woxl) {
       const rows = WOALL.filter((o) => WOS.f === 'all' || o.st === WOS.f).map((o) => { const C = o.p === 'cc', it = o.it; return Object.assign({ 공장: C ? '컬러' : '도금', 라인: o.ln, 생산일: o.d0, '계약번호-행': o.con, 판매그룹: o.grp, 고객사: o.cus, 목적지: o.dst, 담당: o.man, 품명: C ? it.item || '' : [it.fam, it.grade, it.cot, it.aft].filter(Boolean).join(' '), 두께: it.thk || '', 폭: it.wdt || '', '톤': +o.t.toFixed(1), 납기: o.due || '', 단계: stNm(o), '소재 상황': o.inf ? o.inf.mat || '' : '' },
@@ -641,5 +644,6 @@ table.ws tr[draggable], .pl-i { cursor: default !important; }`;
   if (window.UI && UI.onScope) UI.onScope(() => { if (X.cg) { drawChg(); drawAll(); } });
   $('ps-form').addEventListener('submit', (e) => { e.preventDefault(); unlock($('ps-pw').value); });
   let s = ''; try { s = localStorage.getItem(PW_KEY) || ''; } catch (e) { /* 무시 */ }
+  if (window.WKC) WKC.mount('ps', () => WOS.w, () => { try { if ($('ps-wo') && $('ps-wo').innerHTML) drawWO(); } catch (e) { /* 무시 */ } });   /* 12/6: 생산 편성 흐름 띠 */
   if (s) unlock(s); else { $('ps-form').hidden = false; document.querySelector('#ps-lock h2').textContent = '분석 암호'; }
 })();
