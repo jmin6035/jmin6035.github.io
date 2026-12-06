@@ -214,7 +214,7 @@
     h.className = 'shell-top';
     /* 12/6 사용자 '판생 사이트 보고 본받아라 · 레이아웃 전체 조정 — 아예 새로': 새 양식은 판생처럼 위 띠 하나(사이트 이름 · 큰 메뉴 · 보기 · 자료 시각 · 판생) + 머리(제목 · 설명) + 번호 단계 단추. 왼쪽 메뉴판 없음 */
     const SCSEG = (c) => `<div class="scope-seg${c}" role="group" aria-label="공정 보기">${Object.entries(SCN).map(([k, n]) => `<button type="button" data-sc="${k}" aria-pressed="${k === scope}">${n}</button>`).join('')}</div>`;
-    if (V2 && !PV) {
+    if (false && V2 && !PV) {   /* 12/6 사용자 '기존처럼 옆으로 빼라': 위 띠 메뉴 끔 → 왼쪽 메뉴판(아래) */
       const top = MV2.map((m, i) => { const t0 = m[3].find(okT); return t0 ? `<a href="${t0[1]}" class="v3m"${m === curM ? ' aria-current="page"' : ''}><i>${i + 1}</i>${esc(m[1])}</a>` : ''; }).join('')
         + (adm.length ? `<details class="v3adm"><summary class="v3m"${inAdm ? ' aria-current="page"' : ''}><i>${MV2.length + 1}</i>${ADMN}</summary><div class="v3adm-l">${adm.filter((x) => x[3] !== 't').map((x) => `<a href="${x[1]}" data-tab="${tabKey(x)}"${only(x)}>${esc(x[2])}</a>`).join('')}</div></details>` : '');
       h.innerHTML = `<header class="v3-top noprint"><a class="v3-brand" href="${HOME}">가동포털<small>도금 · 컬러</small></a><nav class="v3-menu" aria-label="메뉴">${top}</nav><div class="v3-r">${SCSEG('')}<a class="fresh" id="ui-fresh" href="health.html" hidden></a><button type="button" id="ui-theme" class="thm" aria-label="화면 모드">${TH[theme]}</button><a class="v3-pan" href="pan/plan.html">판생</a></div></header>
