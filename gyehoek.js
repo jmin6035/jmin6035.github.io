@@ -198,6 +198,13 @@
     const si = Math.min(CH.length - 1, vSel[mon] != null ? vSel[mon] : CH.length - 1), V = CH[si], P = si > 0 ? CH[0] : null;   // ◥ = 월차 대비 바뀐 칸
     const el = $('gk-plan');
     let h = `<section class="card gk-card"><h2>${M}월 일별 가동계획<span class="unit">톤</span></h2>`;
+    /* 12/6 사용자 '판생 본받아라'(검토 A: '12월 월차 채우나'가 둘째 장 맨 아래): 판생처럼 표 위 결론 숫자 칸 — 공장별 지금 계획 · 월차 대비 · 라인별 차이 */
+    h += (() => { const last = CH[CH.length - 1], first = CH[0], SRm = D.SR && D.SR.m === ds[0].slice(0, 7) && Object.keys(D.SR.v || {}).length ? D.SR.v : null;
+      const tile = (pc) => { const ls = LINES[pc], now = ls.reduce((q, l) => q + lineSum(last, l, ds), 0), base = ls.reduce((q, l) => q + lineSum(first, l, ds), 0), df = Math.round(now - base);
+        const sr = SRm && ls.every((l) => SRm[l] != null) ? ls.reduce((q, l) => q + SRm[l], 0) : null;
+        const per = ls.map((l) => { const d = Math.round(lineSum(last, l, ds) - lineSum(first, l, ds)); return Math.abs(d) >= 0.5 ? `${l} <b class="${d < 0 ? 'neg' : 'pos'}">${sg(d)}</b>` : null; }).filter(Boolean).join(' · ');
+        return `<div class="gk-k"><div class="l">${PN[pc]} ${M}월 계획</div><div class="v">${n0(now)}<small>t</small></div><div class="s">${CH.length > 1 ? `${esc(first.lab)} 대비 <b class="${df < 0 ? 'neg' : df > 0 ? 'pos' : ''}">${df === 0 ? '0' : sg(df)}</b>` : ''}${sr != null ? ` · 판생 계획 ${n0(sr)}t` : ''}</div>${per ? `<div class="s2">${per}</div>` : ''}</div>`; };
+      return `<div class="gk-ks">${['G', 'C'].filter((pc) => UI.inScope(pc)).map(tile).join('')}</div>`; })();
     if (CH.length > 1) h += `<div class="gk-ver" role="group" aria-label="판">${CH.map((x, i) => `${i ? '<i>→</i>' : ''}<button type="button" data-i="${i}" aria-pressed="${i === si}">${esc(x.lab)}</button>`).join('')}</div>`;
     if (V.toneOnly) h += '<p class="gk-none">월차 강종·M/C·정지 자료 없음: 톤만</p>';
     h += table(ds, V, P);
