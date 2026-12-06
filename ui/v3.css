@@ -165,14 +165,14 @@ body.v3l #gk-tab { display: none !important; }
 
 /* ── 캘린더 머리 한 체계(12/6 '캘린더 색 전부 통일'): 라인 × 날짜(.gk) · 주간(.psw) · 납기(.dc-t) 모두
    날짜 머리 = 옅은 판생 톤 · 주말 = #dcdcc4(빨강 · 파랑 글자 없음) · 오늘 = 진초록 바탕 아이보리 글자 · 본문 주말 칸 = 옅은 주말색 ── */
-html.v2:not(#v3a):not(#v3b) body main table:is(.gk, .psw, .dc-t) :is(thead > tr, tr.dc-h) > :is(th, td) { background: #e8e5cf !important; color: #011e10 !important; border-color: #c3cfb4 !important; text-shadow: none !important; }
-html.v2:not(#v3a):not(#v3b) body main table:is(.gk, .psw, .dc-t) :is(thead > tr, tr.dc-h) > :is(th, td) :not(input):not(select):not(button) { color: inherit !important; }
-html.v2:not(#v3a):not(#v3b) body main table:is(.gk, .psw, .dc-t) :is(thead > tr, tr.dc-h) > :is(th, td):is(.we, .sat, .sun, .hol) { background: #dcdcc4 !important; color: #011e10 !important; }
-html.v2:not(#v3a):not(#v3b) body main table:is(.gk, .psw, .dc-t) :is(thead > tr, tr.dc-h) > :is(th, td):is(.tdy, .td, .today) { background: #046a38 !important; color: #fcf6ed !important; }
-html.v2:not(#v3a):not(#v3b) body main table:is(.gk, .psw, .dc-t) :is(thead > tr, tr.dc-h) > :is(th, td) { border-radius: 0 !important; }
-:root.v2[data-theme="dark"]:not(#v3a):not(#v3b) body main table:is(.gk, .psw, .dc-t) :is(thead > tr, tr.dc-h) > :is(th, td) { background: #043a20 !important; color: #f9ebd7 !important; border-color: #0b5a33 !important; }
-:root.v2[data-theme="dark"]:not(#v3a):not(#v3b) body main table:is(.gk, .psw, .dc-t) :is(thead > tr, tr.dc-h) > :is(th, td):is(.we, .sat, .sun, .hol) { background: #3b4436 !important; }
-:root.v2[data-theme="dark"]:not(#v3a):not(#v3b) body main table:is(.gk, .psw, .dc-t) :is(thead > tr, tr.dc-h) > :is(th, td):is(.tdy, .td, .today) { background: #72a480 !important; color: #011e10 !important; }
+html.v2:not(#v3a):not(#v3b) body main table:is(.gk, .psw, .dc-t):not(.v3z):not(.v3y):not(.v3x):not(.v3w):not(.v3v):not(.v3u) :is(thead > tr, tr.dc-h) > :is(th, td) { background: #e8e5cf !important; color: #011e10 !important; border-color: #c3cfb4 !important; text-shadow: none !important; }
+html.v2:not(#v3a):not(#v3b) body main table:is(.gk, .psw, .dc-t):not(.v3z):not(.v3y):not(.v3x):not(.v3w):not(.v3v):not(.v3u) :is(thead > tr, tr.dc-h) > :is(th, td) :not(input):not(select):not(button) { color: inherit !important; }
+html.v2:not(#v3a):not(#v3b) body main table:is(.gk, .psw, .dc-t):not(.v3z):not(.v3y):not(.v3x):not(.v3w):not(.v3v):not(.v3u) :is(thead > tr, tr.dc-h) > :is(th, td):is(.we, .sat, .sun, .hol) { background: #dcdcc4 !important; color: #011e10 !important; }
+html.v2:not(#v3a):not(#v3b) body main table:is(.gk, .psw, .dc-t):not(.v3z):not(.v3y):not(.v3x):not(.v3w):not(.v3v):not(.v3u) :is(thead > tr, tr.dc-h) > :is(th, td):is(.tdy, .td, .today) { background: #046a38 !important; color: #fcf6ed !important; }
+html.v2:not(#v3a):not(#v3b) body main table:is(.gk, .psw, .dc-t):not(.v3z):not(.v3y):not(.v3x):not(.v3w):not(.v3v):not(.v3u) :is(thead > tr, tr.dc-h) > :is(th, td) { border-radius: 0 !important; }
+:root.v2[data-theme="dark"]:not(#v3a):not(#v3b) body main table:is(.gk, .psw, .dc-t):not(.v3z):not(.v3y):not(.v3x):not(.v3w):not(.v3v):not(.v3u) :is(thead > tr, tr.dc-h) > :is(th, td) { background: #043a20 !important; color: #f9ebd7 !important; border-color: #0b5a33 !important; }
+:root.v2[data-theme="dark"]:not(#v3a):not(#v3b) body main table:is(.gk, .psw, .dc-t):not(.v3z):not(.v3y):not(.v3x):not(.v3w):not(.v3v):not(.v3u) :is(thead > tr, tr.dc-h) > :is(th, td):is(.we, .sat, .sun, .hol) { background: #3b4436 !important; }
+:root.v2[data-theme="dark"]:not(#v3a):not(#v3b) body main table:is(.gk, .psw, .dc-t):not(.v3z):not(.v3y):not(.v3x):not(.v3w):not(.v3v):not(.v3u) :is(thead > tr, tr.dc-h) > :is(th, td):is(.tdy, .td, .today) { background: #72a480 !important; color: #011e10 !important; }
 
 /* 라인 × 날짜 표: 위 띠로 바뀐 뒤 판 폭(1500 창 ≈ 1410px)에 31일이 다 들어가게(12/6 검토: 31일 잘림) */
 body.v3l table.gk { min-width: 1400px !important; }
@@ -187,3 +187,9 @@ html.v2 :is(.load-fill, .bul-bar, .hb > i, .hb > u, .hbar i, td.pbar i, .kpi .me
 html .v3-r .fresh.bad { background: #b1331b !important; }
 body.v3l .wrap.shell-head { position: relative; }
 body.v3l #v2-flag { position: absolute; right: 24px; top: 22px; margin: 0 !important; }
+/* 머리 줄이 thead 없이 본문 첫 줄 th 로만 된 표(도금 다시 계산 입력 확인 등) — 진초록 머리(12/6 검토: 옅은 바탕에 흰 글자로 안 보임) */
+html.v2:not(#v3a):not(#v3b) body main table:not(:has(> thead)):not(.cal):not(.gk):not(.psw):not(.dc-t) > tbody > tr:first-child:has(> th + th) > th { background: var(--v3-th) !important; color: var(--v3-th-ink) !important; font-weight: 600 !important; }
+/* 4분기 전망: 표가 판 절반 폭에 떠 있던 것 → 판 폭 전체(12/6 검토 B) */
+html.v2 main table.qt.q4 { width: 100% !important; max-width: none !important; }
+html.v2 main .b-q { max-width: none !important; }
+html.v2 main .wo-sum td.neg, html.v2 main .wo-sum td.neg b { color: var(--bad) !important; }

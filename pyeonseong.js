@@ -298,12 +298,12 @@
       const cap = `<div class="pz-cap ${cur ? 'cur' : 'nxt'}"><b>${nm}</b><span>${md(W[0])}~${md(W[6])}(수~화)</span><em>${cur ? '생산 중 · 지난 날 = 실적' : '편성 계획 · 수요일 주문 마감 뒤 확정'}</em></div>`;
       const tbl = `<table class="psw v2-grid ${cur ? 'cur' : 'nxt'}"><thead><tr class="wh"><th class="cn"${cur ? '' : ' title="편성 계획 · 수요일 주문 마감 뒤 확정"'}>${nm}${cur ? '' : `<small>${md(W[0])}~${md(W[6])}</small>`}</th>${W.map(dh).join('')}</tr></thead><tbody>${rows}${tot}</tbody></table>`;
       if (!cur) return tbl;   // 11/30: 다음 주 머리 띠는 표 첫 칸과 겹쳐 뺌(기간은 첫 칸, 설명은 툴팁)   // 11/27 검수 1448: 이번 주(지난 날 실적)는 머리 줄 + 합계만, 누르면 펼침 · 다음 주 편성은 펼친 채
-      return `<details class="pz-d" data-p="${p}"${WKO[p] === false ? '' : ' open'}><summary>${cap.replace('<em>', `<i class="pz-t">${n0(LN.reduce((s, l) => s + wT(l, W), 0))}t</i><em>`)}</summary>${tbl}</details>`;
+      return `<details class="pz-d" data-p="${p}"${WKO[p] === true ? ' open' : ''}><summary>${cap.replace('<em>', `<i class="pz-t">${n0(LN.reduce((s, l) => s + wT(l, W), 0))}t</i><em>`)}</summary>${tbl}</details>`;
     };
     const W1 = D14.slice(0, 7), W2 = D14.slice(7);
     WKT[p] = { cur: LN.reduce((s, l) => s + wT(l, W1), 0), nxt: LN.reduce((s, l) => s + wT(l, W2), 0) };
     const ov = LN.map((ln) => [ln, p === 'cg' && R.over(ln)]).filter(([, o]) => o);
-    return week(W1, '이번 주') + `<div class="ps-gap"></div>` + week(W2, '다음 주')
+    return week(W2, '다음 주') + `<div class="ps-gap"></div>` + week(W1, '이번 주')   /* 12/6: 수요일 확정 대상인 다음 주가 맨 위, 지나가는 이번 주는 접어서 아래 */
       + (ov.length ? `<p class="ps-ov">${ov.map(([ln, o]) => `${ln} ${R.end} 뒤로 ${n0(o.t)}t 초과(${n1(o.h)}시간 부족)`).join(' · ')}</p>` : '');
   }
   function drawCal(p) {
@@ -486,10 +486,16 @@
     const cell = (rs, hrs) => { const a = woAgg(rs); return a.n ? `<b>${n0(a.n)}</b>건 <span>${n0(a.t)}t</span>${hrs ? `<small>${n0(a.h)}시간 · ${(a.h / 24).toFixed(1)}일</small>` : ''}` : '<span class="mu">–</span>'; };
     const sub = (rs, k) => rs.filter((o) => o.inf && o.inf.k === k);
     const rows = Object.entries(LS).map(([ln, L]) => ({ ln, L })), all = rows.flatMap((r) => r.L);
-    const tr = (nm, L, cls = '') => `<tr class="${cls}"><th>${cls ? nm : `<a href="#wo-${nm}">${nm}</a>`}</th><td>${cell(L)}</td><td class="k-K0">${cell(L.filter((o) => o.st === 'K0'))}</td><td class="k-MT">${cell(L.filter((o) => o.st === 'MT'), 1)}</td>`
-      + (p === 'cc' ? `<td>${cell(sub(L, '부자재 대기'))}</td><td>${cell(sub(L, '불량'))}</td><td>${cell(sub(L, '작업 대기'))}</td>` : '') + `<td class="k-WO">${cell(L.filter((o) => o.st === 'WO'), 1)}</td></tr>`;
-    return `<table class="wo-sum"><thead><tr><th>라인</th><th>주간 주문</th><th><button type="button" data-wof="K0" aria-pressed="${WOS.f === 'K0'}">소재 매치 전</button></th><th><button type="button" data-wof="MT" aria-pressed="${WOS.f === 'MT'}">소재 매치 후</button></th>`
-      + (p === 'cc' ? '<th class="wo-sb">└ 부자재 대기</th><th class="wo-sb">└ 부자재 불량</th><th class="wo-sb">└ 부자재 준비됨</th>' : '') + `<th><button type="button" data-wof="WO" aria-pressed="${WOS.f === 'WO'}">작업지시</button></th></tr></thead><tbody>${rows.map((r) => tr(r.ln, r.L)).join('')}${rows.length > 1 ? tr('계', all, 'tot') : ''}</tbody></table>`;
+    /* 12/6 사용자 '주간편성 니가 만든 게 맞나 · 사용자 입장': 수요일 확정 때 보는 것 = 라인별 계획 가동일 대비 소재 매치 후 작업가능일 과부족(검토 C) */
+    const R9 = CAL[p] && CAL[p]() && CAL[p]().raw && CAL[p]().raw(), WD9 = R9 ? Array.from({ length: 7 }, (_, k) => addD(R9.w0, 7 * WOS.w + k)) : [];
+    const pDays = (ln) => (!R9 ? null : WD9.filter((d) => { try { const c = R9.cell(ln, d); return p === 'cg' ? (c.cap || 0) >= 1 : !c.stop; } catch (e) { return false; } }).length);
+    const rDays = (L) => woAgg(L.filter((o) => o.st === 'MT' || o.st === 'WO')).h / 24;
+    const pdC = (nm, L, tot) => { const pd = tot ? rows.reduce((s, r) => s + (pDays(r.ln) || 0), 0) : pDays(nm); return pd == null ? '<td><span class="mu">–</span></td>' : `<td><b>${pd}</b>일</td>`; };
+    const gapC = (nm, L, tot) => { const pd = tot ? rows.reduce((s, r) => s + (pDays(r.ln) || 0), 0) : pDays(nm); if (pd == null) return '<td><span class="mu">–</span></td>'; if (!pd) return '<td><span class="mu">정지</span></td>'; const g = rDays(L) - pd; return `<td class="${g < -0.05 ? 'neg' : ''}"><b>${g >= 0 ? '+' : '−'}${Math.abs(g).toFixed(1)}</b>일</td>`; };
+    const tr = (nm, L, cls = '') => `<tr class="${cls}"><th>${cls ? nm : `<a href="#wo-${nm}">${nm}</a>`}</th>${pdC(nm, L, !!cls)}<td>${cell(L)}</td><td class="k-K0">${cell(L.filter((o) => o.st === 'K0'))}</td><td class="k-MT">${cell(L.filter((o) => o.st === 'MT'), 1)}</td>`
+      + (p === 'cc' ? `<td>${cell(sub(L, '부자재 대기'))}</td><td>${cell(sub(L, '불량'))}</td><td>${cell(sub(L, '작업 대기'))}</td>` : '') + `<td class="k-WO">${cell(L.filter((o) => o.st === 'WO'), 1)}</td>${gapC(nm, L, !!cls)}</tr>`;
+    return `<table class="wo-sum"><thead><tr><th>라인</th><th title="그 주 달력에서 가동하는 날(정지 · 휴지 · 정기수리 뺌)">계획 가동일</th><th>주간 주문</th><th><button type="button" data-wof="K0" aria-pressed="${WOS.f === 'K0'}">소재 매치 전</button></th><th><button type="button" data-wof="MT" aria-pressed="${WOS.f === 'MT'}">소재 매치 후</button></th>`
+      + (p === 'cc' ? '<th class="wo-sb">└ 부자재 대기</th><th class="wo-sb">└ 부자재 불량</th><th class="wo-sb">└ 부자재 준비됨</th>' : '') + `<th><button type="button" data-wof="WO" aria-pressed="${WOS.f === 'WO'}">작업지시</button></th><th title="(소재 매치 후 + 작업지시 작업시간) ÷ 24 − 계획 가동일. 모자라면 빨강">과부족(일)</th></tr></thead><tbody>${rows.map((r) => tr(r.ln, r.L)).join('')}${rows.length > 1 ? tr('계', all, 'tot') : ''}</tbody></table>`;
   }
   function woCsv(name, data) {
     const q = (v) => { const t = String(v == null ? '' : v); return /[",\n]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t; };
