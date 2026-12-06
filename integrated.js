@@ -216,7 +216,7 @@
         <svg viewBox="0 0 ${Wd} ${H}" class="cv" role="img" aria-label="${esc(nm)} 출하 누계">${g}</svg>
         <div class="st-w ${st9}">월 출하계획 ${n0(X9.month)}t · 월 진도 ${X9.month >= 0.5 ? Math.round(X9.a / X9.month * 100) : '–'}%</div></div>`;
     };
-    const shipG = shipSet ? SHG.filter(([, , pl]) => inS(pl)).map(([k, nm]) => shipChart(nm, '', shipSet.one(k), false)).join('') : '';
+    const shipG = shipSet ? ['G', 'C'].filter((pl) => inS(pl)).map((pl) => `<h4 class="st-sub">${pl === 'G' ? '도금' : '컬러'}</h4><div class="dc-grid st-charts st-big">${SHG.filter((x) => x[2] === pl).map(([k, nm]) => shipChart(nm, '', shipSet.one(k), false)).join('')}</div>`).join('') : '';
     const shipP = shipSet ? ['G', 'C'].filter((pl) => inS(pl)).map((pl) => { const L9 = SHG.filter((x) => x[2] === pl).map(([k]) => shipSet.one(k)), byD = {}; L9.forEach((x) => { let pv = 0; x.cum.forEach(([d, v]) => { byD[d] = (byD[d] || 0) + v - pv; pv = v; }); }); let c = 0; const cum = Object.keys(byD).map(Number).sort((a, b) => a - b).map((d) => [d, (c += byD[d])]);
       return shipChart(pl === 'G' ? '도금 공장' : '컬러 공장', pl === 'G' ? '국내 · 수출 · 자동차' : '수출 · 건재', { month: L9.reduce((q, x) => q + x.month, 0), due: L9.reduce((q, x) => q + x.due, 0), a: L9.reduce((q, x) => q + x.a, 0), dueTo: Math.max(...L9.map((x) => x.dueTo)), cum }, true); }).join('') : '';
     // ⓪ 결론(11/11 소재·재고 개편: 예전 '제품 재고'(ct_prod#stock) 화면을 합침): 제품 재고 목표 대비 · 그룹 상태 · 계획재
@@ -241,13 +241,22 @@
     const nm = (r) => esc(GN[r.k] || r.k);
     const PSv = PS && PS.tot ? { ...PS.tot, target: 5100 } : null;   // 11/18 사용자 '계획재 목표 5,100t'(planstock.js·cglplan/planstock.py 와 같은 값)
     const psLine = PSv && inS('C') ? `<div class="iv-chip ${PSv.stock > PSv.target * 1.5 ? 'warn' : ''}"><b>계획재</b>${n0(PS.n)}개 사양 ${n0(PSv.stock)}t · 목표 ${n0(PSv.target)}t의 ${Math.round(PSv.stock / PSv.target * 100)}% · ${+String(PS.month).slice(5)}월말 예상 ${n0(PSv.end[0])}t <i>·</i> 결품·안전재고 미만 ${n0((PS.flags.short || 0) + (PS.flags.low || 0))}개 사양 <a href="planstock.html">계획재 상세 →</a></div>` : '';
-    const topH = `<div class="iv-top"><div class="scroll"><table class="t iv-t"><thead><tr><th class="l">제품 재고</th><th>실재고</th><th title="'27 판생그룹 월말 최대">목표</th><th>목표 대비</th><th>차이</th><th class="l">초과 근거(같은 판매그룹)</th></tr></thead><tbody>${cats.map(crow).join('') || '<tr><td colspan="6" class="muted">판매생산속보 재고 없음</td></tr>'}</tbody></table></div>
-      <p class="iv-at">판매생산속보 ${PT && PT.sr ? esc(md(String(PT.sr.asOf).slice(0, 10))) : ''} 기준</p>
-      ${chip('bad', '부족 위험', gs.filter((x) => x.now === 'bad').map((x) => nm(x.r)))}
-      ${chip('warn', '앞으로 목표 미만', gs.filter((x) => x.now !== 'bad' && x.ahead).map((x) => `${nm(x.r)} <span>${md(W[x.wk])} 주 ${n0(x.r.v[x.wk])}t</span>`))}
-      ${chip('over', '상한 초과', gs.filter((x) => x.now === 'over').map((x) => `${nm(x.r)} <span>${x.r.tgt ? `목표의 ${Math.round(x.r.v[wi] / x.r.tgt[wi] * 100)}%` : ''}</span>`))}
-      ${chip('ok', '정상', gs.filter((x) => x.now === 'ok' && !x.ahead).map((x) => nm(x.r)))}
-      ${psLine}</div>`;
+    /* 12/6 사용자 '칩 줄 지우고, 표에 목표 재고 · 계획재도 같이': 공장(합친 칸) → 계(속보 공장 재고) → 판매그룹(실제 · 목표 재고 · 이번 주말 예상) · 계획재 */
+    const grpR = (k) => rows.find((r) => r.k === k), lastA = (k) => { const a = ACT[k] || []; return a.length ? a[a.length - 1] : null; };
+    const tr9 = (nm, cur, tgt, wk, whyL, cls) => { const r = cur != null && tgt ? cur / tgt : null, over = r != null && r > 1;
+      return `<tr${cls ? ` class="${cls}"` : ''}><th class="l nm">${nm}</th><td><b>${cur == null ? '-' : n0(cur)}</b></td><td>${tgt ? n0(tgt) : '<span class="muted">목표 없음</span>'}</td><td>${r == null ? '-' : `<b class="${over ? 'iv-over' : r < 0.9 ? 'iv-warn' : 'iv-ok'}">${Math.round(r * 100)}%</b>`}</td><td>${r == null ? '-' : `${cur - tgt >= 0 ? '+' : '−'}${n0(Math.abs(cur - tgt))}`}</td><td>${wk == null ? '-' : n0(wk)}</td><td class="l wrap">${over ? (whyL && whyL.length ? whyL.map((h) => `<span class="iv-why">${esc(h)}</span>`).join('') : '<span class="muted">근거 자료 없음</span>') : r == null ? '-' : '<span class="muted">목표 이내</span>'}</td></tr>`; };
+    const catOf = (re) => cats.find((x) => re.test(x.name));
+    const blk = (pl) => { const out = [];
+      if (pl === 'G') { const c = catOf(/판매재/), s9 = catOf(/자가재/); if (c) out.push(tr9('계 <small>판매재</small>', c.current, c.target, null, pkeys(c.name).flatMap(why), 'tot'));
+        for (const k of ['G국내', 'G수출', 'G자동차']) { const r = grpR(k), a = lastA(k); if (r || a) out.push(tr9(esc(GN[k] || k), a ? a[1] : null, r && r.tgt ? r.tgt[wi] : null, r ? r.v[wi] : null, why(k))); }
+        if (s9) { const r = grpR('자가재'); out.push(tr9('자가재', s9.current, null, r ? r.v[wi] : null, [])); } }
+      else { const c = catOf(/컬러/); if (c) out.push(tr9('계', c.current, c.target, null, pkeys(c.name).flatMap(why), 'tot'));
+        for (const k of ['C건재', 'C수출']) { const r = grpR(k), a = lastA(k); if (r || a) out.push(tr9(esc(GN[k] || k), a ? a[1] : null, r && r.tgt ? r.tgt[wi] : null, r ? r.v[wi] : null, why(k))); }
+        if (PSv) out.push(tr9('계획재 <small>컬러건재 중</small>', PSv.stock, PSv.target, null, [])); }
+      return out.length ? out.map((h, i) => (i ? h : h.replace('<tr', `<tr data-first="1"`).replace('<th class="l nm">', `<th class="pl9" rowspan="${out.length}">${pl === 'G' ? '도금' : '컬러'}</th><th class="l nm">`))).join('') : ''; };
+    const topH = `<div class="iv-top"><div class="scroll"><table class="t iv-t iv-t2"><thead><tr><th colspan="2" class="l">제품 재고</th><th>실재고</th><th title="'27 판생그룹 월말 최대 · 판매그룹은 TF 목표 일수 × 다음 달 하루 판매(이번 주)">목표 재고</th><th>목표 대비</th><th>차이</th><th>${md(W[wi])} 주말 예상</th><th class="l">초과 근거(같은 판매그룹)</th></tr></thead><tbody>${['G', 'C'].filter((pl) => inS(pl)).map(blk).join('') || '<tr><td colspan="8" class="muted">판매생산속보 재고 없음</td></tr>'}</tbody></table></div>
+      <p class="iv-at">판매생산속보 ${PT && PT.sr ? esc(md(String(PT.sr.asOf).slice(0, 10))) : ''} 기준 · 판매그룹 실재고 = 속보 원천 표 마지막 날 · 계획재 = 계획재 화면과 같은 값</p></div>`;
+    void gs; void chip;
     /* 12/6 사용자 '출하 탭도 제품 재고랑 동일하게 만들어서 제품 재고/출하 탭으로 합쳐': 판매그룹별 출하 = 옛 출하 탭(ct_prod.js shipRows)과 같은 식 · 제품 재고 표와 같은 양식 */
     const SHK = { 도금판매: ['G국내', '도금국내', 'G'], 도금수출: ['G수출', '도금수출', 'G'], 자동차강판: ['G자동차', '자동차', 'G'], 컬러수출: ['C수출', '컬러수출', 'C'], 컬러건재: ['C건재', '컬러건재', 'C'] };
     const shipH = (() => { const P = PT; if (!P || !P.sr || !P.sr.ship) return '';
@@ -270,9 +279,9 @@
       ${plants ? `<h3 class="st-sec">공장별 전체 재고 <small>숫자 = 천t · 초록 = 실제(판매생산속보, 일별) · 파랑 = 계획(주말 예측)</small></h3><div class="dc-grid st-charts st-plant">${plants}</div>` : ''}
       <h3 class="st-sec">판매그룹별 재고 <small>숫자 = 주말 재고(천t) · 목표 = TF 목표 일수 × 다음 달 하루 판매 · 자가재 = 도금 → 컬러 소재(목표 없음, 부족해지지 않게)</small></h3>
       <div class="legend"><span><i style="background:var(--brand)"></i>주말 재고(계획)</span><span><i style="background:var(--s3)"></i>실제(속보, 일별)</span><span><i class="dash" style="background:var(--ink-2)"></i>목표</span><span><i class="box" style="background:color-mix(in srgb, var(--good) 18%, transparent)"></i>정상 범위(목표의 90~130%)</span><span><i class="dash" style="background:var(--bad)"></i>안전재고</span></div>
-      <div class="dc-grid st-charts">${rows.map(mini).join('')}</div>
+      ${['G', 'C'].filter((pl) => inS(pl)).map((pl) => { const R9 = rows.filter((r) => (/자가재/.test(r.k) ? 'G' : plOf(r.k)) === pl); return R9.length ? `<h4 class="st-sub">${pl === 'G' ? '도금' : '컬러'}</h4><div class="dc-grid st-charts st-big">${R9.map(mini).join('')}</div>` : ''; }).join('')}   <!-- 12/6 사용자 '판매그룹별 재고 표가 너무 작다 — 구분해서 크게': 도금 · 컬러로 나눠 한 줄 2개 -->
       ${shipP ? `<h3 class="st-sec">공장별 출하 <small>이달 출하 누계(천t) · 초록 = 실제(MES 일별 출하) · 점선 = 기준선(오늘까지 기준 → 월 출하계획)</small></h3><div class="dc-grid st-charts st-plant">${shipP}</div>` : ''}
-      ${shipG ? `<h3 class="st-sec">판매그룹별 출하</h3><div class="dc-grid st-charts">${shipG}</div>` : ''}
+      ${shipG ? `<h3 class="st-sec">판매그룹별 출하</h3>${shipG}` : ''}
       <details class="tv"><summary>주별 표로 보기 (단위 천t)</summary><div class="scroll"><table class="t heat"><thead>${head}</thead><tbody>${body}</tbody></table></div></details>
 `) };
   }
