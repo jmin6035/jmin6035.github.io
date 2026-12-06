@@ -56,6 +56,10 @@ table.sc-t td.dst { white-space: normal !important; max-width: 130px; } table.sc
 /* 12/1 사용자 '레이아웃 이게 최선이가': 보충 후보 표를 촘촘히(줄 높이 50 → 30px) · 그룹은 목적지 옆 작은 글씨 */
 html main table.sc-t.g9c :is(th, td), html.v2 main table.sc-t.g9c :is(th, td) { padding: 4px 8px !important; line-height: 1.3 !important; height: auto !important; font-size: 13px !important; }
 table.g9c td.dst small { display: inline !important; margin-left: 6px; color: var(--ink-2); font-size: 12px; }
+/* 12/6 표 양식(주간 관제와 같게): 라인 = 세로로 합친 칸 */
+html body main table.sc-t.sc-sum th.lnm { background: var(--tint-2) !important; vertical-align: middle; text-align: center !important; width: 96px; font-size: 15.5px; }
+html body main table.sc-t.sc-sum th.lnm em.g9s { display: block; font-size: 12.5px; }
+html body main table.sc-t.sc-sum tr.ln > td { border-top: 2px solid var(--ink-2) !important; font-weight: 800; } html body main table.sc-t.sc-sum tr.ln > th.lnm { border-top: 2px solid var(--ink-2) !important; }
 </style>
 </head>
 <body>

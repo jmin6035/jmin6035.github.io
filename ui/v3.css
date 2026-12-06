@@ -175,3 +175,9 @@ html.v2 main button.ws-k[aria-pressed="false"]:hover { border-color: var(--brand
 .gk-k .s2 { margin-top: 2px; }
 .gk-k b.neg { color: var(--bad); } .gk-k b.pos { color: var(--good); }
 html.v2 main table#d-events { width: 100% !important; }
+
+/* ── 12/6 사용자 '주간 관제처럼 다른 탭 표도 양식만 바꿔라' — 전 화면 표 한 양식: 칸마다 격자선 · 계/합계 줄 옅은 파랑, 색은 가동포털 토큰(정렬 · 순서는 그대로). 날짜 칸 표(캘린더)는 이미 격자라 뺌 ── */
+html.v2:not(#v3a) body main table:not(.gk):not(.psw):not(.dc-t):not(.sv):not(.ws):not(.kj-mx):not(.m4-cl):not(.heat):not(.cal):not(.cg-cal):not(.gantt):not(.lg):not(.legend):not([data-v3="off"]) { border-collapse: collapse !important; border: 1px solid var(--line) !important; border-radius: 0 !important; }
+html.v2:not(#v3a) body main table:not(.gk):not(.psw):not(.dc-t):not(.sv):not(.ws):not(.kj-mx):not(.m4-cl):not(.heat):not(.cal):not(.cg-cal):not(.gantt):not(.lg):not(.legend):not([data-v3="off"]) > :is(thead, tbody, tfoot) > tr > :is(th, td) { border: 1px solid var(--line) !important; }
+html.v2:not(#v3a) body main table:not(.gk):not(.psw):not(.dc-t):not(.sv):not(.ws):not(.kj-mx):not(.m4-cl):not(.heat):not(.cal):not(.cg-cal):not(.gantt):not(.lg):not(.legend):not([data-v3="off"]) > :is(tbody, tfoot) > tr:is(.tot, .total, .sum, .sj2-sub, .gt) > :is(th, td) { background: var(--tint-2) !important; font-weight: 800; }
+:root[data-theme="dark"] html.v2 body main table > :is(tbody, tfoot) > tr:is(.tot, .total, .sum) > :is(th, td) { background: var(--surface-2) !important; }
