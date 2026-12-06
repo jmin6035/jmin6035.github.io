@@ -213,3 +213,4 @@ html.v2 main button.ws-k[aria-pressed="false"]:hover { border-color: var(--brand
 .gk-k .s, .gk-k .s2 { font-size: 14px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
 .gk-k .s2 { margin-top: 2px; }
 .gk-k b.neg { color: var(--bad); } .gk-k b.pos { color: var(--good); }
+html.v2 main table#d-events { width: 100% !important; }
