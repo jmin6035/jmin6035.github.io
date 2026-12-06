@@ -86,5 +86,7 @@
     };
     scrollTo(0, y);
   }
-  CT.boot(['pan_sale.enc.json'], (D) => { S = D.pan_sale; if (!S) { $('ct-main').innerHTML = '<p>자료 없음</p>'; return; } draw(); if (window.UI && UI.onScope) UI.onScope(() => draw()); });
+  CT.boot(['pan_sale.enc.json'], (D) => { S = D.pan_sale; if (!S) { $('ct-main').innerHTML = '<p>자료 없음</p>'; return; }
+    for (const sd of ['cg', 'cc']) for (const g of S[sd] || []) SHUT.add(sd + '|' + g.reg + '|' + g.grade);   /* 12/6 검수 0000 어긋남 2: 처음엔 포트를 접어 한 단계 2장 안(펴면 4.4장) */
+    draw(); if (window.UI && UI.onScope) UI.onScope(() => draw()); });
 })();

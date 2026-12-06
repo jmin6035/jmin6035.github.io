@@ -68,6 +68,9 @@
     /* 12/5(00q ②): 원본처럼 그룹 → 소재 종류 — 소재 줄(값 있는 것만)이 위, 그룹 계 줄이 아래 */
     const mrow = (m) => `<tr><th class="pm3">${esc(m.name)}</th><td class="n">${f0(m.safe)}</td>${ks.map((k) => K.map(([c]) => `<td class="n">${f0(m.m27[k][c])}</td>`).join('')).join('')}${KY.map(([c]) => `<td class="n pmy">${f0((m.sum27 || {})[c])}</td>`).join('')}</tr>`;
     const live = (m) => ks.some((k) => K.some(([c]) => Math.abs(m.m27[k][c] || 0) >= 0.5));
+    /* 12/6 검수 0000 어긋남 1: 원본 엑셀의 그룹 계 줄이 소재 줄 합과 다른 곳 — 원본 값 그대로 두고 차이를 표 밑에 적음 */
+    const gapL = []; C.groups.filter((g) => g.row !== 81 && (g.mats || []).length).forEach((g) => ks.forEach((k) => { const d = g.m27[k].stock - g.mats.reduce((a, m) => a + (m.m27[k].stock || 0), 0); if (Math.abs(d) >= 0.5) gapL.push(`${esc(g.name)} ${mLab(k)} ${sg(d)}`); }));
+    const gapN = gapL.length ? `<p class="pmgap">원본 엑셀 그룹 계 줄 월말 재고 − 소재 줄 합: ${gapL.join(' · ')}t — 원본 값 그대로 표시(엑셀 수식 확인 필요)</p>` : '';
     const body = C.groups.map((g) => (g.mats || []).filter(live).map(mrow).join('') + `<tr${g.row === 81 ? ' class="pmz"' : ''}><th class="${g.row === 81 ? 'pm1' : 'pm2'}">${esc(g.name)}</th><td class="n">${f0(g.safe)}</td>${ks.map((k) => K.map(([c]) => `<td class="n${c === 'stock' && g.safe && g.m27[k].stock < g.safe ? ' bad' : ''}">${f0(g.m27[k][c])}</td>`).join('')).join('')}${KY.map(([c]) => `<td class="n pmy">${f0((g.sum27 || {})[c])}</td>`).join('')}</tr>`).join('');
     const CK = C.check || {}, ckm = Object.keys(CK).sort(), ckBad = ckm.filter((k) => ['MAC', 'AZ', 'AL'].some((f) => Math.abs((CK[k] || {})[f] || 0) >= 0.5));
     /* 12/4 검수 1930 어긋남 6(장치 방): 당월 값은 늘 · 다른 달은 빨강 · 몇 달 중 몇 달 같은지 · 비교 대상 이름(63 시트 대조 줄 = 컬러소재수급 자가재 − 회의 자가, 44 표 = 자가재(12.1) − 회의 계획 — 12월 63 은 같음 · 44 는 −220 이라 같은 이름이면 모순으로 보임) */
@@ -86,7 +89,7 @@
     const fold = `<div class="pml-h"><button type="button" class="x0" data-pm26="1" aria-expanded="${!!st.m26}">'26 하반기 실적 ${st.m26 ? '접기' : '펼치기'}</button><span class="u">달마다 입고 계 · 소재사용량 · 월말 재고</span></div>${st.m26 ? m26() : ''}`;
     if (st.cb) return ledNote() + `<section class="pn pmw" id="pm-cmat63"><header><h2>■ 컬러공장 소재수급/생산/재고 Balance</h2><span class="u">톤, 경영계획 대비 판생 — 증감이 0 이 아니면 빨강</span></header>${chk}${sub}${bizT()}</section>`;
     return ledNote() + `<section class="pn pmw" id="pm-cmat63"><header><h2>■ 컬러공장 소재수급/생산/재고 Balance</h2><span class="u">톤, 「도금 관리」 엑셀 (신버전)컬러소재수급 시트(63) 그룹 → 소재 종류(값 있는 소재 줄 · 그룹 계 줄) · '27 6칸 틀, 월말 재고가 적정 아래면 빨강</span></header>
-      ${chk}${sub}<div class="xw pmx"><table class="t gt pmt"><thead>${head1}${head2}</thead><tbody>${body}</tbody></table></div>${fold}${ledBox('63')}</section>`;
+      ${chk}${sub}<div class="xw pmx"><table class="t gt pmt"><thead>${head1}${head2}</thead><tbody>${body}</tbody></table></div>${gapN}${fold}${ledBox('63')}</section>`;
   }
 
   /* 44 자가재 실적: 용처 → 강종 · 1~11월 실적 · 12월 전망 · 합계, 맨 아래 회의 자가 계획 대비 차이(엑셀 TRUE/FALSE 대신 톤) */
