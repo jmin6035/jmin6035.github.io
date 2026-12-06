@@ -279,7 +279,10 @@
     const act = f && f.last && f.last < day ? f.last : (() => { const d = new Date(day + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() - 1); return d.toISOString().slice(0, 10); })();
     return { day, at: `${mdS(k)} ${k.slice(11, 16)}`, act, txt: `실적 <b style="font-weight:800;color:#fff">${mdS(act)}</b>까지 · 자료 ${mdS(k)} ${k.slice(11, 16)}` };   // 기준일 굵게(배지는 어두운 메뉴 바탕이라 흰색)
   };
-  UI.today = (fb) => (UI.basis() || {}).day || (fb ? String(fb).slice(0, 10) : clockDay());
+  UI.siteDay = () => { const SS = UI.statusSite, sk = SS && SS.runAt && kstIso(SS.runAt); return sk ? new Date(Date.parse(sk) - 7 * 36e5).toISOString().slice(0, 10) : null; };
+  /* 12/6 검토 B · D · E: 화면 숫자는 12/3 계산인데 '오늘' 표시만 원자료 날(12/6)을 따라 한 화면에 오늘 선 두 개 · 지난 칸에 위험 남음 · D-표시 어긋남 →
+     화면 계산이 원자료보다 2일 넘게 늦으면(2시간 갱신 멈춤) 모든 화면의 '오늘' = 화면 계산 날. 위 띠에 '화면 계산 12/3 · 원자료 12/6' 빨간 표시 */
+  UI.today = (fb) => { const b = (UI.basis() || {}).day, sd = UI.siteDay(); if (b && sd && Math.round((Date.parse(b) - Date.parse(sd)) / 864e5) >= 2) return sd; return b || (fb ? String(fb).slice(0, 10) : clockDay()); };
   UI.statusP = (async () => {
     const urls = ['https://gatcqxrzaonjsixajrwd.supabase.co/storage/v1/object/public/published/status.json?v=' + Date.now(), 'published/status.json'];
     const all = await Promise.all(urls.map((u) => fetch(u, { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).catch(() => null))), got = all.filter(Boolean);
