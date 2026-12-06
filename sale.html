@@ -35,6 +35,11 @@ table.xs td.sp-w { color: #1f4f8a; font-weight: 600; }
 table.xs .sp-na { color: #b4232a; font-weight: 700; }
 .sp-src { margin: 6px 0 0; color: var(--ink-3); font-size: 12px; }
 @media (max-width: 1100px) { .sp-xw { overflow-x: auto; } table.xs th { position: static; } }
+/* 12/6 사용자 '글자 크기 더 크게 · 칸 줄이면 충분': 글자 키우고 칸 여백 · 최소 폭 줄임 */
+html body main table.xs :is(td, th) { font-size: 15.5px !important; padding: 4px 5px !important; }
+html body main table.xs th { font-size: 15px !important; } html body main table.xs th small { font-size: 12.5px !important; }
+html body main table.xs tr.sp-gr td { font-size: 16px !important; } html body main table.xs td.sp-c0 { min-width: 0 !important; }
+html body main table.xs td em { font-size: 13.5px; margin-left: 4px; } html body main table.xs tr.sp-po td.sp-c0 { padding-left: 18px !important; }
 </style>
 </head>
 <body>
@@ -43,6 +48,6 @@ table.xs .sp-na { color: #b4232a; font-weight: 700; }
 <script src="ui/shell.js?v=4585629338"></script>
 <script src="engine/crypto.js?v=9400621833"></script>
 <script src="ui/ct.js?v=4825786268"></script>
-<script src="sale.js?v=8678970622"></script>
+<script src="sale.js?v=8678970623"></script>
 </body>
 </html>

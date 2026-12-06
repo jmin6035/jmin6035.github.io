@@ -18,12 +18,17 @@
   };
   const asof = (v) => { const d = new Date(v); return isNaN(d) ? String(v || '') : `${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
   const ri = (r) => { const i = REG.indexOf(r); return i < 0 ? 99 : i; };
+  /* 12/6 사용자 '12월 입항 톤이 아니라 12월 생산 상중하순으로': 포트마다 달 톤을 그 달 생산 가능 기간(입항 −N일 ~ −1일)에 날짜마다 고르게 펴고, 첫 달(12월)에 드는 날만 상순(1~10일) · 중순(11~20일) · 하순(21일~)으로 셈 — 1월 입항분을 12월에 만드는 것도 들어감. 입항 자료 없는 포트는 뺌 */
+  const prod = (p, N) => { const out = [0, 0, 0], a = p.arr, cur = S.months[0]; if (!a) return null; const [cy, cm] = cur.split('-').map(Number);
+    for (const m of S.months) { const t = p.t[m] || 0; if (t < 0.5) continue; const [y, mo] = m.split('-').map(Number), s = new Date(y, mo - 1, a.a), e = new Date(y, mo - 1, a.b); s.setDate(s.getDate() - N); e.setDate(e.getDate() - 1);
+      const n = Math.round((e - s) / 864e5) + 1; if (n < 1) continue; for (let d = new Date(s); d <= e; d.setDate(d.getDate() + 1)) if (d.getFullYear() === cy && d.getMonth() === cm - 1) out[d.getDate() <= 10 ? 0 : d.getDate() <= 20 ? 1 : 2] += t / n; }
+    return out; };
   const NC = () => 3 + S.months.length * 2 + 3 + 1;   // 칸 수(구분 · 비율 · 입항 · 달 톤 · 순 3 · 달 기간 · 최대 재고)
 
   function head() {
     const M = S.months, cur = M[0];
     return `<thead><tr><th rowspan="2" class="sp-c0">구분</th><th rowspan="2">포트<br>비율</th><th colspan="${M.length}">판매계획(톤)</th>`
-      + `<th rowspan="2">입항일</th><th colspan="3">${ML(cur)} 입항 톤</th><th colspan="${M.length}">생산 가능 기간<small>입항 −최대 재고 일수 ~ −1일</small></th><th rowspan="2">최대<br>재고<small>일</small></th></tr><tr>`
+      + `<th rowspan="2">입항일</th><th colspan="3">${ML(cur)} 생산 톤<small>생산 가능 기간에 고르게</small></th><th colspan="${M.length}">생산 가능 기간<small>입항 −최대 재고 일수 ~ −1일</small></th><th rowspan="2">최대<br>재고<small>일</small></th></tr><tr>`
       + M.map((m) => `<th>${ML(m)}</th>`).join('') + '<th>상순</th><th>중순</th><th>하순</th>' + M.map((m) => `<th>${ML(m)}</th>`).join('') + '</tr></thead>';
   }
   /* 지역 1줄 + 포트 줄 */
@@ -31,14 +36,14 @@
     const M = S.months, cur = M[0], key = side + '|' + g.reg + '|' + g.grade, shut = SHUT.has(key);
     const tot = g.ports.reduce((a, p) => a + p.share, 0) || 1;
     const ban = [0, 0, 0];
-    for (const p of g.ports) { const b = (p.arr && p.arr.ban) || [1 / 3, 1 / 3, 1 / 3]; b.forEach((x, i) => { ban[i] += (p.t[cur] || 0) * x; }); }
+    for (const p of g.ports) { const b = prod(p, g.N); if (b) b.forEach((x, i) => { ban[i] += x; }); }
     let h = `<tr class="sp-rg" data-k="${esc(key)}"><td class="sp-c0"${g.fb ? ` title="포트 비율: ${esc(g.fb)}"` : ''}><span class="sp-tg">${shut ? '▸' : '▾'}</span>${esc(g.reg)}<em>${g.ports.length}곳</em>${g.fb ? '<sup class="sp-fb">*</sup>' : ''}</td><td></td>`
       + M.map((m) => `<td class="sp-n">${t0(g.plan[m])}</td>`).join('') + '<td></td>' + ban.map((x) => `<td class="sp-n">${t0(x)}</td>`).join('')
       + M.map(() => '<td></td>').join('') + `<td class="sp-n">${g.N}</td></tr>`;
     if (shut) return h;
     const big = g.ports.filter((p) => p.share / tot >= 0.05).sort((a, b) => b.share - a.share), small = g.ports.filter((p) => p.share / tot < 0.05);
     for (const p of big) {
-      const a = p.arr, bt = a && a.ban ? a.ban.map((x) => (p.t[cur] || 0) * x) : null;
+      const a = p.arr, bt = prod(p, g.N);
       const arr = a ? `${a.a === a.b ? a.a + '일' : a.a + '~' + a.b + '일'} <em>${esc(a.src)}${a.n ? ' ' + a.n + '척' : ''}</em>` : '<span class="sp-na">자료 없음</span>';
       h += `<tr class="sp-po"><td class="sp-c0">${esc(p.port)}</td><td class="sp-n">${Math.round(p.share / tot * 100)}%</td>` + M.map((m) => `<td class="sp-n">${t0(p.t[m])}</td>`).join('')
         + `<td>${arr}</td>` + [0, 1, 2].map((i) => `<td class="sp-n">${bt ? t0(bt[i]) : '–'}</td>`).join('')
@@ -53,7 +58,7 @@
   }
   const sumRow = (cls, label, G) => {
     const M = S.months, cur = M[0], ban = [0, 0, 0];
-    for (const g of G) for (const p of g.ports) { const b = (p.arr && p.arr.ban) || [1 / 3, 1 / 3, 1 / 3]; b.forEach((x, i) => { ban[i] += (p.t[cur] || 0) * x; }); }
+    for (const g of G) for (const p of g.ports) { const b = prod(p, g.N); if (b) b.forEach((x, i) => { ban[i] += x; }); }
     return `<tr class="${cls}"><td class="sp-c0">${esc(label)}</td><td></td>` + M.map((m) => `<td class="sp-n">${t0(G.reduce((a, g) => a + (g.plan[m] || 0), 0))}</td>`).join('')
       + '<td></td>' + ban.map((x) => `<td class="sp-n">${t0(x)}</td>`).join('') + `<td colspan="${S.months.length + 1}"></td></tr>`;
   };
@@ -87,6 +92,6 @@
     scrollTo(0, y);
   }
   CT.boot(['pan_sale.enc.json'], (D) => { S = D.pan_sale; if (!S) { $('ct-main').innerHTML = '<p>자료 없음</p>'; return; }
-    for (const sd of ['cg', 'cc']) for (const g of S[sd] || []) SHUT.add(sd + '|' + g.reg + '|' + g.grade);   /* 12/6 검수 0000 어긋남 2: 처음엔 포트를 접어 한 단계 2장 안(펴면 4.4장) */
+    /* 12/6 사용자 '들어올 때부터 전부 펼치기' — 처음 접던 것(검수 0000 어긋남 2) 되돌림 */
     draw(); if (window.UI && UI.onScope) UI.onScope(() => draw()); });
 })();
