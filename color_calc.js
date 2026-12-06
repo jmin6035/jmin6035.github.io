@@ -195,6 +195,7 @@
     for (let d = d1; d <= nd; d++) {
       const ds = ds0(d), c = by[ds] || { rows: [], min: 0 }, past = ds <= act, wd = (lead + d - 1) % 7;
       const chips = chipsOf(c).map((x, j) => {
+        if (!(x.t >= 0.5)) return '';   /* 12/6 검토 E: 0t 카드가 날마다 여러 장(창 5.9장) — 0.5t 미만은 칸에 안 그림(순번 j 는 그대로) */
         const pv = pend.some((v) => (v.from === ds || v.to === ds) && v.p === x.p && (v.dest || '') === x.dest && (v.c || '') === x.c && (v.s == null || v.s === x.spec));
         return `<button type="button" class="dv-c ${past ? 'fixed' : ''} ${x.moved ? 'moved' : ''} ${x.hit ? 'hit' : ''} ${pv ? 'pend' : ''}" style="--gc:${GC[x.g] || 'var(--s1)'}" data-d="${ds}" data-j="${j}" title="${esc(`${GL(x.g)} ${x.p} ${x.c} ${x.dest} ${x.ship}: ${Math.round(x.t)}t · ${(x.min / 60).toFixed(1)}시간${x.moved ? ' · 옮긴 몫' : ''}${x.hit ? ' · 옮기기 영향으로 날짜 바뀜' : ''}`)}"><b>${esc(x.p)}</b> ${n0(x.t)}t<small>${esc([GL(x.g), x.dest || x.c].filter(Boolean).join(' · '))}</small></button>`;
       }).join('');
