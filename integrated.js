@@ -130,7 +130,7 @@
     if (sv && sr0) { sr0.v = W.map((d, i) => { const j = SRL.weeks.indexOf(d); return j >= 0 && sv[j] != null ? sv[j] : sr0.v[i]; }); sr0.roll = true; }
     // ② 추이 그래프(그룹별 작은 그래프, 같은 모양): 선 = 주말 재고, 점선 = 목표, 옅은 띠 = 목표의 90~130%(정상 범위), 붉은 선 = 안전재고
     const mini = (r) => {
-      const Wd = 420, H = 190, L = 56, R = 22, T = 20, B = 26, PX = 14;   // 11/5 사용자 '그래프 튀어나오는데': 위 여유 + 양끝 안쪽 여백 → 값 글자가 칸 밖·축 글자 위로 안 나감
+      const Wd = 420, H = 175, L = 56, R = 22, T = 20, B = 26, PX = 14;   // 11/5 사용자 '그래프 튀어나오는데': 위 여유 + 양끝 안쪽 여백 → 값 글자가 칸 밖·축 글자 위로 안 나감
       const i0 = wi, vv = r.v.slice(i0);   /* 12/6 검토 D: 지난 주는 실제 선만(엔진 옛 예측이 음수 · 이번 주에 계단) — 계획 선은 이번 주 앞 주부터 */
       const hiV = 1.12 * Math.max(...vv, ...(ACT[r.k] || []).map((a) => a[1]), ...(r.tgt ? r.tgt.map((t) => t * 1.3) : [])), loV = Math.min(0, ...vv);
       const sc = UI.scale(hiV, loV, 4), X = (i) => L + PX + (i * (Wd - L - R - PX)) / last, Y = (v) => T + (H - T - B) * (1 - (v - sc.lo) / (sc.hi - sc.lo || 1));
@@ -169,7 +169,7 @@
       const d0 = ad[0][0], dEnd = W[last], span = dd(dEnd, d0) || 1;
       const pv = W.map((d, i) => [d, K.plan.reduce((a, k) => a + ((SW[k] || [])[i] || 0), 0)]).filter(([d]) => d > d0);   // 실제 출발일(전월 말) 앞 주는 그리지 않음: 11/2 사용자 '오늘 왼쪽 선 이거 뭐고'
       const plan = [[d0, ad[0][1]], ...pv];                                 // 계획 선은 출발점(전월 말 실제)에서 시작
-      const Wd = 620, H = 220, L = 56, R = 26, T = 22, B = 28, PX = 14;
+      const Wd = 620, H = 185, L = 56, R = 26, T = 22, B = 28, PX = 14;
       const all = [...plan.map((x) => x[1]), ...ad.map((x) => x[1])], sc = UI.scale(1.12 * Math.max(...all), Math.min(0, ...all), 4);
       const X = (d) => L + PX + (dd(d, d0) / span) * (Wd - L - R - PX), Y = (v) => T + (H - T - B) * (1 - (v - sc.lo) / (sc.hi - sc.lo || 1));
       let g = sc.ticks.map((v) => `<line x1="${L}" x2="${Wd - R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--grid)"/><text x="${L - 6}" y="${Y(v) + 4}" text-anchor="end" font-size="12" fill="var(--ink-3)">${UI.tick(v, sc.step)}</text>`).join('');

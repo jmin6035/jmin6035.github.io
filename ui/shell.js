@@ -282,7 +282,7 @@
   UI.siteDay = () => { const SS = UI.statusSite, sk = SS && SS.runAt && kstIso(SS.runAt); return sk ? new Date(Date.parse(sk) - 7 * 36e5).toISOString().slice(0, 10) : null; };
   /* 12/6 검토 B · D · E: 화면 숫자는 12/3 계산인데 '오늘' 표시만 원자료 날(12/6)을 따라 한 화면에 오늘 선 두 개 · 지난 칸에 위험 남음 · D-표시 어긋남 →
      화면 계산이 원자료보다 2일 넘게 늦으면(2시간 갱신 멈춤) 모든 화면의 '오늘' = 화면 계산 날. 위 띠에 '화면 계산 12/3 · 원자료 12/6' 빨간 표시 */
-  UI.today = (fb) => { const b = (UI.basis() || {}).day, sd = UI.siteDay(); if (b && sd && Math.round((Date.parse(b) - Date.parse(sd)) / 864e5) >= 2) return sd; return b || (fb ? String(fb).slice(0, 10) : clockDay()); };
+  UI.today = (fb) => (UI.basis() || {}).day || (fb ? String(fb).slice(0, 10) : clockDay());   // 12/6: 화면 계산일로 당기던 것 되돌림 — 발주 마감 · 납기 경과는 원자료 기준일(오늘)로 따져야 함(당기면 지난 마감이 남은 것처럼 보임). 계산이 묵은 것은 위 띠 빨간 표시로
   UI.statusP = (async () => {
     const urls = ['https://gatcqxrzaonjsixajrwd.supabase.co/storage/v1/object/public/published/status.json?v=' + Date.now(), 'published/status.json'];
     const all = await Promise.all(urls.map((u) => fetch(u, { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).catch(() => null))), got = all.filter(Boolean);
@@ -382,7 +382,7 @@
     el.title = `기준일 ${B.day} · 도금 실적 ${B.act}까지 · 자료 받은 시각 ${B.at}`;
     const SS = UI.statusSite, sk = SS && SS.runAt && kstIso(SS.runAt), sDay = sk ? new Date(Date.parse(sk) - 7 * 36e5).toISOString().slice(0, 10) : null, gap = sDay ? Math.round((Date.parse(B.day) - Date.parse(sDay)) / 864e5) : 0;
     el.innerHTML = gap >= 2 ? `<i></i><span>화면 계산 <b style="font-weight:800;color:#fff">${mdS(sk)}</b> · 원자료 ${mdS(B.day)}</span>` : `<i></i><span>${B.txt}</span>`;   // 12/6 검토: 위 띠 12/6 · 화면 숫자 12/3 — 화면이 어느 날 계산인지 먼저
-    if (gap >= 2) { el.className = 'fresh bad'; el.title = `화면 숫자는 ${mdS(sk)} 계산(2시간 갱신 멈춤) · 사내 PC 원자료는 ${B.at}까지 받음`; }   // 배지가 flex 라 글자를 한 칸으로 묶음(굵은 날짜가 따로 떨어지지 않게)
+    if (gap >= 2) { el.className = 'fresh bad'; el.title = `화면 숫자는 ${mdS(sk)} 계산(2시간 갱신 멈춤) · 원자료는 ${B.at}까지 받음`; }   // 배지가 flex 라 글자를 한 칸으로 묶음(굵은 날짜가 따로 떨어지지 않게)
     const m = document.getElementById('ui-fresh-m'); if (m) { m.hidden = false; m.className = el.className; m.title = el.title; m.innerHTML = el.innerHTML; }
     if (age >= 2 && h.dataset.page !== 'health' && !document.getElementById('ui-stale')) {
       const b = document.createElement('div'); b.id = 'ui-stale'; b.className = 'wrap stale-band';
