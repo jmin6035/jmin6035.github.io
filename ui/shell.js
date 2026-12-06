@@ -42,7 +42,7 @@
     ['docs', 'docs.html', '문서'], ['report', 'report.html', '주간 보고'], ['suju', 'suju.html#close', '월 실적 마감'], ['issues', 'ct_issue.html#now', '이슈 현황']];
   /* 넘김(docs/34 단계 1): 같은 화면·같은 표·빈 화면 → 남는 화면. 화면 파일은 그대로(되돌리기 = 이 표에서 한 줄 지움) */
   if (!PV && !window.__PVDOC) { const f0 = location.pathname.split('/').pop() || 'index.html', h0 = (location.hash || '').slice(1);
-    const RD = { 'index.html#': 'hy.html', ...(V2 ? { 'supply.html#': 'gyehoek.html', ...(/[?&]ins\b/.test(location.search) ? {} : { 'ct_plan.html#': 'pyeonseong.html', 'ct_plan.html#cg': 'pyeonseong.html', 'ct_plan.html#cc': 'pyeonseong.html', 'ct_plan.html#week': 'pyeonseong.html' }) } : {}), 'ct_issue.html#req': 'ct_issue.html#now', 'suju.html#prod': 'plating_actual.html', 'suju.html#stock': 'integrated.html',
+    const RD = { 'index.html#': 'hy.html', 'ct_plan.html#cmp': 'gyehoek.html', 'suju.html#order': 'hy.html',   /* 12/6 사용자: 조정 · 수출 선적 삭제 */ ...(V2 ? { 'supply.html#': 'gyehoek.html', ...(/[?&]ins\b/.test(location.search) ? {} : { 'ct_plan.html#': 'pyeonseong.html', 'ct_plan.html#cg': 'pyeonseong.html', 'ct_plan.html#cc': 'pyeonseong.html', 'ct_plan.html#week': 'pyeonseong.html' }) } : {}), 'ct_issue.html#req': 'ct_issue.html#now', 'suju.html#prod': 'plating_actual.html', 'suju.html#stock': 'integrated.html',
       'ct_prod.html#': 'ct_prod.html#ship', 'ct_prod.html#perf': 'plating_actual.html', 'ct_perf.html#': 'plating_actual.html', 'ct_perf.html#ops': 'plating_actual.html' };
     const go = () => { const t = f0 === 'index.html' || f0 === '' ? 'hy.html' : RD[f0 + '#' + ((location.hash || '').slice(1))]; if (t) { if (t.split('#')[0] === f0) { location.replace('#' + (t.split('#')[1] || '')); return false; } document.documentElement.style.visibility = 'hidden'; location.replace(t + location.search.replace(/^\?$/, '')); return true; }   /* 같은 화면 안 넘김은 가리지 않음 */ return false; };
     if (go()) return; addEventListener('hashchange', go, true); }
@@ -61,15 +61,15 @@
     document.addEventListener('DOMContentLoaded', () => { keep1(); new MutationObserver(kl).observe(document.body, { childList: true, subtree: true }); }); addEventListener('hashchange', kl); }
   const ADMN = '관리';
   /* 11/12 회의: 메뉴 순서 = 보고 순서 ① 계획 → ② 관제 → ③ 편성(docs/16 ★2). 새 양식 미리보기(V2)에서만 맨 위, 기존 메뉴는 '기타'(접힘) 아래 — 기본 화면 메뉴는 그대로 */
-  const MV2 = PV ? PV.menu : V2 ? [['v1', '계획', 'supply', [['gyehoek', 'gyehoek.html', '일별 가동계획'], ['sale', 'sale.html', '세부판매계획'], ['gyehoek', 'gyehoek.html#mat', '소재'], ['plan7', 'ct_plan.html#cmp', '조정'], ['status', 'status.html', '도금 가동 현황']]]   /* 11/17 사용자: 계획 규칙은 일별 가동계획 맨 아래 단추 · 11/23 통합 2단계: 도금 가동 현황(검수 1855: 월별 부하·라인 현황·월별 가동계획·7일 실적 절이 다른 화면에 같은 이름으로 없어 숨기지 않고 전체를 보임) */,
-    ['v2', '현황', 'home', [['hy', 'hy.html', '현황'], ['suju', 'suju.html#dash', '그룹별'], ['suju', 'suju.html#order', '수출 선적'], ['board', 'board.html', '4분기 전망']]],
+  const MV2 = PV ? PV.menu : V2 ? [['v1', '계획', 'supply', [['gyehoek', 'gyehoek.html', '일별 가동계획'], ['sale', 'sale.html', '세부판매계획'], ['gyehoek', 'gyehoek.html#mat', '소재']]]   /* 12/6 사용자 '조정 · 도금 가동 현황 삭제' */   /* 11/17 사용자: 계획 규칙은 일별 가동계획 맨 아래 단추 · 11/23 통합 2단계: 도금 가동 현황(검수 1855: 월별 부하·라인 현황·월별 가동계획·7일 실적 절이 다른 화면에 같은 이름으로 없어 숨기지 않고 전체를 보임) */,
+    ['v2', '현황', 'home', [['hy', 'hy.html', '현황'], ['suju', 'suju.html#dash', '그룹별']]]   /* 12/6 사용자 '수출 선적 · 4분기 전망 삭제' */,
     ['v3', '생산 편성', 'weekseq', [['wk', 'wk.html', '주간 관제'], ['pyeonseong', 'pyeonseong.html', '주간 편성'], ['seqchg', 'seq_chg.html', '생산 대상재 편성'], ['weekseq', 'week_seq.html', '작업 순서'], ['seqview', 'seq_view.html', '작업 순서 조회'], ['plan7', 'ct_plan.html?ins#cg', '미편성 넣기', 'd']]],
     /* 11/23 04 기타 통합 2단계(docs/34 §3, 예시 사이트 preview/pv.js 와 같은 묶음): 기타 42개 → 주문·납기 4 · 소재·재고 6 · 생산 실적 5 */
     /* 12/6 사용자 '도금 · 컬러 주문진도 탭, 납기 위험, 납기 캘린더 삭제 · 주문진도(전체)는 생산 대상재 편성의 라인별 진행 단계로 대체하고 삭제': 4 주문·납기 메뉴 통째로 뺌(아래 HIDE) */
     ['v5', '소재·재고', 'matcal', [['matcal', 'matcal.html', '부족·발주'], ['procure', 'procure.html', '발주'], ['planstock', 'planstock.html', '계획재'], ['integrated', 'integrated.html', '제품 재고'], ['prodsum', 'ct_prod.html#ship', '출하'], ['suju', 'suju.html#mat', '포스코 룸·장납기 입력', 'd']]],
-    ['v6', '생산 실적', 'platact', [['platact', 'plating_actual.html', '도금 실적'], ['coloract', 'color_actual.html', '컬러 실적'], ['prodsum', 'ct_prod.html#run', '가동·휴지'], ['perf', 'ct_perf.html#cause', '미달 원인'], ['plan7', 'ct_plan.html#load', '라인 부하']]]] : [];
+    ['v6', '생산 실적', 'platact', [['platact', 'plating_actual.html', '도금 실적'], ['coloract', 'color_actual.html', '컬러 실적'], ['prodsum', 'ct_prod.html#run', '가동·휴지'], ['plan7', 'ct_plan.html#load', '라인 부하']]]] : [];
   /* 12/4 사용자 '사장님 보신다 — 미완성 전부 숨겨라 · 주간편성 무조건 숨겨라': 숨길 화면(메뉴에서 빼고, 주소로 열면 홈으로) */
-  const HIDE = ['pan/dg.html', 'risk.html', 'cg_order.html', 'cc_order.html', 'ct_orders.html'];   /* 12/6 사용자: 주문·납기 다섯 탭 삭제(주소로 열면 현황으로) */   /* 12/6 사용자 '숨긴 탭도 전부 다시 꺼내라': 주간 편성 · 생산 대상재 편성 다시 보임 */   /* 12/4 사용자: 주간 편성 · 생산 대상재 편성만 없애고 작업 순서 · 주간 관제 · 작업 순서 조회는 살림 */
+  const HIDE = ['pan/dg.html', 'risk.html', 'cg_order.html', 'cc_order.html', 'ct_orders.html', 'status.html', 'board.html', 'ct_perf.html'];   /* 12/6 사용자: 도금 가동 현황 · 4분기 전망 · 미달 원인 삭제 */   /* 12/6 사용자: 주문·납기 다섯 탭 삭제(주소로 열면 현황으로) */   /* 12/6 사용자 '숨긴 탭도 전부 다시 꺼내라': 주간 편성 · 생산 대상재 편성 다시 보임 */   /* 12/4 사용자: 주간 편성 · 생산 대상재 편성만 없애고 작업 순서 · 주간 관제 · 작업 순서 조회는 살림 */
   if (!PV) { for (let i = MV2.length - 1; i >= 0; i--) { MV2[i][3] = MV2[i][3].filter((t) => !HIDE.includes(t[1].split(/[?#]/)[0])); if (!MV2[i][3].length) MV2.splice(i, 1); }
     const _f = location.pathname.replace(/^.*?\/(pan\/)?([^/]*)$/, (m, a, b) => (a || '') + b);
     if (HIDE.includes(_f)) { document.documentElement.style.visibility = 'hidden'; location.replace((_f.startsWith('pan/') ? '../' : '') + 'hy.html'); return; } }
