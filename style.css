@@ -1,19 +1,19 @@
 :root {
-  --bg: #f4f5f7; --card: #ffffff; --ink: #1c2330; --muted: #5d6675; --line: #d9dde3;
-  --brand: #1f3864; --brand-ink: #ffffff; --accent: #fff36b; --warn: #b54708; --err: #c0262d; --ok: #1c7a45;
+  --bg: #f4f5f7; --card: #ffffff; --ink: #011e10; --muted: #5d6675; --line: #d9dde3;
+  --brand: #046a38; --brand-ink: #ffffff; --accent: #c7bcac; --warn: #b54708; --err: #c0262d; --ok: #1c7a45;
   --soft: #eef1f6; --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --bg: #12151b; --card: #1b2029; --ink: #e6e9ef; --muted: #9aa3b2; --line: #2e3542;
-    --brand: #6f93d6; --brand-ink: #0c1220; --soft: #232a36; --warn: #f0a35e; --err: #ff7b7b; --ok: #5fd08f;
+    --brand: #72a480; --brand-ink: #011e10; --soft: #232a36; --warn: #f0a35e; --err: #ff7b7b; --ok: #5fd08f;
   }
 }
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
 body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.55 "Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans KR", system-ui, sans-serif; }
 .wrap { max-width: 1080px; margin: 0 auto; padding: 0 16px; }
-.top { background: #1f3864; color: #fff; padding: 22px 0 18px; }
+.top { background: #046a38; color: #fff; padding: 22px 0 18px; }
 .top h1 { margin: 0 0 6px; font-size: 22px; }
 .top .sub { margin: 0 0 6px; opacity: .9; }
 .top .privacy { margin: 0; font-size: 13.5px; opacity: .85; }

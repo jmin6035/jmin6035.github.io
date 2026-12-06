@@ -49,7 +49,7 @@
     const go = () => { const t = f0 === 'index.html' || f0 === '' ? 'hy.html' : RD[f0 + '#' + ((location.hash || '').slice(1))]; if (t) { if (t.split('#')[0] === f0) { location.replace('#' + (t.split('#')[1] || '')); return false; } document.documentElement.style.visibility = 'hidden'; location.replace(t + location.search.replace(/^\?$/, '')); return true; }   /* 같은 화면 안 넘김은 가리지 않음 */ return false; };
     if (go()) return; addEventListener('hashchange', go, true); }
   /* 11/23 통합 2단계: 합친 탭은 그 탭 몫의 칸만 보임(나머지 칸은 다른 탭에 같은 숫자 — docs/34 §2). 예시 사이트 preview/pv.js KEEP 과 같은 규칙. 칸을 지우지 않고 숨김만 */
-  if (!PV && V2) { const KP = { 'board.html': /4분기 생산·재고 전망/, 'suju.html#mat': /포스코 Room|장납기 월차/, 'suju.html#order': /수출 선적/, 'ct_plan.html?ins': /미편성 주문/ };
+  if (false) { /* 12/6 사용자 '숨긴 것 전부 꺼내라' — 화면 일부만 남기던 장치 끔 */ const KP = { 'board.html': /4분기 생산·재고 전망/, 'suju.html#mat': /포스코 Room|장납기 월차/, 'suju.html#order': /수출 선적/, 'ct_plan.html?ins': /미편성 주문/ };
     const kOf = () => { const f = location.pathname.split('/').pop() || 'index.html'; if (f === 'ct_plan.html' && /[?&]ins\b/.test(location.search)) return KP['ct_plan.html?ins']; return KP[f] || KP[f + '#' + (location.hash || '').slice(1)] || null; };
     const keep1 = () => { const re = kOf(), m0 = document.getElementById('ct-main'), main = m0 && m0.querySelector('h2') ? m0 : document.querySelector('main') || m0; if (!main) return;
       const C = [...main.querySelectorAll('section, details.card, .sj-h, .ct-kpis, .b-kpi')];
@@ -71,7 +71,7 @@
     ['v5', '소재·재고', 'matcal', [['matcal', 'matcal.html', '부족·발주'], ['procure', 'procure.html', '발주'], ['planstock', 'planstock.html', '계획재'], ['integrated', 'integrated.html', '제품 재고'], ['prodsum', 'ct_prod.html#ship', '출하'], ['suju', 'suju.html#mat', '포스코 룸·장납기 입력', 'd']]],
     ['v6', '생산 실적', 'platact', [['platact', 'plating_actual.html', '도금 실적'], ['coloract', 'color_actual.html', '컬러 실적'], ['prodsum', 'ct_prod.html#run', '가동·휴지'], ['perf', 'ct_perf.html#cause', '미달 원인'], ['plan7', 'ct_plan.html#load', '라인 부하']]]] : [];
   /* 12/4 사용자 '사장님 보신다 — 미완성 전부 숨겨라 · 주간편성 무조건 숨겨라': 숨길 화면(메뉴에서 빼고, 주소로 열면 홈으로) */
-  const HIDE = ['pyeonseong.html', 'seq_chg.html', 'pan/dg.html'];   /* 12/4 사용자: 주간 편성 · 생산 대상재 편성만 없애고 작업 순서 · 주간 관제 · 작업 순서 조회는 살림 */
+  const HIDE = ['pan/dg.html'];   /* 12/6 사용자 '숨긴 탭도 전부 다시 꺼내라': 주간 편성 · 생산 대상재 편성 다시 보임 */   /* 12/4 사용자: 주간 편성 · 생산 대상재 편성만 없애고 작업 순서 · 주간 관제 · 작업 순서 조회는 살림 */
   if (!PV) { for (let i = MV2.length - 1; i >= 0; i--) { MV2[i][3] = MV2[i][3].filter((t) => !HIDE.includes(t[1].split(/[?#]/)[0])); if (!MV2[i][3].length) MV2.splice(i, 1); }
     const _f = location.pathname.replace(/^.*?\/(pan\/)?([^/]*)$/, (m, a, b) => (a || '') + b);
     if (HIDE.includes(_f)) { document.documentElement.style.visibility = 'hidden'; location.replace((_f.startsWith('pan/') ? '../' : '') + 'hy.html'); return; } }
@@ -161,7 +161,7 @@
   };
   const icon = (k) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${IC[k] || IC.docs}"/></svg>`;
   /* 마크: 겹친 강판 띠(도금층·도장층)를 형상화한 자체 도안 — 공식 CI 파일을 받으면 여기만 바꾸면 됨 */
-  const MARK = '<svg class="mk" viewBox="0 0 40 40" aria-hidden="true"><defs><clipPath id="mkc"><rect width="40" height="40" rx="11"/></clipPath></defs><g clip-path="url(#mkc)"><rect width="40" height="40" fill="#1b3f5f"/><path d="M-6 30 30-6h9L3 30z" fill="#3774a1"/><path d="M4 40 40 4v9L13 40z" fill="#6cb1d8"/><path d="M17 40 40 17v8L25 40z" fill="#ffffff" opacity=".92"/></g></svg>';
+  const MARK = '<svg class="mk" viewBox="0 0 40 40" aria-hidden="true"><defs><clipPath id="mkc"><rect width="40" height="40" rx="11"/></clipPath></defs><g clip-path="url(#mkc)"><rect width="40" height="40" fill="#03532c"/><path d="M-6 30 30-6h9L3 30z" fill="#046a38"/><path d="M4 40 40 4v9L13 40z" fill="#72a480"/><path d="M17 40 40 17v8L25 40z" fill="#ffffff" opacity=".92"/></g></svg>';
   const GRPCLR = { 도금: 'var(--gc-g)', 컬러: 'var(--gc-c)', 소재: 'var(--gc-m)', '계획 계산': 'var(--gc-x)' };
   const DOCSP = (pg) => (DOCS.includes(pg) ? 'docs' : pg);
   /* 지금 화면의 메뉴 칸: 화면 id + 주소 # 가 같은 칸 → 없으면 # 없는 칸 → 그 화면의 첫 칸 */
@@ -214,6 +214,16 @@
       : curM ? `${String(MENU.indexOf(curM) + 1).padStart(2, '0')} ${curM[1]}` : inAdm ? `${String(MENU.length + 1).padStart(2, '0')} ${ADMN}` : d.crumb;
     const TH = { auto: '화면: 자동', light: '화면: 밝게', dark: '화면: 어둡게' };
     h.className = 'shell-top';
+    /* 12/6 사용자 '판생 사이트 보고 본받아라 · 레이아웃 전체 조정 — 아예 새로': 새 양식은 판생처럼 위 띠 하나(사이트 이름 · 큰 메뉴 · 보기 · 자료 시각 · 판생) + 머리(제목 · 설명) + 번호 단계 단추. 왼쪽 메뉴판 없음 */
+    const SCSEG = (c) => `<div class="scope-seg${c}" role="group" aria-label="공정 보기">${Object.entries(SCN).map(([k, n]) => `<button type="button" data-sc="${k}" aria-pressed="${k === scope}">${n}</button>`).join('')}</div>`;
+    if (V2 && !PV) {
+      const top = MV2.map((m, i) => { const t0 = m[3].find(okT); return t0 ? `<a href="${t0[1]}" class="v3m"${m === curM ? ' aria-current="page"' : ''}><i>${i + 1}</i>${esc(m[1])}</a>` : ''; }).join('')
+        + (adm.length ? `<details class="v3adm"><summary class="v3m"${inAdm ? ' aria-current="page"' : ''}><i>${MV2.length + 1}</i>${ADMN}</summary><div class="v3adm-l">${adm.map((x) => `<a href="${x[1]}" data-tab="${tabKey(x)}"${only(x)}>${esc(x[2])}</a>`).join('')}</div></details>` : '');
+      h.innerHTML = `<header class="v3-top noprint"><a class="v3-brand" href="${HOME}">가동포털<small>도금 · 컬러</small></a><nav class="v3-menu" aria-label="메뉴">${top}</nav><div class="v3-r">${SCSEG('')}<a class="fresh" id="ui-fresh" href="health.html" hidden></a><button type="button" id="ui-theme" class="thm" aria-label="화면 모드">${TH[theme]}</button><a class="v3-pan" href="pan/plan.html">판생</a></div></header>
+      <div class="wrap shell-head"><div class="sh-l"><div class="h1row"><h1>${esc(title)}</h1>${d.sub != null ? `<p class="sub" id="ui-sub">${esc(d.sub)}</p>` : ''}${HELP[d.page] ? '<button type="button" class="hbtn noprint" aria-expanded="false" aria-controls="ui-help" title="이 화면 사용법">?</button>' : ''}</div>${HELP[d.page] ? `<p class="help" id="ui-help" hidden><b>이 화면에서</b>${esc(HELP[d.page])}</p>` : ''}${tabs}</div></div>`;
+      document.body.classList.add('v3l');
+      const dt = h.querySelector('.v3adm'); if (dt) document.addEventListener('click', (e) => { if (!dt.contains(e.target)) dt.open = false; });
+    } else {
     h.innerHTML = `<div class="topbar noprint"><button type="button" class="hamb" aria-label="메뉴 열기" aria-expanded="false"><i></i><i></i><i></i></button><a class="brand" href="${HOME}">${MARK}<span class="bt"><b>POSCO STEELEON</b><small>도금·컬러 가동계획</small></span></a><a class="fresh" id="ui-fresh-m" href="health.html" hidden></a></div>
       <aside class="side" aria-label="메뉴">
         <a class="brand" href="${HOME}">${MARK}<span class="bt"><b>POSCO STEELEON</b><small>도금·컬러 가동계획</small></span></a>
@@ -225,11 +235,11 @@
       </aside>
       <div class="scrim noprint" aria-hidden="true"></div>
       <div class="wrap shell-head"><div class="sh-l">${crumb ? `<div class="crumb">${esc(crumb)}</div>` : ''}<div class="h1row"><h1>${esc(title)}</h1><div class="scope-seg hd-scope noprint" role="group" aria-label="공정 보기">${Object.entries(SCN).map(([k, n]) => `<button type="button" data-sc="${k}" aria-pressed="${k === scope}">${n}</button>`).join('')}</div>${HELP[d.page] ? '<button type="button" class="hbtn noprint" aria-expanded="false" aria-controls="ui-help" title="이 화면 사용법">?</button>' : ''}</div>${d.sub != null ? `<p class="sub" id="ui-sub">${esc(d.sub)}</p>` : ''}${HELP[d.page] ? `<p class="help" id="ui-help" hidden><b>이 화면에서</b>${esc(HELP[d.page])}</p>` : ''}${tabs}</div></div>`;
-    document.body.classList.add('has-side');
+    document.body.classList.add('has-side'); }
     const hb = h.querySelector('.hbtn'); if (hb) hb.addEventListener('click', () => { const p = h.querySelector('#ui-help'), v = p.hidden; p.hidden = !v; hb.setAttribute('aria-expanded', String(v)); });
-    const open = (v) => { document.body.classList.toggle('nav-open', v); h.querySelector('.hamb').setAttribute('aria-expanded', String(v)); };
-    h.querySelector('.hamb').addEventListener('click', () => open(!document.body.classList.contains('nav-open')));
-    h.querySelector('.scrim').addEventListener('click', () => open(false));
+    const open = (v) => { document.body.classList.toggle('nav-open', v); const hm = h.querySelector('.hamb'); if (hm) hm.setAttribute('aria-expanded', String(v)); };
+    const hm0 = h.querySelector('.hamb'); if (hm0) hm0.addEventListener('click', () => open(!document.body.classList.contains('nav-open')));
+    const sc0 = h.querySelector('.scrim'); if (sc0) sc0.addEventListener('click', () => open(false));
     h.querySelectorAll('.nv-tg').forEach((b) => b.addEventListener('click', () => {
       const sec = b.parentElement, v = !sec.classList.contains('open'); sec.classList.toggle('open', v); b.setAttribute('aria-expanded', String(v));
       const L = [...h.querySelectorAll('.nv-sec.open')].map((x) => x.dataset.g); try { localStorage.setItem(NKEY, JSON.stringify(L)); } catch (e) { /* 무시 */ }
@@ -594,7 +604,7 @@
   function v2Tidy() {
     if (!V2) {   // 11/13 사용자 '되돌리는 기능은 왜 없냐' — 이전 양식에서도 새 양식으로 돌아가는 단추
       const h0 = document.querySelector('.h1row');
-      if (h0 && !document.getElementById('v2-back')) h0.insertAdjacentHTML('beforeend', '<a id="v2-back" class="noprint" href="?ui=v2" title="새 양식으로 돌아가기" style="margin-left:14px;align-self:center;font-size:14px;font-weight:700;color:#fff;background:#1f5fae;border-radius:999px;padding:4px 14px;text-decoration:none">새 양식으로</a>');
+      if (h0 && !document.getElementById('v2-back')) h0.insertAdjacentHTML('beforeend', '<a id="v2-back" class="noprint" href="?ui=v2" title="새 양식으로 돌아가기" style="margin-left:14px;align-self:center;font-size:14px;font-weight:700;color:#fff;background:#046a38;border-radius:999px;padding:4px 14px;text-decoration:none">새 양식으로</a>');
       return;
     }
     const pg = (document.getElementById('shell') || {}).dataset || {};

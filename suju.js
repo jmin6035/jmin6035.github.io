@@ -387,7 +387,7 @@
   }
 
   /* ---------- ② 주문 확보율 ---------- */
-  const STG = [['생산 완료', '#1e7a46'], ['생산 중', '#2457c5'], ['소재 확보', '#7fa6e3'], ['소재 대기', '#d9962b'], ['소재 없음', '#c0392b']];
+  const STG = [['생산 완료', '#046a38'], ['생산 중', '#8a6d3b'], ['소재 확보', '#72a480'], ['소재 대기', '#d9962b'], ['소재 없음', '#c0392b']];
   function order() {
     const W = D.weekOrders, dem = groups().filter((g) => g.base != null), keys = dem.map((g) => g.key);
     const sb = dem.reduce((a, g) => a + g.base, 0), so = dem.reduce((a, g) => a + g.orders, 0), gapT = dem.reduce((a, x) => a + (x.gap || 0), 0), prog = sb ? so / sb * 100 : null;
@@ -475,8 +475,8 @@
     b += [0, .5, 1].map((k) => `<line x1="${L}" x2="${W - Rp}" y1="${y(ymax / 1.18 * k)}" y2="${y(ymax / 1.18 * k)}" stroke="var(--grid, var(--line))"/>` + tx(L - 6, y(ymax / 1.18 * k) + 4, n0(ymax / 1.18 * k), { a: 'end' })).join('');
     R.forEach((r, i) => { const d = r[0], past = d <= D.asOf, pv = past ? r[1] : r[2], we = [0, 6].includes(new Date(d + 'T00:00:00Z').getUTCDay());
       if (!pv && !(past && r[3])) { b += `<rect x="${x(i) + 1}" y="${Tp}" width="${bw - 2}" height="${H - Tp - Bp}" fill="url(#hz)"><title>${md(d)} 휴지·정지</title></rect>`; }
-      else b += `<rect x="${x(i) + bw * 0.12}" y="${y(pv || 0)}" width="${bw * 0.76}" height="${H - Bp - y(pv || 0)}" rx="2" fill="#d6e2f5"><title>${md(d)} 계획 ${n0(pv)}t</title></rect>`;
-      if (past && r[3] != null) { const ok = !r[1] || r[3] >= r[1] * 0.95; b += `<rect x="${x(i) + bw * 0.28}" y="${y(r[3])}" width="${bw * 0.44}" height="${H - Bp - y(r[3])}" rx="2" fill="${ok ? '#2457c5' : '#c0392b'}"><title>${md(d)} 실적 ${n0(r[3])}t · 계획 ${n0(r[1])}t</title></rect>` + tx(x(i) + bw / 2, y(r[3]) - 4, n0(r[3]), { c: ok ? '#2457c5' : '#c0392b', w: 700, s: 12.5 }); }
+      else b += `<rect x="${x(i) + bw * 0.12}" y="${y(pv || 0)}" width="${bw * 0.76}" height="${H - Bp - y(pv || 0)}" rx="2" fill="#ece3d2"><title>${md(d)} 계획 ${n0(pv)}t</title></rect>`;
+      if (past && r[3] != null) { const ok = !r[1] || r[3] >= r[1] * 0.95; b += `<rect x="${x(i) + bw * 0.28}" y="${y(r[3])}" width="${bw * 0.44}" height="${H - Bp - y(r[3])}" rx="2" fill="${ok ? '#8a6d3b' : '#c0392b'}"><title>${md(d)} 실적 ${n0(r[3])}t · 계획 ${n0(r[1])}t</title></rect>` + tx(x(i) + bw / 2, y(r[3]) - 4, n0(r[3]), { c: ok ? '#8a6d3b' : '#c0392b', w: 700, s: 12.5 }); }
       if (bw >= 20 || i % 2 === 0) b += tx(x(i) + bw / 2, H - 8, String(i + 1), we ? { c: 'var(--bad)' } : {}); });
     const ti = R.findIndex((r) => r[0] === D.today);
     if (ti >= 0) b += `<line x1="${x(ti)}" x2="${x(ti)}" y1="${Tp - 6}" y2="${H - Bp}" stroke="var(--bad)" stroke-dasharray="3 3"/>` + tx(x(ti) + 4, Tp - 8, `오늘 ${md(D.today)}`, { a: 'start', c: 'var(--bad)', w: 700 });
@@ -489,7 +489,7 @@
     const n5 = Math.max(1, Object.keys(D.stockDaily).filter((k) => inPl(k[0])).length), R = x0.rows, cap = x0.cap, W = Math.max(200, Math.floor((CW(1) - 12 * (n5 - 1)) / n5) - 18), H = 146, L = 28, Rp = 10, Tp = 18, Bt = 22, nd = D.nDays;
     const vs = R.map((r) => r[2]).concat(cap ? [cap] : []), lo = Math.max(0, Math.floor(Math.min(...vs) - 3)), hi = Math.ceil(Math.max(...vs) + 3);
     const x = (d) => L + (+d.slice(8) - 1) / (nd - 1) * (W - L - Rp), y = (v) => Tp + (1 - (v - lo) / (hi - lo)) * (H - Tp - Bt);
-    const col = (v) => (!cap ? '#2457c5' : v <= cap ? '#1e7a46' : v <= cap + 5 ? '#b7791f' : '#c0392b');
+    const col = (v) => (!cap ? '#8a6d3b' : v <= cap ? '#046a38' : v <= cap + 5 ? '#b7791f' : '#c0392b');
     const A = R.filter((r) => r[3] === 'a'), F = R.filter((r) => r[3] === 'f'), la = A[A.length - 1], lf = F[F.length - 1];
     let b = [lo, Math.round((lo + hi) / 2), hi].map((v) => `<line x1="${L}" x2="${W - Rp}" y1="${y(v)}" y2="${y(v)}" stroke="var(--grid, var(--line))"/>` + tx(L - 4, y(v) + 4, v, { a: 'end', s: 12.5 })).join('');
     if (cap) b += `<line x1="${L}" x2="${W - Rp}" y1="${y(cap)}" y2="${y(cap)}" stroke="var(--ink-2)" stroke-dasharray="5 3"/>` + (() => { const dv = (hi - lo) * 17 / (H - Tp - Bt), k = 64 / ((W - L - Rp) / (nd - 1));   // 상한 이름 자리: 왼쪽·오른쪽 × 선 위·아래 중 실적·전망 선과 안 겹치는 곳(11/10 점검: 월말 전망 숫자·실적 선과 겹치던 것)
@@ -522,8 +522,8 @@
       const mt = p.cm, reg = Math.max(0, p.co - p.cm), r = p.cp ? p.cm / p.cp * 100 : null, short = p.cp - p.cm >= 1, past = w.past;
       b += `<rect x="${x1}" y="${y(p.cp)}" width="${gw}" height="${h(p.cp)}" fill="${past ? '#d5dbe4' : '#c3cad5'}" rx="3"><title>${md(w.wFrom)}~ 있어야 할 주문(편성 누계) ${n0(p.cp)}t</title></rect>`;
       b += tx(x1 + gw / 2, y(p.cp) - 6, n0(p.cp), { c: 'var(--ink-2)', s: 13 });
-      b += `<rect x="${x2}" y="${y(mt)}" width="${gw}" height="${h(mt)}" fill="${past ? '#6f8fc4' : '#2457c5'}" rx="3"><title>확정 누계(소재 매치) ${n0(p.cm)}t</title></rect>`;
-      if (reg >= 1) b += `<rect x="${x2}" y="${y(mt + reg)}" width="${gw}" height="${h(mt + reg) - h(mt)}" fill="#b9cdee" rx="3"><title>소재 매치 전 등록 ${n0(reg)}t</title></rect>`;
+      b += `<rect x="${x2}" y="${y(mt)}" width="${gw}" height="${h(mt)}" fill="${past ? '#a8977f' : '#8a6d3b'}" rx="3"><title>확정 누계(소재 매치) ${n0(p.cm)}t</title></rect>`;
+      if (reg >= 1) b += `<rect x="${x2}" y="${y(mt + reg)}" width="${gw}" height="${h(mt + reg) - h(mt)}" fill="#dfd6c8" rx="3"><title>소재 매치 전 등록 ${n0(reg)}t</title></rect>`;
       const top = Math.min(y(p.cp), y(mt + reg));
       b += tx(x2 + gw / 2, y(mt + reg) - 6, n0(p.cm), { w: 800, c: short && !past ? 'var(--bad)' : 'var(--ink)', s: 14 });
       if (r != null) b += tx(cx, top - 24, `${Math.round(r)}%`, { w: 800, s: 14, c: Math.round(r) >= 100 ? 'var(--good)' : r >= 90 ? 'var(--warn)' : 'var(--bad)' });
@@ -531,13 +531,13 @@
       const lab = past ? '지난 주(실적)' : w.state === '마감' ? `확정 · 마감 ${md(w.deadline)}` : w.state === '진행 중' ? `수주 중 · 마감 ${md(w.deadline)}` : `마감 전 · ${md(w.deadline)}`;
       b += tx(cx, H - Bt + 40, lab, { c: w.state === '진행 중' ? '#b45309' : 'var(--ink-2)', w: w.state === '진행 중' ? 700 : 500 });
     });
-    const lg = `<div class="sj-clg"><span><i style="background:#c3cad5;border-color:#c3cad5"></i>있어야 할 주문(편성 누계)</span><span><i style="background:#2457c5;border-color:#2457c5"></i>확정 누계(소재 매치)</span><span><i style="background:#b9cdee;border-color:#b9cdee"></i>소재 매치 전 등록</span><span>% = 확정 ÷ 있어야 할 주문 · 빨간 숫자 = 모자람</span></div>`;
+    const lg = `<div class="sj-clg"><span><i style="background:#c3cad5;border-color:#c3cad5"></i>있어야 할 주문(편성 누계)</span><span><i style="background:#8a6d3b;border-color:#8a6d3b"></i>확정 누계(소재 매치)</span><span><i style="background:#dfd6c8;border-color:#dfd6c8"></i>소재 매치 전 등록</span><span>% = 확정 ÷ 있어야 할 주문 · 빨간 숫자 = 모자람</span></div>`;
     return lg + `<div class="sj-cum">${SV(Wd, H, b, '월 수주 누적')}</div>`;
   }
 
   /* ---------- ③ 생산 ---------- */
   const LSPEC = { '1CCL': 'PVS 등', '2CCL': '건재', '3CCL': 'STS·POR·PLY', '4CCL': 'PPG·PPH·Al', '1CGL': 'AZ·AL', '2CGL': 'AL·MAC' };
-  const GCOL = { 건재수출: '#2457c5', 가전수출: '#0e8a8a', 가전내수: '#7c3aed', 수요개발: '#b45309', 주문재: '#be185d', 계획재: '#64748b', 도금수출: '#1e7a46', 도금국내: '#c2410c', 자동차: '#0369a1', 자가재: '#a16207' };
+  const GCOL = { 건재수출: '#8a6d3b', 가전수출: '#72a480', 가전내수: '#c7a24a', 수요개발: '#b45309', 주문재: '#be185d', 계획재: '#64748b', 도금수출: '#046a38', 도금국내: '#c2410c', 자동차: '#2e4334', 자가재: '#a16207' };
   const achSt = (r) => (r == null ? null : r >= 95 && r <= 105 ? '정상' : r >= 90 && r <= 110 ? '주의' : '경고');
   function prod() {
     const L = D.lines.filter((l) => inPl(l.pl));

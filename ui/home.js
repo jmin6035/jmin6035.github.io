@@ -6,7 +6,7 @@
     a.id = 'ui-home'; a.href = 'index.html'; a.setAttribute('aria-label', '홈으로');
     a.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg><span>홈</span>';
     a.style.cssText = 'position:fixed;right:18px;bottom:18px;z-index:60;display:inline-flex;align-items:center;gap:7px;padding:10px 16px 10px 13px;border-radius:999px;' +
-      'background:linear-gradient(180deg,#005bac,#0b3a75);color:#fff;text-decoration:none;font:700 14px "Malgun Gothic",system-ui,sans-serif;' +
+      'background:linear-gradient(180deg,#046a38,#03532c);color:#fff;text-decoration:none;font:700 14px "Malgun Gothic",system-ui,sans-serif;' +
       'box-shadow:0 6px 18px rgba(11,58,117,.35);transition:transform .2s,box-shadow .2s';
     a.onmouseenter = function () { a.style.transform = 'translateY(-2px)'; a.style.boxShadow = '0 10px 24px rgba(11,58,117,.45)'; };
     a.onmouseleave = function () { a.style.transform = ''; a.style.boxShadow = '0 6px 18px rgba(11,58,117,.35)'; };

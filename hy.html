@@ -11,9 +11,9 @@
 <style>
 main.wrap { max-width: none; }
 #ui-ctl, html.v2 #ui-ctl { display: none !important; }
-:root { --hy-g: #1f5fae; --hy-g2: #d6e3f3; --hy-g3: #a9c4e8; --hy-c: #0f7f73; --hy-c2: #cfe9e5; --hy-c3: #9fd3ca; --hy-bad: #c0262d; --hy-okz: #e3f2e8; --hy-ovz: #fbdcdc; --hy-sec: #1f2937; }
-:root[data-theme="dark"] { --hy-g2: #22344d; --hy-g3: #35557d; --hy-c2: #173a36; --hy-c3: #2a6159; --hy-bad: #f2777b; --hy-okz: #18321f; --hy-ovz: #4a1d1f; --hy-sec: #334155; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --hy-g2: #22344d; --hy-g3: #35557d; --hy-c2: #173a36; --hy-c3: #2a6159; --hy-bad: #f2777b; --hy-okz: #18321f; --hy-ovz: #4a1d1f; --hy-sec: #334155; } }
+:root { --hy-g: #046a38; --hy-g2: #e8e5cf; --hy-g3: #cddac8; --hy-c: #8a6d3b; --hy-c2: #dfd6c8; --hy-c3: #dfd6c8; --hy-bad: #c0262d; --hy-okz: #e3f2e8; --hy-ovz: #fbdcdc; --hy-sec: #011e10; }
+:root[data-theme="dark"] { --hy-g2: #046a38; --hy-g3: #046a38; --hy-c2: #8a6d3b; --hy-c3: #8a6d3b; --hy-bad: #f2777b; --hy-okz: #18321f; --hy-ovz: #4a1d1f; --hy-sec: #046a38; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --hy-g2: #046a38; --hy-g3: #046a38; --hy-c2: #8a6d3b; --hy-c3: #8a6d3b; --hy-bad: #f2777b; --hy-okz: #18321f; --hy-ovz: #4a1d1f; --hy-sec: #046a38; } }
 #ct-main { color: var(--ink); word-break: keep-all; text-align: center; }
 /* 11/17 사용자 '가운데 떡하니: 다른 탭에 비해': 다른 화면처럼 전체 폭 · 칸이 넓으면 그룹별 막대를 오른쪽으로(세로 길이 줄임) */
 .hy-g .cell { container-type: inline-size; }
@@ -27,7 +27,7 @@ main.wrap { max-width: none; }
 .hy-g { display: grid; grid-template-columns: 116px minmax(0, 1fr) minmax(0, 1fr); gap: 8px 12px; }
 .hy-g .hd { font-size: 19px; font-weight: 800; color: #fff; border-radius: 10px; padding: 6px 0; } .hy-g .hd.g { background: var(--hy-g); } .hy-g .hd.c { background: var(--hy-c); }
 .hy-g .sec { background: var(--hy-sec); color: #fff; border-radius: 10px; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 6px 4px; }
-.hy-g .sec b { font-size: 18px; font-weight: 800; } .hy-g .sec small { font-size: 13.5px; color: #cbd5e1; margin-top: 2px; }
+.hy-g .sec b { font-size: 18px; font-weight: 800; } .hy-g .sec small { font-size: 13.5px; color: #e8e5cf; margin-top: 2px; }
 .hy-g .cell { background: var(--surface); border: 1px solid var(--v2-line, var(--line)); border-radius: 10px; padding: 8px 18px; min-width: 0; display: flex; align-items: center; }
 .hy-row { width: 100%; } .hy-row .hy-cv { margin-top: 6px; }
 .hy-num { display: flex; justify-content: center; align-items: baseline; gap: 4px; font-variant-numeric: tabular-nums; }
@@ -64,7 +64,7 @@ main.wrap { max-width: none; }
 .hy-sub .sr { display: grid; grid-template-columns: 84px minmax(0, 1fr) 186px; align-items: center; gap: 8px; font-size: 14px; } .hy-sub .sn { font-weight: 700; color: var(--ink-2); text-align: right; } .hy-sub .sv { text-align: left; white-space: nowrap; font-variant-numeric: tabular-nums; color: var(--ink-2); } .hy-sub .sv b { color: var(--ink); font-size: 15px; margin-right: 4px; }
 .hy-trk.sm { height: 10px; margin: 4px 0; border-radius: 3px; } .hy-trk.sm i { border-radius: 3px; } .hy-trk.sm .td { top: -3px; bottom: -3px; }
 .hy-na { color: var(--ink-2); width: 100%; }
-.dt { font-weight: 800; color: var(--brand-2, #1f5fae); }
+.dt { font-weight: 800; color: var(--brand-2, #046a38); }
 .hy-num .kv { display: inline-flex; align-items: baseline; gap: 6px; white-space: nowrap; }   /* '월말' 이름과 숫자가 다른 줄로 갈라지지 않게 */
 @media (max-width: 700px) {
   .hy-top { flex-wrap: wrap; } .hy-top h1 { font-size: 20px; white-space: nowrap; } .hy-top .hy-tabs { margin-left: 0; width: 100%; } .hy-tabs button { flex: 1; }

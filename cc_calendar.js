@@ -100,7 +100,7 @@
     return `<section class="card"><h2>라인별 ${END()}까지 <small title="라인 하루 24시간(계획 휴지 뺌)">칸을 누르면 그날 계약 목록</small></h2>`
       + '<div class="lgx"><div class="lg2">' + KD.map(([, nm, cl, t]) => `<span><i class="${cl}"></i><b>${nm}</b>${esc(t.split(' — ')[0])}</span>`).join('')
       + '<span><i class="sst"></i><b>노랑 = 정지</b>M/C·S/D·청소 등 하루 안 몇 시간</span><span><i class="spa"></i><b>빗금 회색</b>오늘 이미 지난 시간</span><span><i class="sgap"></i><b>흰 칸 = 빈 시간</b>넣을 일 없음</span>'
-      + '<span><i style="background:#1f3864"></i><b>남색 칸 = 하루 종일 정지</b>정기수리·휴지</span><span><i style="background:#ffff00;box-shadow:inset 0 0 0 1px #808080"></i><b>노란 칸 = M/C·S/D 날</b></span><span><i class="sk0"></i><b>음영 칸 = 실적</b>지난 날 MES 생산</span><span><i style="background:var(--bad)"></i><b>빨간 줄 = 확인 필요</b></span></div>'
+      + '<span><i style="background:#5a6858"></i><b>남색 칸 = 하루 종일 정지</b>정기수리·휴지</span><span><i style="background:#c7bcac;box-shadow:inset 0 0 0 1px #808080"></i><b>노란 칸 = M/C·S/D 날</b></span><span><i class="sk0"></i><b>음영 칸 = 실적</b>지난 날 MES 생산</span><span><i style="background:var(--bad)"></i><b>빨간 줄 = 확인 필요</b></span></div>'
       + `<p class="lgn"><b>칸</b> = 제품 칩 · <b>큰 숫자</b> = 그날 톤 · <b>막대·'가동 / 가용 시간'</b> = 하루 24시간 중 가동 시간(가용 = 24시간 − 정지) · <b>아래</b> = 판매그룹별 톤 · <b>주</b> = 수~화 생산주</p></div>`
       + (O.cus ? '' : '<p class="msg" style="margin:0 0 10px">DUMMY 고객 제외: 컬러 계약 고객사 자료(snap_cc_cus_names)가 사내 PC 다음 실행부터 반영: 현재는 DUMMY 포함</p>')
       + weeks().map(([w0, ds]) => `<div class="wk">${weekTable(w0, ds)}</div>`).join('') + '</section>';
