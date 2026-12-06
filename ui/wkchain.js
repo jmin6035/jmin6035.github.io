@@ -1,22 +1,28 @@
-/* 생산 편성 흐름 띠(12/6 사용자 '주간 관제 라인별 생산계획으로 주간 편성이랑 생산 대상재 편성하는 거 아니냐 — 왜 이어지는 게 하나도 없냐'):
-   주간 관제 · 주간 편성 · 생산 대상재 편성 세 탭 맨 위에 같은 한 줄 — 같은 주 · 같은 계획 숫자로
-   계획(판매재 = 주간 관제 라인별 생산 계획 + 자가재 = 01 일별 가동계획) → 주문 확보(판매재) → 편성(달력에 깐 주문) → 작업지시 나감 → 작업 순서.
-   자료 = suju.enc.json(wk8) · cg_calendar.enc.json · cc_calendar.enc.json(세 탭이 이미 읽는 자료와 같음). 라인별 값은 WKC.lines(wi) 로 각 탭 표가 같이 씀 */
+/* 주간 라인별 표 하나(12/6 사용자 '라인별 편성 가능 여부 · 주차별 생산 대상재 확정 · 라인별 생산 계획 세 개 전부 똑같은 거잖아 — 주간인데 왜 다 다른 걸 보여주냐'):
+   주간 관제 · 주간 편성 · 생산 대상재 편성 세 탭이 같은 표를 씀 — 같은 주 · 같은 줄(라인 → 부서) · 같은 칸.
+   계획 = 주간 관제 판매재(wk8 byLn.p) + 자가재(01 일별 가동계획 = 도금 달력 planGrp), 주문 = wk8 byLn.o(그 주 생산할 주문),
+   편성 = 그 주 달력에 깐 주문(도금 cg_calendar · 컬러 cc_calendar items), 편성 주문의 진행 단계 = 주문진도와 같은 함수(ct_orders.js CTORD.info),
+   납기 지연 = wk8 byLn.dln. 자료 = suju.enc.json · cg_calendar.enc.json · cc_calendar.enc.json · 주문진도(CTORD.FILES) */
 (() => {
   const PW_KEY = 'cgl-analysis-pw';
-  const CSS = `.wkc{display:flex;align-items:stretch;gap:6px;flex-wrap:wrap;margin:0 0 14px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
-.wkc-w{display:flex;flex-direction:column;justify-content:center;padding:0 10px 0 2px;font-size:14px;color:var(--ink-2);white-space:nowrap}.wkc-w b{font-size:16px;color:var(--ink)}
-.wkc-ar{align-self:center;color:var(--ink-3);font-size:18px}
-.wkc-s{flex:1 1 200px;display:flex;flex-direction:column;gap:3px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;text-decoration:none!important;color:var(--ink)!important;background:var(--surface-2)}
-.wkc-s:hover{border-color:var(--brand-2)}.wkc-s.on{background:var(--brand);border-color:var(--brand);color:#fff!important}
-.wkc-n{font-size:14.5px;font-weight:800}.wkc-n small{font-weight:500;font-size:13.5px;opacity:.75;margin-left:4px}
-.wkc-v{font-size:14.5px;font-variant-numeric:tabular-nums}.wkc-v b{font-size:17px}.wkc-v small{font-size:13px;opacity:.75}.wkc-v b.neg{color:var(--bad)}.wkc-s.on .wkc-v b.neg{color:#ffd0c8}
-@media (max-width:1100px){.wkc-ar{display:none}}`;
+  const CSS = `table.wkt{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:15px}
+table.wkt :is(th,td){border:1px solid var(--line);padding:6px 7px;text-align:center;white-space:nowrap}
+table.wkt thead th{background:var(--th,#0b3a75);color:var(--th-ink,#fff);font-weight:700;font-size:14px}
+table.wkt thead th small{display:block;font-weight:500;font-size:12px;opacity:.85}
+table.wkt td.n{text-align:right}table.wkt td.z{color:var(--ink-3)}
+table.wkt th.ln{background:var(--tint-2);color:var(--ink);vertical-align:middle;font-size:16px;font-weight:800}table.wkt th.ln small{display:block;font-size:12.5px;font-weight:500;color:var(--ink-2)}
+table.wkt tr.ls>*{background:var(--tint);font-weight:800;border-top:2px solid var(--ink-2)}table.wkt tr.ls>th.ln{border-top:2px solid var(--ink-2)}
+table.wkt tr.gp th{font-weight:600;color:var(--ink)}table.wkt tr.self td,table.wkt tr.self th{color:var(--ink-2)}
+table.wkt tr.tt>*{background:var(--tint-2);font-weight:800;border-top:2px solid var(--ink)}
+table.wkt .neg{color:var(--bad)!important}table.wkt .dl{color:#6d28d9!important;font-weight:700}
+table.wkt td small{color:var(--ink-3);font-size:12.5px;margin-left:3px}
+.wkt-w{overflow-x:auto}.wkt-note{font-size:13.5px;color:var(--ink-2);margin:6px 0 0}`;
   const n0 = (v) => Math.round(v || 0).toLocaleString('ko-KR');
-  const md = (s) => `${+String(s).slice(5, 7)}/${+String(s).slice(8, 10)}`;
-  const pc = (a, b) => (b >= 0.5 ? Math.round(a / b * 100) : null);
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   let SJ = null, CG = null, CC = null, ready = null;
   const scopeNow = () => { const sc = (window.UI && UI.scope && UI.scope()) || 'all'; return sc === 'G' ? ['G'] : sc === 'C' ? ['C'] : ['G', 'C']; };
+  const DEP = { 수출: '도금수출', 국내: '도금국내', 도금수출: '도금수출', 도금국내: '도금국내', 자동차: '자동차', 자가재: '자가재', 건재수출: '컬러수출', 가전수출: '컬러수출', 가전내수: '컬러수출', 컬러수출: '컬러수출', 주문재: '컬러건재', 계획재: '컬러건재', 컬러건재: '컬러건재', 수요개발: '수요개발' };
+  const ORDER = ['도금수출', '도금국내', '자동차', '자가재', '컬러수출', '컬러건재', '수요개발', '그룹 미상'];
   async function load() {
     if (ready) return ready;
     ready = (async () => {
@@ -24,44 +30,66 @@
       if (!pw || !window.GP) return false;
       const g = async (n) => { try { const e = await GP.latest(n); return e ? await GP.decryptJSON(e, pw) : null; } catch (e) { return null; } };
       [SJ, CG, CC] = await Promise.all([g('suju.enc.json'), g('cg_calendar.enc.json'), g('cc_calendar.enc.json')]);
+      if (window.CTORD && CTORD.FILES && CTORD.init && !window.__wktOrd) { const E = await Promise.all(CTORD.FILES.map(g)), D = {}; CTORD.FILES.forEach((f, k) => { D[f.replace(/\.enc\.json$/, '')] = E[k]; }); if (D.cg_order_progress || D.cc_order_progress) { try { CTORD.init(D); window.__wktOrd = 1; } catch (e) { /* 무시 */ } } }
       return !!(SJ && SJ.wk8);
     })();
     return ready;
   }
-  /* 주 wi(0 = 이번 주, 1 = 다음 주)의 라인별 값: sale 판매재 계획 · ord 판매재 주문 · self 자가재 계획 · cal 달력에 깐 주문 · wo 작업지시 나감 */
-  function lines(wi) {
+  const stg = (pl, con) => { try { const i = window.CTORD && CTORD.info && CTORD.info(pl, con); if (!i) return 'na'; return i.k === CTORD.K0 ? 'k0' : i.k === '작업지시량' ? 'wo' : 'mt'; } catch (e) { return 'na'; } };
+  function calc(wi) {
     const W = SJ && SJ.wk8 && SJ.wk8.weeks, w = W && W[Math.min(wi, W.length - 1)]; if (!w) return null;
-    const PS = scopeNow(), L = {}, ln = (l, pl) => (L[l] = L[l] || { ln: l, pl, sale: 0, ord: 0, self: 0, cal: 0, wo: 0 });
-    for (const g of w.g || []) { if (!PS.includes(g.pl)) continue; for (const [l, c] of Object.entries(g.byLn || {})) { const o = ln(l, g.pl); o.sale += c.p || 0; o.ord += c.o || 0; } }
-    if (PS.includes('G') && CG) for (const [l, D] of Object.entries(CG.lines || {})) for (const x of D || []) { if (x.d < w.from || x.d > w.to) continue; const o = ln(l, 'G'); o.self += ((x.planGrp || {})['자가재']) || 0; for (const it of x.items || []) { o.cal += it.t || 0; if (it.kind === '확정') o.wo += it.t || 0; } }
-    if (PS.includes('C') && CC) for (const [l, D] of Object.entries(CC.lines || {})) for (const x of D || []) { if (x.d < w.from || x.d > w.to) continue; const o = ln(l, 'C'); for (const it of x.items || []) { o.cal += it.t || 0; if (it.kind === '작업대기') o.wo += it.t || 0; } }
-    const R = Object.values(L).filter((o) => o.sale + o.self + o.cal >= 0.5).sort((a, b) => (/CGL/.test(b.ln) - /CGL/.test(a.ln)) || a.ln.localeCompare(b.ln));
-    R.forEach((o) => { o.plan = o.sale + o.self; });
-    const G9 = (w.g || []).filter((g) => PS.includes(g.pl)), cons = new Set();   /* 판매재 계획 · 주문 확보 합은 주간 관제 숫자 칸과 같은 식(그룹 합: 주문이 계획보다 많은 그룹의 넘는 주문은 다른 그룹을 못 메움) */
-    if (PS.includes('G') && CG) for (const D of Object.values(CG.lines || {})) for (const x of D || []) if (x.d >= w.from && x.d <= w.to) for (const it of x.items || []) cons.add(it.con);
-    if (PS.includes('C') && CC) for (const D of Object.values(CC.lines || {})) for (const x of D || []) if (x.d >= w.from && x.d <= w.to) for (const it of x.items || []) cons.add(it.con);
-    const T = R.reduce((a, o) => { for (const k of ['sale', 'ord', 'self', 'cal', 'wo', 'plan']) a[k] += o[k]; return a; }, { sale: 0, ord: 0, self: 0, cal: 0, wo: 0, plan: 0 });
-    T.sale = G9.reduce((a, g) => a + (g.p || 0), 0); T.ord = G9.reduce((a, g) => a + (g.o || 0), 0); T.plan = T.sale + T.self; T.nCon = cons.size;
-    return { from: w.from, to: w.to, R, T, by: Object.fromEntries(R.map((o) => [o.ln, o])) };
+    const PS = scopeNow(), L = {};
+    const z = () => ({ p: 0, o: 0, cal: 0, k0: 0, mt: 0, wo: 0, na: 0, dln: 0 });
+    const cell = (ln, pl, dep) => { const o = (L[ln] = L[ln] || { ln, pl, run: null, G: {} }); return (o.G[dep] = o.G[dep] || z()); };
+    for (const g of w.g || []) { if (!PS.includes(g.pl)) continue; const dep = DEP[g.g] || g.g; for (const [ln, c] of Object.entries(g.byLn || {})) { const x = cell(ln, g.pl, dep); x.p += c.p || 0; x.o += c.o || 0; x.dln += c.dln || 0; } }
+    const put = (ln, pl, it) => { const x = cell(ln, pl, DEP[it.grp] || '그룹 미상'); x.cal += it.t || 0; x[stg(pl === 'G' ? 'G' : 'C', it.con)] += it.t || 0; };
+    if (PS.includes('G') && CG) for (const [ln, D] of Object.entries(CG.lines || {})) { let run = 0, any = 0; for (const x of D || []) { if (x.d < w.from || x.d > w.to) continue; any = 1; if ((x.cap || 0) >= 1) run++; const s = ((x.planGrp || {})['자가재']) || 0; if (s) cell(ln, 'G', '자가재').p += s; for (const it of x.items || []) put(ln, 'G', it); } if (any && L[ln]) L[ln].run = run; }
+    if (PS.includes('C') && CC) for (const [ln, D] of Object.entries(CC.lines || {})) { let run = 0, any = 0; for (const x of D || []) { if (x.d < w.from || x.d > w.to) continue; any = 1; if (!x.stop) run++; for (const it of x.items || []) put(ln, 'C', it); } if (any && L[ln]) L[ln].run = run; }
+    const R = Object.values(L).filter((o) => Object.values(o.G).some((x) => x.p + x.o + x.cal >= 0.5)).sort((a, b) => (/CGL/.test(b.ln) - /CGL/.test(a.ln)) || a.ln.localeCompare(b.ln));
+    return { w, R };
   }
-  const STEP = [['wk', 'wk.html', '1 주간 관제', '주문 · 소재 준비'], ['ps', 'pyeonseong.html', '2 주간 편성', '날짜에 깔기'], ['sc', 'seq_chg.html', '3 생산 대상재 편성', '주문 확정'], ['ws', 'week_seq.html', '4 작업 순서', '순서 · 작업지시']];
-  function band(cur, wi) {
-    const X = lines(wi); if (!X) return '';
-    const T = X.T, o = pc(T.ord, T.sale), c = pc(T.cal, T.plan), wo = pc(T.wo, T.plan);
-    const val = {
-      wk: `계획 <b>${n0(T.plan)}</b>t <small>판매재 ${n0(T.sale)} + 자가재 ${n0(T.self)}</small> · 주문 확보 <b class="${o != null && o < 90 ? 'neg' : ''}">${n0(T.ord)}</b>t <small>판매재의 ${o ?? '–'}%</small>`,
-      ps: `편성 <b class="${c != null && c < 95 ? 'neg' : ''}">${n0(T.cal)}</b>t <small>달력에 깐 주문 · 계획의 ${c ?? '–'}%</small>`,
-      sc: `확정할 대상재 <b>${n0(T.nCon)}</b>건 · ${n0(T.cal)}t <small>달력에 깐 주문</small>`,
-      ws: `작업지시 나감 <b>${n0(T.wo)}</b>t <small>계획의 ${wo ?? '–'}%</small>`,
-    };
-    return `<nav class="wkc" aria-label="생산 편성 흐름"><div class="wkc-w">${wi ? '다음 주' : '이번 주'} <b>${md(X.from)}~${md(X.to)}</b></div>${STEP.map(([k, href, nm, what], i) => `${i ? '<span class="wkc-ar" aria-hidden="true">→</span>' : ''}<a class="wkc-s${k === cur ? ' on' : ''}" href="${href}"${k === cur ? ' aria-current="step"' : ''}><span class="wkc-n">${nm} <small>${what}</small></span><span class="wkc-v">${val[k]}</span></a>`).join('')}</nav>`;
+  const sum = (A) => A.reduce((a, x) => { for (const k of Object.keys(a)) a[k] += x[k] || 0; return a; }, { p: 0, o: 0, cal: 0, k0: 0, mt: 0, wo: 0, na: 0, dln: 0, gp: 0 });
+  const v = (x, c) => (Math.abs(x) < 0.5 ? '<td class="n z">–</td>' : `<td class="n ${c || ''}">${n0(x)}</td>`);
+  const sg = (x) => (Math.abs(x) < 0.5 ? '<td class="n z">–</td>' : `<td class="n ${x < 0 ? 'neg' : ''}">${x > 0 ? '+' : '−'}${n0(Math.abs(x))}</td>`);
+  const cells = (x, self) => {
+    const gap = x.gp != null ? x.gp : Math.max(0, x.p - x.o), pc = x.p >= 0.5 ? Math.round(x.cal / x.p * 100) : null;
+    return `${v(x.p)}${self ? '<td class="n z">–</td><td class="n z">–</td>' : `${v(x.o)}${v(gap, 'neg')}`}`
+      + `<td class="n">${x.cal >= 0.5 ? `${n0(x.cal)}${pc != null ? `<small>${pc}%</small>` : ''}` : '<span class="z">–</span>'}</td>${sg(x.cal - x.p)}`
+      + `${v(x.k0, 'neg')}${v(x.mt)}${v(x.wo)}${self ? '<td class="n z">–</td>' : v(x.dln, 'dl')}`;
+  };
+  function table(wi) {
+    const X = calc(wi); if (!X) return '<p class="wkt-note">주간 자료를 받는 중</p>';
+    if (!X.R.length) return '<p class="wkt-note">이 주 생산 계획 없음</p>';
+    const hd = `<thead><tr><th rowspan="2" colspan="2">라인 · 부서</th><th rowspan="2">계획<small>톤</small></th><th colspan="2">주문<small>그 주 생산할 주문</small></th><th colspan="2">편성<small>달력에 깐 주문</small></th><th colspan="3">편성 주문 진행 단계<small>주문진도와 같은 단계</small></th><th rowspan="2">납기 지연<small>신규</small></th></tr>`
+      + '<tr><th>주문</th><th>주문 부족</th><th>톤 · 계획 대비</th><th>차이</th><th>소재 매치 전</th><th>소재 매치 후</th><th>작업지시</th></tr></thead>';
+    let body = ''; const ALL = [];
+    for (const o of X.R) {
+      const deps = ORDER.filter((d) => o.G[d] && (o.G[d].p + o.G[d].o + o.G[d].cal >= 0.5));
+      deps.forEach((d) => { const x = o.G[d]; x.gp = d === '자가재' ? 0 : Math.max(0, x.p - x.o); });   /* 주문 부족 = 판매재 부서마다(계획 − 주문)의 합 — 자가재는 주문이 없어 뺌, 다른 부서 넘는 주문으로 메우지 않음 */
+      const T = sum(deps.map((d) => o.G[d])); ALL.push(T);
+      body += `<tr class="ls"><th class="ln" rowspan="${deps.length + 1}">${esc(o.ln)}${o.run != null ? `<small>가동 ${o.run}일</small>` : ''}</th><th>계</th>${cells(T)}</tr>`
+        + deps.map((d) => `<tr class="gp${d === '자가재' ? ' self' : ''}"><th>${esc(d)}</th>${cells(o.G[d], d === '자가재')}</tr>`).join('');
+    }
+    body += `<tr class="tt"><th colspan="2">합계</th>${cells(sum(ALL))}</tr>`;
+    return `<div class="wkt-w"><table class="wkt">${hd}<tbody>${body}</tbody></table></div><p class="wkt-note">계획 = 주간 관제 판매재 + 자가재(01 일별 가동계획) · 주문 부족 = 계획 − 주문 · 편성 = 그 주 달력(01 일별 가동계획)에 깐 주문 · 진행 단계 = 편성 주문의 주문진도 단계 · 납기 지연 = 계획대로 만들면 납기를 넘기는 주문</p>`;
   }
-  /* 그 탭 맨 위(main 첫 자리)에 띠를 넣고, 주가 바뀌면 다시 그림 */
+  /* 숫자 칸 4개 = 표 합계 그대로 */
+  function kpi(wi) {
+    const X = calc(wi); if (!X || !X.R.length) return '';
+    const A = []; let sale = 0, self = 0, gp = 0;
+    for (const o of X.R) for (const [d, x] of Object.entries(o.G)) { A.push(x); if (d === '자가재') self += x.p; else { sale += x.p; gp += Math.max(0, x.p - x.o); } }
+    const T = sum(A), pc = (a, b) => (b >= 0.5 ? Math.round(a / b * 100) : null), oc = pc(sale - gp, sale), cc = pc(T.cal, T.p), k0 = pc(T.k0, T.cal);
+    const c = (l, v, u, s, cls) => `<div><div class="l">${l}</div><div class="v ${cls || ''}">${v}<small>${u}</small></div><div class="s">${s}</div></div>`;
+    return c('계획', n0(T.p), '톤', `판매재 ${n0(sale)} + 자가재 ${n0(self)}`)
+      + c('주문 확보율', oc ?? '–', '%', `판매재 계획 ${n0(sale)}톤 중 주문 부족 ${n0(gp)}톤`, oc != null && oc < 90 ? 'bad' : '')
+      + c('편성', cc ?? '–', '%', `달력에 깐 주문 ${n0(T.cal)}톤 · 계획 대비 ${T.cal - T.p >= 0 ? '+' : '−'}${n0(Math.abs(T.cal - T.p))}톤`, cc != null && cc < 95 ? 'bad' : '')
+      + c('소재 매치 전', k0 ?? '–', '%', `편성 주문 중 ${n0(T.k0)}톤 · 작업지시 ${n0(T.wo)}톤`, k0 != null && k0 > 20 ? 'bad' : '');
+  }
   async function mount(cur, wiFn, onReady) {
-    if (!document.getElementById('wkc-css')) { const st = document.createElement('style'); st.id = 'wkc-css'; st.textContent = CSS; document.head.appendChild(st); }
+    if (!document.getElementById('wkt-css')) { const st = document.createElement('style'); st.id = 'wkt-css'; st.textContent = CSS; document.head.appendChild(st); }
     if (!(await load())) return;
-    const put = () => { const m = document.querySelector('main'); if (!m) return; let el = document.getElementById('wkc-band'); if (!el) { el = document.createElement('div'); el.id = 'wkc-band'; m.prepend(el); } el.innerHTML = band(cur, wiFn ? wiFn() : 1); };
+    const put = () => { document.querySelectorAll('.wkt-host').forEach((h) => { h.innerHTML = table(wiFn ? wiFn() : 1); }); document.querySelectorAll('.wkt-kpi').forEach((h) => { h.innerHTML = kpi(wiFn ? wiFn() : 1); }); };
     put(); WKC.redraw = put; if (window.UI && UI.onScope) UI.onScope(put); if (onReady) onReady();
   }
-  window.WKC = { load, lines, band, mount, redraw: () => {} };
+  window.WKC = { load, calc, table, kpi, mount, redraw: () => {} };
 })();

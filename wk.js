@@ -58,11 +58,7 @@
     const sub = T.so + T.sw + T.sb + T.sn;
     const lnGap = (() => { const A = {}; w.g.filter((x) => PS.includes(x.pl)).forEach((x) => Object.entries(x.byLn || {}).forEach(([l, c]) => { const a = A[l] = A[l] || { p: 0, o: 0 }; a.p += c.p || 0; a.o += c.o || 0; })); return Object.values(A).reduce((s_, a) => s_ + gapI(a.p, a.o), 0); })();
     const SELF_T = w.g.filter((x) => PS.includes(x.pl)).reduce((a_, x) => a_ + Object.values(x.byLn || {}).reduce((b_, c_) => b_ + (c_.noneSelf || 0), 0), 0);   // 자가재 대기(도금 생산): 미발주와 나눔
-    const kpi = T.p < 0.5 && T.o < 0.5 ? `<div class="k-card"><div class="k-more" style="font-size:16px;padding:6px 0"><b class="dt">${md(w.from)}~${md(w.to)}</b> <b>판매재 생산 계획 없음</b></div></div>` : `<div class="k-kpi${PS.includes('C') ? '' : ' n3'}">
-<div><div class="l">${part(w) ? '판매재 주 생산' : '판매재 생산 계획'}<small> (자가재 제외)</small></div><div class="v">${n0(T.p + actW(w))}<small>톤</small></div><div class="s">${part(w) ? `<b>실적 ${n0(actW(w))}</b>(${md(w.from)}~${md(ASO)}) + 남은 계획 ${n0(T.p)}<br>` : ''}${DP.map((d, i) => [d[0], V[i][1].p + (part(w) ? actD(w, d) : 0)]).filter((z_) => z_[1] > 0.5).map((z_) => `${z_[0]} ${n0(z_[1])}`).join(', ')}</div></div>
-<div><div class="l">주문 확보율</div><div class="v ${pc(T.o, T.p) < 90 ? 'bad' : ''}">${pc(T.o, T.p) ?? '–'}<small>%</small></div><div class="s">${n0(T.o)}톤 · 주문 부족 ${n0(lnGap)}톤</div></div>
-<div><div class="l">소재 확보율(생산 전날 기준)</div><div class="v ${pc(T.ok + T.on, T.o) < 50 ? 'bad' : pc(T.ok + T.on, T.o) < 80 ? 'warn' : ''}">${pc(T.ok + T.on, T.o) ?? '–'}<small>%</small></div><div class="s">입고 지연 ${n0(T.late)} · 미발주 ${n0(Math.max(0, T.none - SELF_T))}</div></div>
-${PS.includes('C') ? `<div><div class="l">부자재 준비(컬러)</div><div class="v ${sub && pc(T.so, sub) < 80 ? 'subc' : ''}">${sub ? pc(T.so, sub) : '–'}<small>%</small></div><div class="s">${sub ? `준비 ${n0(T.so)} · 대기 ${n0(T.sw + T.sb)} · 작업지시 전 ${n0(T.sn)}` : '도금은 주문 단위 부자재 없음'}</div></div>` : ''}</div>`;
+    const kpi = T.p < 0.5 && T.o < 0.5 ? `<div class="k-card"><div class="k-more" style="font-size:16px;padding:6px 0"><b class="dt">${md(w.from)}~${md(w.to)}</b> <b>판매재 생산 계획 없음</b></div></div>` : `<div class="wkt-kpi k-kpi"></div>`;   /* 12/6: 숫자 칸 = 아래 라인별 주간 계획 표의 합계(ui/wkchain.js WKC.kpi) — 표와 다른 계산이던 것 */
     // 부서별 준비 현황
     const z = (v, c) => (v > 0.5 ? `<td class="${c || ''}">${n0(v)}</td>` : '<td class="z">–</td>');
     // 라인별 대구분 → 그룹별(11/17 사용자): 라인 머리 줄(합계) 아래 그 라인에서 만드는 그룹
@@ -87,11 +83,8 @@ ${PS.includes('C') ? `<div><div class="l">부자재 준비(컬러)</div><div cla
       const t = L.map((y) => (!y.runD ? `${y.line} 정지` : `${y.line} ${(y.fams || []).join('·')}${(y.fams || []).some((f) => /AZ/.test(f)) ? '(컬러 소재용)' : ''}`)).join(' · ');
       return GS.some((y) => y.pl === 'G' && y.p) || !t ? '이 주 생산 계획 없음' : `이 주 생산 계획 없음: ${t}`; };   // 도금 판매재가 그 주에 하나도 없을 때만 라인 사정
     const none_ = GS.filter((x) => !x.p).map((x) => { const lt = Object.entries(K.left || {}).filter(([g]) => (GMAP[g] || g) === x.g).reduce((a_, [, v]) => a_ + v, 0); const why_ = x.pl === 'G' ? gWhy().replace(/^이 주 생산 계획 없음:?\s*/, '') : (lt >= 50 ? `미계획 주문 ${n0(lt)}t` : ''); return `<span>${esc(x.g)}${why_ ? `<small>${why_}</small>` : ''}</span>`; }).join('');
-    const dtab = `<div class="k-card"><h2><b class="dt">${part(w) ? `${md(restFrom(w))}~${md(w.to)}` : `${md(w.from)}~${md(w.to)}`}</b> ${part(w) ? '잔여일 ' : ''}라인별 생산 계획(톤)${part(w) ? `<small style="font-weight:400;margin-left:8px">${md(w.from)}~${md(ASO)} 실적 ${n0(actW(w))}톤은 위 주 생산에 포함</small>` : ''}</h2><div class="k-dscroll"><table class="k-d k-dl">
-<thead><tr class="grp"><th colspan="2" rowspan="2" class="lh">라인 · 부서</th><th class="gs">생산</th><th colspan="2" class="gs">주문</th><th colspan="7" class="gs">소재</th>${PS.includes('C') ? '<th colspan="2" class="gs">부자재(컬러)</th>' : ''}<th class="gs">납기</th></tr>
-<tr><th>계획</th><th>주문</th><th>주문 부족</th><th class="sep">소재 확보율</th><th>확보</th><th>입고 예정</th><th>입고 지연</th><th>입고일 미정<small>발주 완료</small></th><th>소재 배정 전<small>자가재·입고분</small></th><th>미발주</th>${PS.includes('C') ? '<th class="sep">준비</th><th>대기</th>' : ''}<th>납기 지연(신규)</th></tr></thead>
-<tbody>${body_}<tr class="tot"><th colspan="2">합계</th>${cells({ ...TT, ...Object.fromEntries(['p', 'o', 'ok', 'on', 'late', 'wait', 'none', 'so', 'sw', 'sb', 'sn'].map((k_) => [k_, T[k_] || 0])), p: (T.p || 0) + SELF_ALL }, PS.includes('C') ? 'C' : 'G', lnGap)}</tr></tbody></table></div>
-${none_ ? `<div class="k-none"><b>이 주 계획 없음</b>${none_}</div>` : ''}<div class="k-lg"><span class="bad">빨강 = 주문 부족·미발주</span><span class="warn">주황 = 입고 지연·입고일 미정</span><span class="self">연보라 = 소재 배정 전</span>${PS.includes('C') ? '<span class="subc">남색 = 부자재 대기</span>' : ''}<span class="dlc">보라 = 납기 지연(신규)</span></div></div>`;
+    /* 12/6 사용자 '세 개 전부 똑같은 거잖아 — 주간인데 왜 다 다른 걸': 주간 관제 · 주간 편성 · 대상재 편성이 같은 표(ui/wkchain.js WKC.table) */
+    const dtab = `<div class="k-card"><h2><b class="dt">${md(w.from)}~${md(w.to)}</b> 라인별 주간 계획(톤)</h2><div class="wkt-host"><p class="wkt-note">주간 표를 받는 중</p></div></div>`;
     // 독촉할 곳: 마케팅(빈 곳) · 소재(늦음·없음·부자재 대기) · 공정·출하(납기 넘김)
     const ALL0 = V.flatMap(([, v]) => v.iss), ALN = [...new Set(ALL0.map((it) => it.ln).filter(Boolean))].sort((a_, b_) => (/CGL/.test(b_) - /CGL/.test(a_)) || a_.localeCompare(b_));
     if (ASKL && !ALN.includes(ASKL)) ASKL = '';

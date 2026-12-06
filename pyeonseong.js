@@ -522,7 +522,8 @@
     /* 12/1 사용자 '주간 관제 → 편성 → … 순서로 총점검': 맨 위 = 라인별 요약(주간 주문 · 소재 매치 전 · 매치 후(작업가능일) · 작업지시)만, 라인별 주문서(214건 · 창 16장)는 편성 달력 아래(#ps-wo2)로 — 달력이 17번째 창에서야 보이던 것 */
     const body = P.map((p) => `<div class="wo-p"><h3>${p === 'cg' ? '도금' : '컬러'}</h3>${woSum(p, data[p])}</div>`).join('');
     const body2 = P.map((p) => `<div class="wo-p"><h3>${p === 'cg' ? '도금' : '컬러'}</h3>${LINES[p].map((ln) => woLine(p, ln, data[p][ln] || [], today)).join('')}</div>`).join('');
-    host.innerHTML = tabs + note + (WOALL.length ? body + '<p class="wo-note"><a href="seq_chg.html">라인별 주문서 ›</a></p>' : '<p class="ps-empty">이 주에 편성된 주문 없음</p>');
+    host.innerHTML = tabs + note + '<div class="wkt-host"><p class="wkt-note">주간 표를 받는 중</p></div>';   /* 12/6 사용자 '세 개 전부 똑같은 거잖아 — 주간인데 왜 다 다른 걸': 라인별 편성 가능 여부 = 주간 관제 · 대상재 편성과 같은 표(ui/wkchain.js) */
+    if (window.WKC) WKC.redraw(); void body;
     const h2 = $('ps-wo2'); if (h2) { h2.innerHTML = WOALL.length ? body2 : ''; $('ps-wol').hidden = !WOALL.length; }
   }
   document.addEventListener('click', (e) => {
