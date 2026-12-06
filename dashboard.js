@@ -226,7 +226,7 @@
     $('d-load').innerHTML = R.P.lines.map((l) => `<div class="load-grp"><b>${l}</b>` + A.H.ym.map(([, m], i) => {
       const v = A.load[`${l}|${i}`] || 0;
       return `<div class="load-row"><span>${m}월</span><div class="load-track"><div class="load-fill ${v >= 0.995 ? 'full' : ''}" style="width:${Math.min(100, v * 100)}%"></div><div class="load-100"></div></div><span class="n">${GP.fmt(v * 100, 1)}%</span></div>`;
-    }).join('') + '</div>').join('') + '<p class="hint">강조 색 막대 = 여유 없음(100%). 오른쪽 세로선 = 100%.</p>';
+    }).join('') + '</div>').join('') + '<p class="hint">빨강 막대 = 100% 이상(여유 없음) · 세로선 = 100%</p>';
   }
   // 손실: 지난 날(재계획 기준일까지) = MES 실적 시간(plating_actual mc), 앞날 = 계획 손실(엔진 M/C 정지 분)
   const lossTxt = (e) => {
