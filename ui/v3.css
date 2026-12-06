@@ -162,5 +162,14 @@ html.v2 :is(.seg, .tabs):not(.big):not(.rl-tabs):not(.kj-tabs) > :is(button, a):
 html.v2 main :is(h2, h3) .unit { background: none !important; color: var(--ink-3) !important; font-size: 14px !important; font-weight: 600 !important; padding: 0 !important; margin-left: 0 !important; border: 0 !important; box-shadow: none !important; }
 /* 위 단계 단추와 같은 탭이 화면 안에 한 번 더(일별 가동계획 · 소재) — 위 단추 하나로(12/6 '같은 것 두 번') */
 body.v3l #gk-tab { display: none !important; }
-/* 라인 × 날짜 표 주말 머리 = 회녹색(판생 주말 칸처럼 구분만, 노랑 · 빨강 없음) */
-html.v2 main table.gk.gk.gk.gk thead tr :is(th, td).we.we { background: #5a6858 !important; color: #fcf6ed !important; }
+
+/* ── 캘린더 머리 한 체계(12/6 '캘린더 색 전부 통일'): 라인 × 날짜(.gk) · 주간(.psw) · 납기(.dc-t) 모두
+   날짜 머리 = 옅은 판생 톤 · 주말 = #dcdcc4(빨강 · 파랑 글자 없음) · 오늘 = 진초록 바탕 아이보리 글자 · 본문 주말 칸 = 옅은 주말색 ── */
+html.v2:not(#v3a):not(#v3b) body main table:is(.gk, .psw, .dc-t) :is(thead > tr, tr.dc-h) > :is(th, td) { background: #e8e5cf !important; color: #011e10 !important; border-color: #c3cfb4 !important; text-shadow: none !important; }
+html.v2:not(#v3a):not(#v3b) body main table:is(.gk, .psw, .dc-t) :is(thead > tr, tr.dc-h) > :is(th, td) :not(input):not(select):not(button) { color: inherit !important; }
+html.v2:not(#v3a):not(#v3b) body main table:is(.gk, .psw, .dc-t) :is(thead > tr, tr.dc-h) > :is(th, td):is(.we, .sat, .sun, .hol) { background: #dcdcc4 !important; color: #011e10 !important; }
+html.v2:not(#v3a):not(#v3b) body main table:is(.gk, .psw, .dc-t) :is(thead > tr, tr.dc-h) > :is(th, td):is(.tdy, .td, .today) { background: #046a38 !important; color: #fcf6ed !important; }
+html.v2:not(#v3a):not(#v3b) body main table:is(.gk, .psw, .dc-t) :is(thead > tr, tr.dc-h) > :is(th, td) { border-radius: 0 !important; }
+:root.v2[data-theme="dark"]:not(#v3a):not(#v3b) body main table:is(.gk, .psw, .dc-t) :is(thead > tr, tr.dc-h) > :is(th, td) { background: #043a20 !important; color: #f9ebd7 !important; border-color: #0b5a33 !important; }
+:root.v2[data-theme="dark"]:not(#v3a):not(#v3b) body main table:is(.gk, .psw, .dc-t) :is(thead > tr, tr.dc-h) > :is(th, td):is(.we, .sat, .sun, .hol) { background: #3b4436 !important; }
+:root.v2[data-theme="dark"]:not(#v3a):not(#v3b) body main table:is(.gk, .psw, .dc-t) :is(thead > tr, tr.dc-h) > :is(th, td):is(.tdy, .td, .today) { background: #72a480 !important; color: #011e10 !important; }
