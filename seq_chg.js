@@ -72,6 +72,7 @@
      11/30 사용자 '일별 가동이랑 똑같이 가는 거 맞나 · 납기 지난 것을 택한 이유': 예전 목록(주간 관제의 납기순 가상 배정)은 실제 가동과 달랐음(다음 주 2CGL 35건 중 15건이 03에 없음, 20건은 03에서 1CGL 12/18~22).
      → 도금 주문서 = 01 일별 가동계획 · 03 주간 편성이 쓰는 도금 생산 캘린더(cg_calendar) 칸 주문 그대로(11/30 처음엔 판생 달력으로 했다가 주간 편성과 달라 바꿈).
      컬러 주문서 = 01 컬러 달력(cc_calendar)에 깐 주문. 그룹 줄의 '주간 관제 계획'은 주간 관제 그룹별 물량 그대로 */
+  let ORDD = null;   // 12/6: 주문진도(전체) 라인별 진행 단계 자료(ct_orders.js CTORD)
   let SJ = null, CGP = null, CCP = null, CCPG = {}, CCAL = null, CGCAL = null; const GMERGE = { 가전내수: '컬러수출' };
   const CCG = { 컬러수출그룹: '컬러수출', 컬러건재판매그룹: '컬러건재', 수요개발그룹: '수요개발', 가전내수그룹: '가전내수' }, ccg = (r) => (r.grp === '컬러수출그룹' && !r.exp ? '가전내수' : CCG[r.grp] || gname(r.grp));
   function draw915() {
@@ -157,7 +158,7 @@
       const tot = R.reduce((q, x) => q + x[2].t, 0), H = '<thead><tr><th>생산일</th><th>계약번호-행</th><th>목적지 · 고객' + (sG ? '' : '<small>그룹</small>') + '</th><th>' + (C ? '탑 컬러' : '강종') + ' · 두께×폭</th><th>톤</th><th>납기</th><th>소재</th><th>편성 사유</th><th>담당</th></tr></thead>';
       return `<details class="sc-g"${sel ? " open" : ""}><summary><span class="gn">${esc(ln)}</span>${C ? '' : `<span title="01 일별 가동계획 그룹 계획 합(위 표 '계획'과 같은 값)">계획 <b>${n0(Object.values(o.G).reduce((q, g) => q + (g.p01 || 0), 0))}</b>t</span>`}<span>${sG ? esc(sG) + ' ' : ''}대상재 <b>${n0(tot)}</b>t · ${n0(R.length)}건</span><span>납기 경과 <b class="${R.some((x) => late(x[2])) ? 'neg' : ''}">${n0(R.filter((x) => late(x[2])).length)}</b>건</span></summary><div class="sc-tw"><table class="sc-t">${H}<tbody>${R.map(([g, c, r]) => { const m = matOf(c, r), sp = C ? (r.top ? `<b>${esc(r.top)}</b>` : '-') : esc(r.fam === 'STS' ? 'AL-STS' : r.fam || '-'); return `<tr><td>${r.d0 === r.d1 ? dnm(r.d0) : `${md(r.d0)}~${md(r.d1)}`}</td><td class="cn">${esc(c)}</td><td class="dst">${esc(r.dst || '-')}${sG ? '' : `<small>${esc(g)}</small>`}</td><td>${sp} · ${r.thk ? `${r.thk}×${r.wdt || ''}` : '-'}</td><td>${n0(r.t)}</td><td class="${late(r) ? 'neg' : ''}">${r.due ? dnm(r.due) : '-'}</td><td class="mt ${badM(m) ? 'neg' : ''}">${esc(m)}</td><td class="rs">${why9(r)}</td><td>${esc(r.man || '-')}</td></tr>`; }).join('')}</tbody></table></div></details>`; }).join('');
     const rule = '<details class="sc-rule"><summary>대상재 배정 순서</summary><p>대상재 = 01 일별 가동계획 · 03 주간 편성과 같은 생산 캘린더 칸의 주문. 도금: 작업지시 확정 순서 → 작업지시 순서안(1010) → 소재 있는 주문 → 소재 입고 예정 주문, 같은 단계는 필요일(수출 = 출항, 그 밖 = 필요 입고일 + 5일) 빠른 순. 컬러: 작업지시 나간 것 → 지시대기(부원료 입고 뒤) → 계획 편성 순. 주간 관제 계획 = 주간 관제 그룹별 물량</p></details>';
-    const body2 = `<h3 class="sc-h3">라인 · 그룹별 물량</h3><div class="g9wrap"><div class="g9main">${gtab}</div>${side}</div><h3 class="sc-h3">${sel ? esc(sL + (sG ? ' ' + sG : '')) + ' ' : ''}주문서 <small>라인별 · 생산일순</small></h3><div class="sc-gs">${body}</div>${rule}`;   /* 12/6: 접힌 라인 줄을 세 칸으로(펴면 한 줄 전체) */
+    const body2 = `<section class="card ot-psc sc-psc"><h2>라인별 진행 단계 <small>MES 작업지시대상 기준 · 소재 매치 → 부자재 → 작업지시 · 작업가능일: 칸을 누르면 해당 주문</small></h2><div id="sc-ps">${ORDD ? '' : '<p class="sc-empty">주문진도 자료를 받는 중</p>'}</div></section><h3 class="sc-h3">${sel ? esc(sL + (sG ? ' ' + sG : '')) + ' ' : ''}주문서 <small>라인별 · 생산일순</small></h3><div class="sc-gs">${body}</div>${rule}`;   /* 12/6: 접힌 라인 줄을 세 칸으로(펴면 한 줄 전체) */
     return tabs + head + wait + body2;
   }
   function draw1016() {
@@ -177,6 +178,7 @@
   document.querySelectorAll('[data-pg]').forEach((b) => { b.onclick = () => page(b.dataset.pg); }); page((location.hash || '').slice(1));
   function draw() {
     $('sc-915').innerHTML = draw915(); $('sc-1016').innerHTML = draw1016();
+    if (ORDD && window.CTORD && $('sc-ps')) { try { CTORD.mount($('sc-ps'), ORDD, true); } catch (e) { console.error(e); } }   /* 12/6: 주문진도(전체) 화면의 '라인별 진행 단계' 그대로(같은 함수 · 같은 자료) */
     document.querySelectorAll('[data-w915]').forEach((b) => { b.onclick = () => { window.__w915 = +b.dataset.w915; draw(); }; });
     document.querySelectorAll('[data-g915]').forEach((b) => { b.onclick = () => { window.__g915 = b.dataset.g915; draw(); const h = document.querySelector('#sc-915 .sc-h3 + table + .sc-h3') || document.querySelectorAll('#sc-915 .sc-h3')[1]; if (h) h.scrollIntoView({ block: 'start' }); }; });
     const skipTidy = () => document.querySelectorAll('#sc-main table').forEach((t) => { t.dataset.v2 = String(t.rows.length); });   /* 공통 표 다듬기(칸마다 스타일 재계산)는 큰 표에서 화면을 멈춤 — 이 화면 표는 자체 서식이라 건너뜀 */
@@ -211,6 +213,7 @@
       try { const [g9, c9] = await Promise.all(['cg_order_progress.enc.json', 'cc_order_progress.enc.json'].map(async (n) => GP.decryptJSON(await GP.latest(n), pw))); CGP = {}; for (const r of g9.rows || []) CGP[r.con] = r; CCP = {}; for (const r of c9.rows || []) CCP[r.con] = r; CCPG = c9.grpOf || {}; } catch (e) { CGP = null; CCP = null; }
       try { CCAL = await GP.decryptJSON(await GP.latest('cc_calendar.enc.json'), pw); } catch (e) { CCAL = null; }
       try { CGCAL = await GP.decryptJSON(await GP.latest('cg_calendar.enc.json'), pw); } catch (e) { CGCAL = null; }
+      try { if (window.CTORD) { const E = await Promise.all(CTORD.FILES.map((f) => GP.latest(f).catch(() => null))), D = {}; for (let k = 0; k < E.length; k++) D[CTORD.FILES[k].replace(/\.enc\.json$/, '')] = E[k] ? await GP.decryptJSON(E[k], pw).catch(() => null) : null; ORDD = D.cg_order_progress || D.cc_order_progress ? D : null; } } catch (e) { ORDD = null; }
 
       try { localStorage.setItem(PW_KEY, pw); } catch (e) { /* 무시 */ }
       $('sc-lock').hidden = true; $('sc-main').hidden = false; draw();

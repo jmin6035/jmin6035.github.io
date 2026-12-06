@@ -75,3 +75,8 @@ table.pos-t small.mu2.il { display: inline; font-size: 13.5px; color: var(--ink-
 table.pos-t td:first-child { overflow-wrap: anywhere; }
 .lg2 .lg2r table.pos-t td:first-child { white-space: normal !important; }
 .lg2 > div:first-child table.pl-t td:nth-child(n+5) { white-space: normal !important; word-break: keep-all; }   /* 11/25: 1500 폭 두 칸 배치에서 '최대 9.6일(1CGL)' 이 표 밖으로 잘리던 것 */
+
+/* 12/6 사용자 '주간 관제처럼 표 양식': 상태 표 단계 = 세로로 합친 칸 */
+html body main table:is(.pl-t, .pos-t) th.pl-g { background: var(--tint-2) !important; color: var(--ink) !important; vertical-align: middle; text-align: center !important; font-weight: 700; white-space: nowrap; padding: 6px 10px !important; }
+html body main table:is(.pl-t, .pos-t) tr.pl-gs > td { font-weight: 800; background: var(--tint) !important; }
+html body main .lg2 .lg2r table.pos-t { table-layout: auto !important; } html.v2 body main .lg2 .lg2r table.pos-t > tbody > tr > td.nw, html body main table.pos-t > tbody > tr > td.nw { white-space: nowrap !important; word-break: keep-all !important; } html body main table.pos-t th.pl-g { white-space: normal !important; word-break: keep-all; width: 4.6em; padding: 6px 4px !important; }   /* 12/6: 합친 칸이 생겨 이름 칸이 좁아 두 줄로 접히던 것 */

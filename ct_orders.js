@@ -129,20 +129,23 @@
       + F.tiles.map((k) => { const c = cat(k); return tile(`└ ${k}`, n0(c.rem), '톤', `<span${c.remX != null && Math.abs(c.remX - c.rem) >= 0.5 ? ` title="${esc(`지시 코일 무게 ${n0(c.remX)}t`)}"` : ''}>${n0(c.n)}건</span> · ${hd(c.rs, k)}${gTxt(c.rs, k)}`, (k === '부자재 대기' || k === '불량') && c.rem > 0.5 ? 'warn' : '', xk(k)); }).join('')
       + tile(KW, n0(wT), '톤', `<span${w.remX != null ? ` title="${esc(`지시 코일 무게 ${n0(w.remX)}t`)}"` : ''}>지시 ${n0(wN)}건</span>${d.pl === 'C' && w.n !== wN ? ` · 계약 ${n0(w.n)}건` : ''} · ${hd(w.rs, KW)}${gTxt(w.rs, KW)}`, 'ok', xk(KW)) + '</div>';
     const pct = (v) => `${tot ? Math.round(v / tot * 100) : 0}%`;
-    const row = (ex, cls, sw, nm, cnt, t, h, dy, txt) => `<tr class="${cls}${ex ? ' ck' : ''}"${ex ? ` data-ex="${esc(ex)}" aria-expanded="${PS.open === ex}"${tip(ex.slice(2))}` : ''}><td class="nw"${txt ? ` title="${esc(txt)}"` : ''}>${sw ? `<i class="sw" style="background:${sw}"></i>` : ''}${nm}${ex ? `<span class="tg">${PS.open === ex ? '▾' : '▸'}</span>` : ''}</td><td class="r">${n0(cnt)}</td><td class="r"><b>${n0(t)}</b></td><td class="r">${pct(t)}</td><td class="r">${h == null ? '<span class="mu">–</span>' : `${n0(h)}시간`}</td><td class="r">${dy || '<span class="mu">–</span>'}</td></tr>`;
-    let body = row(xk(K0), '', F.leaves[0][1], esc(K0), m0.n, m0.rem, null, '', F.leaves[0][2])
-      + F.sub.map(([k, t]) => { const rs = m0.rs.filter((r) => F.subOf(r) === k), v = sumT(rs); return `<tr class="sub2${rs.length ? '' : ' mu'}"><td class="nw" title="${esc(t)}">└ ${esc(k)}</td><td class="r">${n0(rs.length)}</td><td class="r">${n0(v)}</td><td class="r">${pct(v)}</td><td class="r"></td><td class="r"></td></tr>`; }).join('')
-      + row(xk(KP), 'grp', '', `<b>${esc(lab(d.pl, KP))}</b>`, mtN, mtT, hSum(mtR, KP), dayTxt(mtR, KP), d.pl === 'C' ? '매치 끝: 부자재 발주·입고 → 작업지시' : '소재 입고 끝: 작업지시 전')
-      + mtS.map((c) => row(xk(c.k), `ind${c.n ? '' : ' mu'}`, c.c, esc(lab(d.pl, c.k)), c.n, c.rem, hSum(c.rs, c.k), dayTxt(c.rs, c.k), c.t)).join('')
-      + row(xk(KW), w.n ? '' : 'mu', F.leaves[F.leaves.length - 1][1], esc(KW), w.n, w.rem, hSum(w.rs, KW), dayTxt(w.rs, KW), F.leaves[F.leaves.length - 1][2] + (d.pl === 'C' ? ` · 지시 ${n0(wN)}건` : ''));
-    const leg = `<div class="ct-wrap"><table class="ct-t pl-t"><thead><tr><th>상태</th><th class="r">건수</th><th class="r" title="주문량 − 생산량">미생산(t)</th><th class="r">비중</th><th class="r">작업시간</th><th class="r">작업가능일</th></tr></thead><tbody>${body}`
-      + `<tr class="tot ck" data-ex="${esc(xk('ALL'))}" aria-expanded="${PS.open === xk('ALL')}"><td>합계 ▸</td><td class="r">${n0(n)}</td><td class="r"><b>${n0(tot)}</b></td><td class="r">100%</td><td></td><td></td></tr></tbody></table></div>`;
+    const row = (ex, cls, sw, nm, cnt, t, h, dy, txt, pre, cs) => `<tr class="${cls}${ex ? ' ck' : ''}"${ex ? ` data-ex="${esc(ex)}" aria-expanded="${PS.open === ex}"${tip(ex.slice(2))}` : ''}>${pre || ''}<td class="nw"${cs ? ' colspan="2"' : ''}${txt ? ` title="${esc(txt)}"` : ''}>${sw ? `<i class="sw" style="background:${sw}"></i>` : ''}${nm}${ex ? `<span class="tg">${PS.open === ex ? '▾' : '▸'}</span>` : ''}</td><td class="r">${n0(cnt)}</td><td class="r"><b>${n0(t)}</b></td><td class="r">${pct(t)}</td><td class="r">${h == null ? '<span class="mu">–</span>' : `${n0(h)}시간`}</td><td class="r">${dy || '<span class="mu">–</span>'}</td></tr>`;
+    /* 12/6 사용자 '주간 관제처럼 표 양식': 단계 = 세로로 합친 칸 · 그 옆 계 · 세부(└ 줄 → 합친 칸 아래 세부) */
+    const gth = (nm, n9, sw) => `<th class="pl-g" rowspan="${n9}">${sw ? `<i class="sw" style="background:${sw}"></i>` : ''}${nm}</th>`;
+    let body = row(xk(K0), 'pl-gs', '', '계', m0.n, m0.rem, null, '', F.leaves[0][2], gth(esc(K0), 1 + F.sub.length, F.leaves[0][1]))
+      + F.sub.map(([k, t]) => { const rs = m0.rs.filter((r) => F.subOf(r) === k), v = sumT(rs); return `<tr class="sub2${rs.length ? '' : ' mu'}"><td class="nw" title="${esc(t)}">${esc(k)}</td><td class="r">${n0(rs.length)}</td><td class="r">${n0(v)}</td><td class="r">${pct(v)}</td><td class="r"></td><td class="r"></td></tr>`; }).join('')
+      + row(xk(KP), 'grp pl-gs', '', mtS.length ? '계' : `<b>${esc(lab(d.pl, KP))}</b>`, mtN, mtT, hSum(mtR, KP), dayTxt(mtR, KP), d.pl === 'C' ? '매치 끝: 부자재 발주·입고 → 작업지시' : '소재 입고 끝: 작업지시 전', mtS.length ? gth(`<b>${esc(lab(d.pl, KP))}</b>`, 1 + mtS.length) : '', !mtS.length)
+      + mtS.map((c) => row(xk(c.k), `ind${c.n ? '' : ' mu'}`, c.c, esc(String(lab(d.pl, c.k)).replace(/^└\s*/, '')), c.n, c.rem, hSum(c.rs, c.k), dayTxt(c.rs, c.k), c.t)).join('')
+      + row(xk(KW), w.n ? '' : 'mu', F.leaves[F.leaves.length - 1][1], esc(KW), w.n, w.rem, hSum(w.rs, KW), dayTxt(w.rs, KW), F.leaves[F.leaves.length - 1][2] + (d.pl === 'C' ? ` · 지시 ${n0(wN)}건` : ''), '', true);
+    const leg = `<div class="ct-wrap"><table class="ct-t pl-t"><thead><tr><th colspan="2">상태</th><th class="r">건수</th><th class="r" title="주문량 − 생산량">미생산(t)</th><th class="r">비중</th><th class="r">작업시간</th><th class="r">작업가능일</th></tr></thead><tbody>${body}`
+      + `<tr class="tot ck" data-ex="${esc(xk('ALL'))}" aria-expanded="${PS.open === xk('ALL')}"><td colspan="2">합계 ▸</td><td class="r">${n0(n)}</td><td class="r"><b>${n0(tot)}</b></td><td class="r">100%</td><td></td><td></td></tr></tbody></table></div>`;
     // 라인별 작업가능일(24시간 기준): 라인 하나만 골라도 표시
     const ls = [...new Set(d.R.map((r) => r.line))].sort();
     const lday = !ls.length ? '' : (() => {   // 11/11 회의: 라인 하나를 골라도 그 라인 작업가능일을 보여 줌
  const ks = [[KP, mtR], ...mtS.map((c) => [c.k, c.rs]), [KW, w.rs]];   // 11/13: 매치 후 아래 단계가 하나뿐이면(도금) 같은 줄 두 번 안 씀
-      return `<h4 class="ps-h">라인별 작업가능일</h4><div class="ct-wrap"><table class="ct-t pos-t"><thead><tr><th></th>${ls.map((l) => `<th class="r">${l}</th>`).join('')}</tr></thead><tbody>`
-        + ks.map(([k, rs]) => { const h = byLine(rs, k); return `<tr><td class="nw">${MATCHED.includes(k) ? '└ ' : ''}${esc(lab(d.pl, k))}</td>${ls.map((l) => `<td class="r">${h[l] >= 0.5 ? `<span class="nw1"><b>${(h[l] / 24).toFixed(1)}</b>일 <small class="mu2 il">(${n0(h[l])}시간)</small></span>` : '<span class="mu">–</span>'}</td>`).join('')}</tr>`; }).join('') + '</tbody></table></div>'; })();
+      return `<h4 class="ps-h">라인별 작업가능일</h4><div class="ct-wrap"><table class="ct-t pos-t"><thead><tr><th colspan="2"></th>${ls.map((l) => `<th class="r">${l}</th>`).join('')}</tr></thead><tbody>`
+        + ks.map(([k, rs]) => { const h = byLine(rs, k), nS = ks.filter(([x]) => MATCHED.includes(x)).length, first = k === KP && nS;   /* 12/6 표 양식: 매치 후 = 세로로 합친 칸 · 그 옆 계 · 부자재 단계 */
+          return `<tr class="${first ? 'pl-gs' : ''}">${first ? `<th class="pl-g" rowspan="${1 + nS}">${esc(lab(d.pl, k))}</th><td class="nw">계</td>` : MATCHED.includes(k) ? `<td class="nw">${esc(String(lab(d.pl, k)).replace(/^└\s*/, ''))}</td>` : `<td class="nw" colspan="2">${esc(lab(d.pl, k))}</td>`}${ls.map((l) => `<td class="r">${h[l] >= 0.5 ? `<span class="nw1"><b>${(h[l] / 24).toFixed(1)}</b>일 <small class="mu2 il">(${n0(h[l])}시간)</small></span>` : '<span class="mu">–</span>'}</td>`).join('')}</tr>`; }).join('') + '</tbody></table></div>'; })();
     // 도금: 소재 매치 전(소재 입고 전) 물량의 포스코 진행 단계(11/5 사용자)
     const pos = d.pl !== 'G' ? '' : (() => {
       const rs = cat(K0).rs, cols = [['미발주'], ['포스코 접수 전'], ['포스코 착수 전'], ...CT.PH.slice(0, 5).map(([nm]) => [nm]), ['포스코 생산 끝 · 입고 전']], v = Object.fromEntries(cols.map(([k]) => [k, { t: 0, n: 0 }]));
@@ -327,7 +330,7 @@
       fold();
     }
     document.querySelectorAll('#co-ps .ps-mon button').forEach((b) => (b.onclick = () => { PS.mon = b.dataset.mon; PS.open = ''; re(); }));
-    document.querySelectorAll('.ps-seg button, .pm').forEach((bt) => (bt.onclick = () => { const y = scrollY; PS.line = bt.dataset.l; PS.open = ''; TK.open = null; drawTrack(); scrollTo(0, y); }));
+    document.querySelectorAll('.ps-seg button, .pm').forEach((bt) => (bt.onclick = () => { const y = scrollY; PS.line = bt.dataset.l; PS.open = ''; TK.open = null; if ($('ot')) drawTrack(); else if (MNT) MNT(); scrollTo(0, y); }));   // 12/6: 다른 화면에 붙였을 때(생산 대상재 편성)는 그 자리만 다시 그림
     document.querySelectorAll('#co-ps [data-ex]').forEach((el) => { const go = () => { PS.open = PS.open === el.dataset.ex ? '' : el.dataset.ex; re(); const e = document.querySelector('.ps-exp'); if (e && PS.open) e.scrollIntoView({ block: 'nearest' }); };
       el.onclick = go; el.onkeydown = (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); go(); } }; });
     document.querySelectorAll('#co-ps th[data-xs] button').forEach((b) => (b.onclick = () => { const x = b.parentNode.dataset.xs; if (PS.sk === x) PS.dir = -PS.dir; else { PS.sk = x; PS.dir = x === 'due' ? 1 : -1; } re(); }));
@@ -479,9 +482,10 @@
     if (pl === 'C') { const k = catC(r); return { r, k, cat: lab('C', k), sub: k === K0 ? msub(r) : '', mat: matTxtC(r), hrs: hrsOf(r, k), asOf: ccAsOf() }; }
     const k = catG(r); return { r, k, cat: lab('G', k), sub: k === K0 ? gsub(r) : '', mat: matTxtG(r), hrs: hrsOf(r, k) };
   };
-  window.CTORD = { FILES, lineDays, init: ordInit, info: ordInfo, K0, mount(host, D) {
+  let MNT = null;   // 다른 화면에 붙인 진행 단계 다시 그리기
+  window.CTORD = { FILES, lineDays, init: ordInit, info: ordInfo, K0, mount(host, D, full) {   // full = 주문진도(전체) '라인별 진행 단계' 그대로(라인별 미생산 카드 포함, 12/6 생산 대상재 편성)
     D0 = D; M = CT.orders(D); CT.D = D; L = M.all.filter((o) => CT.inScope(o.pl)); byId = Object.fromEntries(M.all.map((o) => [o.id, o]));
-    host.innerHTML = `<div id="co-ps">${progSum(true)}</div>`; bindPS(true);
+    MNT = () => { host.innerHTML = `${full ? lineTabs() : ''}<div id="co-ps">${progSum(!full)}</div>`; bindPS(!full); }; MNT();
   } };
   if ($('ct-main') && !window.CTORD_LIB) CT.boot(FILES, render);   // CTORD_LIB = 다른 화면(02 현황)이 계산만 빌려 씀
 })();

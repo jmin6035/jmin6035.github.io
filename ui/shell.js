@@ -29,8 +29,6 @@
   ] : [
     ['ct0', '수주 관제', 'cgorder', [['suju', 'suju.html#dash', '종합 관제판'], ['suju', 'suju.html#order', '주문 확보율'], ['suju', 'suju.html#mat', '소재']]],
     ['ct1', '통합 관제', 'home', [['board', 'board.html', '판매그룹 관제판']]],
-    ['ct2', '주문·납기', 'cgorder', [['risk', 'risk.html', '납기 위험'], ['orders', 'ct_orders.html#cal', '납기 캘린더'], ['orders', 'ct_orders.html#track', '주문진도(전체)', 'd'],
-      ['cgorder', 'cg_order.html', '도금 주문진도', 'd'], ['ccorder', 'cc_order.html', '컬러 주문진도', 'd']]],
     ['ct3', '생산계획', 'supply', [['supply', 'supply.html', '월간 가동'], ['plan7', 'ct_plan.html', '생산 일정'], ['weekseq', 'week_seq.html', '작업 순서'],
       ['plan7', 'ct_plan.html#load', '라인 부하', 'd'], ['plan7', 'ct_plan.html#cmp', '계획 변경', 'd']]],
     ['ct4', '소재·재고', 'matcal', [['matcal', 'matcal.html', '소재 관제'], ['procure', 'procure.html', '발주'], ['integrated', 'integrated.html', '제품 재고'],
@@ -67,11 +65,11 @@
     ['v2', '현황', 'home', [['hy', 'hy.html', '현황'], ['suju', 'suju.html#dash', '그룹별'], ['suju', 'suju.html#order', '수출 선적'], ['board', 'board.html', '4분기 전망']]],
     ['v3', '생산 편성', 'weekseq', [['wk', 'wk.html', '주간 관제'], ['pyeonseong', 'pyeonseong.html', '주간 편성'], ['seqchg', 'seq_chg.html', '생산 대상재 편성'], ['weekseq', 'week_seq.html', '작업 순서'], ['seqview', 'seq_view.html', '작업 순서 조회'], ['plan7', 'ct_plan.html?ins#cg', '미편성 넣기', 'd']]],
     /* 11/23 04 기타 통합 2단계(docs/34 §3, 예시 사이트 preview/pv.js 와 같은 묶음): 기타 42개 → 주문·납기 4 · 소재·재고 6 · 생산 실적 5 */
-    ['v4', '주문·납기', 'cgorder', [['risk', 'risk.html', '납기 위험'], ['cgorder', 'cg_order.html', '도금 주문진도'], ['ccorder', 'cc_order.html', '컬러 주문진도'], ['orders', 'ct_orders.html#cal', '납기 캘린더'], ['orders', 'ct_orders.html#track', '주문진도(전체)', 'd']]],
+    /* 12/6 사용자 '도금 · 컬러 주문진도 탭, 납기 위험, 납기 캘린더 삭제 · 주문진도(전체)는 생산 대상재 편성의 라인별 진행 단계로 대체하고 삭제': 4 주문·납기 메뉴 통째로 뺌(아래 HIDE) */
     ['v5', '소재·재고', 'matcal', [['matcal', 'matcal.html', '부족·발주'], ['procure', 'procure.html', '발주'], ['planstock', 'planstock.html', '계획재'], ['integrated', 'integrated.html', '제품 재고'], ['prodsum', 'ct_prod.html#ship', '출하'], ['suju', 'suju.html#mat', '포스코 룸·장납기 입력', 'd']]],
     ['v6', '생산 실적', 'platact', [['platact', 'plating_actual.html', '도금 실적'], ['coloract', 'color_actual.html', '컬러 실적'], ['prodsum', 'ct_prod.html#run', '가동·휴지'], ['perf', 'ct_perf.html#cause', '미달 원인'], ['plan7', 'ct_plan.html#load', '라인 부하']]]] : [];
   /* 12/4 사용자 '사장님 보신다 — 미완성 전부 숨겨라 · 주간편성 무조건 숨겨라': 숨길 화면(메뉴에서 빼고, 주소로 열면 홈으로) */
-  const HIDE = ['pan/dg.html'];   /* 12/6 사용자 '숨긴 탭도 전부 다시 꺼내라': 주간 편성 · 생산 대상재 편성 다시 보임 */   /* 12/4 사용자: 주간 편성 · 생산 대상재 편성만 없애고 작업 순서 · 주간 관제 · 작업 순서 조회는 살림 */
+  const HIDE = ['pan/dg.html', 'risk.html', 'cg_order.html', 'cc_order.html', 'ct_orders.html'];   /* 12/6 사용자: 주문·납기 다섯 탭 삭제(주소로 열면 현황으로) */   /* 12/6 사용자 '숨긴 탭도 전부 다시 꺼내라': 주간 편성 · 생산 대상재 편성 다시 보임 */   /* 12/4 사용자: 주간 편성 · 생산 대상재 편성만 없애고 작업 순서 · 주간 관제 · 작업 순서 조회는 살림 */
   if (!PV) { for (let i = MV2.length - 1; i >= 0; i--) { MV2[i][3] = MV2[i][3].filter((t) => !HIDE.includes(t[1].split(/[?#]/)[0])); if (!MV2[i][3].length) MV2.splice(i, 1); }
     const _f = location.pathname.replace(/^.*?\/(pan\/)?([^/]*)$/, (m, a, b) => (a || '') + b);
     if (HIDE.includes(_f)) { document.documentElement.style.visibility = 'hidden'; location.replace((_f.startsWith('pan/') ? '../' : '') + 'hy.html'); return; } }
