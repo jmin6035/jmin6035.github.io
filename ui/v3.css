@@ -1,0 +1,70 @@
+/* v3 — 판생 「도금 관리」(pan/dg.html) 정리 방식을 가동포털 전 화면에(12/6 사용자 '판생 사이트처럼 표와 전체 정리정돈 — 가동포털도 동일하게 전면 업데이트').
+   색은 가동포털 것 그대로(남색 · 도금 파랑 · 컬러 청록), 모양 규칙만 판생과 같게:
+   ① 표 머리 = 진한 바탕 · 흰 글자 · 칸 묶음 선(판생 일일 표) ② 줄 촘촘히 · 숫자 고정폭 · 계 줄 굵게 ③ 판 = 같은 둥글기 · 옅은 테두리 · 제목 줄에 작은 글
+   ④ 탭 = 알약 단추(판생 단계 단추) ⑤ 머리 숫자 칸 = 가운데 정렬 · 이름 위 · 숫자 크게(판생 머리 칸). html.v2 위에만 — ?ui=old 이전 양식은 그대로 */
+html.v2 {
+  --v3-th: var(--brand);
+  --v3-th-2: color-mix(in srgb, var(--brand) 82%, var(--surface));
+  --v3-th-ink: #ffffff;
+  --v3-line: color-mix(in srgb, var(--ink) 11%, var(--surface));
+  --v3-grp: color-mix(in srgb, var(--brand) 6%, var(--surface));
+  --v3-sum: color-mix(in srgb, var(--brand) 9%, var(--surface));
+  --v3-r: 16px;
+}
+:root[data-theme="dark"].v2, html.v2:where([data-theme="dark"]) { --v3-th: #1d3a63; --v3-th-2: #24466f; --v3-th-ink: #f2f5f8; }
+@media (prefers-color-scheme: dark) { html.v2:where(:not([data-theme="light"])) { --v3-th: #1d3a63; --v3-th-2: #24466f; --v3-th-ink: #f2f5f8; } }
+
+/* ① 표 머리 — 진한 바탕 · 흰 글자 · 칸 사이 흰 선. 달력 · 간트 · 작은 범례 표는 제외(:not) */
+html.v2 main table:not(.cal):not(.cg-cal):not(.gantt):not(.lg):not(.legend):not([data-v3="off"]) > thead > tr > th {
+  background: var(--v3-th) !important; color: var(--v3-th-ink) !important; font-weight: 600 !important;
+  border-color: color-mix(in srgb, var(--v3-th-ink) 22%, transparent) !important; border-bottom: 1px solid color-mix(in srgb, var(--v3-th-ink) 22%, transparent) !important;
+  vertical-align: middle !important; padding-block: 7px !important; text-shadow: none !important;
+}
+html.v2 main table:not(.cal):not(.cg-cal):not(.gantt):not(.lg):not(.legend):not([data-v3="off"]) > thead > tr + tr > th { background: var(--v3-th-2) !important; }
+html.v2 main table:not(.cal):not(.cg-cal):not(.gantt):not(.lg):not(.legend):not([data-v3="off"]) > thead > tr > th :is(small, .u, .sub, span.mut, .muted) { color: color-mix(in srgb, var(--v3-th-ink) 78%, transparent) !important; }
+html.v2 main table:not(.cal):not(.cg-cal):not(.gantt):not(.lg):not(.legend):not([data-v3="off"]) > thead > tr > th a { color: var(--v3-th-ink) !important; }
+/* 머리 칸 안 글은 전부 흰 글자를 따름(화면마다 박아 둔 회색 · 남색이 진한 바탕에 묻힘 — 12/6 명암 점검 9개 화면). 빨강(주말 · 나쁨) · 입력 칸만 제 색 */
+html.v2 main table:not(.cal):not(.cg-cal):not(.gantt):not(.lg):not(.legend):not([data-v3="off"]) > thead > tr > th :not(.bad):not(.red):not(.sat):not(.sun):not(.we):not(.hol):not(input):not(select):not(button):not(option):not(svg):not(svg *) { color: inherit !important; }
+html.v2 main table:not(.cal):not(.cg-cal):not(.gantt):not(.lg):not(.legend):not([data-v3="off"]) > thead > tr > th :is(small, .sub, .muted, .bk, .u) { opacity: .82; }
+html.v2 main table:not(.cal):not(.cg-cal):not(.gantt):not(.lg):not(.legend):not([data-v3="off"]) > thead > tr > th :is(.bad, .red, .sat, .sun, .we, .hol) { color: #ffb4a8 !important; }
+html.v2 main table:not(.cal):not(.cg-cal):not(.gantt):not(.lg):not(.legend):not([data-v3="off"]) > thead > tr > th:first-child { border-top-left-radius: 10px; }
+html.v2 main table:not(.cal):not(.cg-cal):not(.gantt):not(.lg):not(.legend):not([data-v3="off"]) > thead > tr:first-child > th:last-child { border-top-right-radius: 10px; }
+
+/* ② 몸통 — 촘촘한 줄 · 옅은 가로선 · 숫자 고정폭 · 줄 머리(첫 칸 th) 옅은 바탕 · 계 줄 굵게. 날짜 칸이 많은 격자 표(v2-grid · gk)는 줄 높이를 그대로(12/6 관문: color_status 1366 6.0 → 6.1장) */
+html.v2 main table { font-variant-numeric: tabular-nums; }
+html.v2 main table:not(.cal):not(.cg-cal):not(.gantt):not(.v2-grid):not(.gk) > tbody > tr > :is(td, th) { padding-block: 6px !important; border-bottom: 1px solid var(--v3-line) !important; }
+html.v2 main table:not(.cal):not(.cg-cal):not(.gantt):not(.v2-grid):not(.gk) > tbody > tr > th { background: var(--v3-grp); }
+html.v2 main table:not(.cal):not(.cg-cal):not(.gantt):not(.v2-grid):not(.gk) > tbody > tr:hover > :is(td, th) { background: var(--hover); }
+html.v2 main table > :is(tbody, tfoot) > tr:is(.sum, .tot, .total, .grand, .gt, .vr) > :is(td, th),
+html.v2 main table > tfoot > tr > :is(td, th) { background: var(--v3-sum) !important; font-weight: 700 !important; color: var(--ink) !important; border-top: 1.5px solid color-mix(in srgb, var(--brand) 45%, var(--surface)) !important; }
+html.v2 main table > tbody > tr:is(.grp, .group, .sub-h) > :is(td, th) { background: var(--v3-grp) !important; font-weight: 700 !important; color: var(--ink) !important; }
+
+/* ③ 판 — 같은 둥글기 · 옅은 테두리 · 그림자 없음 · 제목 줄 + 작은 글 */
+html.v2 main :is(.card, .pn, .panel) { border: 1px solid var(--v3-line) !important; border-radius: var(--v3-r) !important; box-shadow: none !important; }
+html.v2 main .card > h2 { font-size: 19px !important; display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 10px; }
+html.v2 main .card > h2 small { font-size: 14px !important; }
+
+/* ④ 탭 — 알약 단추(판생 단계 단추): 고른 것은 남색 바탕 흰 글자 */
+html.v2 .shell-head .ct-tabs { display: flex !important; flex-wrap: wrap; gap: 6px !important; border-bottom: 0 !important; padding-bottom: 10px !important; }
+html.v2 .shell-head .ct-tabs a { border: 1px solid var(--v3-line) !important; border-radius: 12px !important; padding: 7px 15px !important; background: var(--surface) !important; color: var(--ink) !important; font-weight: 600 !important; }
+html.v2 .shell-head .ct-tabs a:hover { background: var(--hover) !important; }
+html.v2 .shell-head .ct-tabs a:is(.on, .active, [aria-current="page"]) { background: var(--brand) !important; color: #fff !important; border-color: var(--brand) !important; box-shadow: none !important; }
+html.v2 .shell-head .ct-tabs a:is(.on, .active, [aria-current="page"])::after { display: none !important; }
+html.v2 main :is(.seg, .tabs) > :is(button, a):is(.on, [aria-selected="true"], [aria-pressed="true"]) { background: var(--brand) !important; color: #fff !important; }
+
+/* ⑤ 머리 숫자 칸 — 이름 위 · 숫자 크게 · 가운데(판생 머리 칸) */
+html.v2 main :is(.ct-kpi, .kpi, .sum-tile, .ws-k) { text-align: center !important; border-radius: 14px !important; padding: 12px 14px !important; }
+html.v2 main :is(.ct-kpi, .kpi, .sum-tile, .ws-k) > :first-child { justify-content: center; }
+
+/* ⑥ 탭 번호(판생 '1 일일 · 2 월 숫자 …' 단계 단추) — 화면 안 순서가 한눈에. 칸막이(|) 뒤 '전체' 같은 덧붙인 탭은 번호 없음 */
+html.v2 .shell-head .ct-tabs { counter-reset: v3tab; }
+html.v2 .shell-head .ct-tabs > a:not(.ext):not(.dt):not([data-nonum]) { counter-increment: v3tab; }
+html.v2 .shell-head .ct-tabs > a:not(.ext):not(.dt):not([data-nonum])::before { content: counter(v3tab); display: inline-block; margin-right: 7px; font-weight: 800; font-variant-numeric: tabular-nums; opacity: .55; }
+html.v2 .shell-head .ct-tabs > a:is(.on, .active, [aria-current="page"])::before { opacity: .85; }
+
+/* ⑦ 화면 안쪽 큰 탭 줄(.tabs.big · .rl-tabs · .kj-tabs)도 알약 단추 — 밑줄 탭을 판생 단계 단추와 같게 */
+html.v2 main :is(.tabs.big, .rl-tabs, .kj-tabs) { display: flex !important; flex-wrap: wrap; gap: 6px !important; border: 0 !important; background: none !important; box-shadow: none !important; padding: 0 !important; }
+html.v2 main :is(.tabs.big, .rl-tabs, .kj-tabs) > button { border: 1px solid var(--v3-line) !important; border-radius: 12px !important; padding: 8px 16px !important; background: var(--surface) !important; color: var(--ink) !important; font-weight: 600 !important; box-shadow: none !important; }
+html.v2 main :is(.tabs.big, .rl-tabs, .kj-tabs) > button:hover { background: var(--hover) !important; }
+html.v2 main :is(.tabs.big, .rl-tabs, .kj-tabs) > button:is(.on, .active, [aria-selected="true"], [aria-pressed="true"]) { background: var(--brand) !important; color: #fff !important; border-color: var(--brand) !important; }
+html.v2 main :is(.tabs.big, .rl-tabs, .kj-tabs) > button::after { display: none !important; }
