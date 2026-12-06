@@ -1,11 +1,11 @@
 :root {
-  --bg: #f4f5f7; --card: #ffffff; --ink: #011e10; --muted: #5d6675; --line: #d9dde3;
+  --bg: #f4f5f7; --card: #ffffff; --ink: #011e10; --muted: #5d6675; --line: #e6dfcc;
   --brand: #046a38; --brand-ink: #ffffff; --accent: #c7bcac; --warn: #b54708; --err: #c0262d; --ok: #1c7a45;
   --soft: #eef1f6; --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #12151b; --card: #1b2029; --ink: #e6e9ef; --muted: #9aa3b2; --line: #2e3542;
+    --bg: #12151b; --card: #1b2029; --ink: #efe6d4; --muted: #b3ad97; --line: #2e3542;
     --brand: #72a480; --brand-ink: #011e10; --soft: #232a36; --warn: #f0a35e; --err: #ff7b7b; --ok: #5fd08f;
   }
 }

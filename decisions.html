@@ -115,7 +115,7 @@ html body main td.dt { white-space: normal !important; min-width: 280px; text-al
     } catch (e) { PW = null; mode(); $('d-unlock').hidden = false; $('d-msg').textContent = '⚠ ' + e.message; }
   }
   function draw() {
-    const F = [['미완료', (r) => r.status !== '완료' && r.status !== '보류'], ['전체', () => true], ...ST.map((s) => [s, (r) => r.status === s])];
+    const F = [['미완료', (r) => r.status === '할 일' || r.status === '확인 대기']   /* 12/6 검토 E: '결정'(정해진 것)까지 미완료로 세어 전체와 같았음 */, ['전체', () => true], ...ST.map((s) => [s, (r) => r.status === s])];
     $('d-filter').innerHTML = F.map(([k]) => `<button type="button" data-f="${k}" aria-pressed="${k === filt}">${k}</button>`).join('');
     const L = rows.filter(F.find((x) => x[0] === filt)[1]);
     $('d-count').textContent = `${L.length}건 / 전체 ${rows.length}`;

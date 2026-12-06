@@ -37,7 +37,7 @@ html.v2 body { background: var(--bg); color: var(--ink); }
 
 /* ── 위 띠(판생 머리 띠: 진초록 56px · 이름 · 큰 메뉴 · 오른쪽 보기 · 자료 시각 · 판생) ── */
 body.v3l { padding-left: 0 !important; }
-.v3-top { position: sticky; top: 0; z-index: 50; display: flex; align-items: center; gap: 18px; height: 56px; padding: 0 24px; background: #046a38; color: #fcf6ed; }
+.v3-top { position: relative; z-index: 50; display: flex; align-items: center; gap: 18px; height: 56px; padding: 0 24px; background: #046a38; color: #fcf6ed; }
 :root.v2[data-theme="dark"] .v3-top { background: #03321b; border-bottom: 1px solid var(--line); }
 .v3-brand { display: flex; align-items: baseline; gap: 8px; color: #fcf6ed !important; text-decoration: none !important; font-size: 20px; font-weight: 800; letter-spacing: -.03em; white-space: nowrap; }
 .v3-brand small { font-size: 13.5px; font-weight: 600; opacity: .75; }
@@ -193,3 +193,6 @@ html.v2:not(#v3a):not(#v3b) body main table:not(:has(> thead)):not(.cal):not(.gk
 html.v2 main table.qt.q4 { width: 100% !important; max-width: none !important; }
 html.v2 main .b-q { max-width: none !important; }
 html.v2 main .wo-sum td.neg, html.v2 main .wo-sum td.neg b { color: var(--bad) !important; }
+
+/* 부족·발주 고정 머리 줄 밑으로 위 줄 알약이 비치던 것(검토 D) — 고정 칸 바탕 채움 */
+html.v2 main table.sc thead th { background: #e8e5cf !important; }

@@ -427,8 +427,8 @@
 
   /* 범례: 컬러 캘린더와 같은 모양·같은 색(칸 막대 색 그대로) */
   const UI_LEG = (K, chip) => '<div class="lgx"><div class="lg2">' + K.map(([c, b, t]) => `<span><i class="${c}"></i><b>${b}</b>${t}</span>`).join('')
-    + '<span><i style="background:#c3cfb4"></i><b>청록 칩 = AL-STS</b>예약 = 판매계획 물량(주문 D-3 확정)</span><span><i class="sst"></i><b>노랑 = 정지</b>M/C·S/D·청소 등 하루 안 몇 시간</span><span><i class="spa"></i><b>빗금 회색</b>오늘 이미 지난 시간</span><span><i class="sgap"></i><b>흰 칸 = 빈 시간</b>넣을 일 없음</span>'
-    + '<span><i style="background:#5a6858"></i><b>남색 칸 = 하루 종일 정지</b>정기수리·휴지</span><span><i style="background:#c7bcac;box-shadow:inset 0 0 0 1px #808080"></i><b>노란 칸 = M/C·S/D 날</b></span><span><i class="sk0"></i><b>음영 칸 = 실적</b>지난 날 MES 생산</span><span><i style="background:var(--bad)"></i><b>빨간 줄 = 확인 필요</b></span></div>'
+    + '<span><i style="background:#c3cfb4"></i><b>옅은 초록 칩 = AL-STS</b>예약 = 판매계획 물량(주문 D-3 확정)</span><span><i class="sst"></i><b>회갈색 = 정지</b>M/C·S/D·청소 등 하루 안 몇 시간</span><span><i class="spa"></i><b>빗금 회색</b>오늘 이미 지난 시간</span><span><i class="sgap"></i><b>흰 칸 = 빈 시간</b>넣을 일 없음</span>'
+    + '<span><i style="background:#5a6858"></i><b>회녹색 칸 = 하루 종일 정지</b>정기수리·휴지</span><span><i style="background:#c7bcac;box-shadow:inset 0 0 0 1px #808080"></i><b>회갈색 칸 = M/C·S/D 날</b></span><span><i class="sk0"></i><b>음영 칸 = 실적</b>지난 날 MES 생산</span><span><i style="background:var(--bad)"></i><b>빨간 줄 = 확인 필요</b></span></div>'
     + `<p class="lgn"><b>칸</b> = ${chip} 칩 · <b>큰 숫자</b> = 그날 톤 · <b>막대·'가동 / 가용 시간'</b> = 하루 24시간 중 가동 시간(가용 = 24시간 − 정지) · <b>아래</b> = 판매그룹별 톤 · <b>주</b> = 수~화 생산주</p></div>`;
   const HOL = new Set(['2026-12-25', '2027-01-01']);   // 공휴일(머리 노랑·빨강: 01 과 같게)
   function weekTable(w0, days, nw) {
