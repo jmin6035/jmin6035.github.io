@@ -103,8 +103,14 @@ html body main table.t.iv-t2 th.pl9 { background: var(--tint-2) !important; colo
 html body main table.t.iv-t2 tbody th.nm { font-weight: 600; text-align: center !important; } html body main table.t.iv-t2 tbody th.nm small { color: var(--ink-3); font-weight: 500; margin-left: 4px; }
 html body main table.t.iv-t2 tr.tot > :is(td, th) { background: var(--tint) !important; font-weight: 800; }
 .iv-warn { color: #b45309; }
-h4.st-sub { margin: 10px 0 6px; font-size: 16px; font-weight: 800; color: var(--ink); }
-html body main .dc-grid.st-charts.st-big { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 14px; }
+html body main#g-main h4.st-sub { margin: 12px 0 8px; font-size: 19px; font-weight: 800; color: var(--ink); }
+/* 12/6 사용자 '재고인지 출하인지 표현되는 글자가 너무 작다': 구역 제목 크게 · 왼쪽 굵은 띠 */
+html body main#g-main h3.st-sec.st-sec { font-size: 23px !important; font-weight: 800 !important; color: var(--ink) !important; margin: 26px 0 10px !important; padding: 4px 0 4px 12px; border-left: 6px solid var(--brand); line-height: 1.3; }
+html body main#g-main h3.st-sec.st-sec small { display: block; font-size: 14px !important; font-weight: 500; color: var(--ink-3); margin-top: 2px; }
+html body main .dc-grid.st-charts.st-big { display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 12px; }   /* 12/6 사용자 '너무 크다 좀 줄이고 그룹별 폰트 더 크게': 한 줄 3개 · 글자 키움 */
+html body main .st-big svg.cv text { font-size: 15.5px !important; } html body main .st-big svg.cv text[font-weight="700"] { font-size: 17px !important; }
+html body main .st-big .st-h b { font-size: 18px; } html body main .st-big .st-n { font-size: 24px; } html body main .st-big .st-s, html body main .st-big .st-w { font-size: 14.5px; }
+@media (max-width: 1300px) { html body main .dc-grid.st-charts.st-big { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; } }
 @media (max-width: 900px) { html body main .dc-grid.st-charts.st-big { grid-template-columns: minmax(0, 1fr) !important; } }
 </style>
 </head>
