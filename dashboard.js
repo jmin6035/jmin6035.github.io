@@ -234,13 +234,17 @@
     if (t0 && e.date <= t0) { const m = (A.mcAct || []).find((x) => x.d === e.date && x.line === e.line); return m ? `<span title="MES 실적">${GP.fmt(m.h, 1)}시간</span>` : '<span class="muted" title="MES M/C 실적 기록 없음">-</span>'; }
     return `<span title="계획(엔진 M/C 정지)">${GP.fmt(e.loss / 60, 1)}시간</span>`;
   };
+  let evPast = false;
   function renderEvents() {
     const P = R.P;
     const rows = A.events.map((e) => ({ d: e.date, cls: '', cells: [`${GP.md(e.date)}(${GP.weekday(e.date)})`, e.line, e.kind === 'M/C' ? `<b>${e.from} → ${e.to}</b>` : `재가동 <b>${e.from === e.to ? e.to + ' 유지' : e.from + ' → ' + e.to}</b>`, lossTxt(e)], why: GP.eventReason(R, A, e) }))
       .concat(P.shutdowns.map((x) => ({ d: x.start, cls: 'sdrow', cells: [`${GP.md(x.start)}~${GP.md(x.end)}`, x.line, `정기수리 ${GP.diffDays(x.end, x.start) + 1}일`, '-'], why: '' })));
     rows.sort((a, b) => (a.d < b.d ? -1 : 1));
-    $('d-events').innerHTML = '<tr><th>일자</th><th>라인</th><th>전환</th><th>손실</th></tr>' + rows.map((r, i) =>
-      `<tr class="evrow ${r.cls}" data-i="${i}">${r.cells.map((c) => `<td>${c}</td>`).join('')}</tr>` + (r.why ? `<tr class="why-row" data-w="${i}" hidden><td colspan="4">${esc(r.why)}</td></tr>` : '')).join('');
+    /* 12/6: 계획이 석 달로 길어져 표가 50줄 — 지난 전환은 접어 둠(화면 길이 2장 안) */
+    const today = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10), nPast = rows.filter((r) => r.d < today).length;
+    $('d-events').innerHTML = '<tr><th>일자</th><th>라인</th><th>전환</th><th>손실</th></tr>' + (nPast ? `<tr class="pastrow"><td colspan="4"><button type="button" class="linkbtn" id="ev-past">${evPast ? '지난 전환 접기' : `지난 전환 ${nPast}건 보기`}</button></td></tr>` : '') + rows.map((r, i) => (r.d < today && !evPast ? '' :
+      `<tr class="evrow ${r.cls}" data-i="${i}">${r.cells.map((c) => `<td>${c}</td>`).join('')}</tr>` + (r.why ? `<tr class="why-row" data-w="${i}" hidden><td colspan="4">${esc(r.why)}</td></tr>` : ''))).join('');
+    const pb = $('ev-past'); if (pb) pb.onclick = () => { evPast = !evPast; renderEvents(); };
   }
   $('d-events').addEventListener('click', (ev) => { const tr = ev.target.closest('.evrow'); if (!tr) return; const w = $('d-events').querySelector(`[data-w="${tr.dataset.i}"]`); if (w) { w.hidden = !w.hidden; tr.classList.toggle('open', !w.hidden); } });
 
