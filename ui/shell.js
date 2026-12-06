@@ -39,7 +39,7 @@
       ['status', 'status.html', '도금 가동 현황', 'd'], ['prodsum', 'ct_prod.html#run', '가동·휴지', 'd'], ['perf', 'ct_perf.html#cause', '미달 원인', 'd']]],
     ['ct6', '계획 기준', 'rules', [['rules', 'rules.html', '계획 규칙']]],
   ];
-  const ADMIN = PV ? PV.admin : [...(V2 ? [['rules', 'rules.html', '계획 규칙']] : []), ['plancalc', 'plan_calc.html', '계획 계산'], ['analysis', 'analysis.html', '조건 분석'], ['rolling', 'rolling.html', '도금 다시 계산'], ['colorcalc', 'color_calc.html', '컬러 다시 계산'],
+  const ADMIN = PV ? PV.admin : [...(V2 ? [['rules', 'rules.html', '계획 규칙', 't']] : []), ['plancalc', 'plan_calc.html', '계획 계산'], ['analysis', 'analysis.html', '조건 분석'], ['rolling', 'rolling.html', '도금 다시 계산'], ['colorcalc', 'color_calc.html', '컬러 다시 계산'],
     ['colorstat', 'color_status.html', '컬러 가동 현황'], ['leadtime', 'leadtime.html', '리드타임 기준'], ['health', 'health.html', '자료 상태'], ['decisions', 'decisions.html', '결정 기록'], ['cgtasks', 'cg_tasks.html', '업무 캘린더'],
     ['docs', 'docs.html', '문서'], ['report', 'report.html', '주간 보고'], ['suju', 'suju.html#close', '월 실적 마감'], ['issues', 'ct_issue.html#now', '이슈 현황']];
   /* 넘김(docs/34 단계 1): 같은 화면·같은 표·빈 화면 → 남는 화면. 화면 파일은 그대로(되돌리기 = 이 표에서 한 줄 지움) */
@@ -49,7 +49,7 @@
     const go = () => { const t = f0 === 'index.html' || f0 === '' ? 'hy.html' : RD[f0 + '#' + ((location.hash || '').slice(1))]; if (t) { if (t.split('#')[0] === f0) { location.replace('#' + (t.split('#')[1] || '')); return false; } document.documentElement.style.visibility = 'hidden'; location.replace(t + location.search.replace(/^\?$/, '')); return true; }   /* 같은 화면 안 넘김은 가리지 않음 */ return false; };
     if (go()) return; addEventListener('hashchange', go, true); }
   /* 11/23 통합 2단계: 합친 탭은 그 탭 몫의 칸만 보임(나머지 칸은 다른 탭에 같은 숫자 — docs/34 §2). 예시 사이트 preview/pv.js KEEP 과 같은 규칙. 칸을 지우지 않고 숨김만 */
-  if (false) { /* 12/6 사용자 '숨긴 것 전부 꺼내라' — 화면 일부만 남기던 장치 끔 */ const KP = { 'board.html': /4분기 생산·재고 전망/, 'suju.html#mat': /포스코 Room|장납기 월차/, 'suju.html#order': /수출 선적/, 'ct_plan.html?ins': /미편성 주문/ };
+  if (!PV && V2) { /* 12/6 재점검: 껐다가 다시 켬 — 수출 선적 · 4분기 전망 · 미편성 넣기 · 포스코 룸은 큰 화면의 한 부분만 보는 탭이라, 끄면 큰 화면 전체가 따라 나와 다른 탭과 겹침(검토 B · C) */ const KP = { 'board.html': /4분기 생산·재고 전망/, 'suju.html#mat': /포스코 Room|장납기 월차/, 'suju.html#order': /수출 선적/, 'ct_plan.html?ins': /미편성 주문/ };
     const kOf = () => { const f = location.pathname.split('/').pop() || 'index.html'; if (f === 'ct_plan.html' && /[?&]ins\b/.test(location.search)) return KP['ct_plan.html?ins']; return KP[f] || KP[f + '#' + (location.hash || '').slice(1)] || null; };
     const keep1 = () => { const re = kOf(), m0 = document.getElementById('ct-main'), main = m0 && m0.querySelector('h2') ? m0 : document.querySelector('main') || m0; if (!main) return;
       const C = [...main.querySelectorAll('section, details.card, .sj-h, .ct-kpis, .b-kpi')];
@@ -218,7 +218,7 @@
     const SCSEG = (c) => `<div class="scope-seg${c}" role="group" aria-label="공정 보기">${Object.entries(SCN).map(([k, n]) => `<button type="button" data-sc="${k}" aria-pressed="${k === scope}">${n}</button>`).join('')}</div>`;
     if (V2 && !PV) {
       const top = MV2.map((m, i) => { const t0 = m[3].find(okT); return t0 ? `<a href="${t0[1]}" class="v3m"${m === curM ? ' aria-current="page"' : ''}><i>${i + 1}</i>${esc(m[1])}</a>` : ''; }).join('')
-        + (adm.length ? `<details class="v3adm"><summary class="v3m"${inAdm ? ' aria-current="page"' : ''}><i>${MV2.length + 1}</i>${ADMN}</summary><div class="v3adm-l">${adm.map((x) => `<a href="${x[1]}" data-tab="${tabKey(x)}"${only(x)}>${esc(x[2])}</a>`).join('')}</div></details>` : '');
+        + (adm.length ? `<details class="v3adm"><summary class="v3m"${inAdm ? ' aria-current="page"' : ''}><i>${MV2.length + 1}</i>${ADMN}</summary><div class="v3adm-l">${adm.filter((x) => x[3] !== 't').map((x) => `<a href="${x[1]}" data-tab="${tabKey(x)}"${only(x)}>${esc(x[2])}</a>`).join('')}</div></details>` : '');
       h.innerHTML = `<header class="v3-top noprint"><a class="v3-brand" href="${HOME}">가동포털<small>도금 · 컬러</small></a><nav class="v3-menu" aria-label="메뉴">${top}</nav><div class="v3-r">${SCSEG('')}<a class="fresh" id="ui-fresh" href="health.html" hidden></a><button type="button" id="ui-theme" class="thm" aria-label="화면 모드">${TH[theme]}</button><a class="v3-pan" href="pan/plan.html">판생</a></div></header>
       <div class="wrap shell-head"><div class="sh-l"><div class="h1row"><h1>${esc(title)}</h1>${d.sub != null ? `<p class="sub" id="ui-sub">${esc(d.sub)}</p>` : ''}${HELP[d.page] ? '<button type="button" class="hbtn noprint" aria-expanded="false" aria-controls="ui-help" title="이 화면 사용법">?</button>' : ''}</div>${HELP[d.page] ? `<p class="help" id="ui-help" hidden><b>이 화면에서</b>${esc(HELP[d.page])}</p>` : ''}${tabs}</div></div>`;
       document.body.classList.add('v3l');
@@ -283,7 +283,8 @@
   UI.statusP = (async () => {
     const urls = ['https://gatcqxrzaonjsixajrwd.supabase.co/storage/v1/object/public/published/status.json?v=' + Date.now(), 'published/status.json'];
     const all = await Promise.all(urls.map((u) => fetch(u, { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).catch(() => null))), got = all.filter(Boolean);
-    UI.statusRemote = all[0] || null;   // 11/25: 원격(Supabase) 자료가 사이트 사본보다 새로운지 GP.latest 가 이 값으로 판단(status.json 을 두 번 받지 않게)
+    UI.statusRemote = all[0] || null;
+    UI.statusSite = all[1] || null;   // 12/6: 사이트 게시본 status = 화면 계산 시각(원격은 사내 PC 원자료 시각) — 둘이 2일 넘게 벌어지면 위 띠에 같이 보임   // 11/25: 원격(Supabase) 자료가 사이트 사본보다 새로운지 GP.latest 가 이 값으로 판단(status.json 을 두 번 받지 않게)
     if (got.length) UI.status = got.sort((a, b) => (String(a.runAt) < String(b.runAt) ? 1 : -1))[0];
     return UI.status || null;
   })();
@@ -376,7 +377,9 @@
     const el = document.getElementById('ui-fresh');
     el.hidden = false; el.className = 'fresh ' + (age <= 1 ? 'ok' : age <= 2 ? 'warn' : 'bad');
     el.title = `기준일 ${B.day} · 도금 실적 ${B.act}까지 · 자료 받은 시각 ${B.at}`;
-    el.innerHTML = `<i></i><span>${B.txt}</span>`;   // 배지가 flex 라 글자를 한 칸으로 묶음(굵은 날짜가 따로 떨어지지 않게)
+    const SS = UI.statusSite, sk = SS && SS.runAt && kstIso(SS.runAt), sDay = sk ? new Date(Date.parse(sk) - 7 * 36e5).toISOString().slice(0, 10) : null, gap = sDay ? Math.round((Date.parse(B.day) - Date.parse(sDay)) / 864e5) : 0;
+    el.innerHTML = gap >= 2 ? `<i></i><span>화면 계산 <b style="font-weight:800;color:#fff">${mdS(sk)}</b> · 원자료 ${mdS(B.day)}</span>` : `<i></i><span>${B.txt}</span>`;   // 12/6 검토: 위 띠 12/6 · 화면 숫자 12/3 — 화면이 어느 날 계산인지 먼저
+    if (gap >= 2) { el.className = 'fresh bad'; el.title = `화면 숫자는 ${mdS(sk)} 계산(2시간 갱신 멈춤) · 사내 PC 원자료는 ${B.at}까지 받음`; }   // 배지가 flex 라 글자를 한 칸으로 묶음(굵은 날짜가 따로 떨어지지 않게)
     const m = document.getElementById('ui-fresh-m'); if (m) { m.hidden = false; m.className = el.className; m.title = el.title; m.innerHTML = el.innerHTML; }
     if (age >= 2 && h.dataset.page !== 'health' && !document.getElementById('ui-stale')) {
       const b = document.createElement('div'); b.id = 'ui-stale'; b.className = 'wrap stale-band';

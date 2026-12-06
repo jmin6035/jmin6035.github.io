@@ -88,20 +88,20 @@ html.v2 {
 @media (prefers-color-scheme: dark) { html.v2:where(:not([data-theme="light"])) { --v3-th: #1d3a63; --v3-th-2: #24466f; --v3-th-ink: #f2f5f8; } }
 
 /* ① 표 머리 — 진한 바탕 · 흰 글자 · 칸 사이 흰 선. 달력 · 간트 · 작은 범례 표는 제외(:not) */
-html.v2 main table:not(.cal):not(.cg-cal):not(.gantt):not(.lg):not(.legend):not([data-v3="off"]) > thead > tr > th {
+html.v2:not(#v3a):not(#v3b) body main table:not(.cal):not(.cg-cal):not(.gantt):not(.lg):not(.legend):not([data-v3="off"]) > thead > tr > th {
   background: var(--v3-th) !important; color: var(--v3-th-ink) !important; font-weight: 600 !important;
   border-color: color-mix(in srgb, var(--v3-th-ink) 22%, transparent) !important; border-bottom: 1px solid color-mix(in srgb, var(--v3-th-ink) 22%, transparent) !important;
   vertical-align: middle !important; padding-block: 7px !important; text-shadow: none !important;
 }
-html.v2 main table:not(.cal):not(.cg-cal):not(.gantt):not(.lg):not(.legend):not([data-v3="off"]) > thead > tr + tr > th { background: var(--v3-th-2) !important; }
-html.v2 main table:not(.cal):not(.cg-cal):not(.gantt):not(.lg):not(.legend):not([data-v3="off"]) > thead > tr > th :is(small, .u, .sub, span.mut, .muted) { color: color-mix(in srgb, var(--v3-th-ink) 78%, transparent) !important; }
-html.v2 main table:not(.cal):not(.cg-cal):not(.gantt):not(.lg):not(.legend):not([data-v3="off"]) > thead > tr > th a { color: var(--v3-th-ink) !important; }
+html.v2:not(#v3a):not(#v3b) body main table:not(.cal):not(.cg-cal):not(.gantt):not(.lg):not(.legend):not([data-v3="off"]) > thead > tr + tr > th { background: var(--v3-th-2) !important; }
+html.v2:not(#v3a):not(#v3b) body main table:not(.cal):not(.cg-cal):not(.gantt):not(.lg):not(.legend):not([data-v3="off"]) > thead > tr > th :is(small, .u, .sub, span.mut, .muted) { color: color-mix(in srgb, var(--v3-th-ink) 78%, transparent) !important; }
+html.v2:not(#v3a):not(#v3b) body main table:not(.cal):not(.cg-cal):not(.gantt):not(.lg):not(.legend):not([data-v3="off"]) > thead > tr > th a { color: var(--v3-th-ink) !important; }
 /* 머리 칸 안 글은 전부 흰 글자를 따름(화면마다 박아 둔 회색 · 남색이 진한 바탕에 묻힘 — 12/6 명암 점검 9개 화면). 빨강(주말 · 나쁨) · 입력 칸만 제 색 */
-html.v2 main table:not(.cal):not(.cg-cal):not(.gantt):not(.lg):not(.legend):not([data-v3="off"]) > thead > tr > th :not(.bad):not(.red):not(.sat):not(.sun):not(.we):not(.hol):not(input):not(select):not(button):not(option):not(svg):not(svg *) { color: inherit !important; }
-html.v2 main table:not(.cal):not(.cg-cal):not(.gantt):not(.lg):not(.legend):not([data-v3="off"]) > thead > tr > th :is(small, .sub, .muted, .bk, .u) { opacity: .82; }
-html.v2 main table:not(.cal):not(.cg-cal):not(.gantt):not(.lg):not(.legend):not([data-v3="off"]) > thead > tr > th :is(.bad, .red, .sat, .sun, .we, .hol) { color: #ffb4a8 !important; }
-html.v2 main table:not(.cal):not(.cg-cal):not(.gantt):not(.lg):not(.legend):not([data-v3="off"]) > thead > tr > th:first-child { border-top-left-radius: 10px; }
-html.v2 main table:not(.cal):not(.cg-cal):not(.gantt):not(.lg):not(.legend):not([data-v3="off"]) > thead > tr:first-child > th:last-child { border-top-right-radius: 10px; }
+html.v2:not(#v3a):not(#v3b) body main table:not(.cal):not(.cg-cal):not(.gantt):not(.lg):not(.legend):not([data-v3="off"]) > thead > tr > th :not(.bad):not(.red):not(.sat):not(.sun):not(.we):not(.hol):not(input):not(select):not(button):not(option):not(svg):not(svg *) { color: inherit !important; }
+html.v2:not(#v3a):not(#v3b) body main table:not(.cal):not(.cg-cal):not(.gantt):not(.lg):not(.legend):not([data-v3="off"]) > thead > tr > th :is(small, .sub, .muted, .bk, .u) { opacity: .82; }
+html.v2:not(#v3a):not(#v3b) body main table:not(.cal):not(.cg-cal):not(.gantt):not(.lg):not(.legend):not([data-v3="off"]) > thead > tr > th :is(.bad, .red, .sat, .sun, .we, .hol) { color: #ffb4a8 !important; }
+html.v2:not(#v3a):not(#v3b) body main table:not(.cal):not(.cg-cal):not(.gantt):not(.lg):not(.legend):not([data-v3="off"]) > thead > tr > th:first-child { border-top-left-radius: 10px; }
+html.v2:not(#v3a):not(#v3b) body main table:not(.cal):not(.cg-cal):not(.gantt):not(.lg):not(.legend):not([data-v3="off"]) > thead > tr:first-child > th:last-child { border-top-right-radius: 10px; }
 
 /* ② 몸통 — 촘촘한 줄 · 옅은 가로선 · 숫자 고정폭 · 줄 머리(첫 칸 th) 옅은 바탕 · 계 줄 굵게. 날짜 칸이 많은 격자 표(v2-grid · gk)는 줄 높이를 그대로(12/6 관문: color_status 1366 6.0 → 6.1장) */
 html.v2 main table { font-variant-numeric: tabular-nums; }
@@ -173,3 +173,17 @@ html.v2:not(#v3a):not(#v3b) body main table:is(.gk, .psw, .dc-t) :is(thead > tr,
 :root.v2[data-theme="dark"]:not(#v3a):not(#v3b) body main table:is(.gk, .psw, .dc-t) :is(thead > tr, tr.dc-h) > :is(th, td) { background: #043a20 !important; color: #f9ebd7 !important; border-color: #0b5a33 !important; }
 :root.v2[data-theme="dark"]:not(#v3a):not(#v3b) body main table:is(.gk, .psw, .dc-t) :is(thead > tr, tr.dc-h) > :is(th, td):is(.we, .sat, .sun, .hol) { background: #3b4436 !important; }
 :root.v2[data-theme="dark"]:not(#v3a):not(#v3b) body main table:is(.gk, .psw, .dc-t) :is(thead > tr, tr.dc-h) > :is(th, td):is(.tdy, .td, .today) { background: #72a480 !important; color: #011e10 !important; }
+
+/* 라인 × 날짜 표: 위 띠로 바뀐 뒤 판 폭(1500 창 ≈ 1410px)에 31일이 다 들어가게(12/6 검토: 31일 잘림) */
+body.v3l table.gk { min-width: 1400px !important; }
+/* 부하 100% 이상 = 여유 없음 → 나쁨 색(초록은 좋은 뜻) */
+html.v2 .load-fill.full { background: #b1331b !important; }
+/* 관리 펼침(details)에 공통 details 여백(14px)이 걸려 '7 관리'가 내려앉던 것(12/6 검토 E) */
+.v3-top .v3adm { margin: 0 !important; padding: 0 !important; border: 0 !important; background: none !important; display: flex; align-items: stretch; height: 56px; box-shadow: none !important; }
+@media (max-width: 1100px) { .v3-top .v3adm { height: 44px; } }
+/* 판이 화면에 들어올 때 나타나는 효과 끔(12/6 검토 B · D · E: 빠르게 내리거나 캡처 · 인쇄 때 빈 판) — 관제 화면은 바로 보이게 */
+html.v2 .rv, html.v2 .rv-wait, html.v2 .rv *, html.v2 .rv-wait * { animation: none !important; opacity: 1 !important; transform: none !important; }
+html.v2 :is(.load-fill, .bul-bar, .hb > i, .hb > u, .hbar i, td.pbar i, .kpi .meter i) { animation: none !important; }
+html .v3-r .fresh.bad { background: #b1331b !important; }
+body.v3l .wrap.shell-head { position: relative; }
+body.v3l #v2-flag { position: absolute; right: 24px; top: 22px; margin: 0 !important; }
