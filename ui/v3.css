@@ -204,3 +204,12 @@ html.v2 main button.ws-k { cursor: pointer; position: relative; }
 html.v2 main button.ws-k[aria-pressed="true"] { border: 2px solid var(--brand) !important; background: color-mix(in srgb, var(--brand) 7%, var(--surface)) !important; }
 html.v2 main button.ws-k[aria-pressed="true"]::after { content: "아래 목록"; position: absolute; top: 10px; right: 12px; font-size: 13.5px; font-weight: 700; color: var(--on-brand); background: var(--brand); border-radius: 999px; padding: 2px 10px; }
 html.v2 main button.ws-k[aria-pressed="false"]:hover { border-color: var(--brand-3) !important; }
+/* 일별 가동계획 결론 숫자 칸(판생 머리 칸 모양) */
+.gk-ks { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; margin: 4px 0 14px; }
+.gk-k { border: 1px solid var(--line); border-radius: 14px; padding: 12px 16px; text-align: center; background: var(--surface); }
+.gk-k .l { font-size: 15px; font-weight: 600; color: var(--ink-2); }
+.gk-k .v { font-size: 30px; font-weight: 800; letter-spacing: -.02em; font-variant-numeric: tabular-nums; color: var(--ink); line-height: 1.25; }
+.gk-k .v small { font-size: 15px; font-weight: 600; margin-left: 2px; }
+.gk-k .s, .gk-k .s2 { font-size: 14px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.gk-k .s2 { margin-top: 2px; }
+.gk-k b.neg { color: var(--bad); } .gk-k b.pos { color: var(--good); }
