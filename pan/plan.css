@@ -1135,3 +1135,25 @@ body.xlb .xl-hd a { color: var(--pan-g-t) !important; background: none !importan
 .pmgap { margin: 6px 0 0; font-size: 13.5px; color: var(--tx2); }   /* 12/6: 원본 그룹 계 − 소재 합 차이 */
 
 @media (max-width: 90rem) { .btn.steps { gap: 4px; } .btn.steps button { padding: 7px 10px; gap: 6px; font-size: 14px; } .btn.steps button small { font-size: 13.5px; } }   /* 12/6: 1366 에서 단추 9개 한 줄 */
+/* 12/6 사용자 '굳이 가운데 맞춤을 안 하고 칸을 전부 좁게 쓰는 이유가 있나 · 글자가 튀어나온다': 소재 · 자가재 엑셀 양식 표(pmt)와 조정 내역(pml)
+   — 이름 칸 · 숫자 칸 모두 가운데(docs/16 규칙 13), 줄 높이 30px(91 명세 '숫자 한 줄 28~32px'), 조정 내역 이름은 칸 안에서 줄바꿈 */
+.pn .t.pmt th, .pn .t.pmt td, .pn .t.pml th, .pn .t.pml td { text-align: center !important; padding: 6px 8px !important; line-height: 1.4; height: 30px; box-sizing: border-box; }
+.pn .t.pmt th.pm1, .pn .t.pmt th.pm2, .pn .t.pmt th.pm3, .pn .t.pmt th.pmn, .pn .t.pml th { text-align: center !important; }
+.pn .t.pml tbody th, .pn .t.pml td.l { white-space: normal !important; word-break: keep-all; overflow-wrap: anywhere; }
+.pn .t.pml col.c-n { width: 240px; } .pn .t.pml col.c-d { width: 100px; }
+.pn .t.pml td.l { min-width: 320px; }
+.pmw .pmx:has(> .t.pml) { max-height: none; }   /* 조정 내역은 상자에 가두지 않음 — 아래가 잘리던 것 */
+/* 12/6 사용자 '어떤 건 가운데, 어떤 건 좌우 정렬이면 도대체 어떻게 보라는 건지' — 판생 화면 모든 표 칸 가운데 한 규칙 */
+#ct-main table th, #ct-main table td { text-align: center !important; }
+/* 12/6 사용자 '그룹은 몇 글자 없는데 넓게, 계 · 소재사용량부터 다른 열은 전부 작게 쓰는 이유가 뭐냐': 이름 칸(그룹 · 구분 · 줄 이름)은 글자만큼만, 숫자 칸이 나머지를 고르게 나눔 · 글자 13.5px */
+.pn .t.pmt tbody th, .pn .t.pmt thead th.pmn, .pn .t.pml tbody th { width: 1%; white-space: nowrap !important; padding-inline: 12px !important; min-width: 0 !important; max-width: none !important; }
+.pn .t.pmt td, .pn .t.pmt th, .pn .t.pml td, .pn .t.pml th { font-size: 13.5px !important; }
+.pn .t.pmt td { min-width: 64px; }
+/* 12/6: 1366 창에서 옆으로 밀리던 표 — 주문 차수(머리 글은 줄바꿈 · 칸 여백 줄임) · 도금가동 · 일일 */
+.ods-t thead th { white-space: normal !important; max-width: 110px; line-height: 1.25; } .ods-t th, .ods-t td { padding: 4px 5px !important; }
+@media (max-width: 1500px) { .t.mct th, .t.mct td, .t.gt.dt th, .t.gt.dt td, .ods-t th, .ods-t td { font-size: 12px !important; } }   /* 12/4 사용자: 엑셀 표 글자 12px 허용 */
+@media (max-width: 1400px) { #ct-main table.mct th, #ct-main table.mct td { font-size: 12px !important; padding-inline: 1px !important; } #ct-main table.ods-t th, #ct-main table.ods-t td { padding-inline: 3px !important; } }
+@media (max-width: 1400px) { #ct-main .mcs table.mct thead th { white-space: normal !important; word-break: keep-all; } }
+@media (max-width: 1500px) { #ct-main .pn .t.pmt td, #ct-main .pn .t.pmt th { font-size: 12px !important; padding-inline: 5px !important; } #ct-main .pn .t.pmt td { min-width: 0; } }   /* 12/4 사용자: 엑셀 표 12px 허용 */
+@media (max-width: 1400px) { #ct-main .pn .t.pmt td, #ct-main .pn .t.pmt th { padding-inline: 2px !important; } #ct-main .pn .t.pmt thead th { white-space: normal !important; word-break: keep-all; } #ct-main .mcs table.mct td, #ct-main .mcs table.mct th { padding-inline: 0 !important; letter-spacing: -0.02em; } }
+.pmw .pmx { max-height: none !important; }   /* 12/6 사용자 '잘리면 뭘 보라는 건지' — 소재 · 자가재 엑셀 표는 상자에 가두지 않고 끝 줄(계)까지 */
