@@ -127,7 +127,7 @@
     const kp = CT.kpis([
       { label: '결품', v: `${n0(ma.short)}→${n0(mb.short)}`, unit: 't', tone: (mb.short || 0) > (ma.short || 0) + 0.5 ? 'bad' : 'ok', sub: Math.abs((mb.short || 0) - (ma.short || 0)) < 0.5 ? '변화 없음' : `${(mb.short || 0) > (ma.short || 0) ? '+' : '−'}${n0(Math.abs((mb.short || 0) - (ma.short || 0)))}t` },
       { label: '지연(천 t·일)', v: `${n0(la / 1000)}→${n0(lb / 1000)}`, unit: '', tone: lb > la + 0.5 ? 'bad' : 'ok', sub: Math.abs(lb - la) < 0.5 ? '변화 없음' : `${lb > la ? '+' : '−'}${n0(Math.abs(lb - la))} t·일` },
-      { label: 'M/C', v: `${ma.K ?? '-'}→${mb.K ?? '-'}`, unit: '회', tone: 'info' },
+      { label: 'M/C', v: `${LS.reduce((q, l) => q + mc(ra, l).length, 0)}→${LS.reduce((q, l) => q + mc(rb, l).length, 0)}`, unit: '회', tone: 'info', sub: `${md(t0)}~${md(tE)} · 아래 표와 같은 범위` },   /* 12/6 검토 A: 카드(엔진 전체 횟수 15→14)와 아래 표(기간 안 14 · 14)가 달랐음 */
     ]);
     const mv = [];
     for (const k of new Set([...Object.keys(a.done), ...Object.keys(b.done)])) {
