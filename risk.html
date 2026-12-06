@@ -8,7 +8,7 @@
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'><defs><clipPath id='c'><rect width='40' height='40' rx='11'/></clipPath></defs><g clip-path='url(%23c)'><rect width='40' height='40' fill='%231b3f5f'/><path d='M-6 30 30-6h9L3 30z' fill='%233774a1'/><path d='M4 40 40 4v9L13 40z' fill='%236cb1d8'/><path d='M17 40 40 17v8L25 40z' fill='%23fff'/></g></svg>">
 <link rel="stylesheet" href="ui/theme.css?v=2643396107">
 <style>
-.rk { --c-ok: var(--good); --c-warn: #c9a227; --c-will: #e07b39; --c-past: var(--bad); --c-stale: #b3ad97; }
+.rk { --c-ok: var(--good); --c-warn: #c9a227; --c-will: #e07b39; --c-past: var(--bad); --c-stale: #9aa5b1; }
 .rk-top { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 28px; align-items: start; }
 .rk-big { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; margin: 0 0 6px; }
 .rk-big b { font-size: 26px; line-height: 1.1; font-variant-numeric: tabular-nums; } .rk-big b small { font-size: 16px; font-weight: 700; margin-left: 1px; } .rk-big b.bad { color: var(--bad); }
@@ -60,7 +60,7 @@ table.rk-s td.z { color: var(--ink-3); }
 .rk table.rk-mt td { padding: 13px 12px; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; white-space: nowrap; vertical-align: middle; } .rk table.rk-mt td:nth-child(3) { width: 46%; min-width: 260px; }
 html body .rk table.rk-mt th, html body .rk table.rk-mt td { text-align: right !important; } html body .rk table.rk-mt .l { text-align: left !important; }
 .rk-mb { display: flex; height: 24px; border-radius: 6px; overflow: hidden; min-width: 8px; } .rk-mb i { display: block; height: 100%; font-style: normal; color: #fff; font-size: 13.5px; font-weight: 700; line-height: 24px; text-align: center; overflow: hidden; }
-.rk-mb i.r, .rk-key i.r { background: var(--c-past, #b3342c); } .rk-mb i.s, .rk-key i.s { background: var(--c-stale, #b3ad97); } .rk-mb i.o, .rk-key i.o { background: var(--c-ok, #7fb59a); }
+.rk-mb i.r, .rk-key i.r { background: var(--c-past, #b3342c); } .rk-mb i.s, .rk-key i.s { background: var(--c-stale, #9aa3af); } .rk-mb i.o, .rk-key i.o { background: var(--c-ok, #7fb59a); }
 .rk-bad { color: var(--bad); } .rk-key { display: inline-flex; align-items: center; gap: 6px; margin-right: 16px; white-space: nowrap; } .rk-key i { display: inline-block; width: 14px; height: 12px; border-radius: 3px; }
 html body main.rk table.rk-g tr.hd td { text-align: left !important; }
 /* 전월 이전 펼침(11/11 회의 '도금·컬러 → 그룹별 → 품목별로 나눠라') */

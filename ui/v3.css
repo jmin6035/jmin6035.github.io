@@ -1,64 +1,30 @@
-/* ═══ 12/6 사용자 '판생 사이트 보고 본받아라 · 캘린더 색 전부 통일 · 레이아웃 아예 새로' — 판생과 같은 색 · 같은 뼈대 ═══
-   색 = 판생 값 그대로(바탕 아이보리 #f9ebd7 · 판 #fcf6ed · 선 #c3cfb4 · 글 #011e10 · 주색 진초록 #046a38 · 나쁨 #b1331b)
-   캘린더 = 판생 달력 한 체계: 강종 AZ #046a38 · AL #72a480 · AL-STS #c3cfb4 · MAC #a8977f(칸은 옅게 섞고 같은 색 테두리), M/C · S/D · 수리 #c7bcac, 휴지 · 정지 #dcdcc4, 주말 칸 #dcdcc4, 오늘 = 진한 테두리 */
-:root.v2 {
-  color-scheme: light;
-  --brand: #046a38; --brand-2: #046a38; --brand-3: #72a480; --on-brand: #fcf6ed;
-  --steel-1: #ece3d2; --steel-2: #c3cfb4; --steel-3: #72806e; --steel-4: #2e4334;
-  --bg: #f9ebd7; --surface: #fcf6ed; --surface-2: #f6eddd; --line: #c3cfb4; --grid: #e4dcc8;
-  --tint: #f4ecdc; --tint-2: #e8e5cf; --zebra: #f8f0e2; --hover: #eee7d4;
-  --ink: #011e10; --ink-2: #2e4334; --ink-3: #5c6b58;
-  --good: #046a38; --good-bg: #dfe8d6; --warn: #8a5300; --warn-bg: #f4e1c0; --bad: #b1331b; --bad-bg: #f6dcd2;
-  --head-1: #03532c; --head-2: #046a38; --th: #046a38; --th-ink: #fcf6ed; --sub: #efe6d4;
-  --side-bg: #046a38;
-  --s1: #046a38; --s2: #b1331b; --s3: #72a480; --s4: #a8977f; --s5: #e34222; --s6: #2e4334; --up: #046a38; --down: #b1331b; --plan: #8b9886;
-  --c1: #046a38; --c2: #a8977f;
-  --gc-g: #046a38; --gc-c: #8a6d3b; --gc-m: #b07d2a; --gc-x: #5c6b58;
-  --gt-g: #e1ebdd; --gt-c: #f1e6d1; --gt-m: #f5e7cb; --gt-x: #e8e6da;
-  --vz-1: #046a38; --vz-2: #a8977f; --vz-c1: #046a38; --vz-c2: #a8977f; --vz-c3: #72a480; --vz-c4: #b1331b; --vz-c5: #c3cfb4; --vz-c6: #2e4334; --vz-grid: #e4dcc8; --vz-track: #ece3d2; --vz-other: #c3cfb4;
-  /* 판생 달력 강종 · 사건 */
-  --fam-az: #046a38; --fam-al: #72a480; --fam-sts: #c3cfb4; --fam-mac: #a8977f;
-  --cal-az: #a8c6af; --cal-al: #cddac8; --cal-sts: #e9e9da; --cal-mac: #dfd6c8;
-  --cal-az-b: #4e946e; --cal-al-b: #9bbda1; --cal-sts-b: #c7d0b8; --cal-mac-b: #c1b4a0;
-  --cal-ev: #c7bcac; --cal-ev-b: #5a6858; --cal-idle: #dcdcc4; --cal-we: #e9e4cf; --cal-today: #011e10;
-  /* 일별 가동계획(엑셀 인쇄 양식)도 같은 색 */
-  --xl-line: #c3cfb4; --xl-we: #dcdcc4; --xl-wef: #011e10; --xl-nm: #fcf6ed; --xl-az: #a8c6af; --xl-al: #cddac8; --xl-mac: #dfd6c8; --xl-c: #ece3d2; --xl-y: #c7bcac; --xl-navy: #046a38; --xl-sum: #efe6d4; --xl-past: rgba(1, 30, 16, .06);
-}
-:root.v2[data-theme="dark"] {
-  color-scheme: dark;
-  --brand: #72a480; --brand-2: #72a480; --brand-3: #c3cfb4; --on-brand: #011e10;
-  --bg: #011e10; --surface: #03321b; --surface-2: #044024; --line: #0b5a33; --grid: #08472a; --tint: #043a20; --tint-2: #064a29; --zebra: #03371d; --hover: #06502c;
-  --ink: #f9ebd7; --ink-2: #dcdcc4; --ink-3: #a9b8a4; --good: #8fc79d; --bad: #f08a72; --bad-bg: #3d1a12; --warn: #e9b46a; --warn-bg: #3a2a10;
-  --th: #046a38; --th-ink: #fcf6ed; --head-1: #011e10; --head-2: #03532c; --sub: #043a20;
-  --cal-az: #2f6b47; --cal-al: #3d6b4b; --cal-sts: #4c5a45; --cal-mac: #5e5443; --cal-ev: #6b6255; --cal-idle: #3b4436; --cal-we: #062a17; --cal-today: #f9ebd7;
-  --xl-nm: #03321b; --xl-we: #3b4436; --xl-wef: #f9ebd7; --xl-az: #2f6b47; --xl-al: #3d6b4b; --xl-mac: #5e5443; --xl-y: #6b6255; --xl-sum: #043a20; --xl-c: #3b4436; --xl-navy: #72a480;
-}
+/* ═══ 12/6 사용자 '판생 사이트처럼 정리 · 캘린더 색 통일 · 레이아웃 새로' + '색은 가동포털 파랑 · 하늘 그대로' — 뼈대(위 띠 · 표 · 판)만 판생처럼, 색은 theme.css 파랑 토큰 ═══ */
 html.v2 body { background: var(--bg); color: var(--ink); }
 
 /* ── 위 띠(판생 머리 띠: 진초록 56px · 이름 · 큰 메뉴 · 오른쪽 보기 · 자료 시각 · 판생) ── */
 body.v3l { padding-left: 0 !important; }
-.v3-top { position: relative; z-index: 50; display: flex; align-items: center; gap: 18px; height: 56px; padding: 0 24px; background: #046a38; color: #fcf6ed; }
-:root.v2[data-theme="dark"] .v3-top { background: #03321b; border-bottom: 1px solid var(--line); }
-.v3-brand { display: flex; align-items: baseline; gap: 8px; color: #fcf6ed !important; text-decoration: none !important; font-size: 20px; font-weight: 800; letter-spacing: -.03em; white-space: nowrap; }
+.v3-top { position: relative; z-index: 50; display: flex; align-items: center; gap: 18px; height: 56px; padding: 0 24px; background: var(--brand); color: #fff; }
+:root.v2[data-theme="dark"] .v3-top { background: var(--head-1); border-bottom: 1px solid var(--line); }
+.v3-brand { display: flex; align-items: baseline; gap: 8px; color: #fff !important; text-decoration: none !important; font-size: 20px; font-weight: 800; letter-spacing: -.03em; white-space: nowrap; }
 .v3-brand small { font-size: 13.5px; font-weight: 600; opacity: .75; }
 .v3-menu { display: flex; align-items: stretch; gap: 2px; height: 56px; min-width: 0; overflow-x: auto; scrollbar-width: none; }
 .v3-menu::-webkit-scrollbar { display: none; }
-.v3-top .v3m { display: flex; align-items: center; gap: 6px; padding: 0 12px; color: #fcf6ed !important; text-decoration: none !important; font-size: 15px; font-weight: 600; white-space: nowrap; opacity: .82; border-bottom: 3px solid transparent; cursor: pointer; list-style: none; height: 56px; box-sizing: border-box; }
+.v3-top .v3m { display: flex; align-items: center; gap: 6px; padding: 0 12px; color: #fff !important; text-decoration: none !important; font-size: 15px; font-weight: 600; white-space: nowrap; opacity: .82; border-bottom: 3px solid transparent; cursor: pointer; list-style: none; height: 56px; box-sizing: border-box; }
 .v3-top .v3m::-webkit-details-marker { display: none; }
 .v3-top .v3m i { font-style: normal; font-size: 13.5px; font-weight: 700; opacity: .7; }
-.v3-top .v3m:hover { opacity: 1; background: rgba(252, 246, 237, .08); }
-.v3-top .v3m[aria-current="page"] { opacity: 1; font-weight: 800; border-bottom-color: #fcf6ed; }
+.v3-top .v3m:hover { opacity: 1; background: rgba(255, 255, 255, .08); }
+.v3-top .v3m[aria-current="page"] { opacity: 1; font-weight: 800; border-bottom-color: #fff; }
 .v3adm { position: relative; }
 .v3adm-l { position: absolute; top: 56px; left: 0; z-index: 60; display: grid; min-width: 200px; padding: 6px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 8px 24px rgba(1, 30, 16, .16); }
 .v3adm-l a { padding: 8px 12px; border-radius: 8px; color: var(--ink) !important; text-decoration: none !important; font-size: 15px; white-space: nowrap; }
 .v3adm-l a:hover { background: var(--hover); } .v3adm-l a[aria-current="page"] { background: var(--brand); color: var(--on-brand) !important; font-weight: 700; }
 .v3-r { margin-left: auto; display: flex; align-items: center; gap: 10px; white-space: nowrap; }
-.v3-r .scope-seg { display: inline-flex; padding: 3px; border-radius: 10px; background: rgba(252, 246, 237, .12); border: 0; }
-.v3-r .scope-seg button { border: 0; background: none; color: #fcf6ed; font-size: 14px; font-weight: 600; padding: 4px 11px; border-radius: 7px; cursor: pointer; }
-.v3-r .scope-seg button[aria-pressed="true"] { background: #fcf6ed; color: #046a38; font-weight: 800; }
-html .v3-r .fresh { color: #fcf6ed !important; background: rgba(252, 246, 237, .12) !important; border: 0 !important; font-size: 13.5px; padding: 4px 10px; border-radius: 8px; }
-.v3-r .thm { border: 0; background: none; color: #fcf6ed; opacity: .8; font-size: 13.5px; cursor: pointer; }
-.v3-pan { color: #fcf6ed !important; font-size: 15px; font-weight: 600; text-decoration: none !important; opacity: .9; }
+.v3-r .scope-seg { display: inline-flex; padding: 3px; border-radius: 10px; background: rgba(255, 255, 255, .12); border: 0; }
+.v3-r .scope-seg button { border: 0; background: none; color: #fff; font-size: 14px; font-weight: 600; padding: 4px 11px; border-radius: 7px; cursor: pointer; }
+.v3-r .scope-seg button[aria-pressed="true"] { background: #fff; color: var(--brand); font-weight: 800; }
+html .v3-r .fresh { color: #fff !important; background: rgba(255, 255, 255, .12) !important; border: 0 !important; font-size: 13.5px; padding: 4px 10px; border-radius: 8px; }
+.v3-r .thm { border: 0; background: none; color: #fff; opacity: .8; font-size: 13.5px; cursor: pointer; }
+.v3-pan { color: #fff !important; font-size: 15px; font-weight: 600; text-decoration: none !important; opacity: .9; }
 @media (max-width: 1400px) { .v3-r .thm, .v3-brand small { display: none; } .v3-top .v3m { padding: 0 9px; font-size: 14.5px; } }
 @media (max-width: 1100px) { .v3-top { flex-wrap: wrap; height: auto; padding: 0 12px; gap: 4px 12px; } .v3-menu { order: 3; width: 100%; height: 44px; } .v3-top .v3m { height: 44px; } .v3-r { margin-left: auto; } .v3adm-l { top: 44px; } }
 @media print { .v3-top { display: none !important; } }
@@ -145,16 +111,7 @@ html.v2 main :is(.tabs.big, .rl-tabs, .kj-tabs) > button:is(.on, .active, [aria-
 html.v2 main :is(.tabs.big, .rl-tabs, .kj-tabs) > button::after { display: none !important; }
 
 /* ── 캘린더 강종 · 사건 = 판생 달력 한 체계(주간 편성 · 생산 캘린더 · 주문진도 꼬리표 · 대시보드 막대 · 일별 가동계획) ── */
-:root.v2 { --fam-AL: #72a480; --fam-AZ: #046a38; --fam-MAC: #a8977f; --sd: #c7bcac; --mc: #c7bcac; }
-:root.v2 :is(.fam-AZ, .ch.fam-AZ, .ch.fam-AZMAC, .fam.fam-AZ) { background: var(--cal-az) !important; color: #011e10 !important; box-shadow: inset 0 0 0 1px var(--cal-az-b); }
-:root.v2 :is(.fam-AL, .ch.fam-AL, .fam.fam-AL) { background: var(--cal-al) !important; color: #011e10 !important; box-shadow: inset 0 0 0 1px var(--cal-al-b); }
-:root.v2 :is(.fam-STS, .fam-AL-STS, .ch.fam-STS) { background: var(--cal-sts) !important; color: #011e10 !important; box-shadow: inset 0 0 0 1px var(--cal-sts-b); }
-:root.v2 :is(.fam-MAC, .ch.fam-MAC, .fam.fam-MAC) { background: var(--cal-mac) !important; color: #011e10 !important; box-shadow: inset 0 0 0 1px var(--cal-mac-b); }
-:root.v2[data-theme="dark"] :is(.fam-AZ, .fam-AL, .fam-STS, .fam-MAC, .ch.fam-AZ, .ch.fam-AL, .ch.fam-MAC, .ch.fam-AZMAC) { color: #f9ebd7 !important; }
 /* 일별 가동계획 · 월간 가동 · 가동 현황 등 '라인 × 날짜' 표(ui/optable.css)도 판생 달력 색 */
-:root.v2 { --cal-c: #ece3d2; --cal-head: #ece6d2; --cal-bg: #fcf6ed; --cal-ink: #011e10; --cal-line: #c3cfb4; --cal-line2: #5a6858; --cal-line3: #2e4334; --cal-sum: #efe6d4; --cal-sel: #046a38;
-  --cal-mac-ink: #011e10; --cal-we-h: #dcdcc4; --cal-we-ink: #011e10; --cal-ev-ink: #011e10; --cal-sp: #c7bcac; --cal-sp-ink: #011e10; }
-:root.v2[data-theme="dark"] { --cal-c: #3b4436; --cal-head: #043a20; --cal-bg: #03321b; --cal-ink: #f9ebd7; --cal-line: #0b5a33; --cal-line2: #72a480; --cal-line3: #c3cfb4; --cal-sum: #043a20; --cal-mac-ink: #f9ebd7; --cal-we-ink: #f9ebd7; --cal-ev-ink: #f9ebd7; --cal-sp: #6b6255; --cal-sp-ink: #f9ebd7; --cal-we-h: #3b4436; }
 
 /* 달 · 보기 고르기(.seg · .tabs) = 판생 달 고르기 알약: 판 바탕 + 옅은 테두리, 안 고른 것 짙은 글자, 고른 것 진초록 */
 html.v2 :is(.seg, .tabs):not(.big):not(.rl-tabs):not(.kj-tabs) { background: var(--surface) !important; border: 1px solid var(--line) !important; border-radius: 12px !important; padding: 3px !important; gap: 3px !important; }
@@ -166,29 +123,29 @@ html.v2 main :is(h2, h3) .unit { background: none !important; color: var(--ink-3
 body.v3l #gk-tab { display: none !important; }
 
 /* ── 캘린더 머리 한 체계(12/6 '캘린더 색 전부 통일'): 라인 × 날짜(.gk) · 주간(.psw) · 납기(.dc-t) 모두
-   날짜 머리 = 옅은 판생 톤 · 주말 = #dcdcc4(빨강 · 파랑 글자 없음) · 오늘 = 진초록 바탕 아이보리 글자 · 본문 주말 칸 = 옅은 주말색 ── */
-html.v2:not(#v3a):not(#v3b) body main table:is(.gk, .psw, .dc-t):not(.v3z):not(.v3y):not(.v3x):not(.v3w):not(.v3v):not(.v3u) :is(thead > tr, tr.dc-h) > :is(th, td) { background: #e8e5cf !important; color: #011e10 !important; border-color: #c3cfb4 !important; text-shadow: none !important; }
+   날짜 머리 = 옅은 판생 톤 · 주말 = #dde6f1(빨강 · 파랑 글자 없음) · 오늘 = 진초록 바탕 아이보리 글자 · 본문 주말 칸 = 옅은 주말색 ── */
+html.v2:not(#v3a):not(#v3b) body main table:is(.gk, .psw, .dc-t):not(.v3z):not(.v3y):not(.v3x):not(.v3w):not(.v3v):not(.v3u) :is(thead > tr, tr.dc-h) > :is(th, td) { background: var(--tint-2) !important; color: var(--ink) !important; border-color: var(--line) !important; text-shadow: none !important; }
 html.v2:not(#v3a):not(#v3b) body main table:is(.gk, .psw, .dc-t):not(.v3z):not(.v3y):not(.v3x):not(.v3w):not(.v3v):not(.v3u) :is(thead > tr, tr.dc-h) > :is(th, td) :not(input):not(select):not(button) { color: inherit !important; }
-html.v2:not(#v3a):not(#v3b) body main table:is(.gk, .psw, .dc-t):not(.v3z):not(.v3y):not(.v3x):not(.v3w):not(.v3v):not(.v3u) :is(thead > tr, tr.dc-h) > :is(th, td):is(.we, .sat, .sun, .hol) { background: #dcdcc4 !important; color: #011e10 !important; }
-html.v2:not(#v3a):not(#v3b) body main table:is(.gk, .psw, .dc-t):not(.v3z):not(.v3y):not(.v3x):not(.v3w):not(.v3v):not(.v3u) :is(thead > tr, tr.dc-h) > :is(th, td):is(.tdy, .td, .today) { background: #046a38 !important; color: #fcf6ed !important; }
+html.v2:not(#v3a):not(#v3b) body main table:is(.gk, .psw, .dc-t):not(.v3z):not(.v3y):not(.v3x):not(.v3w):not(.v3v):not(.v3u) :is(thead > tr, tr.dc-h) > :is(th, td):is(.we, .sat, .sun, .hol) { background: #dde6f1 !important; color: var(--ink) !important; }
+html.v2:not(#v3a):not(#v3b) body main table:is(.gk, .psw, .dc-t):not(.v3z):not(.v3y):not(.v3x):not(.v3w):not(.v3v):not(.v3u) :is(thead > tr, tr.dc-h) > :is(th, td):is(.tdy, .td, .today) { background: var(--brand) !important; color: #fff !important; }
 html.v2:not(#v3a):not(#v3b) body main table:is(.gk, .psw, .dc-t):not(.v3z):not(.v3y):not(.v3x):not(.v3w):not(.v3v):not(.v3u) :is(thead > tr, tr.dc-h) > :is(th, td) { border-radius: 0 !important; }
-:root.v2[data-theme="dark"]:not(#v3a):not(#v3b) body main table:is(.gk, .psw, .dc-t):not(.v3z):not(.v3y):not(.v3x):not(.v3w):not(.v3v):not(.v3u) :is(thead > tr, tr.dc-h) > :is(th, td) { background: #043a20 !important; color: #f9ebd7 !important; border-color: #0b5a33 !important; }
-:root.v2[data-theme="dark"]:not(#v3a):not(#v3b) body main table:is(.gk, .psw, .dc-t):not(.v3z):not(.v3y):not(.v3x):not(.v3w):not(.v3v):not(.v3u) :is(thead > tr, tr.dc-h) > :is(th, td):is(.we, .sat, .sun, .hol) { background: #3b4436 !important; }
-:root.v2[data-theme="dark"]:not(#v3a):not(#v3b) body main table:is(.gk, .psw, .dc-t):not(.v3z):not(.v3y):not(.v3x):not(.v3w):not(.v3v):not(.v3u) :is(thead > tr, tr.dc-h) > :is(th, td):is(.tdy, .td, .today) { background: #72a480 !important; color: #011e10 !important; }
+:root.v2[data-theme="dark"]:not(#v3a):not(#v3b) body main table:is(.gk, .psw, .dc-t):not(.v3z):not(.v3y):not(.v3x):not(.v3w):not(.v3v):not(.v3u) :is(thead > tr, tr.dc-h) > :is(th, td) { background: var(--surface-2) !important; color: var(--ink) !important; border-color: var(--line) !important; }
+:root.v2[data-theme="dark"]:not(#v3a):not(#v3b) body main table:is(.gk, .psw, .dc-t):not(.v3z):not(.v3y):not(.v3x):not(.v3w):not(.v3v):not(.v3u) :is(thead > tr, tr.dc-h) > :is(th, td):is(.we, .sat, .sun, .hol) { background: var(--surface-2) !important; }
+:root.v2[data-theme="dark"]:not(#v3a):not(#v3b) body main table:is(.gk, .psw, .dc-t):not(.v3z):not(.v3y):not(.v3x):not(.v3w):not(.v3v):not(.v3u) :is(thead > tr, tr.dc-h) > :is(th, td):is(.tdy, .td, .today) { background: var(--brand) !important; color: var(--ink) !important; }
 
 /* 라인 × 날짜 표: 위 띠로 바뀐 뒤 판 폭(1500 창 ≈ 1410px)에 31일이 다 들어가게(12/6 검토: 31일 잘림) */
 body.v3l table.gk { min-width: 1540px !important; }
 /* 12/6 관문 칸 넘침(1,256 · 4,495 — 1400px 에서 날짜 칸 36px 라 네 자리 톤이 넘침): 표 1540px · 앞 두 칸 · 계 칸을 줄여 날짜 칸 43px */
 body.v3l table.gk col.c0 { width: 56px !important; } body.v3l table.gk col.c1 { width: 72px !important; } body.v3l table.gk col.tot { width: 80px !important; }
 /* 부하 100% 이상 = 여유 없음 → 나쁨 색(초록은 좋은 뜻) */
-html.v2 .load-fill.full { background: #b1331b !important; }
+html.v2 .load-fill.full { background: var(--bad) !important; }
 /* 관리 펼침(details)에 공통 details 여백(14px)이 걸려 '7 관리'가 내려앉던 것(12/6 검토 E) */
 .v3-top .v3adm { margin: 0 !important; padding: 0 !important; border: 0 !important; background: none !important; display: flex; align-items: stretch; height: 56px; box-shadow: none !important; }
 @media (max-width: 1100px) { .v3-top .v3adm { height: 44px; } }
 /* 판이 화면에 들어올 때 나타나는 효과 끔(12/6 검토 B · D · E: 빠르게 내리거나 캡처 · 인쇄 때 빈 판) — 관제 화면은 바로 보이게 */
 html.v2 .rv, html.v2 .rv-wait, html.v2 .rv *, html.v2 .rv-wait * { animation: none !important; opacity: 1 !important; transform: none !important; }
 html.v2 :is(.load-fill, .bul-bar, .hb > i, .hb > u, .hbar i, td.pbar i, .kpi .meter i) { animation: none !important; }
-html .v3-r .fresh.bad { background: #b1331b !important; }
+html .v3-r .fresh.bad { background: var(--bad) !important; }
 body.v3l .wrap.shell-head { position: relative; }
 body.v3l #v2-flag { position: absolute; right: 24px; top: 22px; margin: 0 !important; }
 /* 머리 줄이 thead 없이 본문 첫 줄 th 로만 된 표(도금 다시 계산 입력 확인 등) — 진초록 머리(12/6 검토: 옅은 바탕에 흰 글자로 안 보임) */
@@ -199,7 +156,7 @@ html.v2 main .b-q { max-width: none !important; }
 html.v2 main .wo-sum td.neg, html.v2 main .wo-sum td.neg b { color: var(--bad) !important; }
 
 /* 부족·발주 고정 머리 줄 밑으로 위 줄 알약이 비치던 것(검토 D) — 고정 칸 바탕 채움 */
-html.v2 main table.sc thead th { background: #e8e5cf !important; }
+html.v2 main table.sc thead th { background: var(--tint-2) !important; }
 /* 주문진도(전체) 라인별 작업가능일 '(123시간 )' 괄호가 다음 줄로 떨어지던 것(검토 B) · 납기 위험 그룹 이름 말줄임 */
 html.v2 main .nw1, html.v2 main .nw1 * { white-space: nowrap !important; }
 html.v2 main table.rk-s td.l, html.v2 main table.rk-s th.l { white-space: normal !important; overflow: visible !important; text-overflow: clip !important; min-width: 150px; }

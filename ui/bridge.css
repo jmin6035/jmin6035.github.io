@@ -1,9 +1,9 @@
 /* 엔진·대시보드 페이지(style.css·dashboard.css 사용) → 새 디자인 연결. 순서: style.css → dashboard.css → theme.css → bridge.css */
-:root:not([data-zz]) { --card: var(--surface); --muted: var(--ink-3); --soft: var(--tint); --brand-ink: var(--on-brand); --ok: var(--good); --err: var(--bad); --warn: #9a5b00; --brand: #046a38; --bg: #eaeff5; --ink: #011e10; --line: #e8e5cf; --grid: #e8edf3; }
+:root:not([data-zz]) { --card: var(--surface); --muted: var(--ink-3); --soft: var(--tint); --brand-ink: var(--on-brand); --ok: var(--good); --err: var(--bad); --warn: #9a5b00; --brand: #0b3a75; --bg: #eaeff5; --ink: #0f1720; --line: #d8e0ea; --grid: #e8edf3; }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]):not([data-zz]) { --warn: #f0b04a; --brand: #cddac8; --bg: #0c1016; --ink: #f2f5f8; --line: #2b3440; --grid: #222a34; }
+  :root:not([data-theme="light"]):not([data-zz]) { --warn: #f0b04a; --brand: #8fb4ec; --bg: #0c1016; --ink: #f2f5f8; --line: #2b3440; --grid: #222a34; }
 }
-:root[data-theme="dark"]:not([data-zz]) { --warn: #f0b04a; --brand: #cddac8; --bg: #0c1016; --ink: #f2f5f8; --line: #2b3440; --grid: #222a34; }
+:root[data-theme="dark"]:not([data-zz]) { --warn: #f0b04a; --brand: #8fb4ec; --bg: #0c1016; --ink: #f2f5f8; --line: #2b3440; --grid: #222a34; }
 body { font-size: 15px; }
 /* 표: 보고서 양식 */
 table.data, table.edit, table.evt, table.vs, table.mes-t { font-size: 14px; border-collapse: separate; border-spacing: 0; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
