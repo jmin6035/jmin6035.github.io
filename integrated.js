@@ -134,7 +134,7 @@
     const M0 = ymd(new Date(+today.slice(0, 4), +today.slice(5, 7) - 1, 0)), M1 = ymd(new Date(+today.slice(0, 4), +today.slice(5, 7), 0));
     const inM = (d) => d >= M0 && d <= M1, WI = W.map((d, i) => i).filter((i) => inM(W[i]));
     const mini = (r) => {
-      const Wd = 420, H = 175, L = 56, R = 22, T = 20, B = 26, PX = 14;   // 11/5 사용자 '그래프 튀어나오는데': 위 여유 + 양끝 안쪽 여백 → 값 글자가 칸 밖·축 글자 위로 안 나감
+      const Wd = 440, H = 175, L = 56, R = 64, T = 20, B = 26, PX = 14;   // 12/6 오른쪽 64 = 월말 톤 자리 · 11/5 사용자 '그래프 튀어나오는데': 위 여유 + 양끝 안쪽 여백 → 값 글자가 칸 밖·축 글자 위로 안 나감
       const i0 = wi, PI = WI.filter((i) => i >= i0), vv = PI.map((i) => r.v[i]);   /* 12/6 검토 D: 지난 주는 실제 선만 — 계획 선은 이번 주부터 */
       const AC = (ACT[r.k] || []).filter(([d]) => inM(d)), TI = WI;
       const hiV = 1.12 * Math.max(...vv, ...AC.map((a) => a[1]), ...(r.tgt ? TI.map((i) => r.tgt[i] * 1.3) : [])), loV = Math.min(0, ...vv);
@@ -157,14 +157,16 @@
       if (dd(M1, dl[dl.length - 1]) >= 5) dl.push(M1); else dl[dl.length - 1] = M1;
       g += dl.map((d) => `<text x="${XD(d)}" y="${H - 7}" text-anchor="middle" font-size="11.5" fill="var(--ink-3)">${md(d)}</text>`).join('');
       const LB = (x, y, t, c = 'var(--ink)') => `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="middle" font-size="12.5" font-weight="700" fill="${c}" stroke="var(--surface)" stroke-width="3.5" paint-order="stroke">${t}</text>`;
-      g += PI.map((i) => LB(X(i), Math.max(T + 9, Y(r.v[i]) - 8), k1(r.v[i]))).join('');   // 이달 주말 값(천t)
+      const pe = PI.length ? PI[PI.length - 1] : -1;   /* 12/6 사용자 '월말에 몇 톤인지 그래프에 표시' */
+      g += PI.map((i) => (i === pe ? '' : LB(X(i), Math.max(T + 9, Y(r.v[i]) - 8), k1(r.v[i])))).join('');   // 이달 주말 값(천t)
+      if (pe >= 0) g += `<text x="${(X(pe) + 7).toFixed(1)}" y="${(Math.min(H - B - 14, Math.max(T + 8, Y(r.v[pe]))) - 4).toFixed(1)}" font-size="12" font-weight="600" fill="var(--brand)" stroke="var(--surface)" stroke-width="4" paint-order="stroke">월말</text><text x="${(X(pe) + 7).toFixed(1)}" y="${(Math.min(H - B - 14, Math.max(T + 8, Y(r.v[pe]))) + 12).toFixed(1)}" font-size="14.5" font-weight="800" fill="var(--brand)" stroke="var(--surface)" stroke-width="4" paint-order="stroke">${n0(r.v[pe])}t</text>`;
       const ss = r.v.map((_, i) => st(r, i)), now = ss[wi], ahead = ['bad', 'warn'].find((k) => ss.slice(wi + 1).includes(k));
       const wk = ahead ? ss.slice(wi + 1).indexOf(ahead) + wi + 1 : -1, pct = (i) => (r.tgt ? ` <small>목표의 ${Math.round(r.v[i] / r.tgt[i] * 100)}%</small>` : '');
       const a = (ACT[r.k] || []).length ? ACT[r.k][ACT[r.k].length - 1] : null;
       return `<div class="st-chart st-${now}"${r.title ? ` title="${esc(r.title)}"` : ''}><div class="st-h"><b>${esc(GN[r.k] || r.k)}</b><span class="st-b">${now === 'ok' ? '정상' : SN[now]}</span></div>
         <div class="st-s st-top"><b class="st-n">${n0(r.v[wi])}t</b><span>${md(W[wi])} 주말${r.tgt ? ` · 목표 ${n0(r.tgt[wi])}t의 ${Math.round(r.v[wi] / r.tgt[wi] * 100)}%` : ''}</span>${a ? `<span>실제 ${md(a[0])} <b>${n0(a[1])}t</b></span>` : ''}</div>
         <svg viewBox="0 0 ${Wd} ${H}" class="cv" role="img" aria-label="${esc(GN[r.k] || r.k)} 주말 재고 추이">${g}</svg>
-        ${ahead ? `<div class="st-w st-${ahead}">앞으로 ${SN[ahead]}: ${md(W[wk])} 주 ${n0(r.v[wk])}t</div>` : `<div class="st-w ok">12월 말 ${n0(r.v[last])}t: ${r.tgt ? '목표 미만 없음' : '부족 없음'}</div>`}</div>`;
+        ${ahead ? `<div class="st-w st-${ahead}">앞으로 ${SN[ahead]}: ${md(W[wk])} 주 ${n0(r.v[wk])}t</div>` : `<div class="st-w ok">${r.tgt ? '목표 미만 없음' : '부족 없음'}</div>`}</div>`;
     };
     // ② 공장별 전체 재고(2026-10-14 사용자): 도금 = 판매재(국내·수출·자동차) + 자가재, 컬러 = 건재 + 수출: 실제(속보 원천 표, 전월 말부터 일별) vs 계획(주말 예측)
     const AD = {}; ((PT && PT.stockTrend) || []).forEach(([d, k, t]) => { (AD[d] = AD[d] || {})[k] = t; });
@@ -178,7 +180,7 @@
       const d0 = M0, dEnd = M1, span = dd(dEnd, d0) || 1;   // 12/6 사용자: 전월 말일 → 이달 말일
       const pv = W.map((d, i) => [d, K.plan.reduce((a, k) => a + ((SW[k] || [])[i] || 0), 0)]).filter(([d]) => d > d0 && d <= dEnd && d >= W[wi]);   // 실제 출발일(전월 말) 앞 주는 그리지 않음: 11/2 사용자 '오늘 왼쪽 선 이거 뭐고'
       const a0 = ad[ad.length - 1], plan = [[a0[0], a0[1]], ...pv.filter(([d]) => d > a0[0])];   // 계획 선은 마지막 실제 값에서 이어짐                                 // 계획 선은 출발점(전월 말 실제)에서 시작
-      const Wd = 620, H = 185, L = 56, R = 26, T = 22, B = 28, PX = 14;
+      const Wd = 640, H = 185, L = 56, R = 70, T = 22, B = 28, PX = 14;   // 오른쪽 70 = 월말 톤 자리
       const all = [...plan.map((x) => x[1]), ...ad.map((x) => x[1])], sc = UI.scale(1.12 * Math.max(...all), Math.min(0, ...all), 4);
       const X = (d) => L + PX + (dd(d, d0) / span) * (Wd - L - R - PX), Y = (v) => T + (H - T - B) * (1 - (v - sc.lo) / (sc.hi - sc.lo || 1));
       let g = sc.ticks.map((v) => `<line x1="${L}" x2="${Wd - R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--grid)"/><text x="${L - 6}" y="${Y(v) + 4}" text-anchor="end" font-size="12" fill="var(--ink-3)">${UI.tick(v, sc.step)}</text>`).join('');
@@ -190,7 +192,9 @@
       g += `<path class="li" d="M${plan.map(([d, v]) => `${X(d).toFixed(1)},${Y(v).toFixed(1)}`).join('L')}" fill="none" stroke="var(--brand)" stroke-width="2.4" stroke-linejoin="round"/>`;
       g += plan.slice(1).map(([d, v]) => `<circle data-s="p" cx="${X(d).toFixed(1)}" cy="${Y(v).toFixed(1)}" r="2.6" fill="var(--brand)"><title>${md(d)} 주말 계획 ${n0(v)}t</title></circle>`).join('');
       const LB = (x, y, t, c) => `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="middle" font-size="12.5" font-weight="700" fill="${c}" stroke="var(--surface)" stroke-width="3.5" paint-order="stroke">${t}</text>`;
-      g += plan.slice(1).map(([d, v]) => LB(X(d), Math.max(T + 9, Y(v) - 8), k1(v), 'var(--brand)')).join('');   // 주말 계획 값(천t)
+      const pz = plan.length - 1;
+      g += plan.slice(1).map(([d, v], k) => (k + 1 === pz ? '' : LB(X(d), Math.max(T + 9, Y(v) - 8), k1(v), 'var(--brand)'))).join('');   // 주말 계획 값(천t)
+      if (pz > 0) g += `<text x="${(X(plan[pz][0]) + 7).toFixed(1)}" y="${(Math.min(H - B - 14, Math.max(T + 8, Y(plan[pz][1]))) - 4).toFixed(1)}" font-size="12" font-weight="600" fill="var(--brand)" stroke="var(--surface)" stroke-width="4" paint-order="stroke">월말</text><text x="${(X(plan[pz][0]) + 7).toFixed(1)}" y="${(Math.min(H - B - 14, Math.max(T + 8, Y(plan[pz][1]))) + 12).toFixed(1)}" font-size="14.5" font-weight="800" fill="var(--brand)" stroke="var(--surface)" stroke-width="4" paint-order="stroke">${n0(plan[pz][1])}t</text>`;   /* 12/6 사용자 '월말 몇 톤' */
       g += `<polyline points="${ad.map(([d, v]) => `${X(d).toFixed(1)},${Y(v).toFixed(1)}`).join(' ')}" fill="none" stroke="var(--s3)" stroke-width="2.4" stroke-linejoin="round"/>`;
       g += ad.map(([d, v, parts]) => `<circle data-s="a" cx="${X(d).toFixed(1)}" cy="${Y(v).toFixed(1)}" r="2.4" fill="var(--s3)"><title>실제 ${md(d)} 말 ${n0(v)}t (${K.act.map((k, i) => `${k === '도금 제품(자가재)' ? '자가재' : GN[k.replace('g:', '')] || k.replace('g:', '')} ${n0(parts[i])}`).join(' · ')})</title></circle>`).join('');
       const a = ad[ad.length - 1], pw = pv.find(([d]) => d >= a[0]);
@@ -253,7 +257,7 @@
     /* 12/6 사용자 '칩 줄 지우고, 표에 목표 재고 · 계획재도 같이': 공장(합친 칸) → 계(속보 공장 재고) → 판매그룹(실제 · 목표 재고 · 이번 주말 예상) · 계획재 */
     const grpR = (k) => rows.find((r) => r.k === k), lastA = (k) => { const a = ACT[k] || []; return a.length ? a[a.length - 1] : null; };
     const tr9 = (nm, cur, tgt, wk, whyL, cls) => { const r = cur != null && tgt ? cur / tgt : null, over = r != null && r > 1;
-      return `<tr${cls ? ` class="${cls}"` : ''}><th class="l nm">${nm}</th><td><b>${cur == null ? '-' : n0(cur)}</b></td><td>${tgt ? n0(tgt) : '<span class="muted">목표 없음</span>'}</td><td>${r == null ? '-' : `<b class="${over ? 'iv-over' : r < 0.9 ? 'iv-warn' : 'iv-ok'}">${Math.round(r * 100)}%</b>`}</td><td>${r == null ? '-' : `${cur - tgt >= 0 ? '+' : '−'}${n0(Math.abs(cur - tgt))}`}</td><td>${wk == null ? '-' : n0(wk)}</td><td class="l wrap">${over ? (whyL && whyL.length ? whyL.map((h) => `<span class="iv-why">${esc(h)}</span>`).join('') : '<span class="muted">근거 자료 없음</span>') : r == null ? '-' : '<span class="muted">목표 이내</span>'}</td></tr>`; };
+      return `<tr${cls ? ` class="${cls}"` : ''}><th class="l nm">${nm}</th><td><b>${cur == null ? '-' : n0(cur)}</b></td><td>${tgt ? n0(tgt) : '<span class="muted">목표 없음</span>'}</td><td>${r == null ? '-' : `<b class="${over ? 'iv-over' : r < 0.9 ? 'iv-warn' : 'iv-ok'}">${Math.round(r * 100)}%</b>`}</td><td>${r == null ? '-' : `${cur - tgt >= 0 ? '+' : '−'}${n0(Math.abs(cur - tgt))}`}</td><td>${wk == null ? '-' : n0(wk)}</td></tr>`; };
     const catOf = (re) => cats.find((x) => re.test(x.name));
     const blk = (pl) => { const out = [];
       if (pl === 'G') { const c = catOf(/판매재/), s9 = catOf(/자가재/); if (c) out.push(tr9('계 <small>판매재</small>', c.current, c.target, null, pkeys(c.name).flatMap(why), 'tot'));
@@ -263,7 +267,7 @@
         for (const k of ['C건재', 'C수출']) { const r = grpR(k), a = lastA(k); if (r || a) out.push(tr9(esc(GN[k] || k), a ? a[1] : null, r && r.tgt ? r.tgt[wi] : null, r ? r.v[wi] : null, why(k))); }
         if (PSv) out.push(tr9('계획재 <small>컬러건재 중</small>', PSv.stock, PSv.target, null, [])); }
       return out.length ? out.map((h, i) => (i ? h : h.replace('<tr', `<tr data-first="1"`).replace('<th class="l nm">', `<th class="pl9" rowspan="${out.length}">${pl === 'G' ? '도금' : '컬러'}</th><th class="l nm">`))).join('') : ''; };
-    const topH = `<div class="iv-top"><div class="scroll"><table class="t iv-t iv-t2"><thead><tr><th colspan="2" class="l">제품 재고</th><th>실재고</th><th title="'27 판생그룹 월말 최대 · 판매그룹은 TF 목표 일수 × 다음 달 하루 판매(이번 주)">목표 재고</th><th>목표 대비</th><th>차이</th><th>${md(W[wi])} 주말 예상</th><th class="l">초과 근거(같은 판매그룹)</th></tr></thead><tbody>${['G', 'C'].filter((pl) => inS(pl)).map(blk).join('') || '<tr><td colspan="8" class="muted">판매생산속보 재고 없음</td></tr>'}</tbody></table></div>
+    const topH = `<div class="iv-top"><div class="scroll"><table class="t iv-t iv-t2"><thead><tr><th colspan="2" class="l">제품 재고</th><th>실재고</th><th title="'27 판생그룹 월말 최대 · 판매그룹은 TF 목표 일수 × 다음 달 하루 판매(이번 주)">목표 재고</th><th>목표 대비</th><th>차이</th><th>${md(W[wi])} 주말 예상</th></tr></thead><tbody>${['G', 'C'].filter((pl) => inS(pl)).map(blk).join('') || '<tr><td colspan="8" class="muted">판매생산속보 재고 없음</td></tr>'}</tbody></table></div>
       <p class="iv-at">판매생산속보 ${PT && PT.sr ? esc(md(String(PT.sr.asOf).slice(0, 10))) : ''} 기준 · 판매그룹 실재고 = 속보 원천 표 마지막 날 · 계획재 = 계획재 화면과 같은 값</p></div>`;
     void gs; void chip;
     /* 12/6 사용자 '출하 탭도 제품 재고랑 동일하게 만들어서 제품 재고/출하 탭으로 합쳐': 판매그룹별 출하 = 옛 출하 탭(ct_prod.js shipRows)과 같은 식 · 제품 재고 표와 같은 양식 */
