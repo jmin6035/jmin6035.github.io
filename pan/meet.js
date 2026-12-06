@@ -48,13 +48,15 @@
   }
   function stockBox() {
     const S = B.s61; if (!S) return '';
-    const R = (r) => (S.rows.find((x) => x.r === r) || { v: {} }).v, C = 'EFGHIJKLMNOPQRS'.split('');
+    const R = (r) => (S.rows.find((x) => x.r === r) || { v: {} }).v;
+    /* 12/7 사용자 '똑같이 나오는 게 왜 · 3/6/9 는 뭔지': 엑셀 M · N 열은 모든 줄에서 K · L 과 같은 값(엑셀 수식이 같은 칸을 다시 가리킴)이라 접음. 표 2 머리(엑셀 27 · 28줄)는 담당자가 안 고친 옛 글자(9월 두 번 · 10월 · 모두 '11월 판생')라 표 1 머리(7 · 8줄)를 씀 — 두 표 열은 같은 뜻(표 2 = 표 1 재집계) */
+    const DUP = ['M', 'N'].filter((c, i) => S.rows.filter((x) => typeof x.v.K === 'number' || typeof x.v.L === 'number').every((x) => x.v[c] === x.v[['K', 'L'][i]])), C = 'EFGHIJKLMNOPQRS'.split('').filter((c) => !DUP.includes(c)).filter((c) => R(7)[c] || R(8)[c] || S.rows.some((x) => typeof x.v[c] === 'number' && Math.abs(x.v[c]) >= 0.0005));   /* 머리도 값도 없는 열(엑셀 S) 뺌 */
     const tab = (t, h6, h7, h8, r0, r1) => { const body = S.rows.filter((x) => x.r >= r0 && x.r <= r1).map((x) => { const v = x.v, nm = v.B || v.C || v.D || '', ind = v.B ? 0 : v.C ? 1 : 2, big = !!v.B; return `<tr class="${big ? 'sum' : ''}"><th scope="row" class="pmn" style="padding-left:${6 + ind * 12}px">${esc(nm)}</th>${C.map((c) => { const x2 = v[c]; const cm = (c === 'P' || c === 'Q'); return `<td class="${cm && x2 < -0.0005 ? 'bad' : ''}">${typeof x2 === 'number' ? (cm ? sg3(x2) : f3(x2)) : esc(x2 || '')}</td>`; }).join('')}</tr>`; }).join('');
       const g = (r) => R(r); const head = (r6, r7, r8) => `<tr><th rowspan="3" class="pmn">(천톤)</th>${C.map((c) => `<th>${esc([R(r6)[c], R(r7)[c]].filter(Boolean).join(' '))}<small>${esc(String(R(r8)[c] || '').replace(/\n/g, ' '))}</small></th>`).join('')}</tr>`;
       return `<h3 class="pmh3">${esc(t)}</h3><div class="xw pmx"><table class="t gt pmt"><thead><tr><th class="pmn">(천톤)</th>${C.map((c) => `<th>${esc([R(h6)[c], R(h7)[c]].filter(Boolean).join(' '))}<small>${esc(String(R(h8)[c] || '').replace(/\n/g, ' '))}</small></th>`).join('')}</tr></thead><tbody>${body}</tbody></table></div>`; };
     const o1 = R(9).O, o2 = R(29).O, es = R(22).O, note = typeof o1 === 'number' && typeof o2 === 'number' && Math.abs(o1 - o2) > 0.0005 ? `<p class="u" id="pm-snote">표2 총 계 전망 ${f3(o2)} 대 표1 ${f3(o1)}: 차 ${f3(o1 - o2)} = e-Sale ${f3(es)}(엑셀 표2 총 계가 e-Sale 줄을 안 더함 — 우리는 표1 값으로 봄)</p>` : '';
-    return `<section class="pn pmw" id="pm-stock"><header><h2>제품재고<small class="mo">${esc(R(2).B || '')}</small></h2><span class="u">천톤(엑셀 머리는 '톤'이나 값이 천톤), ${esc(String(R(3).B || '').trim())}, 도금제품재고 시트(61) 양식 그대로</span></header>
-      ${tab('1. 부서별', 6, 7, 8, 9, 23)}${tab('2. 제품별', 26, 27, 28, 29, 45)}${note}</section>`;
+    return `<section class="pn pmw" id="pm-stock"><header><h2>제품재고<small class="mo">${esc(R(2).B || '')}</small></h2><span class="u">천톤(엑셀 머리는 '톤'이나 값이 천톤), ${esc(String(R(3).B || '').trim())}, 도금제품재고 시트(61) 양식 그대로. 왼쪽 실적 열 = 24 · 25년 말과 26년 3 · 6 · 9월 분기 말 기준점${DUP.length ? `, 엑셀 ${DUP.join(' · ')} 열은 K · L 열과 같은 값이라 뺌` : ''}</span></header>
+      ${tab('1. 부서별', 6, 7, 8, 9, 23)}${tab('2. 제품별', 6, 7, 8, 29, 45)}${note}</section>`;
   }
   function salesBox() {
     const S = B.s70; if (!S) return '';
