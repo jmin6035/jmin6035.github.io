@@ -199,3 +199,8 @@ html.v2 main table.sc thead th { background: #e8e5cf !important; }
 /* 주문진도(전체) 라인별 작업가능일 '(123시간 )' 괄호가 다음 줄로 떨어지던 것(검토 B) · 납기 위험 그룹 이름 말줄임 */
 html.v2 main .nw1, html.v2 main .nw1 * { white-space: nowrap !important; }
 html.v2 main table.rk-s td.l, html.v2 main table.rk-s th.l { white-space: normal !important; overflow: visible !important; text-overflow: clip !important; min-width: 150px; }
+/* 작업 순서 라인 카드: 고른 라인 = 아래 목록 라인(12/6 검토 C: 1CGL 목록만 나오는데 어느 라인인지 표시 없음) */
+html.v2 main button.ws-k { cursor: pointer; position: relative; }
+html.v2 main button.ws-k[aria-pressed="true"] { border: 2px solid var(--brand) !important; background: color-mix(in srgb, var(--brand) 7%, var(--surface)) !important; }
+html.v2 main button.ws-k[aria-pressed="true"]::after { content: "아래 목록"; position: absolute; top: 10px; right: 12px; font-size: 13.5px; font-weight: 700; color: var(--on-brand); background: var(--brand); border-radius: 999px; padding: 2px 10px; }
+html.v2 main button.ws-k[aria-pressed="false"]:hover { border-color: var(--brand-3) !important; }

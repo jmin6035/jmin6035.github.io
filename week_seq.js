@@ -295,8 +295,8 @@
       const bk = {}; CKA.filter((c) => c.l === l && c.lv === 'bad').forEach((c) => { bk[c.kind] = (bk[c.kind] || 0) + 1; });
       const bTxt = Object.entries(bk).sort((a, b) => b[1] - a[1]).map(([k, c]) => `<span class="nw">${esc(k)} <b>${c}</b></span>`).join(' · ');
       return `<button type="button" class="ws-k" data-l="${l}" aria-pressed="${l === line}"><div class="ln">${l}</div><div class="kb"><div class="v2"><i>${nA}</i><span>${jA.length}<small>건</small></span><span>${tt(jA)}<small>t</small></span><i>${nB}</i><span>${jB.length}<small>건</small></span><span>${tt(jB)}<small>t</small></span></div>`
-        + `<div class="kr"><div class="b">생산 <b>${hrs(run)}</b></div><div class="b">전환 휴지 <b>${hrs(ch)}</b></div><div class="b">계획 휴지 <b>${hrs(pl)}</b>${wt ? ` · 기다림 <b>${hrs(wt)}</b>` : ''}</div>`
-        + `<div class="b">${left >= 0 ? `남는 시간 <b>${hrs(left)}</b>` : `<span class="w">기간 초과 ${hrs(-left)}</span>`}</div></div></div>`
+        + `<div class="kr"><div class="b">생산 <b>${hrs(run)}</b></div><div class="b">전환 휴지 <b>${hrs(ch)}</b></div><div class="b">계획 휴지 <b>${hrs(pl)}</b>${wt ? ` · 대기 <b>${hrs(wt)}</b>` : ''}</div>`
+        + `<div class="b">${left >= 0 ? `잔여 시간 <b>${hrs(left)}</b>` : `<span class="w">기간 초과 ${hrs(-left)}</span>`}</div></div></div>`
         + `<div class="kc" title="작업 순서가 편성 규칙(납기·소재 입고·라인·강종·후처리 간격 등)을 위반한 작업 수, 아래 '점검'을 누르면 목록">${nb ? `<span class="w">규칙 위반 ${nb}건</span>: ${bTxt}` : '<span class="ok">규칙 위반 없음</span>'}</div></button>`;
     }).join('');
     $('ws-kpis').querySelectorAll('.ws-k').forEach((b) => (b.onclick = () => { line = b.dataset.l; draw(); }));
