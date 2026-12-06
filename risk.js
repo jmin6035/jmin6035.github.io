@@ -12,7 +12,7 @@
   let D = null, open = null, oldOpen = true;
   const scope = () => (window.UI && UI.scope ? UI.scope() : 'all');
   const stack = (o, cls) => `<div class="rk-st ${cls || ''}">${ST.map(([k, nm]) => (o[k] > 0 ? `<i class="${k}" style="flex:${o[k]}" title="${nm} ${n0(o[k])}t"></i>` : '')).join('')}</div>`;
-  const mon = (ym) => `${+ym.slice(5)}월`;
+  const mon = (ym) => (ym.slice(0, 4) === (UI.today ? UI.today() : new Date().toISOString()).slice(0, 4) ? `${+ym.slice(5)}월` : `'${ym.slice(2, 4)}.${+ym.slice(5)}월`);   /* 12/6 검토 B: 내년 같은 달이 '12월' 두 번 — 올해가 아니면 '27.12월처럼 연도 */
   function detail(g) {
     const risk = g.risk || 0, yms = Object.keys(g.ym).sort();
     const cur = D.asOf.slice(0, 7), col = yms.filter((y) => y >= cur), old = yms.filter((y) => y < cur);

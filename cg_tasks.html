@@ -11,8 +11,8 @@
 main.wrap { max-width: none; }
 /* 분류 색: 진한 색 = 왼쪽 띠·글자, 연한 바탕 = 같은 색 10% (10/29 사용자 '더 잘 보이게 · 구분 잘 되게') */
 :root { --k-계획: #046a38; --k-소재: #c25f0a; --k-생산: #2b8a4f; --k-납기: #c62828; --k-보고: #5f6b7a; --k-확정: #1e7a34; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --k-계획: #cddac8; --k-소재: #f0a35e; --k-생산: #74c793; --k-납기: #f08a8a; --k-보고: #aab4c0; --k-확정: #3fa45a; } }
-:root[data-theme="dark"] { --k-계획: #cddac8; --k-소재: #f0a35e; --k-생산: #74c793; --k-납기: #f08a8a; --k-보고: #aab4c0; --k-확정: #3fa45a; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --k-계획: #cddac8; --k-소재: #f0a35e; --k-생산: #74c793; --k-납기: #f08a8a; --k-보고: #b3ad97; --k-확정: #3fa45a; } }
+:root[data-theme="dark"] { --k-계획: #cddac8; --k-소재: #f0a35e; --k-생산: #74c793; --k-납기: #f08a8a; --k-보고: #b3ad97; --k-확정: #3fa45a; }
 .k-계획 { --kc: var(--k-계획); } .k-소재 { --kc: var(--k-소재); } .k-생산 { --kc: var(--k-생산); } .k-납기 { --kc: var(--k-납기); } .k-보고 { --kc: var(--k-보고); } .k-확정 { --kc: var(--k-확정); }
 .ch { display: flex; align-items: center; gap: 6px; width: 100%; text-align: left; border: 0; border-left: 4px solid var(--kc); border-radius: 5px; padding: 4px 8px; margin: 0 0 4px; font: inherit; font-size: 13.5px; line-height: 1.35; cursor: pointer; word-break: keep-all;
   background: color-mix(in srgb, var(--kc) 11%, var(--surface)); color: var(--ink); }

@@ -320,7 +320,7 @@
     for (const it of R.sept) sept[it.cls] = (sept[it.cls] || 0) + it.tons;
     const mx = Math.max(...Object.values(t), 1);
     const cell = (v) => `<td class="n bar-cell"><i style="width:${(v / mx) * 100}%"></i><span>${GP.fmt(v)}</span></td>`;
-    $('d-dept').innerHTML = `<tr><th>부서</th>${H.ym.map(([, m]) => `<th>${m}월</th>`).join('')}<th>분기 생산</th><th>전월 생산 가정</th><th>요구량(파일)</th></tr>` +
+    $('d-dept').innerHTML = `<tr><th>부서</th>${H.ym.map(([, m]) => `<th>${m}월</th>`).join('')}<th>${H.ym.length ? `${+H.ym[0][1]}~${+H.ym[H.ym.length - 1][1]}월 합` : '합'}</th><th>전월 생산 가정</th><th>요구량(파일)</th></tr>` +
       GP.DEPTS.map((dp) => { const v = H.ym.map((_, i) => t[`${dp}|${i}`] || 0); return `<tr><td>${dp}</td>${v.map(cell).join('')}<td class="n"><b>${GP.fmt(GP.sum(v))}</b></td><td class="n">${GP.fmt(sept[dp] || 0)}</td><td class="n">${GP.fmt(dem[dp] || 0)}</td></tr>`; }).join('') +
       `<tr><td><b>합계</b></td>${H.ym.map((_, i) => `<td class="n"><b>${GP.fmt(mTot[i] || 0)}</b></td>`).join('')}<td class="n"><b>${GP.fmt(A.prod)}</b></td><td class="n">${GP.fmt(GP.sum(R.sept, (i) => i.tons))}</td><td class="n">${GP.fmt(GP.sum(R.items, (i) => i.tons))}</td></tr>`;
   }

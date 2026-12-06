@@ -133,7 +133,7 @@ table.fm tr.unk td { color: var(--ink-3); }
 :root[data-theme="dark"] { --pt-act: #011e10; --pt-sat: #3d3220; --pt-sun: #402629; --pt-ord: #4a3415; --pt-ordT: #ffcf8a; --pt-inb: #1c3a24; --pt-inbT: #8fe0a2; --pt-use: #011e10; }
 .calw { border-radius: 10px; }
 table.sc { min-width: 0; table-layout: fixed; font-size: 13.5px; }
-table.sc th, table.sc td { min-width: 0; padding: 7px 0; letter-spacing: -0.3px; font-style: normal !important; border-right: 1px solid var(--grid, #e8ebef); border-bottom: 1px solid var(--grid, #e8ebef); }
+table.sc th, table.sc td { min-width: 0; padding: 7px 0; letter-spacing: -0.3px; font-style: normal !important; border-right: 1px solid var(--grid, #efe6d4); border-bottom: 1px solid var(--grid, #efe6d4); }
 table.sc thead th, .matcal table.sc thead th, .matcal table.sc thead .lb { background: var(--th, #f1f4f8); color: var(--ink-2); font-size: 13.5px; letter-spacing: 0; border-bottom: 1px solid var(--line); }
 table.sc thead th.sat, .matcal table.sc thead th.sat { background: var(--pt-sat); color: var(--warn); } table.sc thead th.sun, .matcal table.sc thead th.sun { background: var(--pt-sun); color: var(--bad); }
 table.sc thead th.today, .matcal table.sc thead th.today { background: var(--brand-2); color: var(--on-brand, #fff); }
@@ -199,7 +199,7 @@ h3.oj-h{margin:14px 0 4px;padding:4px 8px;border-radius:6px;font-size:15px}.oj-s
 .oj-h{margin:16px 0 6px;font-size:16px}.oj-det{margin-top:14px}.oj-det summary{cursor:pointer;font-weight:700}
 .oj-t.oj-st{table-layout:auto}.oj-t.oj-mx{table-layout:auto}.oj-t.oj-mx th{word-break:keep-all;vertical-align:bottom}.oj-t.oj-mx td.nw .oj-nx,.oj-t.oj-mx td.nw .oj-now{white-space:nowrap}
 .oj-nx{font-size:13.5px;color:var(--ink-2,#555);font-weight:600}.oj-now{display:inline-block;margin-top:2px;font-size:13.5px;font-weight:800;color:#fff;background:var(--bad,#c92a2a);border-radius:999px;padding:0 8px}.oj-def{display:inline-block;font-size:13.5px;font-weight:700;color:var(--warn,#b35c00);background:var(--warn-bg,#fff3e0);border-radius:6px;padding:0 5px}
-.oj-t{width:100%;table-layout:fixed;border-collapse:collapse;font-size:13.5px;font-variant-numeric:tabular-nums}.oj-t th{background:var(--surface-2,#f4f6f8);font-weight:600;color:var(--ink-2,#555)}.oj-t th,.oj-t td{border-bottom:1px solid var(--grid,#e8ebef);text-align:center}.oj-t td.r,.oj-t th.r{text-align:right}.oj-t caption{text-align:left;padding:4px 2px}.oj-t td,.oj-t th{padding:5px 8px;vertical-align:middle}.nw{white-space:nowrap}.neg{color: var(--bad)}
+.oj-t{width:100%;table-layout:fixed;border-collapse:collapse;font-size:13.5px;font-variant-numeric:tabular-nums}.oj-t th{background:var(--surface-2,#f4f6f8);font-weight:600;color:var(--ink-2,#555)}.oj-t th,.oj-t td{border-bottom:1px solid var(--grid,#efe6d4);text-align:center}.oj-t td.r,.oj-t th.r{text-align:right}.oj-t caption{text-align:left;padding:4px 2px}.oj-t td,.oj-t th{padding:5px 8px;vertical-align:middle}.nw{white-space:nowrap}.neg{color: var(--bad)}
 /* 11/17 검토: 1366 에서 소재 표(도금 1,144 · 컬러 1,356px > 1,020)의 판매그룹·리드타임 칸이 잘림: 위 1700/1500 여백 규칙이 v2 여백(!important)에 눌려 안 먹던 것 · 머리와 그룹 상태 칩 줄바꿈 허용 */
 @media (max-width: 1700px) { html body main table.oj-t.oj-mx.oj-mx :is(th, td) { padding-left: 4px !important; padding-right: 4px !important; } }
 html body main table.oj-t.oj-mx thead th { white-space: normal !important; word-break: keep-all; }

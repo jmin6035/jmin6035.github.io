@@ -10,17 +10,17 @@
   --brand: #046a38;        /* CI 블루 근사 — 진한 네이비 */
   --brand-2: #046a38;      /* 밝은 블루 */
   --brand-3: #046a38;      /* 강조 시안 */
-  --steel-1: #e9edf2; --steel-2: #c5ced8; --steel-3: #7d8b99; --steel-4: #3f4c5a;
+  --steel-1: #e9edf2; --steel-2: #d3cdb8; --steel-3: #8b8676; --steel-4: #3f4c5a;
   --bg: #eaeff5; --surface: #ffffff; --surface-2: #f4f7fb; --line: #e8e5cf; --grid: #e8edf3;
   --tint: #f3f7fc; --tint-2: #f1ece0; --zebra: #f7f9fc; --hover: #f1ece0;
-  --ink: #011e10; --ink-2: #4a5563; --ink-3: #8592a0;
+  --ink: #011e10; --ink-2: #4a5563; --ink-3: #8b8676;
   --good: #1d7a46; --good-bg: #e2f2e8; --warn: #9a5b00; --warn-bg: #fcefd6; --bad: #b4322a; --bad-bg: #f9e2df;
   --head-1: #011e10; --head-2: #046a38;
   --th: #046a38; --th-ink: #ffffff; --sub: #eef2f6;
   --shadow: 0 1px 2px rgba(1, 30, 16, .05), 0 4px 14px rgba(1, 30, 16, .05);
   --shadow-up: 0 2px 4px rgba(1, 30, 16, .06), 0 10px 26px rgba(1, 30, 16, .10);
   --on-brand: #ffffff;
-  --s1: #72a480; --s2: #eb6834; --s3: #1baf7a; --s4: #eda100; --s5: #e87ba4; --s6: #008300; --up: #1d7a46; --down: #b4322a; --plan: #8592a0;
+  --s1: #72a480; --s2: #eb6834; --s3: #1baf7a; --s4: #eda100; --s5: #e87ba4; --s6: #008300; --up: #1d7a46; --down: #b4322a; --plan: #8b8676;
   --c1: #046a38; --c2: #8a6d3b;   /* 차트 범주색(1CGL·2CGL 등) — 색약·명도 검증 통과 */
   --r: 10px;
   --ease: cubic-bezier(.2, .7, .2, 1);
@@ -29,26 +29,26 @@
   :root:where(:not([data-theme="light"])) {
     color-scheme: dark;
     --brand: #cddac8; --brand-2: #72a480; --brand-3: #72a480;
-    --steel-1: #252b33; --steel-2: #39424d; --steel-3: #8995a3; --steel-4: #c4ccd5;
+    --steel-1: #252b33; --steel-2: #39424d; --steel-3: #8b8676; --steel-4: #d3cdb8;
     --bg: #0c1016; --surface: #151b23; --surface-2: #011e10; --line: #2b3440; --grid: #222a34;
     --tint: #011e10; --tint-2: #011e10; --zebra: #011e10; --hover: #011e10;
-    --ink: #f2f5f8; --ink-2: #c0c8d2; --ink-3: #8a96a3;
+    --ink: #f2f5f8; --ink-2: #d3cdb8; --ink-3: #8b8676;
     --good: #5cc488; --good-bg: #15301f; --warn: #f0b04a; --warn-bg: #362812; --bad: #ff7d72; --bad-bg: #3b1916;
     --head-1: #011e10; --head-2: #011e10;
-    --th: #046a38; --th-ink: #f2f5f8; --sub: #1e252e; --c1: #72a480; --c2: #8a6d3b; --on-brand: #0e1116; --s1: #72a480; --s2: #d95926; --s3: #199e70; --s4: #c98500; --s5: #d55181; --s6: #008300; --up: #5cc488; --down: #ff7d72; --plan: #8a96a3;
+    --th: #046a38; --th-ink: #f2f5f8; --sub: #1e252e; --c1: #72a480; --c2: #8a6d3b; --on-brand: #0e1116; --s1: #72a480; --s2: #d95926; --s3: #199e70; --s4: #c98500; --s5: #d55181; --s6: #008300; --up: #5cc488; --down: #ff7d72; --plan: #8b8676;
     --shadow: 0 1px 2px rgba(0, 0, 0, .3); --shadow-up: 0 8px 24px rgba(0, 0, 0, .45);
   }
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
   --brand: #cddac8; --brand-2: #72a480; --brand-3: #72a480;
-  --steel-1: #252b33; --steel-2: #39424d; --steel-3: #8995a3; --steel-4: #c4ccd5;
+  --steel-1: #252b33; --steel-2: #39424d; --steel-3: #8b8676; --steel-4: #d3cdb8;
   --bg: #0c1016; --surface: #151b23; --surface-2: #011e10; --line: #2b3440; --grid: #222a34;
   --tint: #011e10; --tint-2: #011e10; --zebra: #011e10; --hover: #011e10;
-  --ink: #f2f5f8; --ink-2: #c0c8d2; --ink-3: #8a96a3;
+  --ink: #f2f5f8; --ink-2: #d3cdb8; --ink-3: #8b8676;
   --good: #5cc488; --good-bg: #15301f; --warn: #f0b04a; --warn-bg: #362812; --bad: #ff7d72; --bad-bg: #3b1916;
   --head-1: #011e10; --head-2: #011e10;
-  --th: #046a38; --th-ink: #f2f5f8; --sub: #1e252e; --c1: #72a480; --c2: #8a6d3b; --on-brand: #0e1116; --s1: #72a480; --s2: #d95926; --s3: #199e70; --s4: #c98500; --s5: #d55181; --s6: #008300; --up: #5cc488; --down: #ff7d72; --plan: #8a96a3;
+  --th: #046a38; --th-ink: #f2f5f8; --sub: #1e252e; --c1: #72a480; --c2: #8a6d3b; --on-brand: #0e1116; --s1: #72a480; --s2: #d95926; --s3: #199e70; --s4: #c98500; --s5: #d55181; --s6: #008300; --up: #5cc488; --down: #ff7d72; --plan: #8b8676;
   --shadow: 0 1px 2px rgba(0, 0, 0, .3); --shadow-up: 0 8px 24px rgba(0, 0, 0, .45);
 }
 
@@ -311,7 +311,7 @@ html label { font-size: 15.5px; }
    그라데이션·빛 번짐·떠 있는 그림자는 쓰지 않음 */
 :root { --gc-g: #046a38; --gc-c: #8a6d3b; --gc-m: #c46f00; --gc-x: #72a480;
   --gt-g: #f1ece0; --gt-c: #f1e6d1; --gt-m: #fcf0de; --gt-x: #eeebfa;
-  --bg: #eceff3; --line: #d5dbe3; --head-1: #011e10; --th: #046a38; }
+  --bg: #eceff3; --line: #e6dfcc; --head-1: #011e10; --th: #046a38; }
 :root[data-theme="dark"] { --gc-g: #72a480; --gc-c: #a8977f; --gc-m: #f0b04a; --gc-x: #cddac8; --gt-g: #011e10; --gt-c: #8a6d3b; --gt-m: #33270f; --gt-x: #011e10; --bg: #0c1016; --line: #2b3440; --th: #046a38; }
 @media (prefers-color-scheme: dark) { :root:where(:not([data-theme="light"])) { --gc-g: #72a480; --gc-c: #a8977f; --gc-m: #f0b04a; --gc-x: #cddac8; --gt-g: #011e10; --gt-c: #8a6d3b; --gt-m: #33270f; --gt-x: #011e10; --bg: #0c1016; --line: #2b3440; --th: #046a38; } }
 body { background: var(--bg); letter-spacing: -.01em; }
@@ -500,8 +500,8 @@ table td:has(> .why) .why { text-align: center; }
    흐린 글자(--ink-3)는 흰 바탕 대비 4.5:1 이상으로 진하게 */
 :root { --ink-3: #66717e; }
 :root:not([data-theme="light"]) { }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --ink-3: #9aa6b2; } }
-:root[data-theme="dark"] { --ink-3: #9aa6b2; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --ink-3: #b3ad97; } }
+:root[data-theme="dark"] { --ink-3: #b3ad97; }
 body { font-size: 15px; line-height: 1.6; letter-spacing: -0.1px; }
 .shell-head h1 { font-size: 28px; }
 .shell-head .sub { font-size: 15px; }
@@ -545,13 +545,13 @@ table.gtable tbody tr { animation-duration: .3s; }
   --ink: #011e10; --ink-2: #475467; --ink-3: #5d6676;
   --th: #f5f7fa; --th-ink: #046a38;
   --brand: #046a38; --brand-2: #046a38; --brand-3: #a8977f;
-  --side-bg: #011e10; --side-ink: #cddac8; --side-ink-2: #8a9ab0; --side-hi: rgba(255,255,255,.08); --side-line: rgba(255,255,255,.08);
+  --side-bg: #011e10; --side-ink: #cddac8; --side-ink-2: #b3ad97; --side-hi: rgba(255,255,255,.08); --side-line: rgba(255,255,255,.08);
   --shadow: 0 1px 2px rgba(1, 30, 16, .04), 0 1px 3px rgba(1, 30, 16, .03);
   --shadow-up: 0 4px 8px -2px rgba(1, 30, 16, .08), 0 12px 24px -4px rgba(1, 30, 16, .08);
   --r: 12px;
 }
-:root[data-theme="dark"] { --bg: #0b0f15; --surface: #011e10; --line: #046a38; --grid: #011e10; --zebra: #011e10; --hover: #011e10; --ink: #eef2f6; --ink-2: #b3bfcc; --ink-3: #8b98a7; --th: #011e10; --th-ink: #e8e5cf; --brand: #cddac8; --brand-2: #72a480; --side-bg: #080c12; --shadow: 0 1px 2px rgba(0,0,0,.4); }
-@media (prefers-color-scheme: dark) { :root:where(:not([data-theme="light"])) { --bg: #0b0f15; --surface: #011e10; --line: #046a38; --grid: #011e10; --zebra: #011e10; --hover: #011e10; --ink: #eef2f6; --ink-2: #b3bfcc; --ink-3: #8b98a7; --th: #011e10; --th-ink: #e8e5cf; --brand: #cddac8; --brand-2: #72a480; --side-bg: #080c12; --shadow: 0 1px 2px rgba(0,0,0,.4); } }
+:root[data-theme="dark"] { --bg: #0b0f15; --surface: #011e10; --line: #046a38; --grid: #011e10; --zebra: #011e10; --hover: #011e10; --ink: #eef2f6; --ink-2: #d3cdb8; --ink-3: #b3ad97; --th: #011e10; --th-ink: #e8e5cf; --brand: #cddac8; --brand-2: #72a480; --side-bg: #080c12; --shadow: 0 1px 2px rgba(0,0,0,.4); }
+@media (prefers-color-scheme: dark) { :root:where(:not([data-theme="light"])) { --bg: #0b0f15; --surface: #011e10; --line: #046a38; --grid: #011e10; --zebra: #011e10; --hover: #011e10; --ink: #eef2f6; --ink-2: #d3cdb8; --ink-3: #b3ad97; --th: #011e10; --th-ink: #e8e5cf; --brand: #cddac8; --brand-2: #72a480; --side-bg: #080c12; --shadow: 0 1px 2px rgba(0,0,0,.4); } }
 html body { background: var(--bg); -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
 
 /* 셸 컨테이너: 더 이상 남색 띠가 아님 */
@@ -833,7 +833,7 @@ div.up label .dl-tpl:hover { border-color: var(--brand-2); }
 }
 html body .gtable td.sdblock { white-space: normal; word-break: keep-all; line-height: 1.35; font-size: 13.5px; padding: 4px 2px; }
 /* 휴지 종류별 색(컬러 가동계획 표·범례): 계획휴지 회색, S/D 파랑, 수리 빨강, 청소 청록, Test 보라, 샘플 주황 */
-:root { --k-plan: #c9ced6; --k-sd: #cddac8; --k-repair: #f0a19a; --k-clean: #a8977f; --k-test: #e8e5cf; --k-sample: #f4c78e; }
+:root { --k-plan: #d3cdb8; --k-sd: #cddac8; --k-repair: #f0a19a; --k-clean: #a8977f; --k-test: #e8e5cf; --k-sample: #f4c78e; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --k-plan: #4a515c; --k-sd: #046a38; --k-repair: #8a3a34; --k-clean: #8a6d3b; --k-test: #046a38; --k-sample: #8a6328; } }
 :root[data-theme="dark"] { --k-plan: #4a515c; --k-sd: #046a38; --k-repair: #8a3a34; --k-clean: #8a6d3b; --k-test: #046a38; --k-sample: #8a6328; }
 .sw.k-plan, html body .gtable td.k-plan { background: var(--k-plan); } .sw.k-sd, html body .gtable td.k-sd { background: var(--k-sd); }
@@ -851,7 +851,7 @@ html body .gtable td.kt-test { background: color-mix(in srgb, var(--k-test) 35%,
 .sw.k-gap, html body .gtable td.k-gap, html body .gtable td.kt-gap { background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--k-sample) 70%, transparent) 0 4px, color-mix(in srgb, var(--k-sample) 35%, transparent) 4px 8px); }
 
 /* ---- 차트 공통(가동·소재 캘린더, 2026-10-21): 한 색조 단계(실적·입고 = 진한 파랑, 발주·남은 계획 = 옅은 파랑, 아직 안 된 몫 = 회색 트랙), 2px 칸 사이, 4px 둥근 끝, 가는 격자 ---- */
-:root { --vz-1: #046a38; --vz-2: #cddac8; --vz-track: #e6e9ee; --vz-grid: #eceef1; --vz-c1: #72a480; --vz-c2: #eb6834; --vz-c3: #1baf7a; --vz-c4: #eda100; --vz-c5: #e87ba4; --vz-c6: #72a480; --vz-other: #b4bac2; }
+:root { --vz-1: #046a38; --vz-2: #cddac8; --vz-track: #efe6d4; --vz-grid: #eceef1; --vz-c1: #72a480; --vz-c2: #eb6834; --vz-c3: #1baf7a; --vz-c4: #eda100; --vz-c5: #e87ba4; --vz-c6: #72a480; --vz-other: #b3ad97; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --vz-1: #72a480; --vz-2: #046a38; --vz-track: #2a323d; --vz-grid: #011e10; --vz-c1: #72a480; --vz-c2: #d95926; --vz-c3: #199e70; --vz-c4: #c98500; --vz-c5: #d55181; --vz-c6: #cddac8; --vz-other: #5b6470; } }
 :root[data-theme="dark"] { --vz-1: #72a480; --vz-2: #046a38; --vz-track: #2a323d; --vz-grid: #011e10; --vz-c1: #72a480; --vz-c2: #d95926; --vz-c3: #199e70; --vz-c4: #c98500; --vz-c5: #d55181; --vz-c6: #cddac8; --vz-other: #5b6470; }
 .vz-col { display: grid; grid-template-columns: 40px 1fr; grid-template-rows: var(--vh, 180px) auto; column-gap: 6px; font-variant-numeric: tabular-nums; }
@@ -1017,11 +1017,11 @@ html body table.t th.gsep { border-left: 2px solid rgba(255,255,255,.7) !importa
 
 /* 관제 띠(11/3) */
 .ctl-strip{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px;margin-bottom:4px}
-.ctl-strip a{display:inline-flex;align-items:center;gap:4px;padding:5px 10px;border-radius:999px;background:var(--surface,#fff);border:1px solid var(--line,#dde1e6);color:inherit;text-decoration:none;font-size:13.5px;white-space:nowrap}
+.ctl-strip a{display:inline-flex;align-items:center;gap:4px;padding:5px 10px;border-radius:999px;background:var(--surface,#fff);border:1px solid var(--line,#e6dfcc);color:inherit;text-decoration:none;font-size:13.5px;white-space:nowrap}
 .ctl-strip a.cs-home{font-weight:800;background:var(--surface-2,#f1f3f5)}
-.ctl-strip .cs-c{display:inline-flex;gap:2px;margin-left:4px}.ctl-strip .cs-c i{width:7px;height:14px;border-radius:2px;background:#ced4da}
+.ctl-strip .cs-c{display:inline-flex;gap:2px;margin-left:4px}.ctl-strip .cs-c i{width:7px;height:14px;border-radius:2px;background:#d3cdb8}
 .ctl-strip .cs-c i.bad{background:#e03131}.ctl-strip .cs-c i.warn{background:#f08c00}.ctl-strip .cs-c i.ok{background:#2f9e44}
-.cdot{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:4px;vertical-align:middle;background:#adb5bd}.cdot.bad{background:#e03131}.cdot.warn{background:#f08c00}.cdot.ok{background:#2f9e44}
+.cdot{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:4px;vertical-align:middle;background:#b3ad97}.cdot.bad{background:#e03131}.cdot.warn{background:#f08c00}.cdot.ok{background:#2f9e44}
 /* 11/4 개편 1단계: 메뉴 7개 + 탭 막대 */
 .shell-nav a.nv-m span { display: inline-flex; align-items: baseline; gap: 8px; }
 .shell-nav .nv-no { font-size: 13.5px; font-weight: 700; opacity: .55; font-variant-numeric: tabular-nums; }

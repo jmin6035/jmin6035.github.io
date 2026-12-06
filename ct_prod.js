@@ -129,12 +129,12 @@
       const D7 = days(l.asOfL, 7), p7 = D7.reduce((a, d) => a + (prodOn(l, d) || 0), 0), s7 = D7.reduce((a, d) => a + (stopsOn(l, d) || []).reduce((b, s) => b + s[1], 0), 0) / 60;
       const p1 = prodOn(l, l.asOfL), s1 = (stopsOn(l, l.asOfL) || []).reduce((b, s) => b + s[1], 0) / 60;
       const nx = l.pl === 'G' || l.next ? l.next : (() => { const e = ev.find((e_) => e_.pl === 'C' && e_.text.startsWith(l.line)); return e ? [e.d, e.text.replace(l.line + ' ', '')] : null; })();
-      const st = !p1 && (stopsOn(l, l.asOfL) || []).some((s) => s[0] === FULL) ? ['계획 휴지', 'sub'] : !p1 && s1 >= 23 ? ['정지', 'neg'] : s1 >= 4 ? ['부분 정지', 'wrn'] : ['가동', 'pos'];   // 11/10 점검: 2CCL 계획 휴지가 '정지'(빨강)로
+      const st = p7 < 0.5 ? ['휴지 · 실적 0', 'sub'] : !p1 && (stopsOn(l, l.asOfL) || []).some((s) => s[0] === FULL) ? ['계획 휴지', 'sub'] : !p1 && s1 >= 23 ? ['정지', 'neg'] : s1 >= 4 ? ['부분 정지', 'wrn'] : ['가동', 'pos'];   // 11/10 점검: 2CCL 계획 휴지가 '정지'(빨강)로
       const cat = {}; D7.forEach((d) => (stopsOn(l, d) || []).forEach((s) => { cat[s[0]] = (cat[s[0]] || 0) + s[1] / 60; }));
       return { l, p7, s7, p1, s1, nx, st, cat };
     });
     const row = (x) => `<tr class="ck" data-l="${esc(x.l.line)}"><td class="id">${esc(x.l.line)}<small>${x.l.pl === 'G' ? '도금' : '컬러'}</small></td><td><b class="${x.st[1]}">${x.st[0]}</b><small>${md(x.l.asOfL)} 기준</small></td>`
-      + `<td class="r"><b>${x.p1 == null ? '-' : n0(x.p1)}</b></td><td class="r">${n1(x.s1)}</td><td class="r"><b>${n0(x.p7)}</b></td><td class="r">${n1(x.s7)}</td><td class="r">${pc(168 - x.s7, 168)}%</td>`
+      + `<td class="r"><b>${x.p1 == null ? '-' : n0(x.p1)}</b></td><td class="r">${n1(x.s1)}</td><td class="r"><b>${n0(x.p7)}</b></td><td class="r">${n1(x.s7)}</td><td class="r">${x.p7 < 0.5 ? '<span class="sub">–</span>' : `${pc(168 - x.s7, 168)}%`}</td>`
       + `<td>${x.nx ? `<b>${md(x.nx[0])}</b> ${esc(String(x.nx[1] || '').replace(/\s*~\s*(\d{1,2}\/\d{1,2})/g, ' $1까지').replace(/\bTest\b/g, '테스트'))}` : '<span class="sub">-</span>'}</td></tr>`;
     const tbl = t([th('라인'), th('상태'), th('하루 생산', 1), th('하루 비가동 시간', 1), th('7일 생산', 1), th('7일 비가동 시간', 1), th('가동률', 1, '1 − 비가동/168시간'), th('다음 일정')], R.map(row));
     const loss = R.flatMap((x) => Object.entries(x.cat).filter(([, h]) => h >= 0.1).map(([c, h]) => ({ l: x.l, c, h, t: c === FULL ? 0 : h * x.l.rate }))).sort((a, b) => b.t - a.t);

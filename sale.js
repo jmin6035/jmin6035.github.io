@@ -32,7 +32,7 @@
     const tot = g.ports.reduce((a, p) => a + p.share, 0) || 1;
     const ban = [0, 0, 0];
     for (const p of g.ports) { const b = (p.arr && p.arr.ban) || [1 / 3, 1 / 3, 1 / 3]; b.forEach((x, i) => { ban[i] += (p.t[cur] || 0) * x; }); }
-    let h = `<tr class="sp-rg" data-k="${esc(key)}"><td class="sp-c0"><span class="sp-tg">${shut ? '▸' : '▾'}</span>${esc(g.reg)}<em>${g.ports.length}곳</em>${g.fb ? `<small>포트 비율: ${esc(g.fb)}</small>` : ''}</td><td></td>`
+    let h = `<tr class="sp-rg" data-k="${esc(key)}"><td class="sp-c0"${g.fb ? ` title="포트 비율: ${esc(g.fb)}"` : ''}><span class="sp-tg">${shut ? '▸' : '▾'}</span>${esc(g.reg)}<em>${g.ports.length}곳</em>${g.fb ? '<sup class="sp-fb">*</sup>' : ''}</td><td></td>`
       + M.map((m) => `<td class="sp-n">${t0(g.plan[m])}</td>`).join('') + '<td></td>' + ban.map((x) => `<td class="sp-n">${t0(x)}</td>`).join('')
       + M.map(() => '<td></td>').join('') + `<td class="sp-n">${g.N}</td></tr>`;
     if (shut) return h;
@@ -78,7 +78,7 @@
   }
   function draw() {
     const y = scrollY, sc = (window.UI && UI.scope && UI.scope()) || 'all';   // 머리 '전체 · 도금 · 컬러'
-    $('ct-main').innerHTML = `<div class="sp-tb"><span>기준 ${esc(asof(S.asOf))} · 지역 줄을 누르면 포트를 접고 폅니다</span><button type="button" id="fold">${SHUT.size ? '포트 모두 펴기' : '포트 모두 접기'}</button></div>` + (sc === 'C' ? '' : block('cg')) + (sc === 'G' ? '' : block('cc'));
+    $('ct-main').innerHTML = `<div class="sp-tb"><span title="지역 줄을 누르면 포트를 접고 폅니다">기준 ${esc(asof(S.asOf))}</span><button type="button" id="fold">${SHUT.size ? '포트 모두 펴기' : '포트 모두 접기'}</button></div>` + (sc === 'C' ? '' : block('cg')) + (sc === 'G' ? '' : block('cc'));
     document.querySelectorAll('tr.sp-rg').forEach((r) => { r.onclick = () => { const k = r.dataset.k; if (SHUT.has(k)) SHUT.delete(k); else SHUT.add(k); draw(); }; });
     $('fold').onclick = () => {
       if (SHUT.size) SHUT.clear(); else for (const s of ['cg', 'cc']) for (const g of S[s] || []) SHUT.add(s + '|' + g.reg + '|' + g.grade);

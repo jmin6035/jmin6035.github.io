@@ -11,7 +11,7 @@
 <style>
 /* 계획 화면(11/12 회의·화이트보드 '#계획'): 사용자가 보낸 엑셀 일별 가동계획 양식 그대로: 표 색은 엑셀 색(AZ #f8cbad · AL #cddac8 · MACOSTA #72a480 · M/C 노랑 · 정지 남색 #046a38 · 가동시간 #e2efda), 종이처럼 흰 바탕 */
 main.wrap { max-width: none; }
-:root { --k-sum: #f1f4f8; --m-rec: #046a38; --m-ord: #cddac8; --m-nw: #c9d0d8; }
+:root { --k-sum: #f1f4f8; --m-rec: #046a38; --m-ord: #cddac8; --m-nw: #d3cdb8; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --k-sum: #1e252e; --m-rec: #72a480; --m-ord: #046a38; --m-nw: #3a424c; } }
 :root[data-theme="dark"] { --k-sum: #1e252e; --m-rec: #72a480; --m-ord: #046a38; --m-nw: #3a424c; }
 html.v2 #ui-ctl { display: none !important; }   /* 공통 '관제' 알약 줄: 이 화면과 상관없음 */
@@ -308,7 +308,7 @@ table.fm tr.unk td { color: var(--ink-3); }
 :root[data-theme="dark"] { --pt-act: #011e10; --pt-sat: #3d3220; --pt-sun: #402629; --pt-ord: #4a3415; --pt-ordT: #ffcf8a; --pt-inb: #1c3a24; --pt-inbT: #8fe0a2; --pt-use: #011e10; }
 .calw { border-radius: 10px; }
 table.sc { min-width: 0; table-layout: fixed; font-size: 13.5px; }
-table.sc th, table.sc td { min-width: 0; padding: 7px 0; letter-spacing: -0.3px; font-style: normal !important; border-right: 1px solid var(--grid, #e8ebef); border-bottom: 1px solid var(--grid, #e8ebef); }
+table.sc th, table.sc td { min-width: 0; padding: 7px 0; letter-spacing: -0.3px; font-style: normal !important; border-right: 1px solid var(--grid, #efe6d4); border-bottom: 1px solid var(--grid, #efe6d4); }
 table.sc thead th, .matcal table.sc thead th, .matcal table.sc thead .lb { background: var(--th, #f1f4f8); color: var(--ink-2); font-size: 13.5px; letter-spacing: 0; border-bottom: 1px solid var(--line); }
 table.sc thead th.sat, .matcal table.sc thead th.sat { background: var(--pt-sat); color: var(--warn); } table.sc thead th.sun, .matcal table.sc thead th.sun { background: var(--pt-sun); color: var(--bad); }
 table.sc thead th.today, .matcal table.sc thead th.today { background: var(--brand-2); color: var(--on-brand, #fff); }
@@ -435,7 +435,7 @@ details.m4-lt[open] > summary { margin-bottom: 12px; } details.m4-lt #gk-lt { ma
 html body main #m4 table.m4-cl thead th.we { background: #c7bcac !important; color: #c00000 !important; } html body main #m4 table.m4-cl thead th.we small { color: #c00000 !important; }
 html body main #m4 table.m4-cl thead th.td { background: #fff !important; color: #000 !important; box-shadow: inset 0 0 0 2px #046a38 !important; } html body main #m4 table.m4-cl thead th.td small { color: #046a38 !important; opacity: 1; }
 html body main #m4 table.m4-cl tbody td.td { box-shadow: inset 2px 0 0 #046a38, inset -2px 0 0 #046a38 !important; }
-table.gk-adj tr.sr > * { background: #e6dcc6 !important; border-top: 2px solid #c9d1db; } table.gk-adj tr.sr th small { display: block; font-size: 13.5px; font-weight: 500; color: var(--ink-2); }   /* 판생 월차(참고 줄) */
+table.gk-adj tr.sr > * { background: #e6dcc6 !important; border-top: 2px solid #d3cdb8; } table.gk-adj tr.sr th small { display: block; font-size: 13.5px; font-weight: 500; color: var(--ink-2); }   /* 판생 월차(참고 줄) */
 b.dt { font-weight: 800; color: var(--brand-2, #046a38); }   /* 날짜·기간 강조(용어 기준 11/17): table.dt(상세 표)와 겹치지 않게 b 에만 */
 #m4 .m4-wk button small b.dt { display: inline; font-size: 13.5px; } #m4 .m4-wk button small.ok { font-size: 13.5px; color: var(--ink-2); }
 
