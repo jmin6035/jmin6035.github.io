@@ -222,6 +222,15 @@
       ${chip('over', '상한 초과', gs.filter((x) => x.now === 'over').map((x) => `${nm(x.r)} <span>${x.r.tgt ? `목표의 ${Math.round(x.r.v[wi] / x.r.tgt[wi] * 100)}%` : ''}</span>`))}
       ${chip('ok', '정상', gs.filter((x) => x.now === 'ok' && !x.ahead).map((x) => nm(x.r)))}
       ${psLine}</div>`;
+    /* 12/6 사용자 '출하 탭도 제품 재고랑 동일하게 만들어서 제품 재고/출하 탭으로 합쳐': 판매그룹별 출하 = 옛 출하 탭(ct_prod.js shipRows)과 같은 식 · 제품 재고 표와 같은 양식 */
+    const SHK = { 도금판매: ['G국내', '도금국내', 'G'], 도금수출: ['G수출', '도금수출', 'G'], 자동차강판: ['G자동차', '자동차', 'G'], 컬러수출: ['C수출', '컬러수출', 'C'], 컬러건재: ['C건재', '컬러건재', 'C'] };
+    const shipH = (() => { const P = PT; if (!P || !P.sr || !P.sr.ship) return '';
+      const SR = P.sr.ship.filter((x) => SHK[x.name] && inS(SHK[x.name][2])).map((x) => { const [k, nm] = SHK[x.name], g_ = (P.groups || []).find((y) => y.key === k), a = g_ && g_.ship && g_.ship.actual != null ? g_.ship.actual : x.actual, due = g_ && g_.ship && g_.ship.due != null ? g_.ship.due : x.sched; return { nm, m: x.month || 0, due: due || 0, a: a || 0 }; });
+      if (!SR.length) return '';
+      const T = SR.reduce((q, x) => ({ nm: '계', m: q.m + x.m, due: q.due + x.due, a: q.a + x.a }), { nm: '계', m: 0, due: 0, a: 0 });
+      const pcx = (a, b) => (b >= 0.5 ? Math.round(a / b * 100) : null);
+      const r = (x, cls) => { const d = x.a - x.due, p = pcx(x.a, x.due); return `<tr${cls ? ` class="${cls}"` : ''}><td class="l nm">${esc(x.nm)}</td><td>${n0(x.m)}</td><td>${n0(x.due)}</td><td><b>${n0(x.a)}</b></td><td class="${d < -0.5 ? 'iv-over' : 'iv-ok'}">${d >= 0 ? '+' : '−'}${n0(Math.abs(d))}</td><td>${p == null ? '-' : `<b class="${p < 90 ? 'iv-over' : 'iv-ok'}">${p}%</b>`}</td><td>${pcx(x.a, x.m) ?? '-'}%</td></tr>`; };
+      return `<div class="iv-top"><div class="scroll"><table class="t iv-t"><thead><tr><th class="l">출하</th><th>월 출하계획</th><th title="월 계획 × 그룹 월중 출하 실적 패턴 누계">오늘까지 기준</th><th title="판매생산속보 출하 누계(내수 송장 · 수출 B/L)">출하 실적</th><th>기준 대비</th><th>기준 대비 달성률</th><th>월 진도</th></tr></thead><tbody>${SR.map((x) => r(x)).join('')}${r(T, 'tot')}</tbody></table></div><p class="iv-at">판매생산속보 ${esc(md(String(P.sr.asOf || '').slice(0, 10)))} 기준</p></div>`; })();
     // ③ 주별 표(접어 둠)
     const head = `<tr><th class="l">주 끝</th>${W.map((d) => `<th>${md(d)}</th>`).join('')}<th>목표</th></tr>`;
     let prevGrp = null;
@@ -231,6 +240,7 @@
     }).join('');
     return { html: card('s-stock', '①', '제품·자가재 재고 추이', `${SRL ? `실제 ${md(SRL.asOf)}까지 + 재계획` : `${VN[V]} 기준`} · 주말 재고 · ${md(W[wi])} 주~12월 말`, `
       ${topH}
+      ${shipH}
       ${plants ? `<h3 class="st-sec">공장별 전체 재고 <small>숫자 = 천t · 초록 = 실제(판매생산속보, 일별) · 파랑 = 계획(주말 예측)</small></h3><div class="dc-grid st-charts st-plant">${plants}</div>` : ''}
       <h3 class="st-sec">판매그룹별 재고 <small>숫자 = 주말 재고(천t) · 목표 = TF 목표 일수 × 다음 달 하루 판매 · 자가재 = 도금 → 컬러 소재(목표 없음, 부족해지지 않게)</small></h3>
       <div class="legend"><span><i style="background:var(--brand)"></i>주말 재고(계획)</span><span><i style="background:var(--s3)"></i>실제(속보, 일별)</span><span><i class="dash" style="background:var(--ink-2)"></i>목표</span><span><i class="box" style="background:color-mix(in srgb, var(--good) 18%, transparent)"></i>정상 범위(목표의 90~130%)</span><span><i class="dash" style="background:var(--bad)"></i>안전재고</span></div>
