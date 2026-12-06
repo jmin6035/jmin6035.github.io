@@ -24,8 +24,8 @@ button.lnk { font: inherit; font-size: 14px; border: 1px solid var(--line); back
 .co-tw { max-height: calc(100vh - 190px); min-height: 240px; overflow: auto; border: 1px solid var(--line); border-radius: 8px; }
 table.co-t { --c1: 90px; }
 table.co-t th { z-index: 3; }
-table.co-t th button { all: unset; cursor: pointer; display: inline-flex; gap: 3px; align-items: center; } table.co-t th button:focus-visible { outline: 2px solid var(--brand-2, #1f5fae); outline-offset: 2px; }
-table.co-t th i { font-style: normal; font-size: 13.5px; color: var(--brand-2, #1f5fae); min-width: 9px; }
+table.co-t th button { all: unset; cursor: pointer; display: inline-flex; gap: 3px; align-items: center; } table.co-t th button:focus-visible { outline: 2px solid var(--brand-2, #046a38); outline-offset: 2px; }
+table.co-t th i { font-style: normal; font-size: 13.5px; color: var(--brand-2, #046a38); min-width: 9px; }
 table.co-t th.on { color: var(--ink); }
 table.co-t .sk { position: sticky; background: var(--surface); }
 table.co-t td.sk { z-index: 1; } table.co-t th.sk { z-index: 4; }
@@ -34,13 +34,13 @@ table.co-t tbody tr.ck:hover td.sk { background: var(--hover); }
 table.co-t td.w { min-width: 180px; }
 table.co-t .lf { font-size: 13.5px; }
 .co-b { color: var(--bad); font-weight: 700; } .co-w { color: var(--warn); font-weight: 700; }
-.ps-et th button { all: unset; cursor: pointer; display: inline-flex; gap: 3px; align-items: center; min-height: 30px; } .ps-et th button:focus-visible { outline: 2px solid var(--brand-2, #1f5fae); outline-offset: 2px; } .ps-et th i { font-style: normal; font-size: 13.5px; color: var(--brand-2, #1f5fae); min-width: 9px; }
+.ps-et th button { all: unset; cursor: pointer; display: inline-flex; gap: 3px; align-items: center; min-height: 30px; } .ps-et th button:focus-visible { outline: 2px solid var(--brand-2, #046a38); outline-offset: 2px; } .ps-et th i { font-style: normal; font-size: 13.5px; color: var(--brand-2, #046a38); min-width: 9px; }
 table.co-t th { padding-top: 4px; padding-bottom: 4px; } table.co-t th button { min-height: 34px; }
 /* 판매그룹 묶음 머리줄: 표 머리 바로 아래 고정 · 가로로 밀어도 왼쪽에 남음 */
 html body table.co-t tr.co-gh td { position: sticky; top: var(--hh, 43px); z-index: 2; background: var(--tint-2) !important; padding: 0 !important; border-bottom: 1px solid var(--line); cursor: pointer; }
 .co-gh .gh { position: sticky; left: 0; display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; box-sizing: border-box; min-height: 44px; padding: 8px 12px; font-size: 14.5px; max-width: min(100%, calc(100vw - 48px)); }
-.co-gh .gh > b { font-size: 16px; } .co-gh .gh > i { font-style: normal; width: 14px; font-size: 17px; line-height: 1; color: var(--brand-2, #1f5fae); } .co-gh .gh > span { white-space: nowrap; color: var(--ink-2); } .co-gh .gh > span b { color: var(--ink); }
-tr.co-gh:hover .gh > b { text-decoration: underline; } tr.co-gh:focus-visible td { outline: 2px solid var(--brand-2, #1f5fae); outline-offset: -2px; }
+.co-gh .gh > b { font-size: 16px; } .co-gh .gh > i { font-style: normal; width: 14px; font-size: 17px; line-height: 1; color: var(--brand-2, #046a38); } .co-gh .gh > span { white-space: nowrap; color: var(--ink-2); } .co-gh .gh > span b { color: var(--ink); }
+tr.co-gh:hover .gh > b { text-decoration: underline; } tr.co-gh:focus-visible td { outline: 2px solid var(--brand-2, #046a38); outline-offset: -2px; }
 html body table.co-t tr.co-gm td { text-align: center !important; padding: 8px; }
 .co-f2 .nw, .co-chips .nw { min-height: 36px; } .co-f2 input[type=checkbox], .co-chips input[type=checkbox] { width: 18px; height: 18px; }
 @media (max-width: 1500px) { table.co-t .c-act { display: none; } }
@@ -49,7 +49,7 @@ html body table.co-t tr.co-gm td { text-align: center !important; padding: 8px; 
 .co-act { font-size: 13.5px; color: var(--ink-2); border: 1px dashed var(--line); border-radius: 6px; padding: 1px 8px; white-space: nowrap; }
 .co-more { text-align: center; padding: 10px; }
 .co-chip { font: inherit; font-size: 14px; font-weight: 700; border: 1px solid var(--line); background: var(--surface); color: inherit; border-radius: 999px; padding: 6px 13px; cursor: pointer; white-space: nowrap; font-variant-numeric: tabular-nums; } .co-chip small { margin-left: 5px; font-size: 13.5px; font-weight: 600; color: var(--ink-3); } .co-chip[aria-pressed="true"] small { color: rgba(255,255,255,.85); } .co-chip i.sw { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: 0; }
-.co-chip b { margin-left: 3px; } .co-chip[aria-pressed="true"] { background: var(--brand-2, #1f5fae); border-color: var(--brand-2, #1f5fae); color: #fff; } .co-chip:disabled { opacity: .45; cursor: default; }
+.co-chip b { margin-left: 3px; } .co-chip[aria-pressed="true"] { background: var(--brand-2, #046a38); border-color: var(--brand-2, #046a38); color: #fff; } .co-chip:disabled { opacity: .45; cursor: default; }
 /* 주문진도: 왼쪽 목록 · 오른쪽 상세 */
 .co-trk { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 16px; align-items: start; }
 .co-tlw { display: flex; flex-direction: column; gap: 8px; position: sticky; top: 8px; }
@@ -57,7 +57,7 @@ html body table.co-t tr.co-gm td { text-align: center !important; padding: 8px; 
 .co-tn { font-size: 13.5px; color: var(--ink-2); }
 .co-tl { list-style: none; margin: 0; padding: 0; max-height: calc(100vh - 200px); overflow-y: auto; border: 1px solid var(--line); border-radius: 8px; }
 .co-tl li { padding: 8px 10px; border-bottom: 1px solid var(--grid); cursor: pointer; font-size: 14px; }
-.co-tl li.on { background: var(--tint-2); box-shadow: inset 3px 0 0 var(--brand-2, #1f5fae); } .co-tl li:hover { background: var(--hover); }
+.co-tl li.on { background: var(--tint-2); box-shadow: inset 3px 0 0 var(--brand-2, #046a38); } .co-tl li:hover { background: var(--hover); }
 .co-tl .a { display: flex; gap: 6px; align-items: center; white-space: nowrap; } .co-tl .a b { font-size: 13.5px; font-variant-numeric: tabular-nums; overflow: hidden; text-overflow: ellipsis; }
 .co-tl .b { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 6px; font-size: 13.5px; color: var(--ink-2); margin-top: 3px; white-space: nowrap; } .co-tl .b span { font-variant-numeric: tabular-nums; }
 .co-tc { display: flex; flex-wrap: wrap; gap: 6px; } .co-tc .co-chip { font-size: 13.5px; padding: 4px 10px; }
@@ -74,8 +74,8 @@ html body table.co-t tr.co-gm td { text-align: center !important; padding: 8px; 
 .co-flow li:first-child::before { left: 8px; } .co-flow li:last-child::before { right: auto; width: 8px; }
 .co-flow li.done::before { background: var(--good); }
 .co-flow li > i { position: absolute; left: 0; top: 1px; width: 17px; height: 17px; border-radius: 50%; background: var(--surface); border: 3px solid var(--line); box-sizing: border-box; }
-.co-flow li.done > i { background: var(--good); border-color: var(--good); } .co-flow li.cur > i { border-color: var(--brand-2, #1f5fae); background: var(--tint-2); } .co-flow li.na > i { border-style: dashed; }
-.co-flow .k { font-size: 15px; font-weight: 800; } .co-flow .s { color: var(--ink-2); margin-top: 1px; } .co-flow li.cur .s { color: var(--brand-2, #1f5fae); font-weight: 700; } .co-flow li.done .s { color: var(--good); font-weight: 700; }
+.co-flow li.done > i { background: var(--good); border-color: var(--good); } .co-flow li.cur > i { border-color: var(--brand-2, #046a38); background: var(--tint-2); } .co-flow li.na > i { border-style: dashed; }
+.co-flow .k { font-size: 15px; font-weight: 800; } .co-flow .s { color: var(--ink-2); margin-top: 1px; } .co-flow li.cur .s { color: var(--brand-2, #046a38); font-weight: 700; } .co-flow li.done .s { color: var(--good); font-weight: 700; }
 .co-flow .d { margin-top: 4px; display: flex; flex-direction: column; gap: 1px; font-variant-numeric: tabular-nums; } .co-flow .n { margin-top: 4px; color: var(--ink-2); line-height: 1.4; }
 /* 핵심 숫자 */
 .co-figs { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); border: 1px solid var(--line); border-radius: 10px; margin: 0 0 16px; }
@@ -198,7 +198,7 @@ table.rk-s td.z { color: var(--ink-3); }
 .rk-m .col { text-align: center; } .rk-m .bx { height: 150px; display: flex; flex-direction: column; justify-content: flex-end; border-radius: 6px 6px 0 0; overflow: hidden; }
 .rk-m .bx i { display: block; } .rk-m .bx i.r { background: var(--c-past); } .rk-m .bx i.o { background: var(--c-ok); opacity: .55; } .rk-m .bx i.s { background: var(--c-stale); }
 .rk-m b { display: block; font-size: 15px; font-variant-numeric: tabular-nums; margin-top: 6px; } .rk-m small { color: var(--ink-2); font-size: 13.5px; display: block; white-space: nowrap; } .rk-m em { font-style: normal; color: var(--bad); font-weight: 700; font-size: 13.5px; white-space: nowrap; }
-.rk { --s-mat: #d13b3b; --s-plan: #2b78d6; --s-prod: #0a8a0a; --s-ship: #0f8b8d; --hc: var(--brand-2); }
+.rk { --s-mat: #d13b3b; --s-plan: #72a480; --s-prod: #0a8a0a; --s-ship: #8a6d3b; --hc: var(--brand-2); }
 .rk-st.sm { height: 22px !important; min-width: 0 !important; width: 100%; } .rk-st i { color: #fff; font-style: normal; font-size: 13.5px; font-weight: 700; line-height: 22px; text-align: center; overflow: hidden; }
 .rk table.rk-g { table-layout: auto; } .rk table.rk-g th.otb, .rk table.rk-g td.otb { width: 36%; min-width: 240px; }
 .rk table.rk-g tr.g td { padding: 14px 12px; } .rk table.rk-g tr.g td.nm { box-shadow: inset 4px 0 0 var(--brand-2); padding-left: 16px; }
@@ -215,7 +215,7 @@ table.rk-s td.z { color: var(--ink-3); }
 .ot-leg > div.blk { background: color-mix(in srgb, var(--bad) 8%, transparent); border-radius: 0 6px 6px 0; }
 .ot-leg small { font-weight: 700; color: var(--ink); } .ot-leg small .rk-chip { margin: 0 0 0 4px; padding: 0 7px; } .ot-m { color: var(--ink-2); font-weight: 400; }
 .ot-n { display: block; color: var(--ink-2); font-size: 13.5px; } .ot-l { margin: 3px 0 0; color: var(--bad); font-weight: 700; font-size: 13.5px; line-height: 1.45; word-break: keep-all; }
-.ot-pl { font-style: normal; font-weight: 800; font-size: 15px; align-self: center; padding: 3px 11px; border-radius: 999px; background: var(--brand-2, #1f5fae); color: #fff; } .rk-big strong.ot-bad { font-size: 17px; white-space: nowrap; } .ot-l span { display: block; white-space: nowrap; } .ot-leg > div.ship .ot-l span { white-space: normal; }
+.ot-pl { font-style: normal; font-weight: 800; font-size: 15px; align-self: center; padding: 3px 11px; border-radius: 999px; background: var(--brand-2, #046a38); color: #fff; } .rk-big strong.ot-bad { font-size: 17px; white-space: nowrap; } .ot-l span { display: block; white-space: nowrap; } .ot-leg > div.ship .ot-l span { white-space: normal; }
 html body .rk table.rk-g th, html body .rk table.rk-g td, html body .rk table.rk-s th, html body .rk table.rk-s td { text-align: right !important; } html body .rk table.rk-g .l, html body .rk table.rk-g td.w, html body .rk table.rk-g tr.hd td, html body .rk table.rk-s .l, html body .rk table.rk-s td.w, html body .rk table.rk-g tr.rk-d > td { text-align: left !important; } .ot-leg em { margin-left: 2px; }
 .ot-bad { color: var(--bad); } .ot-z { color: var(--ink-3); }
 .rk-chip.un { background: color-mix(in srgb, var(--brand-2) 14%, transparent); color: var(--brand-2); }
@@ -233,21 +233,21 @@ html:root body main table.dc-t.dc-t :is(th, td) { border: 0; border-right: 1px s
 html:root body main table.dc-t.dc-t td :is(b, small) { line-height: 1.25 !important; } html:root body main table.dc-t.dc-t td small { font-size: 13.5px !important; }
 html:root body main table.dc-t.dc-t tr:is(.dc-h, .dc-h2) > th { height: 24px; padding: 0 2px !important; font-weight: 700; color: #000 !important; background: #fff !important; }
 html:root body main table.dc-t tr.dc-h:not(:first-child) > th { border-top: 2px solid #4a5561 !important; }
-html:root body main table.dc-t tr:is(.dc-h, .dc-h2) > th.we { background: #ffff00 !important; color: #c00000 !important; font-weight: 800; }
+html:root body main table.dc-t tr:is(.dc-h, .dc-h2) > th.we { background: #c7bcac !important; color: #c00000 !important; font-weight: 800; }
 html:root body main table.dc-t :is(th.l, td.nm) { background: #ebf1de !important; color: #000 !important; font-weight: 700; font-size: 14px; text-align: center !important; }
 html:root body main table.dc-t tr.dc-pl > td { background: #f2f2f2 !important; font-weight: 800; border-top: 2px solid #4a5561 !important; }
 html:root body main table.dc-t tr.dc-pl > td.nm, html:root body main table.dc-t.dc-t tr.dc-h > th.l { background: #ebf1de !important; }
 html:root body main table.dc-t :is(th, td).dc-sum { border-left: 2px solid #4a5561 !important; font-weight: 700; }
 html:root body main table.dc-t :is(th, td).dc-pc { border-right: 2px solid #4a5561 !important; }
 html:root body main table.dc-t td.dc-ps { background-image: linear-gradient(rgba(0, 0, 0, .07), rgba(0, 0, 0, .07)); }
-html:root body main table.dc-t :is(th, td).dc-td { box-shadow: inset 2px 0 0 #1f3864, inset -2px 0 0 #1f3864; }
-html:root body main table.dc-t tr.dc-h > th.dc-td { box-shadow: inset 2px 0 0 #1f3864, inset -2px 0 0 #1f3864, inset 0 2px 0 #1f3864; }
+html:root body main table.dc-t :is(th, td).dc-td { box-shadow: inset 2px 0 0 #046a38, inset -2px 0 0 #046a38; }
+html:root body main table.dc-t tr.dc-h > th.dc-td { box-shadow: inset 2px 0 0 #046a38, inset -2px 0 0 #046a38, inset 0 2px 0 #046a38; }
 html:root body main table.dc-t td.dc-z { color: #808080; }
 html:root body main table.dc-t td small.dc-r { color: #c00000; }
 .gk-lg { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px 18px; margin: 0 2px 18px; font-size: 15px; color: var(--ink-2); }
 .gk-lg span { white-space: nowrap; display: inline-flex; align-items: center; } .gk-lg .sep { width: 1px; height: 16px; background: var(--line); }
 .gk-lg i { display: inline-block; width: 18px; height: 14px; border-radius: 3px; margin-right: 6px; box-shadow: inset 0 0 0 1px #bfbfbf; background: #fff; }
-.gk-lg i.pst { background: rgba(0, 0, 0, .07); box-shadow: inset 0 0 0 1px #808080; } .gk-lg i.we { background: #ffff00; } .gk-lg i.tdy { box-shadow: inset 0 0 0 2px #1f3864; } .gk-lg b.dc-r { color: #c00000; }
+.gk-lg i.pst { background: rgba(0, 0, 0, .07); box-shadow: inset 0 0 0 1px #808080; } .gk-lg i.we { background: #c7bcac; } .gk-lg i.tdy { box-shadow: inset 0 0 0 2px #046a38; } .gk-lg b.dc-r { color: #c00000; }
 </style>
 </head>
 <body>
