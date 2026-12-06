@@ -193,6 +193,32 @@
         <svg viewBox="0 0 ${Wd} ${H}" class="cv" role="img" aria-label="${K.nm} 전체 재고 추이">${g}</svg></div>`;
     };
     const plants = ['G', 'C'].filter((pl) => inS(pl)).map(plant).join('');
+    /* 12/6 사용자 '출하 그래프를 재고 그래프랑 똑같이': 공장별 · 판매그룹별 출하 누계 그림(같은 틀 · 같은 색) — 실제(초록) = MES 일별 출하 누계(판매생산속보 실적과 같은 값),
+       기준선(점선) = 1일 0 → 오늘 '오늘까지 기준'(월 계획 × 그룹 출하 실적 패턴) → 말일 월 출하계획 */
+    const SHG = [['G국내', '도금국내', 'G'], ['G수출', '도금수출', 'G'], ['G자동차', '자동차', 'G'], ['C수출', '컬러수출', 'C'], ['C건재', '컬러건재', 'C']];
+    const shipSet = (() => { const Q = PT; if (!Q || !Q.groups) return null; const mon = String(Q.asOf || today).slice(0, 7), dim = new Date(+mon.slice(0, 4), +mon.slice(5), 0).getDate(), SD = (Q.shipDay && Q.shipDay.g) || {};
+      const one = (k) => { const g = (Q.groups || []).find((x) => x.key === k) || {}, sh = g.ship || {}; const days = Object.entries(SD[k] || {}).filter(([d]) => d.slice(0, 7) === mon).sort(); let c = 0; const cum = days.map(([d, v]) => [+d.slice(8, 10), (c += v)]); return { k, month: sh.month || 0, due: sh.due || 0, a: sh.actual != null ? sh.actual : c, dueTo: +String(sh.dueTo || Q.asOf || '').slice(8, 10) || 1, cum }; };
+      return { mon, dim, one }; })();
+    const shipChart = (nm, sub, X9, big) => {
+      const { dim } = shipSet, Wd = big ? 620 : 420, H = big ? 185 : 175, L = 56, R = big ? 26 : 22, T = 20, B = 26, PX = 14;
+      const ln = [[0, 0], [X9.dueTo, X9.due], [dim, X9.month]], ac = [[0, 0], ...X9.cum];
+      const sc = UI.scale(1.12 * Math.max(X9.month, ...ac.map((x) => x[1]), 1), 0, 4), Xd = (d) => L + PX + (d / dim) * (Wd - L - R - PX), Y = (v) => T + (H - T - B) * (1 - (v - sc.lo) / (sc.hi - sc.lo || 1));
+      let g = sc.ticks.map((v) => `<line x1="${L}" x2="${Wd - R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--grid)"/><text x="${L - 6}" y="${Y(v) + 4}" text-anchor="end" font-size="12" fill="var(--ink-3)">${UI.tick(v, sc.step)}</text>`).join('');
+      g += [1, 8, 15, 22, dim].map((d) => `<text x="${Xd(d)}" y="${H - 7}" text-anchor="middle" font-size="11.5" fill="var(--ink-3)">${+shipSet.mon.slice(5)}/${d}</text>`).join('');
+      g += `<line x1="${Xd(X9.dueTo)}" x2="${Xd(X9.dueTo)}" y1="${T}" y2="${H - B}" stroke="var(--brand-2)" stroke-width="1" opacity=".6"/><text x="${Xd(X9.dueTo) + 4}" y="${T - 7}" font-size="11" fill="var(--brand-2)">오늘</text>`;
+      g += `<polyline points="${ln.map(([d, v]) => `${Xd(d).toFixed(1)},${Y(v).toFixed(1)}`).join(' ')}" fill="none" stroke="var(--ink-2)" stroke-width="1.4" stroke-dasharray="6 4"/>`;
+      g += `<polyline points="${ac.map(([d, v]) => `${Xd(d).toFixed(1)},${Y(v).toFixed(1)}`).join(' ')}" fill="none" stroke="var(--s3)" stroke-width="2.4" stroke-linejoin="round"/>` + X9.cum.map(([d, v]) => `<circle cx="${Xd(d).toFixed(1)}" cy="${Y(v).toFixed(1)}" r="2.2" fill="var(--s3)"><title>${+shipSet.mon.slice(5)}/${d}까지 출하 ${n0(v)}t</title></circle>`).join('');
+      const LB = (x, y, t, c) => `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="middle" font-size="12.5" font-weight="700" fill="${c}" stroke="var(--surface)" stroke-width="3.5" paint-order="stroke">${t}</text>`;
+      const la = ac[ac.length - 1]; g += LB(Xd(la[0]), Math.max(T + 9, Y(la[1]) - 8), k1(la[1]), 'var(--s3)') + LB(Xd(dim) - 10, Math.max(T + 9, Y(X9.month) - 8), k1(X9.month), 'var(--ink-2)');
+      const p = X9.due >= 0.5 ? Math.round(X9.a / X9.due * 100) : null, st9 = p == null ? 'ok' : p < 90 ? 'bad' : 'ok';
+      return `<div class="st-chart st-${st9}"><div class="st-h"><b>${esc(nm)}</b>${sub ? `<small style="font-weight:500;color:var(--ink-3);margin-left:6px">${esc(sub)}</small>` : ''}<span class="st-b">${st9 === 'bad' ? '미달' : '정상'}</span></div>
+        <div class="st-s st-top"><b class="st-n">${n0(X9.a)}t</b><span>출하 실적 · 오늘까지 기준 ${n0(X9.due)}t의 ${p ?? '–'}%</span></div>
+        <svg viewBox="0 0 ${Wd} ${H}" class="cv" role="img" aria-label="${esc(nm)} 출하 누계">${g}</svg>
+        <div class="st-w ${st9}">월 출하계획 ${n0(X9.month)}t · 월 진도 ${X9.month >= 0.5 ? Math.round(X9.a / X9.month * 100) : '–'}%</div></div>`;
+    };
+    const shipG = shipSet ? SHG.filter(([, , pl]) => inS(pl)).map(([k, nm]) => shipChart(nm, '', shipSet.one(k), false)).join('') : '';
+    const shipP = shipSet ? ['G', 'C'].filter((pl) => inS(pl)).map((pl) => { const L9 = SHG.filter((x) => x[2] === pl).map(([k]) => shipSet.one(k)), byD = {}; L9.forEach((x) => { let pv = 0; x.cum.forEach(([d, v]) => { byD[d] = (byD[d] || 0) + v - pv; pv = v; }); }); let c = 0; const cum = Object.keys(byD).map(Number).sort((a, b) => a - b).map((d) => [d, (c += byD[d])]);
+      return shipChart(pl === 'G' ? '도금 공장' : '컬러 공장', pl === 'G' ? '국내 · 수출 · 자동차' : '수출 · 건재', { month: L9.reduce((q, x) => q + x.month, 0), due: L9.reduce((q, x) => q + x.due, 0), a: L9.reduce((q, x) => q + x.a, 0), dueTo: Math.max(...L9.map((x) => x.dueTo)), cum }, true); }).join('') : '';
     // ⓪ 결론(11/11 소재·재고 개편: 예전 '제품 재고'(ct_prod#stock) 화면을 합침): 제품 재고 목표 대비 · 그룹 상태 · 계획재
     const SHIPK = { 도금판매: 'G국내', 도금수출: 'G수출', 자동차강판: 'G자동차', 컬러수출: 'C수출', 컬러건재: 'C건재' };
     const pmon = String((PT && PT.asOf) || today).slice(0, 7), pdim = new Date(+pmon.slice(0, 4), +pmon.slice(5), 0).getDate(), pel = +String((PT && PT.asOf) || today).slice(8, 10) / pdim;
@@ -245,6 +271,8 @@
       <h3 class="st-sec">판매그룹별 재고 <small>숫자 = 주말 재고(천t) · 목표 = TF 목표 일수 × 다음 달 하루 판매 · 자가재 = 도금 → 컬러 소재(목표 없음, 부족해지지 않게)</small></h3>
       <div class="legend"><span><i style="background:var(--brand)"></i>주말 재고(계획)</span><span><i style="background:var(--s3)"></i>실제(속보, 일별)</span><span><i class="dash" style="background:var(--ink-2)"></i>목표</span><span><i class="box" style="background:color-mix(in srgb, var(--good) 18%, transparent)"></i>정상 범위(목표의 90~130%)</span><span><i class="dash" style="background:var(--bad)"></i>안전재고</span></div>
       <div class="dc-grid st-charts">${rows.map(mini).join('')}</div>
+      ${shipP ? `<h3 class="st-sec">공장별 출하 <small>이달 출하 누계(천t) · 초록 = 실제(MES 일별 출하) · 점선 = 기준선(오늘까지 기준 → 월 출하계획)</small></h3><div class="dc-grid st-charts st-plant">${shipP}</div>` : ''}
+      ${shipG ? `<h3 class="st-sec">판매그룹별 출하</h3><div class="dc-grid st-charts">${shipG}</div>` : ''}
       <details class="tv"><summary>주별 표로 보기 (단위 천t)</summary><div class="scroll"><table class="t heat"><thead>${head}</thead><tbody>${body}</tbody></table></div></details>
 `) };
   }
