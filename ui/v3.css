@@ -64,12 +64,14 @@ html .v3-r .fresh { color: #fcf6ed !important; background: rgba(252, 246, 237, .
 @media print { .v3-top { display: none !important; } }
 
 /* ── 머리(판생: 큰 제목 · 옆에 작은 설명 · 아래 번호 단계 단추) ── */
-body.v3l .wrap.shell-head { max-width: none; margin: 0; padding: 20px 24px 6px !important; color: var(--ink); background: none; }
+body.v3l .wrap.shell-head { max-width: none; margin: 0; padding: 14px 24px 10px !important; color: var(--ink); background: none; }
 body.v3l .shell-head::before, body.v3l .shell-head::after { display: none !important; }
 body.v3l .shell-head .h1row { display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px 14px; }
 body.v3l .shell-head h1 { font-size: 24px !important; font-weight: 800; letter-spacing: -.03em; color: var(--ink) !important; margin: 0; }
 body.v3l .shell-head .sub { margin: 0 !important; font-size: 14px !important; color: var(--ink-3) !important; }
-body.v3l .shell-head .ct-tabs { margin-top: 14px; }
+/* 12/6 관문 길이: 화면 제목과 탭 단추를 한 줄에(위 띠가 생겨 본문이 40px 내려가 창 2장 넘는 화면이 생김) */
+body.v3l .shell-head .sh-l { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 22px; }
+html.v2 body.v3l .shell-head .ct-tabs { margin-top: 0 !important; padding-bottom: 0 !important; }
 body.v3l #v2-flag { margin-left: auto; }
 /* v3 — 판생 「도금 관리」(pan/dg.html) 정리 방식을 가동포털 전 화면에(12/6 사용자 '판생 사이트처럼 표와 전체 정리정돈 — 가동포털도 동일하게 전면 업데이트').
    색은 가동포털 것 그대로(남색 · 도금 파랑 · 컬러 청록), 모양 규칙만 판생과 같게:
@@ -105,7 +107,7 @@ html.v2:not(#v3a):not(#v3b) body main table:not(.cal):not(.cg-cal):not(.gantt):n
 
 /* ② 몸통 — 촘촘한 줄 · 옅은 가로선 · 숫자 고정폭 · 줄 머리(첫 칸 th) 옅은 바탕 · 계 줄 굵게. 날짜 칸이 많은 격자 표(v2-grid · gk)는 줄 높이를 그대로(12/6 관문: color_status 1366 6.0 → 6.1장) */
 html.v2 main table { font-variant-numeric: tabular-nums; }
-html.v2 main table:not(.cal):not(.cg-cal):not(.gantt):not(.v2-grid):not(.gk) > tbody > tr > :is(td, th) { padding-block: 6px !important; border-bottom: 1px solid var(--v3-line) !important; }
+html.v2 main table:not(.cal):not(.cg-cal):not(.gantt):not(.v2-grid):not(.gk) > tbody > tr > :is(td, th) { padding-block: 4px !important; border-bottom: 1px solid var(--v3-line) !important; }
 html.v2 main table:not(.cal):not(.cg-cal):not(.gantt):not(.v2-grid):not(.gk) > tbody > tr > th { background: var(--v3-grp); }
 html.v2 main table:not(.cal):not(.cg-cal):not(.gantt):not(.v2-grid):not(.gk) > tbody > tr:hover > :is(td, th) { background: var(--hover); }
 html.v2 main table > :is(tbody, tfoot) > tr:is(.sum, .tot, .total, .grand, .gt, .vr) > :is(td, th),
@@ -175,7 +177,9 @@ html.v2:not(#v3a):not(#v3b) body main table:is(.gk, .psw, .dc-t):not(.v3z):not(.
 :root.v2[data-theme="dark"]:not(#v3a):not(#v3b) body main table:is(.gk, .psw, .dc-t):not(.v3z):not(.v3y):not(.v3x):not(.v3w):not(.v3v):not(.v3u) :is(thead > tr, tr.dc-h) > :is(th, td):is(.tdy, .td, .today) { background: #72a480 !important; color: #011e10 !important; }
 
 /* 라인 × 날짜 표: 위 띠로 바뀐 뒤 판 폭(1500 창 ≈ 1410px)에 31일이 다 들어가게(12/6 검토: 31일 잘림) */
-body.v3l table.gk { min-width: 1400px !important; }
+body.v3l table.gk { min-width: 1540px !important; }
+/* 12/6 관문 칸 넘침(1,256 · 4,495 — 1400px 에서 날짜 칸 36px 라 네 자리 톤이 넘침): 표 1540px · 앞 두 칸 · 계 칸을 줄여 날짜 칸 43px */
+body.v3l table.gk col.c0 { width: 56px !important; } body.v3l table.gk col.c1 { width: 72px !important; } body.v3l table.gk col.tot { width: 80px !important; }
 /* 부하 100% 이상 = 여유 없음 → 나쁨 색(초록은 좋은 뜻) */
 html.v2 .load-fill.full { background: #b1331b !important; }
 /* 관리 펼침(details)에 공통 details 여백(14px)이 걸려 '7 관리'가 내려앉던 것(12/6 검토 E) */

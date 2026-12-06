@@ -31,6 +31,9 @@
   html body main#r-main .card:not(:first-child):not(.ops) { break-before: page; }   /* 요약 1쪽 + 영역별 1쪽씩 */
   footer.foot { font-size: 9.5px !important; padding: 4px 0 !important; margin: 0 !important; }
 }
+body.v3l .wrap.pagebar { position: absolute; right: 124px; top: 66px; margin: 0; padding: 0; z-index: 60; } body.v3l .wrap.pagebar .btn { padding: 5px 14px; min-height: 0; }
+body.v3l main#r-main .sum-tile { padding-block: 12px !important; gap: 3px !important; }   /* 12/6: 인쇄 단추 한 줄 → 화면 제목 줄 오른쪽 */
+.grid2 .chart .cv > svg { max-height: 228px; display: block; margin: 0 auto; }   /* 12/6: 판이 넓어져 그림이 폭 따라 커지며 화면이 길어짐(278px) → 예전 높이로 */
 </style>
 </head>
 <body>
