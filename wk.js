@@ -77,7 +77,7 @@ ${PS.includes('C') ? `<div><div class="l">부자재 준비(컬러)</div><div cla
     const body_ = LNO.map((l) => {
       const pl = /CGL/.test(l) ? 'G' : 'C', gs = GS.filter((x) => (x.byLn || {})[l]), LT = gs.reduce((a_, x) => addc(a_, x.byLn[l]), {});
       addc(TT, LT);
-      return `<tr class="lnh ${pl}"><th><b>${esc(l)}</b><small>${esc(lnInfo(l))}</small></th>${cells(LT, pl)}</tr>${gs.map((x) => `<tr class="gr"><th>${esc(x.g)}</th>${cells(x.byLn[l], pl)}</tr>`).join('')}`;
+      return `<tr class="lnh ${pl}"><th class="lnm" rowspan="${gs.length + 1}"><b>${esc(l)}</b><small>${esc(lnInfo(l))}</small></th><th class="gsum">계</th>${cells(LT, pl)}</tr>${gs.map((x) => `<tr class="gr"><th>${esc(x.g)}</th>${cells(x.byLn[l], pl)}</tr>`).join('')}`;   /* 12/6 사용자 '표 양식부터 바꿔라': 판생 표처럼 라인 = 세로로 합친 칸 · 그 옆 부서 · 격자 */
     }).join('');
     // 11/18 사용자 '이 주 판매재 계획 없음: 무슨 말이야': 도금 라인이 그 주에 무엇을 하는지(정지·자가재)를 같이 적음
     const gWhy = () => { const L = (w.lines || []).filter((y) => /CGL/.test(y.line));
@@ -85,9 +85,9 @@ ${PS.includes('C') ? `<div><div class="l">부자재 준비(컬러)</div><div cla
       return GS.some((y) => y.pl === 'G' && y.p) || !t ? '이 주 생산 계획 없음' : `이 주 생산 계획 없음: ${t}`; };   // 도금 판매재가 그 주에 하나도 없을 때만 라인 사정
     const none_ = GS.filter((x) => !x.p).map((x) => { const lt = Object.entries(K.left || {}).filter(([g]) => (GMAP[g] || g) === x.g).reduce((a_, [, v]) => a_ + v, 0); const why_ = x.pl === 'G' ? gWhy().replace(/^이 주 생산 계획 없음:?\s*/, '') : (lt >= 50 ? `미계획 주문 ${n0(lt)}t` : ''); return `<span>${esc(x.g)}${why_ ? `<small>${why_}</small>` : ''}</span>`; }).join('');
     const dtab = `<div class="k-card"><h2><b class="dt">${part(w) ? `${md(restFrom(w))}~${md(w.to)}` : `${md(w.from)}~${md(w.to)}`}</b> ${part(w) ? '잔여일 ' : ''}라인별 생산 계획(톤)${part(w) ? `<small style="font-weight:400;margin-left:8px">${md(w.from)}~${md(ASO)} 실적 ${n0(actW(w))}톤은 위 주 생산에 포함</small>` : ''}</h2><div class="k-dscroll"><table class="k-d k-dl">
-<thead><tr class="grp"><th></th><th class="gs">생산</th><th colspan="2" class="gs">주문</th><th colspan="7" class="gs">소재</th>${PS.includes('C') ? '<th colspan="2" class="gs">부자재(컬러)</th>' : ''}<th class="gs">납기</th></tr>
-<tr><th></th><th>계획</th><th>주문</th><th>주문 부족</th><th class="sep">소재 확보율</th><th>확보</th><th>입고 예정</th><th>입고 지연</th><th>입고일 미정<small>발주 완료</small></th><th>소재 배정 전<small>자가재·입고분</small></th><th>미발주</th>${PS.includes('C') ? '<th class="sep">준비</th><th>대기</th>' : ''}<th>납기 지연(신규)</th></tr></thead>
-<tbody>${body_}<tr class="tot"><th>합계</th>${cells({ ...TT, ...Object.fromEntries(['p', 'o', 'ok', 'on', 'late', 'wait', 'none', 'so', 'sw', 'sb', 'sn'].map((k_) => [k_, T[k_] || 0])) }, PS.includes('C') ? 'C' : 'G', lnGap)}</tr></tbody></table></div>
+<thead><tr class="grp"><th colspan="2" rowspan="2" class="lh">라인 · 부서</th><th class="gs">생산</th><th colspan="2" class="gs">주문</th><th colspan="7" class="gs">소재</th>${PS.includes('C') ? '<th colspan="2" class="gs">부자재(컬러)</th>' : ''}<th class="gs">납기</th></tr>
+<tr><th>계획</th><th>주문</th><th>주문 부족</th><th class="sep">소재 확보율</th><th>확보</th><th>입고 예정</th><th>입고 지연</th><th>입고일 미정<small>발주 완료</small></th><th>소재 배정 전<small>자가재·입고분</small></th><th>미발주</th>${PS.includes('C') ? '<th class="sep">준비</th><th>대기</th>' : ''}<th>납기 지연(신규)</th></tr></thead>
+<tbody>${body_}<tr class="tot"><th colspan="2">합계</th>${cells({ ...TT, ...Object.fromEntries(['p', 'o', 'ok', 'on', 'late', 'wait', 'none', 'so', 'sw', 'sb', 'sn'].map((k_) => [k_, T[k_] || 0])) }, PS.includes('C') ? 'C' : 'G', lnGap)}</tr></tbody></table></div>
 ${none_ ? `<div class="k-none"><b>이 주 계획 없음</b>${none_}</div>` : ''}<div class="k-lg"><span class="bad">빨강 = 주문 부족·미발주</span><span class="warn">주황 = 입고 지연·입고일 미정</span><span class="self">연보라 = 소재 배정 전</span>${PS.includes('C') ? '<span class="subc">남색 = 부자재 대기</span>' : ''}<span class="dlc">보라 = 납기 지연(신규)</span></div></div>`;
     // 독촉할 곳: 마케팅(빈 곳) · 소재(늦음·없음·부자재 대기) · 공정·출하(납기 넘김)
     const ALL0 = V.flatMap(([, v]) => v.iss), ALN = [...new Set(ALL0.map((it) => it.ln).filter(Boolean))].sort((a_, b_) => (/CGL/.test(b_) - /CGL/.test(a_)) || a_.localeCompare(b_));
@@ -214,11 +214,17 @@ ${false && (LF.length || ST.length) ? `<div class="k-ask">${LF.length ? `<div cl
     const seg = `<div class="k-seg">${VW.map(([k, t]) => `<button type="button" data-v="${k}" class="${VIEW === k ? 'on' : ''}">${t}</button>`).join('')}</div>`;
     const pull0 = PLANS.reduce((a_, P) => a_ + P.st.filter((s_) => !s_.k).reduce((b_, s_) => b_ + s_.tt, 0), 0);
     const NOP = T.p < 0.5 && T.o < 0.5;   // 11/17 검토: 판매재 계획 없는 주 = 한 줄만
-    const body = NOP && VIEW !== 'c' ? kpi : VIEW === 'a' ? `${kpi}<div style="margin:14px 0">${dtab}</div>${ask.replace('@@PULL@@', pull0 > 0.5 ? ` · 이 중 ${n0(pull0)}t은 이 주 부족분에 당김` : '')}`
+    const body = NOP && VIEW !== 'c' ? kpi : VIEW === 'a' ? `${kpi}<div class="k-h">할 일 · 담당</div>${ask.replace('@@PULL@@', pull0 > 0.5 ? ` · 이 중 ${n0(pull0)}t은 이 주 부족분에 당김` : '')}<div style="margin:14px 0">${dtab}</div>`   /* 12/6 사용자 '주간관제도 고쳐라': 결론(주 숫자) → 할 일(독촉 카드 = 누가 무엇을) → 근거(라인별 표) 순서. 전엔 표가 먼저라 할 일이 첫 화면 밖 */
       : VIEW === 'b' ? `${sumHtml}<div class="k-h">그룹·라인별 상세</div>${swHtml}`
       : `<div class="k-h">수리·M/C·휴지 지연 대비<b class="dt">${md(w.from)}~${md(W[Math.min(SEL + 3, W.length - 1)].to)}</b></div><div class="k-card k-side">${dlHtml}</div>`;
     m.innerHTML = `<div class="k-top"><span class="as">기준 <b class="dt">${md(K.today)}</b>${K.planAt ? ` · 계획 <b class="dt">${md(K.planAt)}</b>` : ''}</span>${seg}</div>
 ${chips}${prog}${body}`;
+    /* 12/6: 라인별 표에서 값이 하나도 없는 칸(전부 '–')은 숨기고 표 밑에 이름만 — 예외 먼저(docs/60 ⑩) */
+    m.querySelectorAll('table.k-dl').forEach((t) => { if (!t.tHead || t.tHead.rows.length < 2) return; const hr = t.tHead.rows[1], n = hr.cells.length, B = [...t.tBodies[0].rows].map((r) => [...r.cells].slice(-n)), E = [];   /* 줄마다 끝 n칸 = 숫자 칸(앞 칸은 합친 라인 칸 · 부서 칸) */
+      for (let c = 0; c < n; c++) if (B.length && B.every((r) => /^[–\-]?$/.test(r[c].innerText.trim()))) E.push(c);
+      if (!E.length) return; let p = 0; const G = [...t.tHead.rows[0].cells].slice(1).map((g) => { const a_ = p; p += g.colSpan; return [g, a_, p]; });
+      E.forEach((c) => { hr.cells[c].hidden = true; B.forEach((r) => { r[c].hidden = true; }); const g = G.find(([, a_, b_]) => c >= a_ && c < b_); if (g) { if (g[0].colSpan > 1) g[0].colSpan -= 1; else g[0].hidden = true; } });
+      const nm = E.map((c) => hr.cells[c].childNodes[0].textContent.trim()).join(' · '), lg = t.closest('.k-card') && t.closest('.k-card').querySelector('.k-lg'); if (lg) { const hn = nm.split(' · '); lg.querySelectorAll('span').forEach((sp) => { const r = (sp.textContent.split('=')[1] || '').split('·').map((x) => x.trim()).filter(Boolean); if (r.length && r.every((x) => hn.includes(x))) sp.remove(); }); lg.insertAdjacentHTML('afterbegin', `<span class="k-emp">값 없는 칸 숨김: ${esc(nm)}</span>`); } });
     m.querySelectorAll('[data-v]').forEach((e) => e.addEventListener('click', () => { VIEW = e.dataset.v; try { sessionStorage.setItem('wk-v', VIEW); } catch (x) { /* 무시 */ } render(D); }));
     m.querySelectorAll('[data-i]').forEach((e) => e.addEventListener('click', () => { SEL = +e.dataset.i; render(D); }));
     m.querySelectorAll('[data-askl]').forEach((e) => e.addEventListener('click', () => { ASKL = e.dataset.askl; const y = scrollY; render(D); scrollTo(0, y); }));

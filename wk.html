@@ -139,6 +139,21 @@ table.k-dl tbody tr.gr:hover :is(th, td) { background: var(--k-soft); }
 .k-askl button { font: inherit; font-size: 13.5px; border: 1px solid var(--k-line); background: var(--surface); color: var(--k-sub); border-radius: 8px; padding: 4px 12px; cursor: pointer; }
 .k-askl button[aria-pressed="true"] { border-color: var(--k-ink); color: var(--k-ink); font-weight: 700; box-shadow: inset 0 0 0 1px var(--k-ink); }
 .k-li .k-ln { font-size: 12.5px; font-weight: 800; color: var(--k-sub); margin-right: 6px; }
+/* ── 12/6 사용자 '표 양식부터 바꿔라' — 판생 표 양식: 칸마다 격자선 · 라인 = 세로로 합친 칸 · 그 옆 부서(계 줄 먼저) · 숫자 가운데 · 계 줄 옅은 칠, 색은 가동포털 파랑 ── */
+html body main table.k-dl.k-d { border-collapse: collapse !important; border: 1px solid var(--line) !important; }
+html body main table.k-dl.k-d :is(th, td) { border: 1px solid var(--line) !important; text-align: center !important; padding: 7px 6px !important; }
+html body main table.k-dl.k-d thead th { vertical-align: middle; }
+html body main table.k-dl.k-d thead th.lh { min-width: 190px; }
+html body main table.k-dl.k-d tbody th { padding-left: 6px !important; }
+html body main table.k-dl.k-d tbody th::before { display: none !important; }
+html body main table.k-dl.k-d tbody th.lnm { background: var(--tint-2) !important; vertical-align: middle; width: 104px; border-left: 4px solid var(--k-g) !important; }
+html body main table.k-dl.k-d tbody tr.lnh.C th.lnm { border-left-color: var(--k-c) !important; }
+html body main table.k-dl.k-d tbody th.lnm b { display: block; font-size: 16px; } html body main table.k-dl.k-d tbody th.lnm small { display: block; font-size: 12.5px; font-weight: 500; color: var(--k-mute); }
+html body main table.k-dl.k-d tbody th.gsum { font-weight: 800; }
+html body main table.k-dl.k-d tbody tr.gr th { font-weight: 600; color: var(--k-ink); font-size: 14.5px; }
+html body main table.k-dl.k-d tbody tr.lnh > :is(td, th):not(.lnm) { border-top: 2px solid var(--k-sub) !important; }
+html body main table.k-dl.k-d tbody tr.lnh > th.lnm { border-top: 2px solid var(--k-sub) !important; }
+html body main table.k-dl.k-d tr.tot > :is(th, td) { background: var(--tint-2) !important; border-top: 2px solid var(--k-ink) !important; }
 </style>
 </head>
 <body>
