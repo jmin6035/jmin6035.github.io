@@ -214,7 +214,7 @@ ${false && (LF.length || ST.length) ? `<div class="k-ask">${LF.length ? `<div cl
     const seg = `<div class="k-seg">${VW.map(([k, t]) => `<button type="button" data-v="${k}" class="${VIEW === k ? 'on' : ''}">${t}</button>`).join('')}</div>`;
     const pull0 = PLANS.reduce((a_, P) => a_ + P.st.filter((s_) => !s_.k).reduce((b_, s_) => b_ + s_.tt, 0), 0);
     const NOP = T.p < 0.5 && T.o < 0.5;   // 11/17 검토: 판매재 계획 없는 주 = 한 줄만
-    const body = NOP && VIEW !== 'c' ? kpi : VIEW === 'a' ? `${kpi}<div class="k-h">할 일 · 담당</div>${ask.replace('@@PULL@@', pull0 > 0.5 ? ` · 이 중 ${n0(pull0)}t은 이 주 부족분에 당김` : '')}<div style="margin:14px 0">${dtab}</div>`   /* 12/6 사용자 '주간관제도 고쳐라': 결론(주 숫자) → 할 일(독촉 카드 = 누가 무엇을) → 근거(라인별 표) 순서. 전엔 표가 먼저라 할 일이 첫 화면 밖 */
+    const body = NOP && VIEW !== 'c' ? kpi : VIEW === 'a' ? `${kpi}<div style="margin:14px 0">${dtab}</div>${ask.replace('@@PULL@@', pull0 > 0.5 ? ` · 이 중 ${n0(pull0)}t은 이 주 부족분에 당김` : '')}`   /* 12/6 사용자 '라인별 생산계획은 다시 위로': 주 숫자 → 라인별 표 → 할 일 카드(원래 순서), 표 양식만 바뀜 */
       : VIEW === 'b' ? `${sumHtml}<div class="k-h">그룹·라인별 상세</div>${swHtml}`
       : `<div class="k-h">수리·M/C·휴지 지연 대비<b class="dt">${md(w.from)}~${md(W[Math.min(SEL + 3, W.length - 1)].to)}</b></div><div class="k-card k-side">${dlHtml}</div>`;
     m.innerHTML = `<div class="k-top"><span class="as">기준 <b class="dt">${md(K.today)}</b>${K.planAt ? ` · 계획 <b class="dt">${md(K.planAt)}</b>` : ''}</span>${seg}</div>
