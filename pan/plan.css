@@ -1133,3 +1133,4 @@ body.xlb .xl-hd a { color: var(--pan-g-t) !important; background: none !importan
 #ct-main .btm .xlchip small,#ct-main .btm .pmk .pmc,#ct-main .btm .dga>summary small,#ct-main .btm .dgdm>summary small,#ct-main .btm .pmck small,#ct-main .btm details.dgb>summary small{font-size:13.5px!important}
 .dgsh{margin:6px 12px 0;font-size:13.5px;color:#b3261e;font-weight:600}
 .pmgap { margin: 6px 0 0; font-size: 13.5px; color: var(--tx2); }   /* 12/6: 원본 그룹 계 − 소재 합 차이 */
+details.gpr-f { margin: 10px 0 0; border: 1px solid var(--ln, #c3cfb4); border-radius: 10px; background: var(--pn, #fcf6ed); } details.gpr-f > summary { cursor: pointer; padding: 10px 14px; font-weight: 700; font-size: 15px; } details.gpr-f > summary small { font-weight: 500; font-size: 13.5px; color: var(--tx2); margin-left: 8px; } details.gpr-f[open] > section.gpr { margin: 0; border: 0; }   /* 12/6 관제: 그룹 진도율 접힘 */
