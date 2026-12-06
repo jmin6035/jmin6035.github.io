@@ -17,12 +17,15 @@
   const grid = (t) => { const M = new Map(), occ = []; [...t.rows].forEach((row, ri) => { let c = 0; occ[ri] = occ[ri] || [];
     for (const cell of row.cells) { while (occ[ri][c]) c++; M.set(cell, c); for (let i = 0; i < cell.rowSpan; i++) { occ[ri + i] = occ[ri + i] || []; for (let j = 0; j < cell.colSpan; j++) occ[ri + i][c + j] = 1; } c += cell.colSpan; } }); return M; };
   const IMP = 'important';
-  function apply(t) { const s = W[sig(t)]; if (t.dataset.cw) { t.querySelectorAll('[data-cwz]').forEach((c) => { ['width', 'min-width', 'max-width', 'white-space', 'height', 'padding-top', 'padding-bottom'].forEach((p) => c.style.removeProperty(p)); c.removeAttribute('data-cwz'); }); delete t.dataset.cw; }
+  function apply(t) { const s = W[sig(t)]; if (t.dataset.cw) { t.querySelectorAll('[data-cwz]').forEach((c) => { ['width', 'min-width', 'max-width', 'white-space', 'height', 'padding-top', 'padding-bottom', 'line-height', 'font-size'].forEach((p) => c.style.removeProperty(p)); c.removeAttribute('data-cwz'); }); delete t.dataset.cw; }
     if (!s) return;
     const G = grid(t); t.dataset.cw = '1';
     for (const [cell, c0] of G) { const c1 = c0 + cell.colSpan - 1, w = cell.colSpan === 1 && s.c && s.c[c1];
       if (w) { cell.style.setProperty('width', w + 'px', IMP); cell.style.setProperty('min-width', w + 'px', IMP); cell.style.setProperty('max-width', w + 'px', IMP); cell.style.setProperty('white-space', 'normal', IMP); cell.setAttribute('data-cwz', ''); }
-      if (s.r && cell.parentElement.parentElement.tagName === 'TBODY') { cell.style.setProperty('height', s.r + 'px', IMP); cell.style.setProperty('padding-top', '1px', IMP); cell.style.setProperty('padding-bottom', '1px', IMP); cell.setAttribute('data-cwz', ''); } } }
+      const sec = cell.parentElement.parentElement.tagName, rh = sec === 'TBODY' ? s.r : sec === 'THEAD' && s.h ? s.h / (t.tHead ? t.tHead.rows.length : 1) : 0;
+      if (rh) { const fs = Math.min(13.5, Math.max(8, rh * 0.62));   /* 줄을 글자보다 낮게 줄이면 글자도 같이 작게 */
+        cell.style.setProperty('height', rh + 'px', IMP); cell.style.setProperty('padding-top', '0px', IMP); cell.style.setProperty('padding-bottom', '0px', IMP); cell.style.setProperty('line-height', '1.15', IMP);
+        if (rh < 26) cell.style.setProperty('font-size', fs + 'px', IMP); cell.setAttribute('data-cwz', ''); } } }
   const PAN = (el) => el && el.closest && (el.closest('.rgt.ovl') || el.closest('.dw'));
   const pk = (pn) => location.pathname.split('/').pop() + '#판:' + (pn.classList.contains('ovl') ? 'ovl' : pn.classList.contains('wide') ? 'wide' : 'dw');
   const panAp = () => document.querySelectorAll('.rgt.ovl, .dw').forEach((pn) => { if (pn.classList.contains('dw') && pn.closest('.rgt.ovl')) return; const w = (W[pk(pn)] || {}).w; if (w) pn.style.setProperty('width', w + 'px', IMP); else pn.style.removeProperty('width'); });
@@ -35,27 +38,32 @@
 
   const where = (e) => { const pn = PAN(e.target); if (pn) { const P = pn.closest('.rgt.ovl') || pn, b0 = P.getBoundingClientRect(); if (e.clientX - b0.left <= EDGE + 2 && e.clientX - b0.left >= -2 && getComputedStyle(P).position === 'fixed') return { pn: P, k: 'p' }; }
     const cell = e.target.closest && e.target.closest('th, td'); if (!cell || !inT(cell)) return null; const b = cell.getBoundingClientRect();
-    if (b.right - e.clientX <= EDGE && b.right - e.clientX >= -1) return { cell, k: 'c' }; if (b.bottom - e.clientY <= EDGE - 2 && b.bottom - e.clientY >= -1 && cell.closest('tbody')) return { cell, k: 'r' }; return null; };
+    if (b.right - e.clientX <= EDGE && b.right - e.clientX >= -1) return { cell, k: 'c' }; if (b.bottom - e.clientY <= EDGE && b.bottom - e.clientY >= -2) return { cell, k: 'r' }; return null; };
   let drag = null, moved = false;
   document.addEventListener('pointermove', (e) => { if (drag) { const d = drag; moved = true; e.preventDefault();
       const s = W[d.key] = W[d.key] || {}; s._t = Date.now();
       if (d.k === 'p') { s.w = Math.max(320, Math.min(innerWidth - 40, Math.round(d.w0 - (e.clientX - d.x0)))); panAp(); return; }
-      if (d.k === 'c') { s.c = s.c || {}; s.c[d.col] = Math.max(28, Math.round(d.w0 + e.clientX - d.x0)); } else s.r = Math.max(16, Math.round(d.h0 + e.clientY - d.y0));
+      if (d.k === 'c') { s.c = s.c || {}; s.c[d.col] = Math.max(28, Math.round(d.w0 + e.clientX - d.x0)); } else if (d.hd) s.h = Math.max(14, Math.round(d.h0 + e.clientY - d.y0)); else s.r = Math.max(12, Math.round(d.h0 + e.clientY - d.y0));
       apply(d.t); return; }
     const h = where(e); document.documentElement.style.cursor = h ? (h.k === 'r' ? 'row-resize' : 'col-resize') : ''; }, { passive: false });
+  let last = { at: 0, x: 0, y: 0 };
   document.addEventListener('pointerdown', (e) => { if (e.button !== 0) return; const h = where(e); if (!h) return; e.preventDefault(); e.stopPropagation();
+    const now = Date.now(), dbl = now - last.at < 450 && Math.abs(e.clientX - last.x) < 8 && Math.abs(e.clientY - last.y) < 8; last = { at: dbl ? 0 : now, x: e.clientX, y: e.clientY };
+    if (dbl) { reset(h); return; }
     if (h.k === 'p') { drag = { k: 'p', key: pk(h.pn), w0: h.pn.getBoundingClientRect().width, x0: e.clientX }; moved = false; document.body.style.userSelect = 'none'; return; }
     const t = h.cell.closest('table'), G = grid(t), b = h.cell.getBoundingClientRect();
-    drag = { k: h.k, t, key: sig(t), col: G.get(h.cell) + h.cell.colSpan - 1, w0: b.width, x0: e.clientX, h0: b.height, y0: e.clientY }; moved = false;
+    const hd = !!h.cell.closest('thead');
+    drag = { k: h.k, hd, t, key: sig(t), col: G.get(h.cell) + h.cell.colSpan - 1, w0: b.width, x0: e.clientX, h0: hd ? t.tHead.getBoundingClientRect().height : b.height, y0: e.clientY }; moved = false;
     if (h.k === 'c' && h.cell.colSpan > 1) { /* 묶음 머리 끝 = 묶음 마지막 열 */ const last = [...G].find(([c, i]) => c.colSpan === 1 && i === drag.col); if (last) drag.w0 = last[0].getBoundingClientRect().width; }
     document.body.style.userSelect = 'none'; }, true);
   const end = () => { if (!drag) return; drag = null; document.body.style.userSelect = ''; document.documentElement.style.cursor = ''; if (moved) { mine = true; put(); } };
   document.addEventListener('pointerup', end, true); document.addEventListener('pointercancel', end, true);
   /* 끈 뒤 손을 뗄 때 칸 누름(달력 날짜 열기 · 줄 접기)이 같이 되지 않게 */
   document.addEventListener('click', (e) => { if (moved) { moved = false; e.preventDefault(); e.stopPropagation(); } }, true);
-  document.addEventListener('dblclick', (e) => { const h = where(e); if (!h) return; e.preventDefault(); e.stopPropagation();
+  function reset(h) {
     if (h.k === 'p') { delete W[pk(h.pn)]; mine = true; panAp(); put(); return; }
     const t = h.cell.closest('table'), key = sig(t), s = W[key]; if (!s) return;
-    if (h.k === 'c' && s.c) delete s.c[grid(t).get(h.cell) + h.cell.colSpan - 1]; else if (h.k === 'r') delete s.r;
-    if ((!s.c || !Object.keys(s.c).length) && !s.r) delete W[key]; else s._t = Date.now(); mine = true; apply(t); put(); }, true);
+    if (h.k === 'c' && s.c) delete s.c[grid(t).get(h.cell) + h.cell.colSpan - 1]; else if (h.k === 'r') { if (h.cell.closest('thead')) delete s.h; else delete s.r; }
+    if ((!s.c || !Object.keys(s.c).length) && !s.r && !s.h) delete W[key]; else s._t = Date.now(); mine = true; apply(t); put(); }
+  document.addEventListener('dblclick', (e) => { if (where(e)) { e.preventDefault(); e.stopPropagation(); } }, true);
 })();
