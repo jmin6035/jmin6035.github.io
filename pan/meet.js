@@ -34,12 +34,12 @@
     const head1 = ms.map((m) => `<th colspan="${slots(m).length}" class="pmh" data-pm-m="${m.k}" role="button" tabindex="0" aria-expanded="${!!st.open[m.k]}" title="누르면 ${st.open[m.k] ? '줄이기' : '16칸 전부 펴기'}">${esc(m.lab)}</th>`).join('');
     const head2 = ms.map((m) => slots(m).map((j) => `<th class="${j >= 7 && j <= 13 ? 'pms' : ''}">${hd(m, j)}</th>`).join('')).join('');
     const body = rows.filter((rw) => st.zero || !z(rw)).map((rw) => { const [nm, ind] = lab(rw), big = BIG.has(rw.r), sub = SUM.has(rw.r);
-      return `<tr class="${big ? 'sum' : sub ? 'dsub' : ''}"><th scope="row" class="pmn" style="padding-left:${6 + ind * 10}px">${esc(nm)}</th><td class="pmf">${rw.fit == null ? '' : f3(rw.fit)}</td>${ms.map((m) => slots(m).map((j) => { const v = rw.v[D.months.indexOf(m)][j]; const cmp = [4, 5, 6, 11, 12, 13].includes(j); return `<td class="${cmp && v != null && v < -0.0005 ? 'bad' : ''}">${cmp ? sg3(v) : f3(v)}</td>`; }).join('')).join('')}</tr>`; }).join('');
+      return `<tr class="${big ? 'sum' : sub ? 'dsub' : ''}"><th scope="row" class="pmn" style="padding-left:${6 + ind * 10}px">${esc(nm)}</th>${(() => { const xa = XA('회의', 'F' + rw.r); return `<td class="pmf${xa.cls}"${xa.at}>${rw.fit == null ? '' : f3(rw.fit)}</td>`; })()}${ms.map((m) => slots(m).map((j) => { const v = rw.v[D.months.indexOf(m)][j]; const cmp = [4, 5, 6, 11, 12, 13].includes(j); const xa = XA('회의', XLF_CL(m.c0 + j) + rw.r); return `<td class="${cmp && v != null && v < -0.0005 ? 'bad' : ''}${xa.cls}"${xa.at}>${cmp ? sg3(v) : f3(v)}</td>`; }).join('')).join('')}</tr>`; }).join('');
     const chip = (ok, t) => `<span class="pmc ${ok ? 'ok' : 'bad'}">${t}</span>`;
     return `<section class="pn pmw" id="pm-meet"><header><h2>회의<small class="mo">${esc(String(D.asOf || '').replace(/^[\s-]+/, ''))}</small></h2><span class="u">천톤, 「도금 관리」 엑셀 회의 시트(60) 양식 그대로, 달 머리를 누르면 16칸 전부</span>
       <span class="dbt"><button type="button" class="x0" data-pm-more="1" aria-pressed="${st.more}">이후 달 ${st.more ? '접기' : `${D.months.filter((m) => m.k > nextOf(nextOf(D.curMonth || '2026-12')) && m.k <= '2027-12' && m.k !== 'Y2026').length}개 펼치기`}</button>${nz ? `<button type="button" class="x0" data-pm-z="1" aria-pressed="${st.zero}">0 줄 ${nz}개 ${st.zero ? '접기' : '펼치기'}</button>` : ''}</span></header>
       <p class="pmk">${chip(!C.bad.length, `재고 사슬 어긋남 ${C.bad.length}칸${C.bad.length ? ` (${[...new Set(C.bad.map((x) => x[1]))].join(' · ')} 엑셀 값)` : ''}`)}${chip(!C.neg.length, `음수 재고 ${C.neg.length}칸`)}${chip(Object.values(C.ln).every((x) => Math.abs(x) < 0.0005), `라인 합 − 도금 계 ${Object.entries(C.ln).map(([k, v]) => `${+k.slice(5)}월 ${sg3(v)}`).join(' · ')}`)}</p>
-      <div class="xw pmx"><table class="t gt pmt"><thead><tr><th rowspan="2" class="pmn">(천톤)</th><th rowspan="2">적정<small>재고</small></th>${head1}</tr><tr>${head2}</tr></thead><tbody>${body}</tbody></table></div></section>`;
+      ${xBar('회의')}<div class="xw pmx"><table class="t gt pmt"><thead><tr><th rowspan="2" class="pmn">(천톤)</th><th rowspan="2">적정<small>재고</small></th>${head1}</tr><tr>${head2}</tr></thead><tbody>${body}</tbody></table></div></section>`;
   }
 
   function sheetBox(id, title, sub, S, r0, r1, cols) {
@@ -51,24 +51,64 @@
     const R = (r) => (S.rows.find((x) => x.r === r) || { v: {} }).v;
     /* 12/7 사용자 '똑같이 나오는 게 왜 · 3/6/9 는 뭔지': 엑셀 M · N 열은 모든 줄에서 K · L 과 같은 값(엑셀 수식이 같은 칸을 다시 가리킴)이라 접음. 표 2 머리(엑셀 27 · 28줄)는 담당자가 안 고친 옛 글자(9월 두 번 · 10월 · 모두 '11월 판생')라 표 1 머리(7 · 8줄)를 씀 — 두 표 열은 같은 뜻(표 2 = 표 1 재집계) */
     const DUP = ['M', 'N'].filter((c, i) => S.rows.filter((x) => typeof x.v.K === 'number' || typeof x.v.L === 'number').every((x) => x.v[c] === x.v[['K', 'L'][i]])), C = 'EFGHIJKLMNOPQRS'.split('').filter((c) => !DUP.includes(c)).filter((c) => R(7)[c] || R(8)[c] || S.rows.some((x) => typeof x.v[c] === 'number' && Math.abs(x.v[c]) >= 0.0005));   /* 머리도 값도 없는 열(엑셀 S) 뺌 */
-    const tab = (t, h6, h7, h8, r0, r1) => { const body = S.rows.filter((x) => x.r >= r0 && x.r <= r1).map((x) => { const v = x.v, nm = v.B || v.C || v.D || '', ind = v.B ? 0 : v.C ? 1 : 2, big = !!v.B; return `<tr class="${big ? 'sum' : ''}"><th scope="row" class="pmn" style="padding-left:${6 + ind * 12}px">${esc(nm)}</th>${C.map((c) => { const x2 = v[c]; const cm = (c === 'P' || c === 'Q'); return `<td class="${cm && x2 < -0.0005 ? 'bad' : ''}">${typeof x2 === 'number' ? (cm ? sg3(x2) : f3(x2)) : esc(x2 || '')}</td>`; }).join('')}</tr>`; }).join('');
+    const tab = (t, h6, h7, h8, r0, r1) => { const body = S.rows.filter((x) => x.r >= r0 && x.r <= r1).map((x) => { const v = x.v, nm = v.B || v.C || v.D || '', ind = v.B ? 0 : v.C ? 1 : 2, big = !!v.B; return `<tr class="${big ? 'sum' : ''}"><th scope="row" class="pmn" style="padding-left:${6 + ind * 12}px">${esc(nm)}</th>${C.map((c) => { const x2 = v[c]; const cm = (c === 'P' || c === 'Q'), xa = XA('제품재고', c + x.r); return `<td class="${cm && x2 < -0.0005 ? 'bad' : ''}${xa.cls}"${xa.at}>${typeof x2 === 'number' ? (cm ? sg3(x2) : f3(x2)) : esc(x2 || '')}</td>`; }).join('')}</tr>`; }).join('');
       const g = (r) => R(r); const head = (r6, r7, r8) => `<tr><th rowspan="3" class="pmn">(천톤)</th>${C.map((c) => `<th>${esc([R(r6)[c], R(r7)[c]].filter(Boolean).join(' '))}<small>${esc(String(R(r8)[c] || '').replace(/\n/g, ' '))}</small></th>`).join('')}</tr>`;
       return `<h3 class="pmh3">${esc(t)}</h3><div class="xw pmx"><table class="t gt pmt"><thead><tr><th class="pmn">(천톤)</th>${C.map((c) => `<th>${esc([R(h6)[c], R(h7)[c]].filter(Boolean).join(' '))}<small>${esc(String(R(h8)[c] || '').replace(/\n/g, ' '))}</small></th>`).join('')}</tr></thead><tbody>${body}</tbody></table></div>`; };
     const o1 = R(9).O, o2 = R(29).O, es = R(22).O, note = typeof o1 === 'number' && typeof o2 === 'number' && Math.abs(o1 - o2) > 0.0005 ? `<p class="u" id="pm-snote">표2 총 계 전망 ${f3(o2)} 대 표1 ${f3(o1)}: 차 ${f3(o1 - o2)} = e-Sale ${f3(es)}(엑셀 표2 총 계가 e-Sale 줄을 안 더함 — 우리는 표1 값으로 봄)</p>` : '';
     return `<section class="pn pmw" id="pm-stock"><header><h2>제품재고<small class="mo">${esc(R(2).B || '')}</small></h2><span class="u">천톤(엑셀 머리는 '톤'이나 값이 천톤), ${esc(String(R(3).B || '').trim())}, 도금제품재고 시트(61) 양식 그대로. 왼쪽 실적 열 = 24 · 25년 말과 26년 3 · 6 · 9월 분기 말 기준점${DUP.length ? `, 엑셀 ${DUP.join(' · ')} 열은 K · L 열과 같은 값이라 뺌` : ''}</span></header>
-      ${tab('1. 부서별', 6, 7, 8, 9, 23)}${tab('2. 제품별', 6, 7, 8, 29, 45)}${note}</section>`;
+      ${xBar('제품재고')}${tab('1. 부서별', 6, 7, 8, 9, 23)}${tab('2. 제품별', 6, 7, 8, 29, 45)}${note}</section>`;
   }
   function salesBox() {
     const S = B.s70; if (!S) return '';
     const open = st.s70 || ['BJ', 'BS', 'CF'], P = S.per.filter(([c, t]) => /톤|월|분기|년|2027|2026/.test(t) && ['K', 'N', 'BD', 'BG', 'BJ', 'BM', 'BP', 'BS', 'BV', 'BY', 'CF'].includes(c));
     const zr = (rw) => P.every(([c]) => !rw.v[c] || Math.abs(rw.v[c]) < 0.5), rows = S.rows.filter((rw) => st.s70z || !zr(rw) || /^\d\./.test(rw.lab[rw.lab.length - 1])), nzr = S.rows.filter(zr).length, head = P.map(([c, t]) => `<th>${esc(t)}<small>톤</small></th>`).join('');
-    const body = rows.map((rw) => { const nm = rw.lab[rw.lab.length - 1], tot = /계|^MAC$|^AZ$|^AL$|ALCOSTA$|A Z$/.test(nm) && !/^\(/.test(nm); return `<tr class="${/그룹 계|수출 계/.test(nm) || /^\d\./.test(nm) ? 'sum' : tot ? 'dsub' : ''}"><th scope="row" class="pmn">${esc(nm)}</th>${P.map(([c]) => `<td>${f0(rw.v[c])}</td>`).join('')}</tr>`; }).join('');
+    const body = rows.map((rw) => { const nm = rw.lab[rw.lab.length - 1], tot = /계|^MAC$|^AZ$|^AL$|ALCOSTA$|A Z$/.test(nm) && !/^\(/.test(nm); return `<tr class="${/그룹 계|수출 계/.test(nm) || /^\d\./.test(nm) ? 'sum' : tot ? 'dsub' : ''}"><th scope="row" class="pmn">${esc(nm)}</th>${P.map(([c]) => { const xa = XA('세부판매계획', c + rw.r); return `<td class="${xa.cls.trim()}"${xa.at}>${f0(rw.v[c])}</td>`; }).join('')}</tr>`; }).join('');
     const cmp = B.cmp, ok = cmp.filter((x) => Math.abs(x.diff) < 0.0005).length, labs = [...new Set(cmp.map((x) => x.lab))], mk = [...new Set(cmp.map((x) => x.m))];
     const pick = (l, m) => cmp.find((x) => x.lab === l && x.m === m) || {};
     const ct = `<table class="t gt pmt"><thead><tr><th rowspan="2" class="pmn">회의 판매와 대조(천톤)</th>${mk.map((m) => `<th colspan="3" class="pmh">${+m.slice(5)}월</th>`).join('')}</tr><tr>${mk.map(() => '<th>세부판매계획</th><th>회의</th><th>차이</th>').join('')}</tr></thead><tbody>${labs.map((l) => `<tr><th scope="row" class="pmn">${esc(l)}</th>${mk.map((m) => { const x = pick(l, m); return `<td>${f3(x.s70)}</td><td>${f3(x.meet)}</td><td class="${Math.abs(x.diff) > 0.0005 ? 'bad' : ''}">${sg3(x.diff)}</td>`; }).join('')}</tr>`).join('')}</tbody></table>`;
     return `<section class="pn pmw" id="pm-sales"><header><h2>세부판매계획<small class="mo">${esc(S.title || '')}</small><small class="mo dsum">회의 판매와 대조 같음 ${ok} · 다름 ${cmp.length - ok}</small></h2><span class="u">톤, 도금판매 · 도금수출 · 자동차강판판매 세 그룹만(컬러 · 사이버는 도금 계획에 안 씀), 단가 · 금액 열 받지 않음</span><span class="dbt"><button type="button" class="x0" data-pm-s="1" aria-pressed="${!!st.s70z}">0 줄 ${nzr}개 ${st.s70z ? '접기' : '펼치기'}</button></span></header>
-      <div class="xw pmx">${ct}</div><div class="xw pmx"><table class="t gt pmt"><thead><tr><th class="pmn">구분</th>${head}</tr></thead><tbody>${body}</tbody></table></div></section>`;
+      ${xBar('세부판매계획')}<div class="xw pmx">${ct}</div><div class="xw pmx"><table class="t gt pmt"><thead><tr><th class="pmn">구분</th>${head}</tr></thead><tbody>${body}</tbody></table></div></section>`;
   }
+  /* 12/7 사용자 '이 값들을 전부 내가 바꿀 수 있게 · 엑셀처럼 수식이 전부 자동으로': 엑셀 칸을 누르면 고침 → 엑셀 수식 그대로(pan/xlf.js) 다시 계산.
+     고친 칸 = 이 브라우저(pan-xl-edit) + 판생 공유 저장소(다른 담당자도 같은 값). 빈칸으로 두고 넣으면 엑셀 값으로 되돌림 */
+  const XK = 'pan-xl-edit', XLF_CL = (n) => (window.XLF ? XLF.cl(n) : '');
+  let XB = null, XE = {}, XV = {}, XO = null;
+  const xRead = () => { try { XE = JSON.parse(localStorage.getItem(XK) || '{}') || {}; } catch (e) { XE = {}; } };
+  const xSave = async () => { try { localStorage.setItem(XK, JSON.stringify(XE)); } catch (e) { /* 그대로 */ }
+    try { const pw = localStorage.getItem('cgl-analysis-pw') || ''; if (!pw || !window.GP) return; const env = await GP.encryptJSON({ share: 'pan', sk: XK, sv: XE, at: new Date().toISOString() }, pw, 'pan-share');
+      const K = 'sb_publishable_BlfAhxz_v3yg6iJw_nbRaA_YMFAOS7K', r = await fetch('https://gatcqxrzaonjsixajrwd.supabase.co/rest/v1/cgl_decisions', { method: 'POST', headers: { apikey: K, Authorization: 'Bearer ' + K, 'Content-Type': 'application/json', Prefer: 'return=minimal' }, body: JSON.stringify({ payload: JSON.stringify(env) }) }); window.__xlOk = r.ok; } catch (e) { window.__xlOk = false; } };
+  const XA = (sh, a) => { if (!XV[sh] || !XV[sh].has(a) && !(XE[sh] && a in XE[sh])) return { cls: '', at: '' }; const ed = XE[sh] && a in XE[sh], o = XV[sh].orig(a);
+    return { cls: ed ? ' xed' : XV[sh].isF(a) ? ' xf' : ' xi', at: ` data-xa="${sh}|${a}" title="${esc(`${a}${XV[sh].isF(a) ? ' 수식' : ' 입력'}${ed ? `, 엑셀 값 ${typeof o === 'number' ? Math.round(o * 1000) / 1000 : o ?? '빈칸'}` : ''} — 눌러서 고침`)}"` }; };
+  const num = (v) => (typeof v === 'number' && isFinite(v) ? Math.round(v * 1e6) / 1e6 : null);
+  function xApply() {
+    if (!XB || !window.XLF || !B) return; for (const k of Object.keys(XB.sheets)) XV[k] = XLF.make(XB, k, XE[k] || {});
+    if (!XO) XO = JSON.parse(JSON.stringify({ m: B.meet.rows.map((r) => [r.v, r.fit]), l: B.meet.line, s61: B.s61 && B.s61.rows.map((r) => r.v), s70: B.s70 && B.s70.rows.map((r) => r.v), cmp: B.cmp }));
+    const M = XV['회의'], D = B.meet;
+    if (M) { for (const rw of D.rows) { D.months.forEach((m, i) => { for (let j = 0; j < 16; j++) { const a = XLF.cl(m.c0 + j) + rw.r; if (M.has(a) || (XE['회의'] && a in XE['회의'])) rw.v[i][j] = num(M.val(a)); } }); const f = 'F' + rw.r; if (M.has(f)) rw.fit = num(M.val(f)); }
+      for (const r of ['212', '213']) D.months.forEach((m, i) => { for (let j = 0; j < 16; j++) { const a = XLF.cl(m.c0 + j) + r; if (M.has(a)) D.line[r][i][j] = num(M.val(a)); } }); }
+    const S6 = XV['제품재고']; if (S6 && B.s61) for (const x of B.s61.rows) for (const c of 'EFGHIJKLMNOPQRS') { const a = c + x.r; if (S6.has(a) || (XE['제품재고'] && a in XE['제품재고'])) { const v = S6.val(a); x.v[c] = typeof v === 'number' ? num(v) : v === XLF.EV ? null : v; } }
+    const S7 = XV['세부판매계획']; if (S7 && B.s70) for (const x of B.s70.rows) for (const c of Object.keys(x.v)) { const a = c + x.r; if (S7.has(a) || (XE['세부판매계획'] && a in XE['세부판매계획'])) x.v[c] = num(S7.val(a)); }
+    if (B.cmp && B.s70) { const byr = {}, x70 = {}; for (const r of D.rows) byr[r.r] = r; for (const r of B.s70.rows) x70[r.r] = r; const idx = {}; D.months.forEach((m, i) => { idx[m.k] = i; });
+      for (const c of B.cmp) { const lab = CMP[c.lab]; if (!lab) continue; const col = { '2026-12': 'BJ', '2027-01': 'BS' }[c.m]; if (!col || idx[c.m] == null) continue;
+        c.s70 = Math.round(lab[0].reduce((q, r) => q + ((x70[r] || { v: {} }).v[col] || 0), 0) / 1000 * 1000) / 1000; c.meet = Math.round(lab[1].reduce((q, r) => q + ((byr[r] || { v: [] }).v[idx[c.m]] || [])[10] || 0, 0) * 1000) / 1000; c.diff = Math.round((c.meet - c.s70) * 1000) / 1000; } }
+  }
+  /* 70 줄 ↔ 회의 줄(tools/pan_meet.py CMP 와 같은 표) */
+  const CMP = { '도금판매 MAC': [[122], [9]], '도금판매 AZ': [[130], [22]], '도금판매 AL': [[135], [37]], '도금수출 MAC': [[167], [17]], '도금수출 AZ': [[182], [28]], '도금수출 AL': [[199], [43, 44]],
+    '자동차 내수 MAC': [[239], [12]], '자동차 내수 AL(일반)': [[243], [36]], '자동차 내수 AL-STS 직판': [[244, 245], [35]], '자동차 수출 MAC': [[258], [18]], '자동차 수출 AL': [[254], [45]], '자동차 임가공 AL-STS': [[265], [33]] };
+  const nEd = () => Object.values(XE).reduce((q, o) => q + Object.keys(o || {}).length, 0);
+  const xBar = (sh) => (XB ? `<p class="xbar"><span>칸을 누르면 고침 · 엑셀 수식 그대로 다시 계산</span>${nEd() ? `<b>고친 칸 ${Object.keys(XE[sh] || {}).length}개(전체 ${nEd()})</b><button type="button" class="x0" data-xr="${sh}">이 표 엑셀 값으로 되돌리기</button>` : ''}</p>` : '');
+  const redraw = () => { xApply(); put('pm-meet', meetBox()); put('pm-stock', stockBox()); put('pm-sales', salesBox()); };
+  document.addEventListener('click', (e) => {
+    const r = e.target.closest('[data-xr]'); if (r) { delete XE[r.dataset.xr]; xSave(); redraw(); return; }
+    const td = e.target.closest('td[data-xa]'); if (!td || td.querySelector('input')) return;
+    const [sh, a] = td.dataset.xa.split('|'), X = XV[sh]; if (!X) return; const v0 = X.val(a), w = td.getBoundingClientRect().width;
+    td.innerHTML = `<input class="xin" type="text" inputmode="decimal" value="${typeof v0 === 'number' ? Math.round(v0 * 1e6) / 1e6 : ''}" style="width:${Math.max(60, w - 8)}px" aria-label="${a} 값">`;
+    const inp = td.querySelector('input'); inp.focus(); inp.select(); let done = false;
+    const fin = (ok) => { if (done) return; done = true; if (ok) { const t = inp.value.replace(/[,\s]/g, ''); XE[sh] = XE[sh] || {};
+        if (t === '') delete XE[sh][a]; else if (!isNaN(+t)) XE[sh][a] = +t; if (!Object.keys(XE[sh]).length) delete XE[sh]; xSave(); } redraw(); };
+    inp.addEventListener('keydown', (k) => { if (k.key === 'Enter') fin(true); else if (k.key === 'Escape') fin(false); });
+    inp.addEventListener('blur', () => fin(true));
+  });
   const put = (id, h) => { const e = document.getElementById(id); if (e) e.outerHTML = h; };
   document.addEventListener('click', (e) => {
     if (!B) return; const m = e.target.closest('[data-pm-m]'), z = e.target.closest('[data-pm-z]');
@@ -77,6 +117,6 @@
     if (m) { st.open[m.dataset.pmM] = !st.open[m.dataset.pmM]; put('pm-meet', meetBox()); }
     else if (z) { st.zero = !st.zero; put('pm-meet', meetBox()); }
   });
-  window.PANMEET = { set(b) { B = b; if (B && B.meet && !B.meet.curMonth) B.meet.curMonth = (B.asOfMonth || '2026-12'); }, ready: () => !!B,
+  window.PANMEET = { setX(x) { XB = x; xRead(); xApply(); }, set(b) { B = b; XO = null; if (XB) { xRead(); xApply(); } if (B && B.meet && !B.meet.curMonth) B.meet.curMonth = (B.asOfMonth || '2026-12'); }, ready: () => !!B,
     meet: () => (B ? meetBox() : ''), stock: () => (B ? stockBox() : ''), sales: () => (B ? salesBox() : ''), checks: () => (B ? checks(B.meet) : null), data: () => B };
 })();

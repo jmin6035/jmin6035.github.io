@@ -1157,3 +1157,8 @@ body.xlb .xl-hd a { color: var(--pan-g-t) !important; background: none !importan
 @media (max-width: 1500px) { #ct-main .pn .t.pmt td, #ct-main .pn .t.pmt th { font-size: 12px !important; padding-inline: 5px !important; } #ct-main .pn .t.pmt td { min-width: 0; } }   /* 12/4 사용자: 엑셀 표 12px 허용 */
 @media (max-width: 1400px) { #ct-main .pn .t.pmt td, #ct-main .pn .t.pmt th { padding-inline: 2px !important; } #ct-main .pn .t.pmt thead th { white-space: normal !important; word-break: keep-all; } #ct-main .mcs table.mct td, #ct-main .mcs table.mct th { padding-inline: 0 !important; letter-spacing: -0.02em; } }
 .pmw .pmx { max-height: none !important; }   /* 12/6 사용자 '잘리면 뭘 보라는 건지' — 소재 · 자가재 엑셀 표는 상자에 가두지 않고 끝 줄(계)까지 */
+/* 12/7 엑셀 칸 직접 고치기(pan/meet.js · xlf.js): 누를 수 있는 칸 · 고친 칸 · 입력 */
+td[data-xa] { cursor: pointer; } td[data-xa]:hover { outline: 1px solid var(--brand); outline-offset: -1px; }
+td.xed { background: color-mix(in srgb, #e8b400 22%, transparent) !important; font-weight: 700; }
+.xbar { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; margin: 4px 0 8px; font-size: 13px; color: var(--tx2); } .xbar b { color: var(--tx); }
+input.xin { font: inherit; text-align: right; padding: 2px 4px; border: 2px solid var(--brand); border-radius: 4px; background: var(--card); color: var(--tx); }
