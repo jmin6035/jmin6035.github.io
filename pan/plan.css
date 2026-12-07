@@ -1165,3 +1165,21 @@ input.xin { position: absolute; inset: 0; width: 100%; height: 100%; box-sizing:
 /* 12/7 판매계획 변경 · 월말 재고 3달 판: 입력칸이 칸 폭을 넘지 않게, 1500 이하 글자 12px */
 .salp input.de { width: 100%; min-width: 48px; max-width: 78px; box-sizing: border-box; padding-inline: 4px; }
 @media (max-width: 1500px) { .salp .t th, .salp .t td { font-size: 12px !important; padding-inline: 3px !important; } .salp .t th small, .salp .t td small { font-size: 11px; } }
+/* 12/7 사용자 '엑셀처럼 · 강조할 건 선 굵기 · 진하게': 판매계획 3달 판(.salp)을 엑셀 표처럼 */
+.salp .t th, .salp .t td { padding: 2px 4px !important; height: 28px; line-height: 1.2; }
+.salp .t td small, .salp .t th small { display: block; font-size: 11px; line-height: 1.1; color: var(--tx2); font-weight: 400; }
+.salp input.de { width: 100% !important; max-width: none !important; min-width: 0 !important; height: 24px; border: 0 !important; border-radius: 0 !important; background: transparent !important; box-shadow: none !important; font: inherit !important; font-size: inherit !important; text-align: center; padding: 0 2px !important; color: var(--tx); }
+.salp td:has(> input.de) { background: color-mix(in srgb, var(--card) 70%, #ffffff 30%); }
+.salp input.de:hover { outline: 1px solid var(--brand); outline-offset: -1px; }
+.salp input.de:focus { outline: 2px solid var(--brand) !important; outline-offset: -2px; background: var(--card) !important; }
+.salp td.sel, .salp td.sel:has(> input.de) { background: color-mix(in srgb, #f2c200 30%, transparent) !important; }
+.salp .t th.b0, .salp .t td.b0 { border-left: 3px solid var(--tx2) !important; }
+.salp .t thead th { font-weight: 700; }
+.salp .t td.sf9 { font-weight: 700; }
+.salp .t tr.gsum > * { font-weight: 700 !important; background: color-mix(in srgb, var(--brand) 14%, var(--card)) !important; border-top: 2px solid var(--tx2) !important; }
+.salp .t tr.gsum.tot > * { background: color-mix(in srgb, var(--brand) 26%, var(--card)) !important; border-top: 3px double var(--tx) !important; font-size: 13.5px !important; }
+.salp .t tr.dsub > * { font-weight: 700 !important; background: color-mix(in srgb, var(--brand) 8%, var(--card)) !important; }
+.salp .t th.pm2 { text-align: left !important; padding-left: 14px !important; font-weight: 600; }
+.salp .t td.bad, .salp .t td.bad input { color: var(--danger) !important; font-weight: 700; }
+.salp button.gapb { padding: 0 6px; height: 22px; font-size: 11.5px; margin-left: 4px; }
+.salp .ordw > .t thead { position: sticky; top: var(--hd-h, 56px); z-index: 4; } .salp .t thead th { background-clip: padding-box; }
