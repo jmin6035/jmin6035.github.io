@@ -1179,21 +1179,28 @@ input.xin { position: absolute; inset: 0; width: 100%; height: 100%; box-sizing:
 .salp .t tr.gsum > * { font-weight: 700 !important; background: color-mix(in srgb, var(--brand) 14%, var(--card)) !important; border-top: 2px solid var(--tx2) !important; }
 .salp .t tr.gsum.tot > * { background: color-mix(in srgb, var(--brand) 26%, var(--card)) !important; border-top: 3px double var(--tx) !important; font-size: 13.5px !important; }
 .salp .t tr.dsub > * { font-weight: 700 !important; background: color-mix(in srgb, var(--brand) 8%, var(--card)) !important; }
-.salp .t th.pm2 { text-align: left !important; padding-left: 14px !important; font-weight: 600; }
+.salp .t th.pm2 { font-weight: 600; }
 .salp .t td.bad, .salp .t td.bad input { color: var(--danger) !important; font-weight: 700; }
 .salp button.gapb { padding: 0 6px; height: 22px; font-size: 11.5px; margin-left: 4px; }
 .salp .ordw > .t thead { position: sticky; top: var(--hd-h, 56px); z-index: 4; } .salp .t thead th { background-clip: padding-box; }
 /* 12/7 세부판매계획(가동포털 세부판매계획처럼): 부서 · 강종 묶음 머리, 실적 · 합 열 흐리게, 포트 줄 작게 */
-.s70w .t tr.s7sec > th { background: var(--brand) !important; color: var(--band, #fff) !important; font-weight: 700; text-align: left !important; font-size: 14px; }
-.s70w .t tr.s7h > th { text-align: left !important; font-weight: 700; background: color-mix(in srgb, var(--brand) 8%, var(--card)); border-top: 2px solid var(--tx2); }
+.s70w .t tr.s7sec > * { background: var(--brand) !important; color: var(--band, #fff) !important; font-weight: 700; font-size: 14px; }
+.s70w .t tr.s7h > th { font-weight: 700; background: color-mix(in srgb, var(--brand) 8%, var(--card)); border-top: 2px solid var(--tx2); }
 .s70w .t tr.sum > * { font-weight: 700; background: color-mix(in srgb, var(--brand) 18%, var(--card)) !important; border-top: 2px solid var(--tx2) !important; }
 .s70w .t tr.dsub > * { font-weight: 700; background: color-mix(in srgb, var(--brand) 9%, var(--card)) !important; }
-.s70w .t th.pmn { text-align: left !important; white-space: nowrap; } .s70w .t th.pmn small { display: inline; margin-left: 6px; color: var(--tx2); font-weight: 400; }
+.s70w .t th.pmn { white-space: nowrap; } .s70w .t th.pmn small { display: block; color: var(--tx2); font-weight: 400; font-size: 11px; }
 .s70w .t .pm-a { color: var(--tx2); background: color-mix(in srgb, var(--tx2) 6%, transparent); } .s70w .t .pm-y { color: var(--tx2); font-size: 12px; }
 .s70w .t .s7b { border-left: 3px solid var(--tx2) !important; } .s70w .t tr.s7h { cursor: pointer; }
 .s70w .t tr.s7port > * { font-size: 12px; color: var(--tx2); background: color-mix(in srgb, var(--card) 85%, #fff 15%); }
 .s70w button.s7p { margin-left: 8px; padding: 0 6px; height: 20px; font-size: 11.5px; }
-.s70w .s70t > .t thead { position: sticky; top: var(--hd-h, 56px); z-index: 4; }
+
 .salp td.from70 button.lk70 { all: unset; cursor: pointer; text-decoration: underline dotted; } .salp td.from70 { background: color-mix(in srgb, var(--tx2) 7%, transparent); }
-#ct-main .s70w .t th.pmn, #ct-main .s70w .t tr.s7sec > th, #ct-main .s70w .t tr.s7h > th, #ct-main .salp .t th.pm2 { text-align: left !important; }
-#ct-main .s70w .t tbody th.pmn { padding-left: calc(10px + var(--d, 0) * 18px) !important; } #ct-main .s70w .t tr.s7port > th.pmn { font-weight: 400; }
+/* 12/7 사용자 '레이아웃 자체가 · 가운데 맞춤 · 빈칸': 세부판매계획 부서 세 칸 나란히, 모두 가운데, 단계는 줄 색 · 굵기로 */
+.s7grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; align-items: start; } @media (max-width: 75rem) { .s7grid { grid-template-columns: minmax(0, 1fr); } }
+.s7card { min-width: 0; } .s7card .t { width: 100%; } .s7card .t th, .s7card .t td { padding: 3px 4px !important; font-size: 12.5px; }
+.s7card .t th.pmn { min-width: 0; white-space: normal !important; word-break: keep-all; }
+.s7card .t tr.s7port > * { font-size: 11.5px; } .s7card button.s7p { display: inline-block; margin: 2px 0 0; }
+.s70w small.s7d { display: block; font-size: 11px; color: #b07a00; font-weight: 700; }
+.s70w .s7cmp { margin-top: 12px; } .s70w .s7cmp > summary { cursor: pointer; font-weight: 700; padding: 6px 0; }
+.s7card .t thead { position: sticky; top: var(--hd-h, 56px); z-index: 4; }
+.mtg .t b.fam9 { font-size: 15px; font-weight: 800; } .mtg .t th.pm2 small { display: block; font-size: 11.5px; color: var(--tx2); }
