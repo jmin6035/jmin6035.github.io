@@ -56,7 +56,35 @@
     (v.events || []).forEach((e) => { const x = byS[e.seq]; if (!x) return; if (x.exp >= 0.05) add(x.downStart, x.start, 'sd', `${x.seq} 앞 예상 더미 ${n1(x.exp)}분`); add(x.start, x.end, 'sr', `${x.seq} ${x.raw} ${x.thick}×${n0(x.width)} ${n1(x.t)}t`); });
     return `<div class="strip">${seg.join('')}<span class="h0">7시</span><span class="h6">13시</span><span class="h12">19시</span><span class="h18">1시</span><span class="h24">7시</span></div>`;
   }
+  /* 12/7 사용자 '작업 순서에 작업지시 제안, 작업 순서랑 동일한 양식으로 다시 깔아라': 작업 순서 화면(주간 순서)과 같은 줄 — 날 머리(작업 n건 · 톤 · 생산 · 더미 + 하루 띠) · 더미 줄(앞 코일 대비, 주간 순서의 휴지 줄과 같은 칸) · 순번 · 시간 · 계약(납기 칩 · 소재 · 생산 예정) · 사양 칩(사양 / 주문) · 톤 · 시간. 끝 칸은 순서 바꾸기 단추 대신 선정 사유 */
+  function tableWS(v) {
+    const F = window.WSFMT, byS = {}; v.items.forEach((x) => { byS[x.seq] = x; });
+    const hmOf = (s) => String(s || '').slice(6);
+    const bar = (d) => { const seg = (a, z, c) => { const x0 = mins(a, d), x1 = mins(z, d); return x1 > x0 ? `<i class="${c}" style="left:${(x0 / 14.4).toFixed(2)}%;width:${(Math.max(x1 - x0, 2) / 14.4).toFixed(2)}%"></i>` : ''; };
+      return `<div class="dbar">${(v.events || []).map((e) => { const x = byS[e.seq]; return x && x.day === d ? (x.exp >= 0.05 ? seg(x.downStart, x.start, 'd') : '') + seg(x.start, x.end, 'r') : ''; }).join('')}</div>`; };
+    let h = '', cur = null;
+    v.items.forEach((x) => {
+      if (x.day !== cur) {
+        cur = x.day; const o = (v.days || {})[cur] || {};
+        h += `<tr class="dh"><td colspan="7"><div class="dhh"><b>${F.dnm(cur)}</b><span>작업 ${n0(o.n)}건 · ${n0(o.t)}t</span><span>생산 ${F.hrs(o.run || 0)} · 예상 더미 ${n1(o.down)}분${o.dumT >= 0.05 ? ` · 약 ${n1(o.dumT)}t` : ''}</span></div>${bar(cur)}</td></tr>`;
+      }
+      if (x.exp >= 1) h += `<tr class="ch"><td colspan="7">예상 더미 <b>${n1(x.exp)}분</b> ${hmOf(x.downStart)}부터${x.dumT >= 0.05 ? ` · 약 ${n1(x.dumT)}t` : ''}${(x.downs || []).map((d) => ` · ${esc(d.c)} ${n1(d.m)}분`).join('')}</td></tr>`;
+      else if (x.exp >= 0.05) h += `<tr class="ch may" title="${esc((x.downs || []).map((d) => d.b).join(' · '))}"><td colspan="7">${(x.downs || []).map((d) => esc(d.c)).join(' · ') || '사양 바뀜'} · 더미 거의 없음(${n1(x.exp)}분)</td></tr>`;
+      const cx = { ...x, noEnt: true, len: null };
+      const tag = (x.dummy ? '<span class="cp wr" title="계약번호 PGXXD… = 더미 코일(주문 아님)">더미</span>' : '') + (x.conf ? '' : '<span class="cp wr" title="작업지시 확정 전">미확정</span>');
+      const nd = x.start && x.end && x.start.slice(0, 5) !== x.end.slice(0, 5);
+      h += `<tr class="j" data-id="${esc(x.con || '')}"><td></td><td class="no">${x.seq}</td>`
+        + `<td class="tm"><b>${hmOf(x.start)}</b>–${hmOf(x.end)}${nd ? '<div class="sub">익일 종료</div>' : ''}</td>`
+        + `<td class="c-con"><div class="cn">${esc(x.con || '계약 미연결')}</div><div class="cd">${tag}${x.dlv ? `<span class="${x.dlv < cur ? 'cp bd' : 'cp'}" title="납기">납기 ${F.md(x.dlv)}</span>` : ''}</div><div class="sub">${x.cnt > 1 ? x.cnt + '코일 · ' : ''}<span class="nw">소재 ${esc(x.raw || '-')}</span>${x.req ? ' · 생산 예정 ' + F.md(x.req) : ''}</div></td>`
+        + `<td class="c-sp"><div class="sp">${F.chips(cx)}</div></td>`
+        + `<td class="nm" title="${x.wgt ? '톤 = 소재 입고 무게' : '톤 = 추정(같은 두께·폭 보통 무게)'} · 시간당 생산량 = ${esc(x.tphSrc)}"><b>${n1(x.t)}<small>t</small></b><div class="sub"><span class="nw">${F.hrs(x.runMin)}</span> · <span class="nw">${n1(x.tph)}t/시간</span></div></td>`
+        + `<td class="wy">${gatesHtml(x)}</td></tr>`;
+    });
+    return `<table class="ws wo-ws"><colgroup><col style="width:12px"><col style="width:44px"><col style="width:118px"><col style="width:196px"><col><col style="width:150px"><col style="width:240px"></colgroup>${h}</table>`
+      + '<p class="hint lg"><i class="sr"></i>생산 <i class="sd"></i>예상 더미(앞 코일 대비 변경) · 끝 칸 = 이 순서로 고른 이유(앞 코일 대비)</p>';
+  }
   function table(v) {
+    if (window.WSFMT) return tableWS(v);
     const byS = {}; v.items.forEach((x) => { byS[x.seq] = x; });
     let h = '', cur = null;
     v.items.forEach((x) => {

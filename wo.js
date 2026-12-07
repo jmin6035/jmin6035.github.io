@@ -60,7 +60,42 @@
     return `<div class="strip">${seg.join('')}<span class="h0">7시</span><span class="h6">13시</span><span class="h12">19시</span><span class="h18">1시</span><span class="h24">7시</span></div>`;
   }
 
+  /* 12/7 사용자 '작업지시 제안을 작업 순서랑 동일한 양식으로': 주간 순서와 같은 줄(날 머리 · 전환 휴지 줄 · 순번 · 시간 · 계약 · 사양 칩 · 톤 · 시간). 날짜 줄을 눌러 펼치는 것(11/10)은 그대로, 끝 칸 = 앞 작업 대비 변경 · 준비 */
+  function tableWS(v, items, ph) {
+    const F = window.WSFMT, byS = {}; items.forEach((x) => { byS[x.seq] = x; });
+    const hmOf = (s) => String(s || '').slice(6);
+    const bar = (d) => { const seg = (a, z, c) => { const x0 = mins(a, d), x1 = mins(z, d); return x1 > x0 ? `<i class="${c}" style="left:${(x0 / 14.4).toFixed(2)}%;width:${((x1 - x0) / 14.4).toFixed(2)}%"></i>` : ''; };
+      return `<div class="dbar">${(v.events || []).map((e) => { if (e.kind === 'job') { const x = byS[e.seq]; return x && x.day === d ? (x.downMin > 0.5 ? seg(x.downStart, x.start, 'd') : '') + seg(x.start, x.end, 'r') : ''; } return e.ph === ph && e.day === d ? seg(e.start, e.end, e.kind === 'plan' ? 'p' : 'g') : ''; }).join('')}</div>`; };
+    let h = '', cur = null;
+    (v.events || []).forEach((e) => {
+      if (e.kind === 'job' ? !byS[e.seq] : e.ph !== ph) return;
+      const d = e.kind === 'job' ? byS[e.seq].day : e.day;
+      if (d !== cur) {
+        cur = d; const o = ((v.days || {})[ph] || {})[d] || {};
+        h += `<tr class="dh day" data-day="${ph}${d}" tabindex="0" aria-expanded="${openDays.has(ph + d)}" style="cursor:pointer"><td colspan="7"><div class="dhh"><b><i class="wo-ch">▸</i> ${F.dnm(d)}</b><span>작업 ${n0(o.n)}건 · ${n0(o.t)}t</span><span>생산 ${F.hrs(o.run || 0)} · 휴지 ${n0(o.down)}분${o.plan ? ` · 휴지계획 ${F.hrs(o.plan)}` : ''}${o.wait ? ` · 대기 ${F.hrs(o.wait)}` : ''}</span></div>${bar(d)}</td></tr>`;
+      }
+      const of = ` data-of="${ph}${cur}"${openDays.has(ph + cur) ? '' : ' hidden'}`;
+      if (e.kind !== 'job') { h += `<tr${of} class="ev ${e.kind === 'plan' ? 'pz' : 'w'}"><td></td><td></td><td class="tm"><b>${hmOf(e.start)}</b>–${hmOf(e.end)}</td><td colspan="4">${e.kind === 'plan' ? '계획 휴지' : '기다림'} <b>${F.hrs(e.min)}</b> · ${esc(e.why)}</td></tr>`; return; }
+      const x = byS[e.seq];
+      if (x.downMin >= 1) h += `<tr${of} class="ch"><td colspan="7">휴지 <b>${n0(x.downMin)}분</b> ${hmOf(x.downStart)}부터${(x.downs || []).filter((q) => q.m).map((q) => ` · ${esc(String(q.c).replace(/^\d{4}\s*/, '').replace(/\s*—.*$/, '').replace(/\s*\(.*?\)\s*/g, ' ').trim())} ${q.m}분`).join('')}</td></tr>`;
+      const cx = { ...x, code: x.top, codeBack: x.back, len: x.lenDrt };
+      const tag = x.fixed ? '<span class="cp kw" title="확정 작업지시">작업대기</span>' : '<span class="cp kj" title="소재 매치 · 작업지시 확정 전">지시대기</span>';
+      const prep = [];
+      if (x.dateErr) prep.push(`<b class="rdy" title="MES 입고예정일이 반년 넘게 먼 날짜: 입력 오류로 보고 기다리지 않게 계산">${esc(x.dateErr)} (확인)</b>`);
+      if (x.smat) prep.push(`<b class="rdy">부자재 ${esc(x.smat)}</b>`);
+      const why = (x.why || '').replace(/PF입고예정일 비어 있음\(PF종류 [^)]*\)( · )?/, ''); if (why) prep.push(esc(why));
+      h += `<tr${of} class="j${x.fixed ? ' fx' : ''}" data-id="${esc(x.con || '')}"><td></td><td class="no">${x.seq}</td>`
+        + `<td class="tm"><b>${hmOf(x.start)}</b>–${hmOf(x.end)}${x.start && x.end && x.start.slice(0, 5) !== x.end.slice(0, 5) ? '<div class="sub">익일 종료</div>' : ''}</td>`
+        + `<td class="c-con"><div class="cn">${esc(x.con || '계약 미연결')}</div><div class="cd">${tag}</div><div class="sub"><b title="품명(제품 코드 ${esc(x.pdt)})">${esc(x.item || x.pdt)}</b>${x.ready && x.ready > O.today ? '<div class="wr" title="도료·필름 입고 뒤">' + F.md(x.ready) + '부터 가능</div>' : ''}</div></td>`
+        + `<td class="c-sp"><div class="sp">${F.chips(cx)}</div></td>`
+        + `<td class="nm" title="${esc(x.speedSrc)}"><b>${(+x.t).toFixed(1)}<small>t</small></b><div class="sub"><span class="nw">${F.hrs(x.runMin)}</span> · <span class="nw">기준 속도 ${n0(x.ls)}m/분</span></div>${x.tMade > 0.5 ? `<div class="sub" title="지시 ${x.tDrt}t 중 ${x.tMade}t 이미 생산">남은 양</div>` : ''}</td>`
+        + `<td class="wy">${(x.chg || []).map((c) => `<div class="wo-why">${esc(c)}</div>`).join('')}${prep.map((q) => `<div>${q}</div>`).join('')}</td></tr>`;
+    });
+    return `<table class="ws wo-ws"><colgroup><col style="width:12px"><col style="width:44px"><col style="width:118px"><col style="width:196px"><col><col style="width:150px"><col style="width:220px"></colgroup>${h}</table>`
+      + '<p class="hint lg"><i class="sr"></i>생산 <i class="sd"></i>전환 휴지 <i class="sp"></i>휴지계획 <i class="sw"></i>대기 · 날짜 줄을 누르면 펼침 · 끝 칸 = 앞 작업 대비 변경 · 준비</p>';
+  }
   function table(v, items, ph) {
+    if (window.WSFMT) return tableWS(v, items, ph);
     const byS = {}; items.forEach((x) => { byS[x.seq] = x; });
     let h = '', curDay = null;
     (v.events || []).forEach((e) => {
