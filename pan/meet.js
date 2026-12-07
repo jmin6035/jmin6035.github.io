@@ -107,9 +107,19 @@
     /* 칸 크기를 바꾸지 않게: 입력칸을 칸 위에 그대로 겹침(12/7 사용자 '왜 칸이 늘어나면서 편집이 되나') */
     td.style.position = 'relative'; td.classList.add('xedit'); const inp = document.createElement('input'); inp.className = 'xin'; inp.type = 'text'; inp.inputMode = 'decimal';
     inp.value = typeof v0 === 'number' ? String(Math.round(v0 * 1e6) / 1e6) : ''; inp.setAttribute('aria-label', `${a} 값`); td.appendChild(inp); inp.focus(); inp.select(); let done = false;
-    const fin = (ok) => { if (done) return; done = true; if (ok) { const t = inp.value.replace(/[,\s]/g, ''); XE[sh] = XE[sh] || {};
-        if (t === '') delete XE[sh][a]; else if (!isNaN(+t)) XE[sh][a] = +t; if (!Object.keys(XE[sh]).length) delete XE[sh]; xSave(); } redraw(); };
-    inp.addEventListener('keydown', (k) => { if (k.key === 'Enter') fin(true); else if (k.key === 'Escape') fin(false); });
+    /* 12/7 엑셀처럼: Enter · ↓ 아래 칸, ↑ 위 칸, Tab · → 오른쪽 칸(글자 끝에서), ← 왼쪽 칸, 여러 칸 붙여넣기 */
+    const tb = td.closest('table'), secId = td.closest('section') && td.closest('section').id, tIdx = secId ? [...document.querySelectorAll(`#${secId} table`)].indexOf(tb) : -1, ROWS = () => [...tb.querySelectorAll('tbody tr')];
+    const pos = (cell) => { const tr = cell.parentElement; return [ROWS().indexOf(tr), [...tr.children].indexOf(cell)]; };
+    const nextTd = (dr, dc) => { const [r0, c0] = pos(td), R = ROWS(); let r = r0 + dr, c = c0 + dc; while (r >= 0 && r < R.length) { const tr = R[r]; if (dc) { for (let k = c; k >= 0 && k < tr.children.length; k += dc) if (tr.children[k].dataset && tr.children[k].dataset.xa) return [r, k]; return null; } if (tr.children[c] && tr.children[c].dataset.xa) return [r, c]; r += dr; } return null; };
+    const openAt = (rc) => { if (!rc || tIdx < 0) return; setTimeout(() => { const t2 = document.querySelectorAll(`#${secId} table`)[tIdx], tr = t2 && t2.querySelectorAll('tbody tr')[rc[0]], c = tr && tr.children[rc[1]]; if (c && c.dataset.xa) c.click(); }, 30); };
+    const fin = (ok, go) => { if (done) return; done = true; if (ok) { const t = inp.value.replace(/[,\s]/g, ''); XE[sh] = XE[sh] || {};
+        const same = typeof v0 === 'number' && !isNaN(+t) && t !== '' && Math.abs(+t - Math.round(v0 * 1e6) / 1e6) < 1e-9, o9 = X.orig(a);   /* 지나가기만 한 칸은 고친 칸으로 안 남김, 엑셀 값으로 되돌리면 표시 지움 */
+        if (t === '' || (!isNaN(+t) && typeof o9 === 'number' && Math.abs(+t - o9) < 1e-9)) delete XE[sh][a]; else if (!same && !isNaN(+t)) XE[sh][a] = +t; if (!Object.keys(XE[sh]).length) delete XE[sh]; if (!same) xSave(); } redraw(); openAt(go); };
+    inp.addEventListener('keydown', (k) => { if (k.isComposing) return; if (k.key === 'Enter' || k.key === 'ArrowDown') { k.preventDefault(); fin(true, nextTd(1, 0)); } else if (k.key === 'ArrowUp') { k.preventDefault(); fin(true, nextTd(-1, 0)); }
+      else if (k.key === 'Tab' || (k.key === 'ArrowRight' && inp.selectionStart === inp.value.length)) { k.preventDefault(); fin(true, nextTd(0, k.shiftKey ? -1 : 1)); } else if (k.key === 'ArrowLeft' && inp.selectionEnd === 0) { k.preventDefault(); fin(true, nextTd(0, -1)); } else if (k.key === 'Escape') fin(false); });
+    inp.addEventListener('paste', (e) => { const tx = (e.clipboardData || window.clipboardData).getData('text'); if (!/[\t\n]/.test(tx.trim())) return; e.preventDefault(); const [r0, c0] = pos(td), R = ROWS();
+      tx.replace(/\r/g, '').replace(/\n$/, '').split('\n').forEach((line, i) => line.split('\t').forEach((v, j) => { const c = R[r0 + i] && R[r0 + i].children[c0 + j], t = v.replace(/[,\s]/g, ''); if (!c || !c.dataset.xa || t === '' || isNaN(+t)) return; const [sh2, a2] = c.dataset.xa.split('|'); XE[sh2] = XE[sh2] || {}; XE[sh2][a2] = +t; }));
+      done = true; xSave(); redraw(); });
     inp.addEventListener('blur', () => fin(true));
   });
   const put = (id, h) => { const e = document.getElementById(id); if (e) e.outerHTML = h; };
