@@ -71,6 +71,31 @@
     return { by, kids, par };
   }
   const v70 = (rw, c) => (rw && rw.v[c] != null ? rw.v[c] : null), lab70 = (rw) => String(rw.lab[rw.lab.length - 1] || '').replace(/^[\s]+/, '');
+  /* 12/7 사용자 '포트별로 비율을 정해 가동을 배치 → 이때 필요하니 소재 발주를 언제 해야 된다까지 · 포트마다 소재 발주처가 다르니 그것까지 · 유기적으로':
+     포트 톤 = 세부판매 지역 값(고치면 바로) × 포트 비율(가동포털 세부판매계획), 소재 필요일 = 입항 첫날 − 2일(주문진도 필요 입고일과 같은 규칙),
+     발주 마감 = 필요일 − 그 포트 실제 리드타임(소재 발주 원장 fh_po: 발주일 → 계약 필요일 중앙값, 없으면 도금수출 전체 중앙값), 공급사 = 그 포트 실제 발주 업체(발주번호 앞 두 자리),
+     이미 발주 = 그 포트 · 그 달 필요일 계약에 묶인 소재 발주 톤 */
+  let PO = null; const SUPN = { P2: '포스코(포항)', P1: '포스코(광양)', V3: '연산강철', '8C': '연산강철', DX: '국풍냉연', '8A': 'ZHONGPU', CA: '동국씨엠' };
+  const poIdx = () => { if (!PO || PO.__i) return PO && PO.__i; const own = {}; for (const [k, lst] of Object.entries(PO.ord || {})) for (const po of lst) own[po] = k; const by = {}, all = [];
+    for (const [po, v] of Object.entries(PO.po || {})) { const [, t, grp, dst, , , need] = v; if (grp !== '도금수출' || !own[po] || !dst) continue; const [, , sup, od] = own[po].split('|'); const z = by[dst] = by[dst] || { t: 0, sup: {}, lead: [], need: {} }; z.t += t || 0; z.sup[sup] = (z.sup[sup] || 0) + (t || 0);
+      const L = need && od ? Math.round((new Date(need.slice(0, 10)) - new Date(od.slice(0, 10))) / 864e5) : null; if (L != null && L > 0 && L < 200) { z.lead.push(L); all.push(L); } if (need) z.need[need.slice(0, 7)] = (z.need[need.slice(0, 7)] || 0) + (t || 0); }
+    const med = (a) => { const b = a.slice().sort((x, y) => x - y); return b.length ? b[Math.floor(b.length / 2)] : null; }; PO.__i = { by, med, all: med(all) }; return PO.__i; };
+  function poBox(T) {
+    const I = poIdx(); if (!SALE || !I) return ''; const MS = ['2026-12', '2027-01', '2027-02'], COLM = { '2026-12': 'BJ', '2027-01': 'BS' }, today = new Date(String(PO.asOf || new Date().toISOString()).slice(0, 10)), md = (d) => `${d.getMonth() + 1}/${d.getDate()}`;
+    const regRow = (grade, reg) => { for (const rw of B.s70.rows) { if (rw.r < SECS[1][0] || rw.r > SECS[1][1] || lab70(rw) !== reg) continue; let p9 = T.par[rw.r]; while (p9 != null) { if (GRK[lab70(T.by[p9])] === grade) return rw; p9 = T.par[p9]; } } return null; };
+    let nLate = 0, nSoon = 0; const GR = [['MAC', 'MAC'], ['AZ', 'AZ'], ['AL', '일반 AL']];
+    const body = GR.map(([gk, gl]) => { const G = (SALE.cg || []).filter((g) => g.grade === gk); if (!G.length) return ''; let rows = '';
+      for (const g of G) { const rw = regRow(gk, g.reg), tot = g.ports.reduce((q, p9) => q + p9.share, 0) || 1;
+        for (const p9 of g.ports.slice().sort((x, y) => y.share - x.share)) { const z = I.by[p9.port] || null, lead = (z && I.med(z.lead)) || I.all, sup = z ? Object.entries(z.sup).sort((x, y) => y[1] - x[1]).map(([k]) => SUPN[k] || k) : [];
+          const cells = MS.map((m) => { const col = COLM[m], reg = col && rw ? v70(rw, col) : null, t = reg != null ? (reg || 0) * p9.share / tot : (p9.t[m] || 0); if (t < 0.5) return '<td class="s7b">-</td><td>-</td><td>-</td>';
+            const a = p9.arr ? p9.arr.a : 1, need = new Date(+m.slice(0, 4), +m.slice(5) - 1, a - 2), dl = new Date(need - lead * 864e5), done = z ? (z.need[m] || 0) : 0, more = Math.max(0, t - done), late = more > 0.5 && dl < today, soon = more > 0.5 && !late && dl - today < 14 * 864e5; if (late) nLate++; if (soon) nSoon++;
+            return `<td class="s7b">${f0(t)}<small>입항 ${p9.arr ? `${+m.slice(5)}/${p9.arr.a}` : '?'}</small></td><td class="${late ? 'bad' : soon ? 'warn' : ''}">${md(dl)}<small>${late ? '마감 지남' : soon ? '2주 안' : '여유'}</small></td><td class="${more > 0.5 ? (late ? 'bad' : '') : ''}">${f0(more)}${done > 0.5 ? `<small>기발주 ${f0(done)}</small>` : ''}</td>`; }).join('');
+          if (!/[0-9]/.test(cells.replace(/<small>.*?<\/small>/g, ''))) continue;
+          rows += `<tr><th scope="row" class="pmn">${esc(p9.port)}<small>${esc(g.reg)} ${Math.round(p9.share / tot * 100)}%</small></th><td>${sup.length ? esc(sup.join(' · ')) : '실적 없음'}</td><td>${lead}일${z && z.lead.length ? '' : '<small>전체 값</small>'}</td>${cells}</tr>`; } }
+      return rows ? `<tr class="s7sec"><th scope="row" class="pmn" colspan="${3 + MS.length * 3}">${gl}</th></tr>${rows}` : ''; }).join('');
+    return `<h3 class="pmh3">도금수출 포트 → 소재 발주<small>마감 지남 ${nLate} · 2주 안 ${nSoon} — 포트 톤 = 위 지역 값 × 포트 비율, 소재 필요일 = 입항 첫날 − 2일, 발주 마감 = 필요일 − 그 포트 실제 리드타임(발주일 → 필요일 중앙값), 공급사 = 그 포트 실제 발주 업체</small></h3>
+      <div class="xw pmx s7po"><table class="t gt pmt"><thead><tr><th rowspan="2" class="pmn">포트</th><th rowspan="2">소재 공급사<small>실적</small></th><th rowspan="2">리드타임</th>${MS.map((m) => `<th colspan="3" class="s7b">${+m.slice(5)}월</th>`).join('')}</tr><tr>${MS.map(() => '<th class="s7b">톤</th><th>발주 마감</th><th>더 발주<small>톤</small></th>').join('')}</tr></thead><tbody>${body}</tbody></table></div>`;
+  }
   function salesBox() {
     const S = B.s70; if (!S) return '';
     const cmp = B.cmp, ok = cmp.filter((x) => Math.abs(x.diff) < 0.0005).length, labs = [...new Set(cmp.map((x) => x.lab))], mk = [...new Set(cmp.map((x) => x.m))];
@@ -101,7 +126,7 @@
       const SR = { '도금판매': [122, 130, 145], '도금수출': [233], '자동차강판판매': [250, 261, 265] }[nm] || [], sumRw = { r: 0, v: Object.fromEntries(MC.map(([c]) => [c, SR.reduce((q, r9) => q + (v70(T.by[r9], c) || 0), 0)])) }, o9 = (c) => SR.reduce((q, r9) => { const o = X7 && X7.orig(c + r9); return q + (typeof o === 'number' ? o : 0); }, 0);
       return `<div class="s7card"><table class="t gt pmt"><thead>${head}</thead><tbody><tr class="s7sec"><th scope="row" class="pmn">${esc(nm)} 계</th>${MC.map(([c, , k]) => { const v = sumRw.v[c], dd = X7 && PM[c] ? v - o9(c) : 0; return `<td class="${c === 'BJ' || c === 'BM' ? 's7b' : ''}">${f0(v)}${Math.abs(dd) >= 0.5 ? `<small class="s7d">${sg0(dd)}</small>` : ''}</td>`; }).join('')}</tr>${body}</tbody></table></div>`; }).join('');
     return `<section class="pn pmw s70w" id="pm-sales"><header><h2>세부판매계획<small class="mo">${esc(S.title || '')}</small><small class="mo dsum">회의 판매와 대조 같음 ${ok} · 다름 ${cmp.length - ok}</small></h2><span class="u">톤. 판매계획은 여기서 고침 — 강종 계 · 회의 대조 · 판매계획 3달 판(생산 · 월말 재고 · 작업일수)이 같이 바뀜. 도금수출 지역은 포트 비율(가동포털 세부판매계획)로 나눔</span><span class="dbt"><button type="button" class="x0" data-s7all="1" aria-pressed="${!!st.s70all}">${st.s70all ? '11월 실적 · 12 · 1월만' : '다른 달 펴기(10월 · 4분기 · 연간)'}</button><button type="button" class="x0" data-s7open="1">${Object.values(st.s70f).some((x) => x === false) ? '용도 · 지역 모두 접기' : '용도 · 지역 모두 펴기'}</button><button type="button" class="x0" data-pm-s="1" aria-pressed="${!!st.s70z}">0 줄 ${nzr}개 ${st.s70z ? '접기' : '펼치기'}</button></span></header>
-      ${xBar('세부판매계획')}<div class="s7grid s70t">${secs}</div><details class="s7cmp"><summary>회의 판매와 대조 — 같음 ${ok} · 다름 ${cmp.length - ok}</summary><div class="xw pmx">${ct}</div></details></section>`;
+      ${xBar('세부판매계획')}<div class="s7grid s70t">${secs}</div>${poBox(T)}<details class="s7cmp"><summary>회의 판매와 대조 — 같음 ${ok} · 다름 ${cmp.length - ok}</summary><div class="xw pmx">${ct}</div></details></section>`;
   }
 
   /* 12/7 사용자 '이 값들을 전부 내가 바꿀 수 있게 · 엑셀처럼 수식이 전부 자동으로': 엑셀 칸을 누르면 고침 → 엑셀 수식 그대로(pan/xlf.js) 다시 계산.
@@ -167,6 +192,6 @@
     if (m) { st.open[m.dataset.pmM] = !st.open[m.dataset.pmM]; put('pm-meet', meetBox()); }
     else if (z) { st.zero = !st.zero; put('pm-meet', meetBox()); }
   });
-  window.PANMEET = { setSale(x) { SALE = x; }, s70delta(rs, col) { const X = XV['세부판매계획']; if (!X) return null; let d = 0; for (const r of rs) { const a = col + r, v = X.val(a), o = X.orig(a); d += (typeof v === 'number' ? v : 0) - (typeof o === 'number' ? o : 0); } return d; }, xlReady: () => !!XV['세부판매계획'], setX(x) { XB = x; xRead(); xApply(); setTimeout(() => { if (window.__onXl) window.__onXl(); }, 0); }, set(b) { B = b; XO = null; if (XB) { xRead(); xApply(); } if (B && B.meet && !B.meet.curMonth) B.meet.curMonth = (B.asOfMonth || '2026-12'); }, ready: () => !!B,
+  window.PANMEET = { setPo(x) { PO = x; }, setSale(x) { SALE = x; }, s70delta(rs, col) { const X = XV['세부판매계획']; if (!X) return null; let d = 0; for (const r of rs) { const a = col + r, v = X.val(a), o = X.orig(a); d += (typeof v === 'number' ? v : 0) - (typeof o === 'number' ? o : 0); } return d; }, xlReady: () => !!XV['세부판매계획'], setX(x) { XB = x; xRead(); xApply(); setTimeout(() => { if (window.__onXl) window.__onXl(); }, 0); }, set(b) { B = b; XO = null; if (XB) { xRead(); xApply(); } if (B && B.meet && !B.meet.curMonth) B.meet.curMonth = (B.asOfMonth || '2026-12'); }, ready: () => !!B,
     meet: () => (B ? meetBox() : ''), stock: () => (B ? stockBox() : ''), sales: () => (B ? salesBox() : ''), checks: () => (B ? checks(B.meet) : null), data: () => B };
 })();

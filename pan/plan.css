@@ -1204,3 +1204,15 @@ input.xin { position: absolute; inset: 0; width: 100%; height: 100%; box-sizing:
 .s70w .s7cmp { margin-top: 12px; } .s70w .s7cmp > summary { cursor: pointer; font-weight: 700; padding: 6px 0; }
 .s7card .t thead { position: sticky; top: var(--hd-h, 56px); z-index: 4; }
 .mtg .t b.fam9 { font-size: 15px; font-weight: 800; } .mtg .t th.pm2 small { display: block; font-size: 11.5px; color: var(--tx2); }
+.s7po .t th, .s7po .t td { padding: 3px 4px !important; font-size: 12.5px; } .s7po .t td small, .s7po .t th small { display: block; font-size: 11px; color: var(--tx2); font-weight: 400; } .s7po .t .s7b { border-left: 3px solid var(--tx2) !important; }
+.s7po .t td.warn { background: color-mix(in srgb, #f2c200 25%, transparent); font-weight: 700; } .s7po .t td.bad { color: var(--danger) !important; font-weight: 700; }
+/* 12/7 그룹별 생산 · 소재 발주(그룹장 판) */
+.grpv .grpk { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; margin: 10px 0 14px; } .grpv .grpk > div { border: 1px solid var(--bd); border-radius: 10px; padding: 10px 12px; background: var(--card); text-align: center; }
+.grpv .grpk small { display: block; color: var(--tx2); font-size: 12.5px; } .grpv .grpk b { display: block; font-size: 22px; font-weight: 800; } .grpv .grpk span { display: block; font-size: 12px; color: var(--tx2); }
+.grpv .grpk .bad b { color: var(--danger); } .grpv .grpk .warn b { color: #b07a00; }
+.grpv .t th, .grpv .t td { padding: 3px 6px !important; } .grpv .t td small, .grpv .t th small { display: block; font-size: 11px; color: var(--tx2); font-weight: 400; }
+.grpv .t th.b0, .grpv .t td.b0 { border-left: 3px solid var(--tx2) !important; } .grpv .t td.bad { color: var(--danger) !important; font-weight: 700; } .grpv .t td.warn { background: color-mix(in srgb, #f2c200 25%, transparent); font-weight: 700; }
+.grpv span.run9 { display: inline-block; margin: 2px 6px; white-space: nowrap; font-weight: 700; } .grpv span.run9 small { display: inline; margin-left: 3px; font-weight: 400; }
+.grpv b.fam9 { font-size: 15px; font-weight: 800; }
+@media (max-width: 75rem) { .grpv .grpk { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.grpv .gmn { margin-top: 8px; }
