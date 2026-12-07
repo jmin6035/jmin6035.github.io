@@ -236,7 +236,7 @@
         + (t.cot ? `<span class="cp" title="도금량(코드 ${esc(t.cot)})">${esc(cotKo(t.cot))}</span>` : '') + (t.aft && x.grp !== '자가재' ? `<span class="cp" title="후처리(코드 ${esc(t.aft)})">${esc(AFT[t.aft] || t.aft)}</span>` : '')   // 11/15 사용자: 후처리 없음·자가재(컬러 소재) 후처리 표시 삭제
         + (x.grade ? `<span class="cp" title="재질(코드 ${esc(x.grade)})">${esc(GR[x.grade] || x.grade)}</span>` : '') + (specKo(x.spec) ? `<span class="cp" title="소재 규격(${esc(x.spec)})">${esc(specKo(x.spec))}</span>` : '') + (x.ge ? '<span class="cp wr" title="용도 가전">가전</span>' : ''))
         + row('주문', (x.grp && x.grp !== '미상' ? `<span class="cp" title="판매그룹">${esc(gnm(x.grp))}</span>` : '')
-          + `${manDst(x)}<span class="ib"><em class="lb">입고</em><span class="cp${x.ent && x.ent > TODAY ? ' wr' : ''}" title="소재 입고일">소재 ${x.ent ? md(x.ent) : '-'}</span></span>`);
+          + `${manDst(x)}${x.noEnt ? '' : `<span class="ib"><em class="lb">입고</em><span class="cp${x.ent && x.ent > TODAY ? ' wr' : ''}" title="소재 입고일">소재 ${x.ent ? md(x.ent) : '-'}</span></span>`}`);
     }
     if (x.dummy) return row('사양', `<span class="cp wr" title="더미 지시 · 시간 = 작업지시 작업시간">더미 0.5 × 1,000</span>`);
     const dtm = (v) => (v ? String(v).slice(5, 16).replace('-', '/').replace(/ 00:00$/, '') : '');   // 시각 00:00 = 날짜만 있는 값   // 11/9: 풀 코드 8자리·담당자-목적지·도료/PF 입고 일시
@@ -248,6 +248,7 @@
       + row('주문', `${x.g && x.g !== '미상' ? `<span class="cp" title="판매그룹 ${esc(x.g)}">${esc(gnm(x.g))}</span>` : ''}${manDst(x)}<span class="ib"><em class="lb">입고</em><span class="cp${fut(x.paintAt) ? ' wr' : ''}" title="도료 입고(예정) 일시">도료 ${st(x.paintAt, x.paintSts)}</span>`
         + (x.pfNeed ? `<span class="cp${fut(x.pfAt) ? ' wr' : ''}" title="필름 입고(예정) 일시">필름 ${st(x.pfAt, x.pfSts)}</span>` : '') + '</span>');
   }
+  window.WSFMT = { chips: (x) => chips(x), hrs, hhmm: (s) => s, n1, n0, md, dnm };   /* 12/7 사용자 '작업지시 제안을 작업 순서와 같은 양식으로': cg_wo.js 가 같은 사양 칩을 씀 */
   const MO = (i) => `<button type="button" class="mo" data-mo="${i}" aria-haspopup="dialog" aria-label="순서 바꾸기·빼기">⋯</button>`;   // 좁은 화면: 줄 단추 다섯 개 대신 하나
   function jobRow(l, v, days, n) {
     const x = v.x, bad = CK && CK.some((c) => c.id === x.id && c.l === l && c.lv === 'bad');
@@ -612,7 +613,7 @@
   addEventListener('hashchange', () => { const m = /-wo\b/.test(location.hash) ? 'wo' : 'ed', p = /cc/.test(location.hash) ? 'cc' : 'cg'; if (p !== plant) go(p).then(() => setMode(m)); else setMode(m); });
   /* 작업지시 제안(옛 작업지시 순서 화면): 처음 열 때 그 공정 스크립트를 불러 붙임. 편집 칸은 숨김(저장 안 한 수정은 그대로 남음) */
   const MOD = { cg: ['cg_wo.js', 'wo-host', 'WO_CG'], cc: ['wo.js', 'wc-host', 'WO_CC'] }, loaded = {};
-  const need = (p) => loaded[p] || (loaded[p] = new Promise((ok) => { const sc = document.createElement('script'); sc.src = MOD[p][0] + '?v=2611111200'; sc.onload = () => ok(window[MOD[p][2]]); sc.onerror = () => ok(null); document.body.appendChild(sc); }));
+  const need = (p) => loaded[p] || (loaded[p] = new Promise((ok) => { const sc = document.createElement('script'); sc.src = MOD[p][0] + '?v=2612071200'; sc.onload = () => ok(window[MOD[p][2]]); sc.onerror = () => ok(null); document.body.appendChild(sc); }));
   function setMode(m) {
     mode = m;
     $('ws-mode').querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.m === mode)));
