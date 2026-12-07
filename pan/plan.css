@@ -1183,3 +1183,17 @@ input.xin { position: absolute; inset: 0; width: 100%; height: 100%; box-sizing:
 .salp .t td.bad, .salp .t td.bad input { color: var(--danger) !important; font-weight: 700; }
 .salp button.gapb { padding: 0 6px; height: 22px; font-size: 11.5px; margin-left: 4px; }
 .salp .ordw > .t thead { position: sticky; top: var(--hd-h, 56px); z-index: 4; } .salp .t thead th { background-clip: padding-box; }
+/* 12/7 세부판매계획(가동포털 세부판매계획처럼): 부서 · 강종 묶음 머리, 실적 · 합 열 흐리게, 포트 줄 작게 */
+.s70w .t tr.s7sec > th { background: var(--brand) !important; color: var(--band, #fff) !important; font-weight: 700; text-align: left !important; font-size: 14px; }
+.s70w .t tr.s7h > th { text-align: left !important; font-weight: 700; background: color-mix(in srgb, var(--brand) 8%, var(--card)); border-top: 2px solid var(--tx2); }
+.s70w .t tr.sum > * { font-weight: 700; background: color-mix(in srgb, var(--brand) 18%, var(--card)) !important; border-top: 2px solid var(--tx2) !important; }
+.s70w .t tr.dsub > * { font-weight: 700; background: color-mix(in srgb, var(--brand) 9%, var(--card)) !important; }
+.s70w .t th.pmn { text-align: left !important; white-space: nowrap; } .s70w .t th.pmn small { display: inline; margin-left: 6px; color: var(--tx2); font-weight: 400; }
+.s70w .t .pm-a { color: var(--tx2); background: color-mix(in srgb, var(--tx2) 6%, transparent); } .s70w .t .pm-y { color: var(--tx2); font-size: 12px; }
+.s70w .t .s7b { border-left: 3px solid var(--tx2) !important; } .s70w .t tr.s7h { cursor: pointer; }
+.s70w .t tr.s7port > * { font-size: 12px; color: var(--tx2); background: color-mix(in srgb, var(--card) 85%, #fff 15%); }
+.s70w button.s7p { margin-left: 8px; padding: 0 6px; height: 20px; font-size: 11.5px; }
+.s70w .s70t > .t thead { position: sticky; top: var(--hd-h, 56px); z-index: 4; }
+.salp td.from70 button.lk70 { all: unset; cursor: pointer; text-decoration: underline dotted; } .salp td.from70 { background: color-mix(in srgb, var(--tx2) 7%, transparent); }
+#ct-main .s70w .t th.pmn, #ct-main .s70w .t tr.s7sec > th, #ct-main .s70w .t tr.s7h > th, #ct-main .salp .t th.pm2 { text-align: left !important; }
+#ct-main .s70w .t tbody th.pmn { padding-left: calc(10px + var(--d, 0) * 18px) !important; } #ct-main .s70w .t tr.s7port > th.pmn { font-weight: 400; }
