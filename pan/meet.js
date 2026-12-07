@@ -65,7 +65,9 @@
     const body = rows.map((rw) => { const nm = rw.lab[rw.lab.length - 1], tot = /계|^MAC$|^AZ$|^AL$|ALCOSTA$|A Z$/.test(nm) && !/^\(/.test(nm); return `<tr class="${/그룹 계|수출 계/.test(nm) || /^\d\./.test(nm) ? 'sum' : tot ? 'dsub' : ''}"><th scope="row" class="pmn">${esc(nm)}</th>${P.map(([c]) => { const xa = XA('세부판매계획', c + rw.r); return `<td class="${xa.cls.trim()}"${xa.at}>${f0(rw.v[c])}</td>`; }).join('')}</tr>`; }).join('');
     const cmp = B.cmp, ok = cmp.filter((x) => Math.abs(x.diff) < 0.0005).length, labs = [...new Set(cmp.map((x) => x.lab))], mk = [...new Set(cmp.map((x) => x.m))];
     const pick = (l, m) => cmp.find((x) => x.lab === l && x.m === m) || {};
-    const ct = `<table class="t gt pmt"><thead><tr><th rowspan="2" class="pmn">회의 판매와 대조(천톤)</th>${mk.map((m) => `<th colspan="3" class="pmh">${+m.slice(5)}월</th>`).join('')}</tr><tr>${mk.map(() => '<th>세부판매계획</th><th>회의</th><th>차이</th>').join('')}</tr></thead><tbody>${labs.map((l) => `<tr><th scope="row" class="pmn">${esc(l)}</th>${mk.map((m) => { const x = pick(l, m); return `<td>${f3(x.s70)}</td><td>${f3(x.meet)}</td><td class="${Math.abs(x.diff) > 0.0005 ? 'bad' : ''}">${sg3(x.diff)}</td>`; }).join('')}</tr>`).join('')}</tbody></table>`;
+    const ct = `<table class="t gt pmt"><thead><tr><th rowspan="2" class="pmn">회의 판매와 대조(천톤)</th>${mk.map((m) => `<th colspan="3" class="pmh">${+m.slice(5)}월</th>`).join('')}</tr><tr>${mk.map(() => '<th>세부판매계획</th><th>회의</th><th>차이</th>').join('')}</tr></thead><tbody>${(() => { /* 12/7 사용자 '도금판매 하위로 MAC · AZ · AL, 도금판매는 합계': 그룹 계 줄 → 그 밑 강종 줄 */ const gOf = (l) => l.split(' ')[0], GS = [...new Set(labs.map(gOf))];
+      const cells = (xs) => mk.map((m) => { const z = xs.map((l) => pick(l, m)), a = z.reduce((q, x) => q + (x.s70 || 0), 0), b = z.reduce((q, x) => q + (x.meet || 0), 0), d = Math.round((b - a) * 1000) / 1000; return `<td>${f3(a)}</td><td>${f3(b)}</td><td class="${Math.abs(d) > 0.0005 ? 'bad' : ''}">${sg3(d)}</td>`; }).join('');
+      return GS.map((g) => { const L = labs.filter((l) => gOf(l) === g); return `<tr class="sum"><th scope="row" class="pmn">${esc(g)} 계</th>${cells(L)}</tr>` + L.map((l) => `<tr><th scope="row" class="pmn pm2">${esc(l.slice(g.length).trim())}</th>${cells([l])}</tr>`).join(''); }).join(''); })()}</tbody></table>`;
     return `<section class="pn pmw" id="pm-sales"><header><h2>세부판매계획<small class="mo">${esc(S.title || '')}</small><small class="mo dsum">회의 판매와 대조 같음 ${ok} · 다름 ${cmp.length - ok}</small></h2><span class="u">톤, 도금판매 · 도금수출 · 자동차강판판매 세 그룹만(컬러 · 사이버는 도금 계획에 안 씀), 단가 · 금액 열 받지 않음</span><span class="dbt"><button type="button" class="x0" data-pm-s="1" aria-pressed="${!!st.s70z}">0 줄 ${nzr}개 ${st.s70z ? '접기' : '펼치기'}</button></span></header>
       ${xBar('세부판매계획')}<div class="xw pmx">${ct}</div><div class="xw pmx"><table class="t gt pmt"><thead><tr><th class="pmn">구분</th>${head}</tr></thead><tbody>${body}</tbody></table></div></section>`;
   }
@@ -101,9 +103,10 @@
   document.addEventListener('click', (e) => {
     const r = e.target.closest('[data-xr]'); if (r) { delete XE[r.dataset.xr]; xSave(); redraw(); return; }
     const td = e.target.closest('td[data-xa]'); if (!td || td.querySelector('input')) return;
-    const [sh, a] = td.dataset.xa.split('|'), X = XV[sh]; if (!X) return; const v0 = X.val(a), w = td.getBoundingClientRect().width;
-    td.innerHTML = `<input class="xin" type="text" inputmode="decimal" value="${typeof v0 === 'number' ? Math.round(v0 * 1e6) / 1e6 : ''}" style="width:${Math.max(60, w - 8)}px" aria-label="${a} 값">`;
-    const inp = td.querySelector('input'); inp.focus(); inp.select(); let done = false;
+    const [sh, a] = td.dataset.xa.split('|'), X = XV[sh]; if (!X) return; const v0 = X.val(a);
+    /* 칸 크기를 바꾸지 않게: 입력칸을 칸 위에 그대로 겹침(12/7 사용자 '왜 칸이 늘어나면서 편집이 되나') */
+    td.style.position = 'relative'; td.classList.add('xedit'); const inp = document.createElement('input'); inp.className = 'xin'; inp.type = 'text'; inp.inputMode = 'decimal';
+    inp.value = typeof v0 === 'number' ? String(Math.round(v0 * 1e6) / 1e6) : ''; inp.setAttribute('aria-label', `${a} 값`); td.appendChild(inp); inp.focus(); inp.select(); let done = false;
     const fin = (ok) => { if (done) return; done = true; if (ok) { const t = inp.value.replace(/[,\s]/g, ''); XE[sh] = XE[sh] || {};
         if (t === '') delete XE[sh][a]; else if (!isNaN(+t)) XE[sh][a] = +t; if (!Object.keys(XE[sh]).length) delete XE[sh]; xSave(); } redraw(); };
     inp.addEventListener('keydown', (k) => { if (k.key === 'Enter') fin(true); else if (k.key === 'Escape') fin(false); });
