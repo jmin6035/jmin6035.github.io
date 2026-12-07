@@ -1216,3 +1216,11 @@ input.xin { position: absolute; inset: 0; width: 100%; height: 100%; box-sizing:
 .grpv b.fam9 { font-size: 15px; font-weight: 800; }
 @media (max-width: 75rem) { .grpv .grpk { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .grpv .gmn { margin-top: 8px; }
+/* 12/7 그룹장 판(다시): 네 그룹 카드 · 조치 필요 */
+.grpv .gcards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 10px 0 6px; } @media (max-width: 75rem) { .grpv .gcards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.grpv .gcard { all: unset; box-sizing: border-box; cursor: pointer; display: grid; gap: 4px; padding: 10px 12px; border: 1px solid var(--bd); border-radius: 10px; background: var(--card); text-align: center; }
+.grpv .gcard.on { outline: 3px solid var(--brand); } .grpv .gcard > b { font-size: 16px; font-weight: 800; } .grpv .gcard .gt9 { font-size: 22px; font-weight: 800; } .grpv .gcard .gt9 small { display: block; font-size: 11.5px; font-weight: 400; color: var(--tx2); }
+.grpv .gcard > span:not(.gt9) { font-size: 13px; color: var(--tx2); } .grpv .gcard > span b { font-size: 15px; margin-left: 4px; } .grpv .gcard .bad b { color: var(--danger); } .grpv .gcard .warn b { color: #b07a00; } .grpv .gcard .ok b { color: var(--tx); }
+.grpv .gsel { text-align: center; font-size: 13px; } .grpv .act9 td.mk9 { font-weight: 800; white-space: nowrap; } .grpv .act9 td.todo9 { font-weight: 700; } .grpv .act9 td.bad { color: var(--danger); } .grpv .act9 td.warn { background: color-mix(in srgb, #f2c200 22%, transparent); }
+.grpv .t th small, .grpv .t td small { display: block; font-size: 11px; color: var(--tx2); font-weight: 400; } .grpv td.runs9 span { display: inline-block; margin: 1px 8px; white-space: nowrap; font-weight: 700; } .grpv td.runs9 span small { display: inline; }
+.grpv details.okd { margin-top: 12px; } .grpv details.okd > summary { cursor: pointer; font-weight: 700; padding: 6px 0; }
