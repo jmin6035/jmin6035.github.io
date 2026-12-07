@@ -1162,3 +1162,6 @@ td[data-xa] { cursor: pointer; } td[data-xa]:hover { outline: 1px solid var(--br
 td.xed { background: color-mix(in srgb, #e8b400 22%, transparent) !important; font-weight: 700; }
 .xbar { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; margin: 4px 0 8px; font-size: 13px; color: var(--tx2); } .xbar b { color: var(--tx); }
 input.xin { position: absolute; inset: 0; width: 100%; height: 100%; box-sizing: border-box; margin: 0; font: inherit; text-align: center; padding: 0 4px; border: 2px solid var(--brand); border-radius: 0; background: var(--card); color: var(--tx); } td.xedit { color: transparent; }
+/* 12/7 판매계획 변경 · 월말 재고 3달 판: 입력칸이 칸 폭을 넘지 않게, 1500 이하 글자 12px */
+.salp input.de { width: 100%; min-width: 48px; max-width: 78px; box-sizing: border-box; padding-inline: 4px; }
+@media (max-width: 1500px) { .salp .t th, .salp .t td { font-size: 12px !important; padding-inline: 3px !important; } .salp .t th small, .salp .t td small { font-size: 11px; } }
