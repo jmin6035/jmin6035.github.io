@@ -17,9 +17,12 @@
   const grid = (t) => { const M = new Map(), occ = []; [...t.rows].forEach((row, ri) => { let c = 0; occ[ri] = occ[ri] || [];
     for (const cell of row.cells) { while (occ[ri][c]) c++; M.set(cell, c); for (let i = 0; i < cell.rowSpan; i++) { occ[ri + i] = occ[ri + i] || []; for (let j = 0; j < cell.colSpan; j++) occ[ri + i][c + j] = 1; } c += cell.colSpan; } }); return M; };
   const IMP = 'important';
-  function apply(t) { const s = W[sig(t)]; if (t.dataset.cw) { t.querySelectorAll('[data-cwz]').forEach((c) => { ['width', 'min-width', 'max-width', 'white-space', 'height', 'padding-top', 'padding-bottom', 'line-height', 'font-size'].forEach((p) => c.style.removeProperty(p)); c.removeAttribute('data-cwz'); }); delete t.dataset.cw; }
+  function apply(t) { const s = W[sig(t)]; if (t.dataset.cw) { t.querySelectorAll('[data-cwz]').forEach((c) => { ['width', 'min-width', 'max-width', 'white-space', 'height', 'padding-top', 'padding-bottom', 'line-height', 'font-size'].forEach((p) => c.style.removeProperty(p)); c.removeAttribute('data-cwz'); }); t.querySelectorAll('col[data-cw0]').forEach((c) => { c.style.width = c.dataset.cw0; c.removeAttribute('data-cw0'); }); delete t.dataset.cw; }
     if (!s) return;
     const G = grid(t); t.dataset.cw = '1';
+    /* 12/8 검수 1520: <colgroup> 폭이 정해진 표(table-layout: fixed)는 칸 폭보다 col 폭이 이기므로 col 폭도 같이 바꿈 */
+    const CL = []; t.querySelectorAll(':scope > colgroup > col').forEach((c) => { for (let i = 0; i < (c.span || 1); i++) CL.push(c); });
+    if (s.c && CL.length) for (const k in s.c) { const c = CL[+k]; if (c && (c.span || 1) === 1) { if (c.dataset.cw0 == null) c.dataset.cw0 = c.style.width || ''; c.style.width = s.c[k] + 'px'; } }
     for (const [cell, c0] of G) { const c1 = c0 + cell.colSpan - 1, w = cell.colSpan === 1 && s.c && s.c[c1];
       if (w) { cell.style.setProperty('width', w + 'px', IMP); cell.style.setProperty('min-width', w + 'px', IMP); cell.style.setProperty('max-width', w + 'px', IMP); cell.style.setProperty('white-space', 'normal', IMP); cell.setAttribute('data-cwz', ''); }
       const sec = cell.parentElement.parentElement.tagName, rh = sec === 'TBODY' ? s.r : sec === 'THEAD' && s.h ? s.h / (t.tHead ? t.tHead.rows.length : 1) : 0;
