@@ -55,18 +55,22 @@
     const R = PM.rows.map((x) => (x.k === 'sec' ? x : { ...x, S: sups(x) }));
     const famRest = {}; for (const x of R) if (x.g === '도금국내' && x.k === 'sum' && x.f && famRest[x.f] == null) famRest[x.f] = Math.max(0, (x.sal[1] || 0) - IT.O.filter((p) => p.grp === '도금국내' && p.fam === x.f && p.m === M3[1]).reduce((q, p) => q + p.t, 0));
     let V = ST.g === '전체' ? R : R.filter((x) => x.g === ST.g && x.k !== 'sec');
-    if (ST.g === '도금국내') { const out = [], seen = new Set(); let cur = []; for (const x of V) { if (x.k === 'sum') { if (!seen.has(x.f)) { seen.add(x.f); out.push(x, ...cur); } cur = []; } else cur.push(x); } V = out; }
+    const FAMN = new Set(['MAC', 'A Z', 'AZ', '일반 AL', 'ALCOSTA', 'AL', 'AL-STS', '고온내변색 AL', 'SUPER AL', 'ALCOSTA 계', 'ALCOSTA 직판 계']), isFam = (x) => x.k === 'sum' && FAMN.has(String(x.l).trim());
+    if (ST.g !== '전체') { const out = []; let buf = [], lastF = null; for (const x of V) { if (isFam(x)) { if (!buf.length && lastF === x.f) continue; out.push(x, ...buf); buf = []; lastF = x.f; } else buf.push(x); } V = out.concat(buf); }   /* 12/8 사용자 '뭐가 어디에 속해 있는지 구분이 안 간다' — 엑셀은 계가 아래, 그룹 화면은 강종 머리를 위로 */
+    const lvOf = (x) => (x.k === 'sec' ? '' : isFam(x) ? 'L1' : x.k === 'port' ? 'L3' : 'L2');
+    let famN = 0;
     const act = ST.g === '전체', COLS = [];
     for (let k = 0; k < 3; k++) for (let j = 0; j < 6; j++) if (!(k === 0 && j + 1 < cb)) COLS.push([k, j]);
     const TW = 1468, wl = act ? 120 : 150, wa = act ? 54 : 0, wm = 78, ws = 58, wc = (TW - wl - wa - wm - 2 * ws) / COLS.length, pc = (v) => `${((100 * v) / TW).toFixed(3)}%`;
     const CEL = V.map((x) => (x.k === 'sec' ? null : cells(x, IT, M3, today, famRest)));
     const mLab = (k) => `${+M3[k].slice(5, 7)}월`;
-    window.__pm = { g: ST.g, V, CEL, M3, today, COLS };   /* 관문 P75 가 다시 셈 */
+    window.__pm = { g: ST.g, V, CEL, M3, today, COLS };
+    if (ST.sel) setTimeout(() => place(), 0);   /* 관문 P75 가 다시 셈 */
     let rows = ''; const NC = (act ? 3 : 2) + 2 + COLS.length;
     V.forEach((x, i) => {
       if (x.k === 'sec') { rows += `<tr class="sm7sec"><th colspan="${NC}">${esc(x.l)}</th></tr>`; return; }
-      const C = CEL[i]; let h = `<th class="sm7h">${esc(x.l)}</th>${act ? `<td class="sm7a">${f0(x.act)}</td>` : ''}<td class="sm7m">${esc(x.mat).replace('(', '<br>(')}</td>`;
-      if (!C) { const n0 = COLS.filter(([k]) => k === 0).length; h += `<td class="sm7s">${f0(x.sal[0])}</td><td class="sm7q" colspan="${n0}">${esc(x.note || '용도 구분 불가')}</td><td class="sm7s">${f0(x.sal[1])}</td><td class="sm7q" colspan="${COLS.length - n0}">${esc(x.note || '용도 구분 불가')}</td>`; rows += `<tr class="sm7-${x.k}">${h}</tr>`; return; }
+      const C = CEL[i], lv = lvOf(x); if (lv === 'L1') famN++; let h = `<th class="sm7h">${lv === 'L3' ? '<span class="sm7tr">└</span>' : ''}${esc(x.l)}</th>${act ? `<td class="sm7a">${f0(x.act)}</td>` : ''}<td class="sm7m">${esc(x.mat).replace('(', '<br>(')}</td>`;
+      if (!C) { const n0 = COLS.filter(([k]) => k === 0).length; h += `<td class="sm7s">${f0(x.sal[0])}</td><td class="sm7q" colspan="${n0}">${esc(x.note || '용도 구분 불가')}</td><td class="sm7s">${f0(x.sal[1])}</td><td class="sm7q" colspan="${COLS.length - n0}">${esc(x.note || '용도 구분 불가')}</td>`; rows += `<tr class="sm7-${x.k} sm7${lv} sm7f${famN % 2}">${h}</tr>`; return; }
       let pk = -1;
       for (const [k, j] of COLS) {
         if (k !== pk && k < 2) h += `<td class="sm7s">${f0(x.sal[k])}</td>`; pk = k;
@@ -82,7 +86,7 @@
         const sel = ST.sel && ST.sel.g === ST.g && ST.sel.i === i && ST.sel.k === k && ST.sel.j === j ? ' sm7sel' : '';
         h += `<td class="sm7c${sel}${b0}" data-pm="${i}|${k}|${j}" tabindex="0" title="누르면 아래 상세"><div class="sm7n">${f0(c.t)}</div><div class="sm7b"><i class="sm7G" style="width:${w(stk)}%"></i><i class="sm7Y" style="width:${w(et - late)}%"></i><i class="sm7R" style="width:${w(late)}%"></i><i class="sm7O" style="width:${w(c.need)}%"></i></div>${ln}</td>`;
       }
-      rows += `<tr class="sm7-${x.k}">${h}</tr>`;
+      rows += `<tr class="sm7-${x.k} sm7${lv} sm7f${famN % 2}">${h}</tr>`;
     });
     const hd = (k) => COLS.filter(([kk]) => kk === k).map(([, j]) => `<th class="${k === 2 && j === 0 ? 'sm70' : ''}">${j + 1}<br><span>${j * 5 + 1}~${j === 5 ? '말' : j * 5 + 5}</span></th>`).join('');
     const nK = (k) => COLS.filter(([kk]) => kk === k).length;
@@ -94,7 +98,7 @@
       const stk = Object.entries(c.stk).sort((a, b) => b[1] - a[1]).map(([n, t]) => `<tr><td>${esc(n)}</td><td class="sm7N">${f0(t)}t</td></tr>`).join('') || '<tr><td colspan="2" class="sm7q">없음</td></tr>';
       const eta = Object.entries(c.eta).sort().map(([kk, t]) => { const [e, n] = kk.split('|'), lt = e > fd; return `<tr class="${lt ? 'sm7bad' : ''}"><td>${md(e)}</td><td>${esc(n)}</td><td class="sm7N">${f0(t)}t</td><td>${lt ? '생산 뒤 입고' : '생산 전 입고'}</td></tr>`; }).join('') || '<tr><td colspan="4" class="sm7q">없음</td></tr>';
       const op = c.need >= 0.5 ? options(x, c.nd, today).map((o) => `<tr class="${o.ok ? '' : 'sm7bad'}"><td><b>${esc(o.n)}</b></td><td>${o.txt}</td><td>${o.ok ? '○ 가능' : '✕ 마감 넘김'}</td><td>${md(o.nd)}까지 입고</td><td class="sm7N">${f0(c.need)}t</td><td>${Math.round(o.sh * 100)}%</td></tr>`).join('') : '<tr><td colspan="6" class="sm7q">발주 필요 없음</td></tr>';
-      pan = `<div class="sm7d"><h3>${esc(x.l)} (${esc(x.f)}) · ${mLab(k)} ${j + 1}반순(${j * 5 + 1}~${end}일) 생산 ${f0(c.t)}t<button type="button" class="x0" data-pmx="1">닫기</button></h3>
+      pan = `<div class="sm7d sm7pop" role="dialog"><h3>${esc(x.l)} (${esc(x.f)}) · ${mLab(k)} ${j + 1}반순(${j * 5 + 1}~${end}일) 생산 ${f0(c.t)}t<button type="button" class="x0" data-pmx="1">닫기</button></h3>
         <div class="sm7g"><div><h4>재고 ${f0(Object.values(c.stk).reduce((q, v) => q + v, 0)) || 0}t</h4><table class="sm7dt"><tr><th>공급사</th><th>톤</th></tr>${stk}</table></div>
         <div><h4>입고 예정 ${f0(Object.values(c.eta).reduce((q, v) => q + v, 0)) || 0}t</h4><table class="sm7dt"><tr><th>입고일</th><th>공급사</th><th>톤</th><th></th></tr>${eta}</table></div>
         <div><h4>발주 필요 ${f0(c.need) || 0}t — 발주처 선택</h4><table class="sm7dt"><tr><th>발주처</th><th>발주 마감</th><th>가능</th><th>조건</th><th>톤</th><th>지난 발주 비율</th></tr>${op}</table></div></div></div>`;
@@ -104,10 +108,14 @@
       <div class="sm7l"><span>칸 = 생산 톤</span><span><i style="background:#3f8f55"></i>재고(입고됨)</span><span><i style="background:#b9c6bc"></i>입고 예정</span><span><i style="background:#d3543a"></i>입고가 생산보다 늦음</span><span><i style="background:#e39a2d"></i>발주 필요(<b class="sm7w2">마감 2주 안</b> · <b class="sm7w3">마감 넘김</b> · <b class="sm7w4">2곳 중 선택</b> = 발주처 둘 다 마감 안 넘김)</span><span>칸을 누르면 아래 상세</span></div>
       ${pan}<p class="sm7f">발주 마감 = 그 반순 첫 생산일 2일 전 입고 기준 · 포스코 FH 5주 · 포스코 STS 8주 · 연산강철 · 국풍(수입 FH) 차차월 7일 입고 → 10~20일 발주 · 고객사 사급 STS 5일 · 발주처 = 그 줄에 지난 발주 실적이 있는 곳 · 공급사 = 주문에 묶인 소재 발주의 공급사 · 국내 용도 줄의 주문 없는 톤 = 강종 계획분을 9~11월 용도별 두께 실적으로 나눔</p></section>`;
   }
-  const redraw = () => { const el = document.getElementById('pmv'); if (!el || !last) return; const t = document.createElement('div'); t.innerHTML = html(last.A, last.today, last.cm); el.replaceWith(t.firstElementChild); };
+  const place = () => { const sec = document.getElementById('pmv'), pop = sec && sec.querySelector('.sm7pop'), td = sec && sec.querySelector('td.sm7sel'); if (!pop || !td) return;
+    const S = sec.getBoundingClientRect(), T = td.getBoundingClientRect(), w = pop.offsetWidth; let left = T.left - S.left + T.width / 2 - w / 2; left = Math.max(8, Math.min(left, S.width - w - 8));
+    pop.style.left = `${left}px`; pop.style.top = `${T.bottom - S.top + 4}px`; };   /* 12/8 사용자 '칸 누르면 바로 뜨게 — 맨 밑으로 내리지 말고' */
+  const redraw = () => { const el = document.getElementById('pmv'); if (!el || !last) return; const t = document.createElement('div'); t.innerHTML = html(last.A, last.today, last.cm); el.replaceWith(t.firstElementChild); place(); };
   document.addEventListener('click', (e) => { const g = e.target.closest('[data-pmg]'); if (g) { ST.g = g.dataset.pmg; ST.sel = null; redraw(); return; }
     if (e.target.closest('[data-pmx]')) { ST.sel = null; redraw(); return; }
-    const c = e.target.closest('td[data-pm]'); if (c) { const [i, k, j] = c.dataset.pm.split('|').map(Number); ST.sel = { g: ST.g, i, k, j }; redraw(); const p = document.querySelector('.sm7d'); if (p) p.scrollIntoView({ block: 'nearest' }); } });
-  document.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.matches && e.target.matches('td[data-pm]')) e.target.click(); });
+    const c = e.target.closest('td[data-pm]'); if (c) { const [i, k, j] = c.dataset.pm.split('|').map(Number); if (ST.sel && ST.sel.g === ST.g && ST.sel.i === i && ST.sel.k === k && ST.sel.j === j) ST.sel = null; else ST.sel = { g: ST.g, i, k, j }; redraw(); const p = document.querySelector('.sm7pop'); if (p) p.scrollIntoView({ block: 'nearest' }); return; }
+    if (ST.sel && !e.target.closest('.sm7pop') && e.target.closest('#pmv')) { ST.sel = null; redraw(); } });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && ST.sel) { ST.sel = null; redraw(); return; } if (e.key === 'Enter' && e.target.matches && e.target.matches('td[data-pm]')) e.target.click(); });
   window.PANPM = { set: (r) => { PM = r; }, html, has: () => !!PM };
 })();

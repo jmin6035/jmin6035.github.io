@@ -1273,3 +1273,18 @@ input.xin { position: absolute; inset: 0; width: 100%; height: 100%; box-sizing:
 .sm7v table.sm7dt td.sm7q{color:#a39c8c}
 .sm7v .sm7f{text-align:center;font-size:12px;color:#6b6358;margin:8px 0 0}
 .sm7v table.sm7t thead th.sm7h{background:#03532c;color:#fcf6ed}
+
+/* 12/8 사용자: 소속 구분 · 월 구분 진하게 · 칸 바로 아래 상세 */
+.sm7v{position:relative}
+.sm7v table.sm7t tr.sm7L1>th,.sm7v table.sm7t tr.sm7L1>td{border-top:3px solid #011e10}
+.sm7v table.sm7t tr.sm7L1 th.sm7h{background:#03532c!important;color:#fcf6ed;font-size:14.5px;font-weight:800;text-align:left;padding-left:10px}
+.sm7v table.sm7t tr.sm7L2 th.sm7h{background:#e4ebdf;font-weight:700;text-align:left;padding-left:18px;font-size:12.5px}
+.sm7v table.sm7t tr.sm7L3 th.sm7h{background:#faf8f3;font-weight:400;text-align:left;padding-left:30px;font-size:11.5px;color:#4a5a4f}
+.sm7v table.sm7t tr.sm7L3>td{background-color:#fdfcf9}
+.sm7v .sm7tr{color:#9a9484;margin-right:4px}
+.sm7v table.sm7t td.sm7s,.sm7v table.sm7t th.sm7s,.sm7v table.sm7t th.sm7M,.sm7v table.sm7t .sm70{border-left:4px solid #011e10!important}
+.sm7v table.sm7t thead tr:first-child th.sm7M{font-size:13.5px;font-weight:800}
+.sm7v .sm7pop{position:absolute;z-index:30;width:700px;margin:0;box-shadow:0 10px 30px rgb(1 30 16 / .28);background:#fff}
+.sm7v .sm7pop .sm7g{grid-template-columns:1fr 1.6fr;gap:10px}
+.sm7v .sm7pop .sm7g>div:last-child{grid-column:1 / -1}
+.sm7v .sm7pop h3{font-size:14px}
