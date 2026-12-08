@@ -1310,3 +1310,5 @@ input.xin { position: absolute; inset: 0; width: 100%; height: 100%; box-sizing:
 .ggw .ggx span { font-size: 13.5px; color: var(--tx3); } .ggw .ggx em { font-style: normal; font-size: 13.5px; font-weight: 700; } .ggw .ggx em.g-ok { color: var(--brand); } .ggw .ggx em.g-bad { color: var(--danger); } 
 @media (max-width: 1400px) { .ggw .ggs { width: 104px; height: 58px; } .ggw .ggh0, .ggw .ggr { grid-template-columns: 96px repeat(3, minmax(0, 1fr)); } }
 .ggw .ggx b { color: var(--tx); } .ggw .ggx em.g-warn { color: #8a5a0a; }
+.sm7tab .sm7zt { margin-left: auto; }
+.sm7v .sm7sec .sm7so { display: inline-block; position: static; margin: 0 0 0 12px; vertical-align: middle; }

@@ -6,7 +6,7 @@
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const f0 = (v) => (v == null || Math.abs(v) < 0.5 ? '' : Math.round(v).toLocaleString('ko-KR'));
   let PM = null, last = null;
-  const ST = { g: '도금국내', sel: null, open: {} };
+  const ST = { g: '도금국내', sel: null, open: {}, so: {} };
   const D = (s) => new Date(s + 'T00:00:00Z'), ymd = (d) => d.toISOString().slice(0, 10), addD = (s, n) => ymd(new Date(D(s) - 0 + n * 864e5)), md = (s) => `${+s.slice(5, 7)}/${+s.slice(8, 10)}`;
   const bsOf = (s) => Math.min(6, Math.floor((+s.slice(8, 10) - 1) / 5) + 1);
   const nextM = (m, n) => { const y = +m.slice(0, 4), mo = +m.slice(5, 7) - 1 + n; return `${y + Math.floor(mo / 12)}-${String((mo % 12) + 1).padStart(2, '0')}`; };
@@ -68,11 +68,18 @@
     if (ST.sel) setTimeout(() => place(), 0);   /* 관문 P75 가 다시 셈 */
     let rows = ''; const NC = (act ? 3 : 2) + 2 + COLS.length;
     const PC = {}; { let rk = null; for (const x of V) { if (x.hp) rk = `${x.g}|${x.f}|${x.l}`; else if (x.k === 'port' && rk) PC[rk] = (PC[rk] || 0) + 1; else if (x.k !== 'port') rk = null; } }
+    /* 12/8 검수 1520 '수출 1,924px · 전체 3,806px — 창 2장 넘음': 세 달 모든 반순에 생산이 없는 줄(강종 머리 · 구간 제목 빼고)은 접어 둠, 머리 단추로 폄(docs/60 ⑩ 예외 먼저) */
+    let nZ = 0; const zHide = (x, i) => !ST.zo && x.k !== 'sec' && lvOf(x) !== 'L1' && (CEL[i] ? CEL[i].every((c) => c.t < 0.5) : true);
+    const nZall = V.filter((x, i) => x.k !== 'sec' && lvOf(x) !== 'L1' && (CEL[i] ? CEL[i].every((c) => c.t < 0.5) : true) && !(x.k === 'port')).length;
+    let curS = null, prevT = null; const SN = {}; { let sc = null; for (const x of V) { if (x.k === 'sec') sc = x.l; else if (lvOf(x) !== 'L1' && x.k !== 'port' && sc) SN[sc] = (SN[sc] || 0) + 1; } }
     let curR = null;   /* 12/8 검수 '수출 화면 5.4장' — 포트 줄은 접어 두고 지역 줄을 누르면 폄 */
     V.forEach((x, i) => {
       if (x.k !== 'port') curR = x.hp ? `${x.g}|${x.f}|${x.l}` : null;
       if (x.k === 'port' && !(curR && ST.open[curR])) return;
-      if (x.k === 'sec') { rows += `<tr class="sm7sec"><th colspan="${NC}">${esc(x.l)}</th></tr>`; return; }
+      if (x.k === 'sec') { curS = x.l; const n = SN[x.l] || 0; rows += `<tr class="sm7sec"><th colspan="${NC}">${esc(x.l)}${n ? `<button type="button" class="sm7o sm7so" data-pms="${esc(x.l)}" aria-expanded="${!!ST.so[x.l]}">${ST.so[x.l] ? '▾ 접기' : `▸ 용도 · 지역 줄 ${n}개 펴기`}</button>` : ''}</th></tr>`; prevT = null; return; }
+      if (act && lvOf(x) !== 'L1' && !ST.so[curS]) return;   /* 12/8 검수 1520 길이: 전체 화면은 강종 줄만 펴고 구간마다 펴기 */
+      if (zHide(x, i)) { nZ++; return; }
+      { const sig = CEL[i] ? CEL[i].map((c) => Math.round(c.t)).join(',') + '|' + x.sal.join(',') : null; if (sig && x.k === 'sum' && sig === prevT && !ST.zo) { nZ++; return; } prevT = sig; }   /* 바로 위 줄과 숫자가 모두 같은 계 줄(엑셀 계 · 직판 계)은 접음(docs/60 ⑨ 중복) */
       const C = CEL[i], lv = lvOf(x); if (lv === 'L1') famN++; let h = `<th class="sm7h">${lv === 'L3' ? '<span class="sm7tr">└</span>' : ''}${esc(x.l)}${x.hp && PC[`${x.g}|${x.f}|${x.l}`] ? `<button type="button" class="sm7o" data-pmo="${esc(`${x.g}|${x.f}|${x.l}`)}" aria-expanded="${!!ST.open[`${x.g}|${x.f}|${x.l}`]}">${ST.open[`${x.g}|${x.f}|${x.l}`] ? '▾' : '▸'} 포트 ${PC[`${x.g}|${x.f}|${x.l}`]}</button>` : ''}</th>${act ? `<td class="sm7a">${f0(x.act)}</td>` : ''}<td class="sm7m">${esc(x.mat).replace('(', '<br>(')}</td>`;
       if (!C) { const n0 = COLS.filter(([k]) => k === 0).length; h += `<td class="sm7s">${f0(x.sal[0])}</td><td class="sm7q" colspan="${n0}">${esc(x.note || '용도 구분 불가')}</td><td class="sm7s">${f0(x.sal[1])}</td><td class="sm7q" colspan="${COLS.length - n0}">${esc(x.note || '용도 구분 불가')}</td>`; rows += `<tr class="sm7-${x.k} sm7${lv} sm7f${famN % 2}">${h}</tr>`; return; }
       let pk = -1;
@@ -107,7 +114,7 @@
         <div><h4>입고 예정 ${f0(Object.values(c.eta).reduce((q, v) => q + v, 0)) || 0}t</h4><table class="sm7dt"><tr><th>입고일</th><th>공급사</th><th>톤</th><th></th></tr>${eta}</table></div>
         <div><h4>발주 필요 ${f0(c.need) || 0}t — 발주처 선택</h4><table class="sm7dt"><tr><th>발주처</th><th>발주 마감</th><th>가능</th><th>조건</th><th>톤</th><th>지난 발주 비율</th></tr>${op}</table></div></div></div>`;
     }
-    return `<section class="pn sm7v" id="pmv"><nav class="btn sm7tab" role="tablist" aria-label="그룹">${VIEWS.map(([g, n]) => `<button type="button" role="tab" class="${ST.g === g ? 'pri' : 'x0'}" data-pmg="${g}" aria-selected="${ST.g === g}">${n}</button>`).join('')}</nav>
+    return `<section class="pn sm7v" id="pmv"><nav class="btn sm7tab" role="tablist" aria-label="그룹">${VIEWS.map(([g, n]) => `<button type="button" role="tab" class="${ST.g === g ? 'pri' : 'x0'}" data-pmg="${g}" aria-selected="${ST.g === g}">${n}</button>`).join('')}${nZall || nZ ? `<button type="button" class="x0 sm7zt" data-pmz="1" aria-expanded="${!!ST.zo}">${ST.zo ? `생산 없는 줄 · 같은 계 줄 접기` : `생산 없는 줄 · 같은 계 줄 ${nZ}개 펴기`}</button>` : ''}</nav>
       <table class="sm7t">${colg}<thead>${head}</thead><tbody>${rows}</tbody></table>
       <div class="sm7l"><span>칸 = 생산 톤</span><span><i style="background:#3f8f55"></i>재고(입고됨)</span><span><i style="background:#b9c6bc"></i>입고 예정</span><span><i style="background:#d3543a"></i>입고가 생산보다 늦음</span><span><i style="background:#e39a2d"></i>발주 필요(<b class="sm7w2">마감 2주 안</b> · <b class="sm7w3">마감 넘김</b> · <b class="sm7w4">2곳 중 선택</b> = 발주처 둘 다 마감 안 넘김)</span><span>칸을 누르면 아래 상세</span></div>
       ${pan}<p class="sm7f">발주 마감 = 그 반순 첫 생산일 2일 전 입고 기준 · 포스코 FH 5주 · 포스코 STS 8주 · 연산강철 · 국풍(수입 FH) 차차월 7일 입고 → 10~20일 발주 · 고객사 사급 STS 5일 · 발주처 = 그 줄에 지난 발주 실적이 있는 곳 · 공급사 = 주문에 묶인 소재 발주의 공급사 · 국내 용도 줄의 주문 없는 톤 = 강종 계획분을 9~11월 용도별 두께 실적으로 나눔</p></section>`;
@@ -117,6 +124,8 @@
     pop.style.left = `${left}px`; pop.style.top = `${T.bottom - S.top + 4}px`; };   /* 12/8 사용자 '칸 누르면 바로 뜨게 — 맨 밑으로 내리지 말고' */
   const redraw = () => { const el = document.getElementById('pmv'); if (!el || !last) return; const t = document.createElement('div'); t.innerHTML = html(last.A, last.today, last.cm); el.replaceWith(t.firstElementChild); place(); };
   document.addEventListener('click', (e) => { const o = e.target.closest('[data-pmo]'); if (o) { const k = o.dataset.pmo; ST.open[k] = !ST.open[k]; ST.sel = null; redraw(); return; } const g = e.target.closest('[data-pmg]'); if (g) { ST.g = g.dataset.pmg; ST.sel = null; redraw(); return; }
+    { const so = e.target.closest('[data-pms]'); if (so) { ST.so[so.dataset.pms] = !ST.so[so.dataset.pms]; ST.sel = null; redraw(); return; } }
+    if (e.target.closest('[data-pmz]')) { ST.zo = !ST.zo; ST.sel = null; redraw(); return; }
     if (e.target.closest('[data-pmx]')) { ST.sel = null; redraw(); return; }
     const c = e.target.closest('td[data-pm]'); if (c) { const [i, k, j] = c.dataset.pm.split('|').map(Number); if (ST.sel && ST.sel.g === ST.g && ST.sel.i === i && ST.sel.k === k && ST.sel.j === j) ST.sel = null; else ST.sel = { g: ST.g, i, k, j }; redraw(); const p = document.querySelector('.sm7pop'); if (p) p.scrollIntoView({ block: 'nearest' }); return; }
     if (ST.sel && !e.target.closest('.sm7pop') && e.target.closest('#pmv')) { ST.sel = null; redraw(); } });
