@@ -1290,3 +1290,23 @@ input.xin { position: absolute; inset: 0; width: 100%; height: 100%; box-sizing:
 .sm7v .sm7pop h3{font-size:14px}
 .sm7v .sm7o{display:block;margin:2px 0 0;padding:1px 8px;font-size:12px;font-weight:600;color:#1d5fa8;background:#fff;border:1px solid #b8c8de;border-radius:10px;cursor:pointer}
 .sm7v .sm7o[aria-expanded="true"]{background:#eef4fb}
+
+/* 12/8 홈 그룹별 목표 대비 실적 게이지 */
+.ggw { margin-bottom: var(--space-md); }
+.ggw .ggh0, .ggw .ggr { display: grid; grid-template-columns: 112px repeat(3, minmax(0, 1fr)); gap: 10px; align-items: stretch; }
+.ggw .ggh0 { margin: 4px 0 6px; } .ggw .ggh0 > span { display: grid; gap: 1px; padding: 0 4px; } .ggw .ggh0 b { font-size: 16px; } .ggw .ggh0 small { font-size: 13.5px; color: var(--tx3); }
+.ggw .ggb { display: grid; gap: 8px; }
+.ggw .ggg { align-self: center; font-size: 16px; padding-left: 4px; border-left: 4px solid var(--brand); }
+.ggw .ggc { display: flex; align-items: center; gap: 10px; background: var(--c2); border: 1px solid var(--bd2); border-radius: var(--r2); padding: 6px 10px; min-width: 0; }
+.ggw .ggc.g-bad { border-color: var(--danger-b); box-shadow: inset 3px 0 0 var(--danger); }
+.ggw .ggn { justify-content: center; color: var(--tx3); font-size: 13.5px; text-align: center; min-height: 88px; }
+.ggw .ggs { width: 124px; height: 68px; flex: none; }
+.ggw .ggt { fill: none; stroke: var(--bd); stroke-width: 12; }
+.ggw .ggh { fill: none; stroke: var(--sky); stroke-opacity: .45; stroke-width: 12; }
+.ggw .ggv { fill: none; stroke-width: 12; } .ggw .ggv.ok { stroke: var(--brand); } .ggw .ggv.bad { stroke: var(--danger); } .ggw .ggv.warn { stroke: #c8811e; }
+.ggw .ggk { stroke: var(--tx); stroke-width: 2.5; }
+.ggw .ggp { font-size: 19px; font-weight: 700; text-anchor: middle; fill: var(--tx); font-variant-numeric: tabular-nums; }
+.ggw .ggx { display: grid; gap: 2px; min-width: 0; } .ggw .ggx b { font-size: 18px; font-variant-numeric: tabular-nums; white-space: nowrap; } .ggw .ggx b small { font-size: 13.5px; font-weight: 400; color: var(--tx3); }
+.ggw .ggx span { font-size: 13.5px; color: var(--tx3); } .ggw .ggx em { font-style: normal; font-size: 13.5px; font-weight: 700; } .ggw .ggx em.g-ok { color: var(--brand); } .ggw .ggx em.g-bad { color: var(--danger); } 
+@media (max-width: 1400px) { .ggw .ggs { width: 104px; height: 58px; } .ggw .ggh0, .ggw .ggr { grid-template-columns: 96px repeat(3, minmax(0, 1fr)); } }
+.ggw .ggx b { color: var(--tx); } .ggw .ggx em.g-warn { color: #8a5a0a; }
