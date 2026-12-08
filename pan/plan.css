@@ -1356,3 +1356,4 @@ input.xin { position: absolute; inset: 0; width: 100%; height: 100%; box-sizing:
 #rqv .rqin .u { display: block; text-align: left !important; }
 .rqv .rqtile small, .rqv .rqtile span { font-size: 13.5px; } .rqv .rqnote { font-size: 13.5px; color: var(--tx2); margin: -6px 0 12px; }
 .rqv .rqd i { font-size: 13px; } .rqv table.rqt td small { font-size: 13.5px; }
+.rqv .rqd i { font-size: 13.5px; }

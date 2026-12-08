@@ -3,14 +3,14 @@
 #s2 .tsel { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; margin: 8px 0 12px; }
 #s2 .tlr { display: flex; gap: 6px; } #s2 .tgr { display: flex; flex-wrap: wrap; gap: 6px; }
 #s2 .tl0 { display: grid; text-align: left; padding: 6px 16px; border: 2px solid #03532c; border-radius: 8px; background: #fff; color: #03532c; font: inherit; font-size: 16px; font-weight: 700; cursor: pointer; }
-#s2 .tl0 small { font-size: 12.5px; font-weight: 400; } #s2 .tl0.on { background: #03532c; color: #fcf6ed; }
+#s2 .tl0 small { font-size: 13.5px; font-weight: 400; } #s2 .tl0.on { background: #03532c; color: #fcf6ed; }
 #s2 .tg0 { padding: 5px 14px; border: 1px solid #9cb3a2; border-radius: 16px; background: #fff; color: #03532c; font: inherit; font-size: 14px; cursor: pointer; } #s2 .tg0.on { background: #e3ecdf; border-color: #03532c; font-weight: 700; }
 #s2 .tphw { overflow-x: auto; }
 #s2 table.tph { border-collapse: collapse; width: 100%; table-layout: fixed; font-size: 13.5px; font-variant-numeric: tabular-nums; border: 2px solid #03532c; }
 #s2 table.tph col.c1 { width: 92px; } #s2 table.tph col.c2 { width: 150px; } #s2 table.tph col.c3 { width: 58px; } #s2 table.tph col.ca { width: 118px; } #s2 table.tph col.ct { width: 92px; }
 #s2 table.tph th, #s2 table.tph td { border: 1px solid #d9d1c0; padding: 4px 4px; text-align: center !important; vertical-align: middle !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #s2 table.tph thead th { background: #03532c !important; color: #fcf6ed !important; font-weight: 600; font-size: 13.5px; border-color: #2e6b49; }
-#s2 table.tph thead th small { display: block; font-weight: 400; font-size: 11.5px; line-height: 1.25; white-space: normal; }
+#s2 table.tph thead th small { display: block; font-weight: 400; font-size: 12px; line-height: 1.25; white-space: normal; }
 /* 적용 열 = 판생이 쓰는 값: 머리부터 끝까지 양쪽 굵은 선으로 상자 */
 #s2 table.tph th.ta { background: #7a4f06 !important; color: #fff !important; }
 #s2 table.tph th.ta, #s2 table.tph td.ta { border-left: 3px solid #011e10 !important; border-right: 3px solid #011e10 !important; }
