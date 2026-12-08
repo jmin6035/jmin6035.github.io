@@ -18,7 +18,8 @@
   }
   /* 엔진: 일감 하나의 시간당 톤 — 그 라인 실적 먼저, 없으면 두 라인 합 */
   function tphIt(l, it) {
-    if (!D || !it || !it.thk) return null; if (!IX) index();
+    if (!D || !it || !it.thk) return null; if (it.k === 'o' && it.wdt) return null;   /* 12/8 사용자: 사양(두께 · 폭)이 나온 주문은 사양 톤파워가 더 정확 → 옛 사양표, 사양 모르는 계획분만 이 표 */
+    if (!IX) index();
     const g = { 도금수출: '도금수출', 도금국내: '도금판매', 자동차: '자동차강판', 자가재: '자가재' }[it.grp]; if (!g) return null;
     const cp = window.__COP && it.con ? window.__COP[it.con] : null, b = band(+it.thk), port = String((cp && cp.exp && cp.dst) || it.dst || '').toUpperCase().trim(), u = window.__USG && it.con ? usg(window.__USG[String(it.con).split('-')[0]] || window.__USG[it.con]) : null;
     const ks = [`${g}|P|${port}|${b}`, u && g !== '도금수출' ? `${g}|D|${u}|${b}` : null, `${g}|${b}`].filter(Boolean);

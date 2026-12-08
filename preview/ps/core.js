@@ -274,6 +274,9 @@
     for (const k of ks) { const fx = PS.kv(`rate|${k}`, null); if (fx != null) return fx * f0; if (R[k]) return R[k] * 60 * f0; }   /* K|rate|키 = 고친 시간당 톤(가동 중) */
     return (T.avg || {})[l] * 60 * f0;
   };
+  /* 그룹 · 강종 상한 일수(판생 기준값 5절 · 가동포털 계획 규칙과 같은 값, window.__tfg = 공유 저장소 값) — 주문 없는 계획분을 필요일 앞 며칠부터 넣을지 */
+  const SDF = { '도금수출 AL': 15, '도금수출 AZ': 8, '도금수출 MAC': 8, '도금국내 AL': 25, '도금국내 AZ': 13, '도금국내 MAC': 13, '자동차 AL': 35, '자동차 MAC': 40, '자동차 STS': 40 };
+  PS.stockDays = (g, fam) => { const k = `${g} ${fam === 'STS' ? (g === '자동차' ? 'STS' : 'AL') : fam}`, o = window.__tfg || {}; return o[k] != null ? +o[k] : SDF[k] != null ? SDF[k] : 30; };
   PS.band = (t) => (t < 0.4 ? '극박' : t < 0.6 ? '박물' : t < 1.0 ? '중물' : '후물');
   PS.BANDS = ['극박', '박물', '중물', '후물'];
   /* ---- 일감: 주문(결정 D|월|계약 = in·next·stock·d:날짜 반영) + 그룹 생산량 중 주문 없는 양(같은 그룹·강종 주문의 사양 믹스, 과거 출고 반순) ---- */
@@ -324,14 +327,14 @@
           const partsD = bt > 0 ? PS.BANDS.filter((k) => bd[k] && bd[k][0] / bt > 0.02).map((k) => ({ b: k, r: bd[k][0] / bt, thk: bd[k][1], wdt: bd[k][2] })) : parts, specSrc = bt > 0 ? '그 목적지 실적' : src;
           const dd = (n) => `${m}-${String(n).padStart(2, '0')}`;   /* 출항 기간 안에서 생산: 시작일 전엔 안 넣고(ready) 끝날까지(need). 기간이 열흘 넘으면 반순으로 나눔 */
           const pieces = b - a >= 10 ? BAN.filter(([s0, e0]) => e0 >= a && s0 <= b).map(([s0, e0]) => [Math.max(s0, a), Math.min(e0, b, last)]) : [[a, b]];
-          for (const [p0, p1] of pieces) { let nd = dd(p1); if (nd <= asOf) nd = PS.addD(asOf, 1); const rd = dd(p0) > asOf ? dd(p0) : '';
+          for (const [p0, p1] of pieces) { let nd = PS.addD(dd(p0), -1); if (nd < `${m}-01`) nd = `${m}-01`; if (nd <= asOf) nd = PS.addD(asOf, 1); const rd0 = PS.addD(nd, -PS.stockDays(g, fam)), rd = rd0 > asOf && rd0 > `${m}-01` ? rd0 : rd0 > asOf ? `${m}-01` : '';   /* 12/8 사용자 '그룹별 재고일수로 생산 기간을 유연하게 — 반순에 무리하게 다 넣지 말고': 출항 전날까지, 상한 일수 앞부터 */
             for (const p of partsD) { const t = Math.round(tD / pieces.length * p.r); if (t < 3) continue;
-              items.push({ k: 'p', m, grp: g, fam, line: '', t, left: t, need: nd, ready: rd, thk: p.thk, wdt: p.wdt, band: p.b, who: x[0], dst: x[0], why: `${x[0]} 출항 ${x[2]}~${x[3]}일(배선일정 엑셀)에 맞춰 ${+p0}~${+p1}일 생산 · 아직 주문 없음 · ${p.b ? `${p.b} ${p.thk}×${p.wdt}, ${specSrc} 기준 추정` : '사양 미정'}` }); } } }
+              items.push({ k: 'p', m, grp: g, fam, line: '', t, left: t, need: nd, ready: rd, soft: 1, thk: p.thk, wdt: p.wdt, band: p.b, who: x[0], dst: x[0], why: `${x[0]} 출항 ${x[2]}~${x[3]}일(배선일정 엑셀) — 출항 전날까지, 상한 ${PS.stockDays(g, fam)}일 앞부터 생산 · 아직 주문 없음 · ${p.b ? `${p.b} ${p.thk}×${p.wdt}, ${specSrc} 기준 추정` : '사양 미정'}` }); } } }
         continue;
       }
       BAN.forEach(([a, b], i) => { const tb = rest * bw[i] / ws; if (tb < 5) return; const end = `${m}-${String(Math.min(b, PS.days(m).length)).padStart(2, '0')}`;
         for (const p of parts) { const t = Math.round(tb * p.r); if (t < 3) continue;
-          items.push({ k: 'p', m, grp: g, fam, line: '', t, left: t, need: PS.addD(end, -lead), ready: '', thk: p.thk, wdt: p.wdt, band: p.b, who: '판매계획', why: `${PS.mLab(m)} ${i + 1}반순 출고분(아직 주문 없음, ${p.b ? `${p.b} ${p.thk}×${p.wdt}, ${src} 기준 추정` : '사양 미정'})${prof ? ` · ${g} 과거 출고 ${top.map(([j, r]) => `${j + 1}반순 ${Math.round(r * 100)}%`).join('·')}` : ''}` }); } });
+          items.push({ k: 'p', m, grp: g, fam, line: '', t, left: t, need: PS.addD(end, -lead), ready: (() => { const r = PS.addD(PS.addD(end, -lead), -PS.stockDays(g, fam)); return r > asOf && r > `${m}-01` ? r : r > asOf ? `${m}-01` : ''; })(), soft: 1, thk: p.thk, wdt: p.wdt, band: p.b, who: '판매계획', why: `${PS.mLab(m)} ${i + 1}반순 출고분(아직 주문 없음, ${p.b ? `${p.b} ${p.thk}×${p.wdt}, ${src} 기준 추정` : '사양 미정'})${prof ? ` · ${g} 과거 출고 ${top.map(([j, r]) => `${j + 1}반순 ${Math.round(r * 100)}%`).join('·')}` : ''}` }); } });
     }
     items.sort((a, b) => (a.must !== b.must ? (a.must ? -1 : 1) : a.need < b.need ? -1 : a.need > b.need ? 1 : a.k === 'o' ? -1 : 1));
     return { items, quota, om, stockUse, stale, past, asOf, m0, cut, mixSrc };
@@ -347,6 +350,8 @@
   };
   PS.assign = (P, IT0) => {
     const pl = P || PS.plating(), IT = IT0 || PS.items(), DP = PS.dayPlan(pl), { asOf, m0 } = IT, items = IT.items.map((x) => ({ ...x, left: x.t }));
+    { const FD = {}; for (const kk in DP) { const x = DP[kk]; if (!x || !x.t) continue; const d = kk.split('|')[1]; for (const g of x.mx ? Object.keys(x.mx) : [x.g]) (FD[g] = FD[g] || []).push(d); }
+      for (const it of items) if (it.soft && it.ready && !(FD[it.fam] || []).some((d) => d >= it.ready && d <= (it.need || '9999'))) it.ready = '';   /* 기간 안에 그 강종 날이 없으면 앞당겨도 됨(미편성 방지) */ }
     const quota = Object.assign({}, IT.quota);
     for (const k of Object.keys(quota)) if (k.startsWith(m0 + '|')) { const f = k.split('|')[2]; let a = 0, z = 0; for (const kk in DP) { const [, d] = kk.split('|'); if (d.slice(0, 7) !== m0 || DP[kk].g !== f) continue; a += DP[kk].t; if (d > asOf) z += DP[kk].t; } quota[k] *= a ? z / a : 0; }
     const qLeft = Object.assign({}, quota), out = {};
