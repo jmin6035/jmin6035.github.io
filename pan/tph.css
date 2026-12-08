@@ -25,3 +25,4 @@
 #s2 table.tph td.tl { color: #a7ada3; } #s2 table.tph td.tz { background: #fbfaf6; }
 #s2 table.tph td.tt { color: #4a5a4e; }
 #s2 table.tph tbody tr:not(.tgh):hover td:not(.tc) { background-color: #eef4fb; }
+#s2 .tlg { font-size: 13.5px; color: #2e4334; margin: 0 0 6px; } #s2 .tlg .tl { color: #a7ada3; font-weight: 700; }

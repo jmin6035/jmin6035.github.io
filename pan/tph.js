@@ -3,7 +3,7 @@
    엔진: PS.tphIt(라인, 일감) → 그룹 · 포트(수출) 또는 용도(국내) · 두께 칸 적용값 × 라인 가동률. 코일 5개 미만이면 한 단계 넓은 묶음(목적지 → 그룹 · 두께), 없으면 기존 사양 톤파워
    window.PANTPH = { set, html, has } */
 (function () {
-  let D = null, IX = null; const ST = { g: '', l: '1CGL', open: {} };
+  let D = null, IX = null; const ST = { g: '도금수출', l: '1CGL', open: {} };   /* 12/8 검수 2010 길이: 처음엔 한 그룹(전체는 단추로) */
   const BN = ['극박', '중박', '후물'], GN = ['도금수출', '도금판매', '자동차강판', '자가재', '수요개발', '기타'];
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const f1 = (v) => (v == null ? '' : (Math.round(v * 10) / 10).toFixed(1)), f0 = (v) => Math.round(v || 0).toLocaleString('ko-KR');
@@ -46,8 +46,8 @@
     const gt = ['', ...GS].map((g) => `<button type="button" class="tg0 ${(ST.g || '') === g ? 'on' : ''}" data-tgs="${g}" aria-pressed="${(ST.g || '') === g}">${g || '전체 그룹'}</button>`).join('');
     return `<p class="sub">MES 코일 실적 ${MO[0]}~${MO[MO.length - 1]}, T/Hr = 톤 ÷ 가동시간. 두께 극박 0.4 미만 · 중박 0.4~0.6 · 후물 0.6 이상(현장 규칙). 옅은 숫자 = 그 달 코일 3개 미만</p>
       <div class="tsel"><div class="tlr" role="group" aria-label="라인">${lt}</div><div class="tgr" role="group" aria-label="그룹">${gt}</div></div>
-      <div class="tphw"><table class="tph"><colgroup><col class="c1"><col class="c2"><col class="c3">${D.months.map(() => '<col class="cm">').join('')}<col class="ca"><col class="ct"></colgroup>
-      <thead><tr><th rowspan="2">목적지</th><th rowspan="2">포트</th><th rowspan="2">두께</th><th colspan="${D.months.length}">${L} 월별 T/Hr(26년)</th><th rowspan="2" class="ta">${cml} T/Hr<small>판생 계산에 쓰는 값<br>26년 톤 ÷ 가동시간</small></th><th rowspan="2">26년 생산<small>톤</small></th></tr>
+      <p class="tlg"><span class="tl">옅은 숫자</span> = 그 달 코일 3개 미만 · 빈칸 = 그 달 생산 없음 · <b>노란 열</b> = 판생 계산에 쓰는 값(코일 5개 미만 칸은 계산 때 목적지 → 그룹 · 두께 묶음 값)</p><div class="tphw"><table class="tph"><colgroup><col class="c1"><col class="c2"><col class="c3">${D.months.map(() => '<col class="cm">').join('')}<col class="ca"><col class="ct"></colgroup>
+      <thead><tr><th rowspan="2">목적지</th><th rowspan="2">포트</th><th rowspan="2">두께</th><th colspan="${D.months.length}">${L} 월별 T/Hr(26년)</th><th rowspan="2" class="ta">${cml} T/Hr<small>판생 계산에 쓰는 값<br>26년 톤 ÷ 가동시간<br>(월 값 단순 평균 아님)</small></th><th rowspan="2">26년 생산<small>톤</small></th></tr>
       <tr>${MO.map((m) => `<th>${m}</th>`).join('')}</tr></thead>${body}</table></div>`;
   }
   let redraw = null;
