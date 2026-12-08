@@ -63,7 +63,7 @@
       : '<p class="none">수정한 값 없음</p>';
     $('ct-main').innerHTML = `
       <div class="xl-top"><h1>기준값</h1><p class="lead">초록 입력란 수정 후 저장</p>
-        <div class="counts"><div><span>배선일정 목적지</span><b>${nAll}건</b></div><div><span>T/Hr</span><b>${Object.keys(T.rate).filter((k) => k.split('|').length === 4).length}건</b></div><div><span>소재 리드타임</span><b>${LD.length}건</b></div><div class="${fixed.length ? 'on' : ''}"><span>수정한 값</span><b>${fixed.length}건</b></div></div>
+        <div class="counts"><div><span>배선일정 목적지</span><b>${nAll}건</b></div><div><span>T/Hr</span><b>${window.PANTPH && PANTPH.has() ? `${PANTPH.n()}줄` : '받는 중'}</b></div><div><span>소재 리드타임</span><b>${LD.length}건</b></div><div class="${fixed.length ? 'on' : ''}"><span>수정한 값</span><b>${fixed.length}건</b></div></div>
         <nav><a href="pan/base.html#s1">배선일정</a><a href="pan/base.html#s2">T/Hr</a><a href="pan/base.html#s3">소재 리드타임</a><a href="pan/base.html#s4">전환 규칙값</a><a href="pan/base.html#s5">상한 일수</a><a href="pan/base.html#s6">수정 내역</a><a href="pan/base.html#s7">규칙 장부</a></nav></div>
       <section class="xl" id="s1"><div class="hd"><span class="no">1</span><h2>배선일정, 목적지별 출항 기간</h2></div>
         <p class="sub">출처: 배선일정 엑셀(정리_배선일정, 정리_판매데이터)</p>
@@ -73,10 +73,8 @@
           <span class="lgd">두께 구성<i class="tk0"></i>극박<i class="tk1"></i>박물<i class="tk2"></i>중물<i class="tk3"></i>후물</span>
           <span class="cnt">${nShown} / ${nAll}건</span></div>
         <div class="xw"><table class="x ship"><thead><tr><th>목적지</th><th>강종</th><th>국가</th><th>월평균 물량(톤)</th><th>출항 시작일</th><th>출항 끝일</th><th>생산 반순</th><th>최근 3개월 월평균(톤)</th><th class="bc-h">두께 구성</th><th class="sp-h">주요 규격, 비고</th></tr></thead><tbody>${ship}</tbody></table></div></section>
-      <section class="xl" id="s2"><div class="hd"><span class="no">2</span><h2>T/Hr, 가동 중</h2></div>
-        <p class="sub">MES 코일 실적 ${ym(T.from)}부터 ${ym(T.to)}까지 ${f1(T.coils || 0)}코일에서 왔습니다. 옅은 숫자는 그 구간 실적이 없어 같은 두께 평균을 쓴 값이고, AL-STS는 2CGL AL 값을 씁니다.</p>
-        <div class="tabs" role="group" aria-label="라인과 강종">${tabs}</div>
-        <div class="xw">${rate}</div></section>
+      <section class="xl" id="s2"><div class="hd"><span class="no">2</span><h2>T/Hr, 그룹 · 목적지 · 포트 · 두께</h2></div>
+        ${window.PANTPH ? PANTPH.html() : ''}</section>
       <section class="xl" id="s3"><div class="hd"><span class="no">3</span><h2>소재 리드타임</h2></div><p class="sub">출처: 팀 제공 리드타임, 판생 엑셀, 11/19 회의(단위: 일)</p>
         <div class="xw"><table class="x"><thead><tr><th>항목</th><th>일수</th><th>비고</th></tr></thead><tbody>${lead}</tbody></table></div></section>
       <section class="xl" id="s4"><div class="hd"><span class="no">4</span><h2>전환 규칙값</h2></div>
@@ -173,5 +171,5 @@
       return `${h}<tr><td class="nm">${esc(String(r.text).replace(/\s*\(\?\)/g, '').replace(/\s*\?(?=\))/g, '').replace(/(\w)\?\)/g, '$1)'))}</td><td>${esc(r.src)}</td><td>${esc(r.grade)}</td><td>${/확인 필요/.test(r.conf) ? `<b class="lo">${esc(r.conf)}</b>` : esc(r.conf)}</td><td>${v}</td></tr>`; }).join('');
     return `<p class="sub">위반 ${bad}건 · 판정 못 함 ${na}건 · 담당자 확인 필요 ${ask}건 (계획 ${esc(String(RL.D.asOf).slice(5))} 이후 날짜, 판 ${esc(RL.D.book.date)})</p><div class="xw"><table class="x"><thead><tr><th>규칙</th><th>근거</th><th>등급</th><th>확인 상태</th><th>지금 계획 위반</th></tr></thead><tbody>${rows}</tbody></table></div>`; }
   PS.on(() => { if (B) draw(); });
-  PS.boot((b) => { if (!b) { $('ct-main').innerHTML = '<p>자료 없음</p>'; return; } B = b; draw(); grLoad(); rlLoad(); if (location.hash) { const t = document.querySelector(location.hash); if (t) t.scrollIntoView(); } });
+  PS.boot((b) => { if (!b) { $('ct-main').innerHTML = '<p>자료 없음</p>'; return; } B = b; if (window.PANTPH) PANTPH.redraw = () => { const y = scrollY; draw(); scrollTo(0, y); }; draw(); grLoad(); rlLoad(); if (location.hash) { const t = document.querySelector(location.hash); if (t) t.scrollIntoView(); } });
 })();

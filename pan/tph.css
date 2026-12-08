@@ -1,0 +1,21 @@
+/* 12/8 기준값 T/Hr — 그룹 · 목적지 · 포트 · 두께 · 라인 × 26년 월(사용자: 가운데 맞춤 · 선 구분 · 그룹별로 쫙) */
+#s2 .sub { max-width: none; }
+#s2 .tphw { overflow-x: auto; }
+#s2 table.tph { border-collapse: collapse; width: 100%; font-size: 13px; font-variant-numeric: tabular-nums; }
+#s2 table.tph th, #s2 table.tph td { border: 1px solid #ddd5c4; padding: 3px 5px; text-align: center !important; vertical-align: middle; white-space: nowrap; line-height: 1.3; }
+#s2 table.tph thead th { background: #03532c !important; color: #fcf6ed !important; font-size: 13.5px; position: sticky; top: 0; z-index: 2; }
+#s2 table.tph thead th small { display: block; font-weight: 400; font-size: 12px; }
+#s2 table.tph thead th.ta { background: #8a5a0a !important; color: #fff !important; }
+#s2 table.tph tbody.tg { border-top: 4px solid #03532c; }
+#s2 table.tph tr.tgh td { background: #03532c; color: #fcf6ed; font-weight: 700; font-size: 14px; border-color: #03532c; }
+#s2 table.tph tr.tgh td.tgn small { margin-left: 8px; font-weight: 400; color: #c3cfb4; }
+#s2 table.tph tr.tgh td.ta { background: #c8811e; color: #fff; } #s2 table.tph tr.tgh td.tt { color: #fcf6ed; font-size: 12.5px; }
+#s2 table.tph tr.td1 td { border-top: 2px solid #03532c; } #s2 table.tph tr.tp1 td { border-top: 1.5px solid #6f8f78; } #s2 table.tph tr.tb1 td { border-top: 1px solid #a9b8a9; }
+#s2 table.tph td.tc { background: #f4f1e8; font-weight: 600; color: #011e10; } #s2 table.tph td.tdn { background: #e3ecdf; font-weight: 700; min-width: 70px; }
+#s2 table.tph td.tpn { min-width: 110px; } #s2 table.tph td.tln { font-weight: 400; color: #2e4334; background: #faf8f2; }
+#s2 table.tph td.tl { color: #a0a89f; } #s2 table.tph td.tz { background: #faf8f2; }
+#s2 table.tph td.ta { background: #fde9a8; color: #011e10; font-weight: 700; border-left: 3px solid #03532c; }
+#s2 table.tph td.tt { color: #5c6b5f; }
+#s2 table.tph tbody tr:not(.tgh):hover td { background-color: #eef4fb; }
+#s2 table.tph td.tdn { vertical-align: top !important; padding-top: 10px; }
+#s2 .tjump { display: flex; gap: 8px; align-items: center; font-size: 14px; margin: 6px 0 10px; } #s2 .tjump a { border: 1px solid #c3cfb4; border-radius: 6px; padding: 3px 12px; text-decoration: none; color: #03532c; font-weight: 600; }

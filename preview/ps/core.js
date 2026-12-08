@@ -341,7 +341,7 @@
     const out = {};
     for (const it of IT.items) for (const l of Object.keys(PS.LINES)) {
       if (it.line && it.line !== l) continue; const g = it.fam; if (!(PS.LINES[l].includes(g) || (g === 'STS' && l === '2CGL'))) continue;
-      const tp = PS.tph(l, g, it.thk, it.wdt); if (!tp) continue; const k = `${it.m}|${l}|${g}`; (out[k] = out[k] || { t: 0, h: 0 }); out[k].t += it.t; out[k].h += it.t / tp;
+      const tp = (PS.tphIt && PS.tphIt(l, it)) || PS.tph(l, g, it.thk, it.wdt); if (!tp) continue; const k = `${it.m}|${l}|${g}`; (out[k] = out[k] || { t: 0, h: 0 }); out[k].t += it.t; out[k].h += it.t / tp;
     }
     const r = {}; for (const [k, v] of Object.entries(out)) if (v.h > 0) r[k] = Math.round(24 * v.t / v.h); return r;
   };
@@ -366,7 +366,7 @@
         if (it.left <= 0 || it.m !== m || (x.only ? false : MX ? !(MX[it.fam] > (fu[it.fam] || 0) + 0.5) : it.fam !== x.g) || (it.line && it.line !== l) || (it.ready && it.ready > d)) continue;
         if (pass === 0 ? !(it.pin === d) : (it.pin && it.pin !== d)) continue;
         const qk = `${m}|${it.grp}|${it.fam}`, ql = it.must ? Infinity : qLeft[qk] || 0; if (ql <= 0) continue;
-        const tp = PS.tph(l, it.fam, it.thk, it.wdt) || r0 / 24, t = Math.min(h * tp, it.left, ql, MX ? MX[it.fam] - (fu[it.fam] || 0) : Infinity, x.only ? x.only.get(it.con) - (fu[it.con] || 0) : Infinity); if (t < 0.5) continue;
+        const tp = (PS.tphIt && PS.tphIt(l, it)) || PS.tph(l, it.fam, it.thk, it.wdt) || r0 / 24, t = Math.min(h * tp, it.left, ql, MX ? MX[it.fam] - (fu[it.fam] || 0) : Infinity, x.only ? x.only.get(it.con) - (fu[it.con] || 0) : Infinity); if (t < 0.5) continue;
         if (MX) fu[it.fam] = (fu[it.fam] || 0) + t; if (x.only) fu[it.con] = (fu[it.con] || 0) + t; it.left -= t; h -= t / tp; if (!it.must) qLeft[qk] = ql - t; got.push({ it, t, h: t / tp, tp, late: it.k === 'o' && it.need < d ? Math.round((new Date(d) - new Date(it.need)) / 864e5) : 0 });
       }
       // 그 날 안 순서: 도금량·후처리가 같은 것끼리 묶고(톤 큰 묶음 먼저), 묶음 안에서는 폭 넓은 것부터, 같은 폭은 얇은 것부터(03 작업 순서 규칙의 기본 방향)
@@ -392,7 +392,7 @@
   /* cons(같은 강종 묶음)를 need 날짜까지 만들려면 — 대안 목록 [{kind, txt, pins:[[con, 날짜]], moved:[{con, from, to, slack, grp, who}], lock}] */
   PS.options = (C, cons, need) => {
     const its = cons.map((c) => C.itemOf[c]).filter(Boolean); if (!its.length) return { state: 'none', opts: [] };
-    const fam = its[0].fam, lines = linesFor(its[0]), hrs = its.reduce((a, it) => a + it.t / (PS.tph(lines[0], fam, it.thk, it.wdt) || 30), 0);
+    const fam = its[0].fam, lines = linesFor(its[0]), hrs = its.reduce((a, it) => a + it.t / ((PS.tphIt && PS.tphIt(lines[0], it)) || PS.tph(lines[0], fam, it.thk, it.wdt) || 30), 0);
     const cur = its.map((it) => (C.at[it.con] || []).slice(-1)[0]).filter(Boolean), last = cur.map((x) => x.d).sort().pop();
     const out = { fam, hrs, t: its.reduce((a, it) => a + it.t, 0), last, lines, opts: [] };
     if (last && last <= need) { out.state = 'ok'; return out; }
@@ -414,7 +414,7 @@
         pins: its.map((it, i) => [it.con, days[Math.min(i, days.length - 1)]]).concat(mv.filter((c) => c.y.it.k === 'o').map((c) => [c.y.it.con, newDay])),
         moved: mv.filter((c) => c.y.it.k === 'o').map((c) => ({ con: c.y.it.con, from: c.d, to: newDay, slack: c.slack, grp: c.y.it.grp, who: c.y.it.who === '컬러 투입' ? c.y.it.cus : c.y.it.who, man: c.y.it.man, t: c.y.t })), lock: mv.some((c) => c.d <= C.lockEnd) }); }
     // B'. 남는 시간 + 자리 바꾸기를 다 써도 모자라면: 되는 만큼 먼저(필요일 이른 주문부터)
-    if (!out.opts.length && h + hb > 0.5) { const can = h + hb, part = []; let hh = 0; for (const it of its.slice().sort((x, y) => (x.need < y.need ? -1 : 1))) { const ih = it.t / (PS.tph(lines[0], fam, it.thk, it.wdt) || 30); if (hh + ih > can) break; part.push(it); hh += ih; }
+    if (!out.opts.length && h + hb > 0.5) { const can = h + hb, part = []; let hh = 0; for (const it of its.slice().sort((x, y) => (x.need < y.need ? -1 : 1))) { const ih = it.t / ((PS.tphIt && PS.tphIt(lines[0], it)) || PS.tph(lines[0], fam, it.thk, it.wdt) || 30); if (hh + ih > can) break; part.push(it); hh += ih; }
       const days = [...new Set([...useA.map((f) => f.d), ...mv.map((c) => c.d)])].sort();
       if (part.length) out.opts.push({ kind: '일부 당기기', txt: `필요 ${hrs.toFixed(0)}시간 중 ${can.toFixed(0)}시간만 자리 있음: ${part.length}건 ${PS.n0(part.reduce((a, x) => a + x.t, 0))}t 를 ${days.map(PS.md).join(' · ')}에, 나머지 ${its.length - part.length}건은 전환일·납기·배 일정 협의`,
         pins: part.map((it, i) => [it.con, days[Math.min(i, days.length - 1)]]).concat(mv.filter((c) => c.y.it.k === 'o').map((c) => [c.y.it.con, newDay])), moved: mv.filter((c) => c.y.it.k === 'o').map((c) => ({ con: c.y.it.con, from: c.d, to: newDay, slack: c.slack, grp: c.y.it.grp, who: c.y.it.who === '컬러 투입' ? c.y.it.cus : c.y.it.who, man: c.y.it.man, t: c.y.t })), lock: days.some((d) => d <= C.lockEnd) }); }
