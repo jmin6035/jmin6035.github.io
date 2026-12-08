@@ -185,6 +185,24 @@
     if (PS.isDown(l, `${m}-01`)) carry = l === '1CGL' ? 'AZ' : 'AL';
     const nm = Math.ceil(Math.max(0, T[must] - PS.kv('rule|swT', B.swT)) / PS.rate(m, l, must)) + 1;
     const ok = days.filter((d) => !noGo(l, must, d));
+    /* 12/9 사용자 승인('진행해보고 백테스트'): M/C 횟수는 지금 규칙 그대로(이어받으면 강종 · AL · 강종, 아니면 AL · 강종 · AL), 위치만 그 달 그 강종 일감의 필요일(출항 · 납기)에 맞춰 고름
+       점수 = 늦게 만드는 톤 × 늦은 날 + 상한 일수보다 일찍 만드는 톤 × 일찍 날 × 0.2(재고), 같은 점수면 지금 규칙 자리(가운데 · 6:4) */
+    const D0 = (PS.__dem || {})[`${m}|${must}|${l}`] || [], R = PS.rate(m, l, must) || 1, SDY = PS.stockDays ? PS.stockDays('도금수출', must) : 8;
+    const D1 = (PS.__dem || {})[`${m}|oth|${l}`] || [], R1 = PS.rate(m, l, 'AL') || R;   /* 12/9 같은 라인 다른 강종(AL · STS) 일감도 같이 셈 — M/C 를 당기면 그 일감이 밀림 */
+    const score = (md) => { if (!D0.length) return 0; const S = new Set(md), od = days.filter((d) => !S.has(d)); return sc1(md, D0, R) + sc1(od, D1, R1); };
+    const sc1 = (md, D0, R) => { let k = 0, cap = 0, sc = 0; const it = D0.map((x) => [x[0], x[1]]); for (const d of md) { cap = R; while (cap > 0.5 && k < it.length) { const u = Math.min(cap, it[k][1]); const late = (new Date(d) - new Date(it[k][0])) / 864e5; sc += u * (late > 0 ? late : -late > SDY ? (-late - SDY) * 0.2 : 0); it[k][1] -= u; cap -= u; if (it[k][1] < 0.5) k++; } } for (; k < it.length; k++) sc += it[k][1] * 31; return sc; };
+    const mustDays = (o, sw) => { const r = []; let kk = 0; for (const d of days) { while (kk < sw.length && d >= sw[kk]) kk++; if (o[kk] === must) r.push(d); } return r; };
+    const okAll = (md) => md.every((d) => !noGo(l, must, d));
+    const C = [];
+    if (carry === must && ok[0] === days[0]) {
+      const a0 = Math.round(nm * 0.6);
+      for (let a = 1; a < nm; a++) { const b = nm - a, sw = [days[Math.min(a, days.length - 1)], days[Math.max(a + 1, days.length - b)]], o = [must, 'AL', must]; C.push({ o, sw, md: mustDays(o, sw), d0: Math.abs(a - a0) }); }
+    } else {
+      const i0 = Math.max(Math.round((days.length - nm) / 2), ok.length ? days.indexOf(ok[0]) : 0);
+      for (let i = Math.max(1, ok.length ? days.indexOf(ok[0]) : 0); i <= days.length - nm; i++) { const o = i + nm >= days.length ? ['AL', must] : ['AL', must, 'AL'], sw = i + nm >= days.length ? [days[i]] : [days[i], days[i + nm]]; C.push({ o, sw, md: mustDays(o, sw), d0: Math.abs(i - i0) }); }
+    }
+    const V = C.filter((c) => okAll(c.md)).map((c) => ({ ...c, s: score(c.md) })).sort((x, y) => x.s - y.s || x.d0 - y.d0);
+    if (V.length && D0.length) return { order: V[0].o, sw: V[0].sw, why: 'demand' };
     if (carry === must && ok[0] === days[0]) { const a = Math.round(nm * 0.6), b = nm - a; return { order: [must, 'AL', must], sw: [days[Math.min(a, days.length - 1)], days[Math.max(a + 1, days.length - b)]] }; }
     const i = Math.max(Math.round((days.length - nm) / 2), ok.length ? days.indexOf(ok[0]) : 0);
     if (i + nm >= days.length) return { order: ['AL', must], sw: [days[Math.min(i, days.length - 1)]] };
@@ -216,6 +234,7 @@
   }
   PS.plating = (L) => {   // 모든 달(기준판 첫 달은 판생 손 계획 = 이어받기용)
     const l = L || PS.ledger(), ms = B.months, res = {}, carry = {};
+    PS.__dem = {}; if (PS.rateMode !== 'seed' && !PS.__noDem) { try { for (const it of PS.items(l).items) { if (!it.need) continue; const lns = it.line ? [it.line] : Object.keys(PS.LINES).filter((ln) => it.fam === MUST[ln] || !Object.values(MUST).includes(it.fam)); for (const ln of lns) { const kk = MUST[ln] === it.fam ? `${it.m}|${it.fam}|${ln}` : `${it.m}|oth|${ln}`; (PS.__dem[kk] = PS.__dem[kk] || []).push([it.need, it.t / (MUST[ln] === it.fam ? 1 : lns.length)]); } } for (const k in PS.__dem) PS.__dem[k].sort((x, y) => (x[0] < y[0] ? -1 : 1)); } catch (e) { PS.__dem = {}; } }   /* 12/9 M/C 자리 고르기용 수요(그 달 꼭 맞출 강종 일감의 필요일 · 톤) */
     MIXR = PS.rateMode === 'mix' && B.rateTab ? PS.mixRates(PS.items(l)) : null;
     const r0 = B.plating[ms[0]].ref;
     for (const ln of Object.keys(PS.LINES)) { const z = (r0[ln] || []).filter((r) => r[1] && r[2]); carry[ln] = z.length ? z[z.length - 1][1] : null; }
@@ -327,7 +346,7 @@
           const partsD = bt > 0 ? PS.BANDS.filter((k) => bd[k] && bd[k][0] / bt > 0.02).map((k) => ({ b: k, r: bd[k][0] / bt, thk: bd[k][1], wdt: bd[k][2] })) : parts, specSrc = bt > 0 ? '그 목적지 실적' : src;
           const dd = (n) => `${m}-${String(n).padStart(2, '0')}`;   /* 출항 기간 안에서 생산: 시작일 전엔 안 넣고(ready) 끝날까지(need). 기간이 열흘 넘으면 반순으로 나눔 */
           const pieces = b - a >= 10 ? BAN.filter(([s0, e0]) => e0 >= a && s0 <= b).map(([s0, e0]) => [Math.max(s0, a), Math.min(e0, b, last)]) : [[a, b]];
-          for (const [p0, p1] of pieces) { let nd = PS.addD(dd(p0), -1); if (nd < `${m}-01`) nd = `${m}-01`; if (nd <= asOf) nd = PS.addD(asOf, 1); const rd0 = PS.addD(nd, -PS.stockDays(g, fam)), rd = rd0 > asOf && rd0 > `${m}-01` ? rd0 : rd0 > asOf ? `${m}-01` : '';   /* 12/8 사용자 '그룹별 재고일수로 생산 기간을 유연하게 — 반순에 무리하게 다 넣지 말고': 출항 전날까지, 상한 일수 앞부터 */
+          for (const [p0, p1] of pieces) { let nd = p0 > 1 ? dd(p0 - 1) : dd(last);   /* 12/9 사용자 승인: 1일 출항분은 그 달 말에(다음 달 1일 배 몫 — 배선일정은 달마다 같은 날 반복이라 개수 보존) */ if (nd <= asOf) nd = PS.addD(asOf, 1); const rd0 = PS.addD(nd, -PS.stockDays(g, fam)), rd = rd0 > asOf && rd0 > `${m}-01` ? rd0 : rd0 > asOf ? `${m}-01` : '';   /* 12/8 사용자 '그룹별 재고일수로 생산 기간을 유연하게 — 반순에 무리하게 다 넣지 말고': 출항 전날까지, 상한 일수 앞부터 */
             for (const p of partsD) { const t = Math.round(tD / pieces.length * p.r); if (t < 3) continue;
               items.push({ k: 'p', m, grp: g, fam, line: '', t, left: t, need: nd, ready: rd, soft: 1, thk: p.thk, wdt: p.wdt, band: p.b, who: x[0], dst: x[0], why: `${x[0]} 출항 ${x[2]}~${x[3]}일(배선일정 엑셀) — 출항 전날까지, 상한 ${PS.stockDays(g, fam)}일 앞부터 생산 · 아직 주문 없음 · ${p.b ? `${p.b} ${p.thk}×${p.wdt}, ${specSrc} 기준 추정` : '사양 미정'}` }); } } }
         continue;
