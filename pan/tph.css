@@ -1,21 +1,27 @@
-/* 12/8 기준값 T/Hr — 그룹 · 목적지 · 포트 · 두께 · 라인 × 26년 월(사용자: 가운데 맞춤 · 선 구분 · 그룹별로 쫙) */
+/* 12/8 기준값 T/Hr — 위: 라인 탭 · 그룹 단추 / 아래: 그 라인 그룹별 표(목적지 · 포트 · 두께 × 26년 월 · 이번 달 적용) */
 #s2 .sub { max-width: none; }
+#s2 .tsel { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; margin: 8px 0 12px; }
+#s2 .tlr { display: flex; gap: 6px; } #s2 .tgr { display: flex; flex-wrap: wrap; gap: 6px; }
+#s2 .tl0 { display: grid; text-align: left; padding: 6px 16px; border: 2px solid #03532c; border-radius: 8px; background: #fff; color: #03532c; font: inherit; font-size: 16px; font-weight: 700; cursor: pointer; }
+#s2 .tl0 small { font-size: 12.5px; font-weight: 400; } #s2 .tl0.on { background: #03532c; color: #fcf6ed; }
+#s2 .tg0 { padding: 5px 14px; border: 1px solid #9cb3a2; border-radius: 16px; background: #fff; color: #03532c; font: inherit; font-size: 14px; cursor: pointer; } #s2 .tg0.on { background: #e3ecdf; border-color: #03532c; font-weight: 700; }
 #s2 .tphw { overflow-x: auto; }
-#s2 table.tph { border-collapse: collapse; width: 100%; font-size: 13px; font-variant-numeric: tabular-nums; }
-#s2 table.tph th, #s2 table.tph td { border: 1px solid #ddd5c4; padding: 3px 5px; text-align: center !important; vertical-align: middle; white-space: nowrap; line-height: 1.3; }
-#s2 table.tph thead th { background: #03532c !important; color: #fcf6ed !important; font-size: 13.5px; position: sticky; top: 0; z-index: 2; }
-#s2 table.tph thead th small { display: block; font-weight: 400; font-size: 12px; }
-#s2 table.tph thead th.ta { background: #8a5a0a !important; color: #fff !important; }
-#s2 table.tph tbody.tg { border-top: 4px solid #03532c; }
-#s2 table.tph tr.tgh td { background: #03532c; color: #fcf6ed; font-weight: 700; font-size: 14px; border-color: #03532c; }
-#s2 table.tph tr.tgh td.tgn small { margin-left: 8px; font-weight: 400; color: #c3cfb4; }
-#s2 table.tph tr.tgh td.ta { background: #c8811e; color: #fff; } #s2 table.tph tr.tgh td.tt { color: #fcf6ed; font-size: 12.5px; }
-#s2 table.tph tr.td1 td { border-top: 2px solid #03532c; } #s2 table.tph tr.tp1 td { border-top: 1.5px solid #6f8f78; } #s2 table.tph tr.tb1 td { border-top: 1px solid #a9b8a9; }
-#s2 table.tph td.tc { background: #f4f1e8; font-weight: 600; color: #011e10; } #s2 table.tph td.tdn { background: #e3ecdf; font-weight: 700; min-width: 70px; }
-#s2 table.tph td.tpn { min-width: 110px; } #s2 table.tph td.tln { font-weight: 400; color: #2e4334; background: #faf8f2; }
-#s2 table.tph td.tl { color: #a0a89f; } #s2 table.tph td.tz { background: #faf8f2; }
-#s2 table.tph td.ta { background: #fde9a8; color: #011e10; font-weight: 700; border-left: 3px solid #03532c; }
-#s2 table.tph td.tt { color: #5c6b5f; }
-#s2 table.tph tbody tr:not(.tgh):hover td { background-color: #eef4fb; }
-#s2 table.tph td.tdn { vertical-align: top !important; padding-top: 10px; }
-#s2 .tjump { display: flex; gap: 8px; align-items: center; font-size: 14px; margin: 6px 0 10px; } #s2 .tjump a { border: 1px solid #c3cfb4; border-radius: 6px; padding: 3px 12px; text-decoration: none; color: #03532c; font-weight: 600; }
+#s2 table.tph { border-collapse: collapse; width: 100%; table-layout: fixed; font-size: 13.5px; font-variant-numeric: tabular-nums; border: 2px solid #03532c; }
+#s2 table.tph col.c1 { width: 92px; } #s2 table.tph col.c2 { width: 150px; } #s2 table.tph col.c3 { width: 58px; } #s2 table.tph col.ca { width: 118px; } #s2 table.tph col.ct { width: 92px; }
+#s2 table.tph th, #s2 table.tph td { border: 1px solid #d9d1c0; padding: 4px 4px; text-align: center !important; vertical-align: middle !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#s2 table.tph thead th { background: #03532c !important; color: #fcf6ed !important; font-weight: 600; font-size: 13.5px; border-color: #2e6b49; }
+#s2 table.tph thead th small { display: block; font-weight: 400; font-size: 11.5px; line-height: 1.25; white-space: normal; }
+/* 적용 열 = 판생이 쓰는 값: 머리부터 끝까지 양쪽 굵은 선으로 상자 */
+#s2 table.tph th.ta { background: #7a4f06 !important; color: #fff !important; }
+#s2 table.tph th.ta, #s2 table.tph td.ta { border-left: 3px solid #011e10 !important; border-right: 3px solid #011e10 !important; }
+#s2 table.tph td.ta { background: #fff4cc; color: #011e10; font-weight: 700; font-size: 14px; }
+#s2 table.tph tbody.tg { border-top: 3px solid #03532c; }
+#s2 table.tph tr.tgh td { background: #e3ecdf; color: #011e10; font-weight: 700; font-size: 14px; border-top: 3px solid #03532c; border-bottom: 2px solid #03532c; }
+#s2 table.tph tr.tgh td.tgn { text-align: left !important; padding-left: 12px; } #s2 table.tph tr.tgh td.tgn small { margin-left: 8px; font-weight: 400; color: #2e4334; }
+#s2 table.tph tr.tgh td.ta { background: #fde08a; }
+#s2 table.tph tr.td1 td { border-top: 2px solid #03532c; } #s2 table.tph tr.tp1 td { border-top: 1.5px solid #7d9784; }
+#s2 table.tph td.tc { background: #faf8f2; font-weight: 600; color: #011e10; white-space: normal; } #s2 table.tph td.tdn { background: #f1f5ef; font-weight: 700; }
+#s2 table.tph td.tbn { font-weight: 400; } #s2 table.tph td.tc + td.tbn, #s2 table.tph td.tbn { border-right: 2px solid #03532c; }
+#s2 table.tph td.tl { color: #a7ada3; } #s2 table.tph td.tz { background: #fbfaf6; }
+#s2 table.tph td.tt { color: #4a5a4e; }
+#s2 table.tph tbody tr:not(.tgh):hover td:not(.tc) { background-color: #eef4fb; }
