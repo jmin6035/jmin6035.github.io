@@ -6,7 +6,7 @@
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const f0 = (v) => (v == null || Math.abs(v) < 0.5 ? '' : Math.round(v).toLocaleString('ko-KR'));
   let PM = null, last = null;
-  const ST = { g: '도금국내', sel: null };
+  const ST = { g: '도금국내', sel: null, open: {} };
   const D = (s) => new Date(s + 'T00:00:00Z'), ymd = (d) => d.toISOString().slice(0, 10), addD = (s, n) => ymd(new Date(D(s) - 0 + n * 864e5)), md = (s) => `${+s.slice(5, 7)}/${+s.slice(8, 10)}`;
   const bsOf = (s) => Math.min(6, Math.floor((+s.slice(8, 10) - 1) / 5) + 1);
   const nextM = (m, n) => { const y = +m.slice(0, 4), mo = +m.slice(5, 7) - 1 + n; return `${y + Math.floor(mo / 12)}-${String((mo % 12) + 1).padStart(2, '0')}`; };
@@ -67,9 +67,13 @@
     window.__pm = { g: ST.g, V, CEL, M3, today, COLS };
     if (ST.sel) setTimeout(() => place(), 0);   /* 관문 P75 가 다시 셈 */
     let rows = ''; const NC = (act ? 3 : 2) + 2 + COLS.length;
+    const PC = {}; { let rk = null; for (const x of V) { if (x.hp) rk = `${x.g}|${x.f}|${x.l}`; else if (x.k === 'port' && rk) PC[rk] = (PC[rk] || 0) + 1; else if (x.k !== 'port') rk = null; } }
+    let curR = null;   /* 12/8 검수 '수출 화면 5.4장' — 포트 줄은 접어 두고 지역 줄을 누르면 폄 */
     V.forEach((x, i) => {
+      if (x.k !== 'port') curR = x.hp ? `${x.g}|${x.f}|${x.l}` : null;
+      if (x.k === 'port' && !(curR && ST.open[curR])) return;
       if (x.k === 'sec') { rows += `<tr class="sm7sec"><th colspan="${NC}">${esc(x.l)}</th></tr>`; return; }
-      const C = CEL[i], lv = lvOf(x); if (lv === 'L1') famN++; let h = `<th class="sm7h">${lv === 'L3' ? '<span class="sm7tr">└</span>' : ''}${esc(x.l)}</th>${act ? `<td class="sm7a">${f0(x.act)}</td>` : ''}<td class="sm7m">${esc(x.mat).replace('(', '<br>(')}</td>`;
+      const C = CEL[i], lv = lvOf(x); if (lv === 'L1') famN++; let h = `<th class="sm7h">${lv === 'L3' ? '<span class="sm7tr">└</span>' : ''}${esc(x.l)}${x.hp && PC[`${x.g}|${x.f}|${x.l}`] ? `<button type="button" class="sm7o" data-pmo="${esc(`${x.g}|${x.f}|${x.l}`)}" aria-expanded="${!!ST.open[`${x.g}|${x.f}|${x.l}`]}">${ST.open[`${x.g}|${x.f}|${x.l}`] ? '▾' : '▸'} 포트 ${PC[`${x.g}|${x.f}|${x.l}`]}</button>` : ''}</th>${act ? `<td class="sm7a">${f0(x.act)}</td>` : ''}<td class="sm7m">${esc(x.mat).replace('(', '<br>(')}</td>`;
       if (!C) { const n0 = COLS.filter(([k]) => k === 0).length; h += `<td class="sm7s">${f0(x.sal[0])}</td><td class="sm7q" colspan="${n0}">${esc(x.note || '용도 구분 불가')}</td><td class="sm7s">${f0(x.sal[1])}</td><td class="sm7q" colspan="${COLS.length - n0}">${esc(x.note || '용도 구분 불가')}</td>`; rows += `<tr class="sm7-${x.k} sm7${lv} sm7f${famN % 2}">${h}</tr>`; return; }
       let pk = -1;
       for (const [k, j] of COLS) {
@@ -112,7 +116,7 @@
     const S = sec.getBoundingClientRect(), T = td.getBoundingClientRect(), w = pop.offsetWidth; let left = T.left - S.left + T.width / 2 - w / 2; left = Math.max(8, Math.min(left, S.width - w - 8));
     pop.style.left = `${left}px`; pop.style.top = `${T.bottom - S.top + 4}px`; };   /* 12/8 사용자 '칸 누르면 바로 뜨게 — 맨 밑으로 내리지 말고' */
   const redraw = () => { const el = document.getElementById('pmv'); if (!el || !last) return; const t = document.createElement('div'); t.innerHTML = html(last.A, last.today, last.cm); el.replaceWith(t.firstElementChild); place(); };
-  document.addEventListener('click', (e) => { const g = e.target.closest('[data-pmg]'); if (g) { ST.g = g.dataset.pmg; ST.sel = null; redraw(); return; }
+  document.addEventListener('click', (e) => { const o = e.target.closest('[data-pmo]'); if (o) { const k = o.dataset.pmo; ST.open[k] = !ST.open[k]; ST.sel = null; redraw(); return; } const g = e.target.closest('[data-pmg]'); if (g) { ST.g = g.dataset.pmg; ST.sel = null; redraw(); return; }
     if (e.target.closest('[data-pmx]')) { ST.sel = null; redraw(); return; }
     const c = e.target.closest('td[data-pm]'); if (c) { const [i, k, j] = c.dataset.pm.split('|').map(Number); if (ST.sel && ST.sel.g === ST.g && ST.sel.i === i && ST.sel.k === k && ST.sel.j === j) ST.sel = null; else ST.sel = { g: ST.g, i, k, j }; redraw(); const p = document.querySelector('.sm7pop'); if (p) p.scrollIntoView({ block: 'nearest' }); return; }
     if (ST.sel && !e.target.closest('.sm7pop') && e.target.closest('#pmv')) { ST.sel = null; redraw(); } });

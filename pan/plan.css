@@ -1230,22 +1230,22 @@ input.xin { position: absolute; inset: 0; width: 100%; height: 100%; box-sizing:
 .sm7v table.sm7t{border-collapse:collapse;font-size:12.5px;width:100%;table-layout:fixed;background:#fff}
 .sm7v table.sm7t th,.sm7v table.sm7t td{border:1px solid #d3c9b8;padding:2px;text-align:center;vertical-align:middle;white-space:nowrap;overflow:hidden}
 .sm7v table.sm7t thead th{background:#03532c;color:#fcf6ed;font-weight:600;font-size:12px;line-height:1.15}
-.sm7v table.sm7t thead th span{font-weight:400;font-size:10px;color:#cfe0d5}
+.sm7v table.sm7t thead th span{font-weight:400;font-size:12px;color:#cfe0d5}
 .sm7v tr.sm7sec th{background:#011e10;color:#fcf6ed;font-size:14px;padding:5px}
 .sm7v table.sm7t th.sm7h{background:#f3eee3;font-weight:600;white-space:normal;word-break:keep-all;overflow-wrap:anywhere;line-height:1.25}
 .sm7v thead th.sm7h{background:#03532c}
 .sm7v tr.sm7-sum>th,.sm7v tr.sm7-sum>td{border-top:2px solid #4a5a4f}
 .sm7v tr.sm7-sum th.sm7h{background:#dde6d6;font-size:13.5px;font-weight:700}
 .sm7v tr.sm7-sum td.sm7s{font-weight:700}
-.sm7v tr.sm7-port>*{font-size:11.5px;color:#3d5446}
+.sm7v tr.sm7-port>*{font-size:12px;color:#3d5446}
 .sm7v tr.sm7-port th.sm7h{background:#f8f5ee;font-weight:400}
 .sm7v td.sm7a{color:#4a5a4f}
-.sm7v table.sm7t td.sm7m{font-size:11px;color:#4a5a4f;white-space:normal;line-height:1.2}
+.sm7v table.sm7t td.sm7m{font-size:12px;color:#4a5a4f;white-space:normal;line-height:1.2}
 .sm7v td.sm7s{font-weight:600;background:#faf7f0;border-left:3px solid #011e10;font-size:12px}
 .sm7v th.sm7s,.sm7v th.sm7M{border-left:3px solid #011e10}
 .sm7v .sm70{border-left:3px solid #011e10!important}
 .sm7v td.sm7z{background:#fbf8f2}
-.sm7v td.sm7q{color:#a39c8c;font-size:11.5px;background:#fbf8f2}
+.sm7v td.sm7q{color:#a39c8c;font-size:12px;background:#fbf8f2}
 .sm7v td.sm7c{padding:2px 3px;vertical-align:top;cursor:pointer}
 .sm7v td.sm7c:hover{background:#f4f8fd}
 .sm7v td.sm7c.sm7sel{outline:3px solid #1d5fa8;outline-offset:-3px;background:#eef4fb}
@@ -1253,11 +1253,11 @@ input.xin { position: absolute; inset: 0; width: 100%; height: 100%; box-sizing:
 .sm7v .sm7b{display:flex;height:6px;border-radius:3px;overflow:hidden;background:#eee;margin:1px 0 2px}
 .sm7v .sm7b i{display:block;height:100%}
 .sm7v .sm7b .sm7G{background:#3f8f55}.sm7v .sm7b .sm7Y{background:#b9c6bc}.sm7v .sm7b .sm7R{background:#d3543a}.sm7v .sm7b .sm7O{background:#e39a2d}
-.sm7v .sm7k{font-size:11px;line-height:1.25;text-align:left;padding-left:2px;font-weight:600;margin:0;white-space:normal;word-break:keep-all}
+.sm7v .sm7k{font-size:12px;line-height:1.25;text-align:left;padding-left:2px;font-weight:600;margin:0;white-space:normal;word-break:keep-all}
 .sm7v .sm7k.sm7G{color:#2f6b3f}.sm7v .sm7k.sm7Y{color:#5d6b60}.sm7v .sm7k.sm7R{color:#c0391b}
 .sm7v .sm7k.sm7O{color:#6b4208}.sm7v .sm7k.sm7O.sm7warn{background:#fbe3b8}.sm7v .sm7k.sm7O.sm7late{background:#f7d4cb;color:#8f2a13}
-.sm7v .sm7k.sm7ch{color:#1d5fa8;font-size:10px;font-weight:700}
-.sm7v .sm7l{font-size:12px;color:#4a5a4f;margin:8px 0 0;display:flex;gap:14px;justify-content:center;flex-wrap:wrap;align-items:center}
+.sm7v .sm7k.sm7ch{color:#1d5fa8;font-size:12px;font-weight:700}
+.sm7v .sm7l{font-size:13.5px;color:#4a5a4f;margin:8px 0 0;display:flex;gap:14px;justify-content:center;flex-wrap:wrap;align-items:center}
 .sm7v .sm7l i{display:inline-block;width:18px;height:8px;border-radius:2px;margin-right:4px;vertical-align:middle}
 .sm7v .sm7l .sm7w2{background:#fbe3b8}.sm7v .sm7l .sm7w3{background:#f7d4cb}.sm7v .sm7l .sm7w4{color:#1d5fa8}
 .sm7v .sm7d{background:#fff;border:2px solid #1d5fa8;border-radius:6px;margin:12px 0 0;padding:8px 12px}
@@ -1271,7 +1271,7 @@ input.xin { position: absolute; inset: 0; width: 100%; height: 100%; box-sizing:
 .sm7v table.sm7dt td.sm7N{font-weight:700;text-align:right}
 .sm7v table.sm7dt tr.sm7bad td{color:#c0391b;background:#fdeeea}
 .sm7v table.sm7dt td.sm7q{color:#a39c8c}
-.sm7v .sm7f{text-align:center;font-size:12px;color:#6b6358;margin:8px 0 0}
+.sm7v .sm7f{text-align:center;font-size:13.5px;color:#6b6358;margin:8px 0 0}
 .sm7v table.sm7t thead th.sm7h{background:#03532c;color:#fcf6ed}
 
 /* 12/8 사용자: 소속 구분 · 월 구분 진하게 · 칸 바로 아래 상세 */
@@ -1279,7 +1279,7 @@ input.xin { position: absolute; inset: 0; width: 100%; height: 100%; box-sizing:
 .sm7v table.sm7t tr.sm7L1>th,.sm7v table.sm7t tr.sm7L1>td{border-top:3px solid #011e10}
 .sm7v table.sm7t tr.sm7L1 th.sm7h{background:#03532c!important;color:#fcf6ed;font-size:14.5px;font-weight:800;text-align:left;padding-left:10px}
 .sm7v table.sm7t tr.sm7L2 th.sm7h{background:#e4ebdf;font-weight:700;text-align:left;padding-left:18px;font-size:12.5px}
-.sm7v table.sm7t tr.sm7L3 th.sm7h{background:#faf8f3;font-weight:400;text-align:left;padding-left:30px;font-size:11.5px;color:#4a5a4f}
+.sm7v table.sm7t tr.sm7L3 th.sm7h{background:#faf8f3;font-weight:400;text-align:left;padding-left:30px;font-size:12px;color:#4a5a4f}
 .sm7v table.sm7t tr.sm7L3>td{background-color:#fdfcf9}
 .sm7v .sm7tr{color:#9a9484;margin-right:4px}
 .sm7v table.sm7t td.sm7s,.sm7v table.sm7t th.sm7s,.sm7v table.sm7t th.sm7M,.sm7v table.sm7t .sm70{border-left:4px solid #011e10!important}
@@ -1288,3 +1288,5 @@ input.xin { position: absolute; inset: 0; width: 100%; height: 100%; box-sizing:
 .sm7v .sm7pop .sm7g{grid-template-columns:1fr 1.6fr;gap:10px}
 .sm7v .sm7pop .sm7g>div:last-child{grid-column:1 / -1}
 .sm7v .sm7pop h3{font-size:14px}
+.sm7v .sm7o{display:block;margin:2px 0 0;padding:1px 8px;font-size:12px;font-weight:600;color:#1d5fa8;background:#fff;border:1px solid #b8c8de;border-radius:10px;cursor:pointer}
+.sm7v .sm7o[aria-expanded="true"]{background:#eef4fb}
