@@ -181,6 +181,13 @@
     return `<section class="card ps9-k"><div><small>계획재 재고</small><b>${n0(stock)}t</b></div><div><small>적정 재고</small><b>${n0(tgt)}t</b><em class="${stock > mx ? 'neg' : ''}">${stock > tgt ? '+' : ''}${n0(stock - tgt)}t</em></div><div><small>최대 재고</small><b>${n0(mx)}t</b></div>`
       + `<div><small>지금 생산 필요</small><b class="${now ? 'neg' : ''}">${now}사양</b></div><div><small>다음 소재 발주 기한</small><b>${o1 ? `${md(o1.o1)} ${esc(o1.kind)}` : '-'}</b>${o1 ? `<em>${o1.n}사양 · ${n0(o1.t)}t</em>` : ''}</div></section>`;
   }
+  /* 12/9 사용자 'ㅇㅇ'(한 사양 예시 풀이를 정한 방법 안에): 지금 자료에서 상시 · 간헐 출하 가장 많이 나가는 사양 하나씩으로 칸마다 숫자를 이어 보임 */
+  function ex9(L, B) {
+    const one = (k) => L.filter((x) => x.kind === k && x.day > 0.05).sort((a, b) => b.day - a.day)[0];
+    const row = (x) => { if (!x) return ''; const r = B.rule[x.kind], d = x.day, ss = d * r.ssDays, rop = ss + d * B.lead, mx = rop + d * r.cycle, tg = ss + d * r.cycle / 2;
+      return `<li><b>예: ${esc(x.s.spec)}(${esc(x.kind)})</b> 일평균 출하 = 최근 3달 출하 ${n0(d * 91)}t ÷ 91일 = <b>${n1(d)}t</b> → 안전재고 ${n1(d)} × ${r.ssDays}일 = <b>${n0(ss)}t</b> → 생산 시점 재고 ${n0(ss)} + ${n1(d)} × ${B.lead}일 = <b>${n0(rop)}t</b>(이 아래로 내려가면 생산) → 최대 재고 ${n0(rop)} + ${n1(d)} × ${r.cycle}일 = <b>${n0(mx)}t</b>(한 번에 ${n0(d * r.cycle)}t 생산) → 적정 재고 ${n0(ss)} + ${n1(d)} × ${r.cycle / 2}일 = <b>${n0(tg)}t</b> · 지금 재고 ${n0(x.stock)}t ÷ ${n1(d)}t = 재고일수 <b>${n0(x.stock / d)}일</b>${x.need ? ` → 생산 필요일 <b>${md(x.need)}</b>` : ''}</li>`; };
+    return row(one('상시 출하')) + row(one('간헐 출하'));
+  }
   function rule9() {
     const B = O.pat.bt; if (!B) return ''; B.lead = B.lead || O.pat.lead || 7;
     const L = rows9().filter(live), R = B.rule, T = B.total;
@@ -194,6 +201,7 @@
       <li>모든 일수 = <b>일평균 출하(최근 3달 평균)</b> 기준. 안전재고 = 일평균 출하 × 안전재고 일수 · 생산 시점 재고 = 안전재고 + 생산 소요 ${B.lead}일 · 최대 재고 = 생산 시점 + 생산 주기 · 적정 재고 = 안전재고 + 생산 주기의 절반(평균적으로 들고 있는 재고)</li>
       <li>재고가 생산 시점 아래로 내려가면 최대 재고까지 생산(최소 ${B.minLot}t, ${B.lead}일 뒤 입고) — 이 규칙으로 사양마다 실제 출하를 하루씩 흘려 보며 상시 · 간헐 출하 각각 안전재고 0~30일 × 생산 주기 7~90일을 함께 돌림(EOQ 등급은 쓰지 않음)</li>
       <li>고르는 조건: 앞 기간 출하 충족률 98.5% 이상 · 생산 횟수 합이 실제 운영(월 ${n1(B.actPerM)}회) 이하 — 그중 평균 재고가 가장 적은 쌍. 사양마다 따로 고르면 앞 기간에만 맞아 검증 충족률이 94.9%로 떨어져 출하 유형별 공통값으로 정함</li>
+      ${ex9(L, B)}
       <li>재고일수 = 지금 재고 ÷ 일평균 출하. 생산 시점 일수(상시 ${R['상시 출하'].ssDays + B.lead}일 · 간헐 ${R['간헐 출하'].ssDays + B.lead}일) 아래면 생산, 최대 일수 넘으면 과다</li></ul></details>`);
   }
   function list9() {
