@@ -164,9 +164,41 @@
       <li><b>판정</b> 월말 결품 예상 = 예상 &lt; 0 · 안전재고 미만 = 0 ≤ 예상 &lt; 안전재고 · 생산 일정 지연 = 일정 대비 30%·5t 이상 부족 · 목표 2배 초과 = 예상 &gt; 목표×2(차이 10t 이상) · 판매 예측 초과 = 출하가 통상 진도의 1.5배+5t 초과(10일 이후).</li></ul>`);
   }
 
+
+  /* 12/9 사용자 '계획재는 언제 나갈지를 대충 알아야 그다음 생산 · 무작정 그달 판매라고 볼 수 없다': 출하 유형별 생산 판단(cglplan/planstock.py pattern)
+     매주 출하 = 출하량으로(안전재고 = 주 출하 변동) · 띄엄띄엄 = 출하 간격 · 1회 물량으로(안전재고 = 1회 큰 물량, 다음 출하 7일 전까지 생산) */
+  const ACT = { '지금 생산': ['bad', 0], '생산 예정': ['warn', 1], 대기: ['', 2], '재고 과다': ['info', 3], '최근 출하 없음': ['info', 4], '전환 검토': ['info', 5], '출하 없음': ['info', 6] };
+  let jg = '매주';
+  function judge() {
+    const P = O.pat; if (!P || !P.specs) return '';
+    const L = P.specs.map((x, i) => ({ ...x, i, s: O.specs[i] }));
+    const grp = (g) => L.filter((x) => (g === '정리' ? ['전환 검토', '최근 출하 없음', '출하 없음'].includes(x.act) : x.cls === g && !['전환 검토', '최근 출하 없음', '출하 없음'].includes(x.act)));
+    const sumv = (a, k) => a.reduce((q, x) => q + (+x[k] || 0), 0);
+    const G = [['매주', '매주 출하', '출하량으로 관리'], ['띄엄띄엄', '띄엄띄엄 출하', '출하 간격 · 1회 물량으로 관리'], ['정리', '정리 대상', '전환 검토 · 최근 출하 없음']];
+    const tabs = G.map(([k, l, sm]) => { const a = grp(k), now = a.filter((x) => x.act === '지금 생산').length, ov = a.filter((x) => x.act === '재고 과다').length;
+      return `<button type="button" data-jg="${k}" aria-pressed="${k === jg}">${l} <b>${a.length}</b><small>${k === '정리' ? sm : `월 출하 ${n0(sumv(a, 'mon'))}t · 재고 ${n0(sumv(a, 'stock'))}t / 목표 ${n0(sumv(a, 'tgt'))}t${now ? ` · 지금 생산 ${now}` : ''}${ov ? ` · 과다 ${ov}` : ''}`}</small></button>`; }).join('');
+    const A = grp(jg).sort((a, b) => (ACT[a.act] || ['', 9])[1] - (ACT[b.act] || ['', 9])[1] || (a.left == null ? 1e9 : a.left) - (b.left == null ? 1e9 : b.left) || b.mon - a.mon);
+    const wk = jg === '매주';
+    const rows = A.map((x) => { const c = (ACT[x.act] || [''])[0], cov = x.day > 0.05 ? x.stock / x.day : null;
+      const when = x.act === '지금 생산' ? '<b class="neg">지금</b>' : x.prodBy ? md(x.prodBy) : '-';
+      const nxt = wk ? `주 ${n0(x.day * 7)}t` : x.next ? `${md(x.next)} · ${n0(x.lot)}t` : (x.last ? `마지막 ${md(x.last)}` : '-');
+      return `<tr><td class="l">${esc(x.s.spec)}</td><td class="l">${esc(x.s.product)}</td><td>${esc(x.s.mat)}</td><td>${esc(x.eoq || '-')}</td><td class="r">${n0(x.mon)} <small class="muted">/ ${n0(x.monY)}</small></td>`
+        + `<td class="r"><b>${n0(x.stock)}</b></td><td class="r">${n0(x.ss)}</td><td class="r">${n0(x.rop)}</td><td class="r">${n0(x.max)}</td><td class="r">${cov == null ? '-' : n0(cov)}</td>`
+        + `<td><span class="tag ${c}">${esc(x.act)}</span></td><td>${when}</td><td>${nxt}</td><td class="r">${x.gap == null ? '-' : n0(x.gap)}</td></tr>`; }).join('') || '<tr><td colspan="14" class="muted">해당 사양 없음</td></tr>';
+    const tot = (k) => n0(sumv(L.filter((x) => x.cls !== '없음'), k));
+    return card('ps-judge', '사양별 생산 판단', `출하 유형별 · 실적 ${md(P.from)}~${md(P.to)} · 목표 합 ${tot('tgt')}t(생산 직후 상한 합 ${tot('max')}t) · 지금 재고 ${tot('stock')}t`, '단위: 톤',
+      `<div class="ps-jg" id="ps-jg">${tabs}</div>
+      <div class="scroll" style="margin-top:10px"><table class="t ps-jt"><thead><tr><th class="l">사양</th><th class="l">품명</th><th>소재</th><th>생산 주기<br><small>EOQ</small></th><th>월 출하<br><small>최근 3달 / 1년</small></th><th>지금 재고</th><th>안전재고</th><th>생산 시점<br><small>재고</small></th><th>생산 직후<br><small>상한</small></th><th>재고일수<br><small>일</small></th><th>판정</th><th>생산할 날</th><th>${wk ? '출하 속도' : '다음 출하 예상<br><small>날짜 · 1회 물량</small>'}</th><th>출하 간격<br><small>중앙 · 일</small></th></tr></thead><tbody>${rows}</tbody></table></div>
+      <details class="tv"><summary>판정 기준</summary><ul class="small" style="line-height:1.8;margin:6px 0 0;padding-left:20px">
+      <li><b>출하 유형</b> 1월~어제 주마다 출하가 있었나: 출하 있는 주 간격 평균 1.32주 미만 = 매주 출하(${L.filter((x) => x.cls === '매주').length}사양), 그 이상 = 띄엄띄엄(${L.filter((x) => x.cls === '띄엄띄엄').length}사양)</li>
+      <li><b>안전재고</b> 매주 출하 = 1.65 × 주 출하 표준편차(95%, 생산까지 1주) · 띄엄띄엄 = 출하 있는 날 1회 물량 상위 10%(큰 주문 한 번을 바로 낼 수 있게)</li>
+      <li><b>생산 시점 재고</b> 안전재고 + 하루 출하(최근 3달 평균) × ${P.lead}일 — 재고가 이 아래로 내려가면 생산 · <b>생산 직후 상한</b> = 생산 시점 + 하루 출하 × 생산 주기(EOQ: 월3회 10일 · 월2회 15일 · 월1회 30일 · 집약 60일)</li>
+      <li><b>띄엄띄엄 생산할 날</b> 다음 출하 예상(마지막 출하 + 출하 간격 중앙값) ${P.lead}일 전 · <b>재고 과다</b> = 상한 × 1.5 + 10t 넘음 · <b>전환 검토</b> = 올해 출하 60t 미만 · 출하 6일 이하 · <b>최근 출하 없음</b> = 마지막 출하 뒤 60일(또는 간격 × 3) 넘음</li></ul></details>`);
+  }
+
   const specDiv = () => specs().replace(/^<section class="card" id="ps-spec">/, '<div id="ps-spec">').replace(/<\/section>$/, '</div>');
   function render() {
-    $('ca-main').innerHTML = trend()
+    $('ca-main').innerHTML = judge() + trend()
       + `<section class="card" id="ps-cal"><h2>계획재 캘린더 <small>사양별 생산 일정과 소재 발주(업체·수량·기한) · 날짜 선택 시 상세</small><span class="unit">단위: 톤</span></h2><div id="ps-calbox"></div></section>`
       + `<div class="grid2 rowc">${orderSum()}${fhCard()}</div>`
       + `<div class="grid2 rowc">${months()}${byMat()}</div>`
@@ -179,6 +211,7 @@
     wire();
   }
   function wire() {
+    document.querySelectorAll('#ps-jg button').forEach((b) => b.addEventListener('click', () => { jg = b.dataset.jg; const e = $('ps-judge'); if (e) e.outerHTML = judge(); wire(); }));
     document.querySelectorAll('#ps-f button').forEach((b) => b.addEventListener('click', () => { flt = b.dataset.f; $('ps-spec').outerHTML = specDiv(); wire(); }));
     document.querySelectorAll('#ps-s button').forEach((b) => b.addEventListener('click', () => { sortK = b.dataset.s; $('ps-spec').outerHTML = specDiv(); wire(); }));
   }

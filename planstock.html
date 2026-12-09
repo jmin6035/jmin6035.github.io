@@ -49,6 +49,10 @@ html body main table :is(td, th, #al-c) { text-align: center !important; }   /* 
 @media (max-width: 1500px) { #ca-main .grid2.rowc { grid-template-columns: minmax(0, 1fr); } }
 #ca-main table.t.big thead th { white-space: nowrap; }
 html body main #ps-spec table.t tbody td:nth-child(2) { white-space: nowrap !important; } @media (max-width: 1499px) { html body main #ps-spec table.t tbody td:nth-child(2) { font-size: 14px !important; padding-left: 5px !important; padding-right: 5px !important; letter-spacing: -.2px; } }   /* 11/25 수정 방 2(검수 1655): 사양 '0.37 1040 GB1EC60A' 가 119px 칸에서 꺾이던 것 — 한 줄(판정 칸이 대신 줄어듦) */
+.ps-jg { display: flex; gap: 8px; flex-wrap: wrap; } .ps-jg button { flex: 1; min-width: 230px; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 8px 12px; text-align: left; border: 1px solid var(--line, #d6dbe3); border-radius: 10px; background: var(--surface, #fff); color: var(--ink); font: inherit; font-size: 15px; font-weight: 700; cursor: pointer; } .ps-jg button[aria-pressed="true"] { background: var(--brand, #1f5fae); color: #fff; border-color: transparent; }
+.ps-jg button b { font-size: 18px; } .ps-jg button small { font-size: 12.5px; color: var(--ink-2); font-weight: 400; } .ps-jg button[aria-pressed="true"] small { color: inherit; }
+html body main #ps-judge table.ps-jt th, html body main #ps-judge table.ps-jt td, html.v2 body main #ps-judge table.ps-jt th, html.v2 body main #ps-judge table.ps-jt td, html.v2 body main #ps-judge table.ps-jt tbody tr td { padding: 3px 6px !important; height: auto !important; font-size: 14px; white-space: nowrap; } table.ps-jt td.r { text-align: right; font-variant-numeric: tabular-nums; } table.ps-jt b.neg { color: var(--bad); }
+@media (max-width: 1450px) { #ps-judge table.ps-jt th:nth-child(2), #ps-judge table.ps-jt td:nth-child(2), #ps-judge table.ps-jt th:nth-child(3), #ps-judge table.ps-jt td:nth-child(3) { display: none; } }   /* 좁은 창: 품명 · 소재 칸 숨김(사양 · 판정이 먼저) */
 </style>
 </head>
 <body>
@@ -73,7 +77,7 @@ html body main #ps-spec table.t tbody td:nth-child(2) { white-space: nowrap !imp
 <script src="ui/shell.js?v=8072248119"></script>
 <script src="engine/crypto.js?v=9400621833"></script>
 <script src="ui/cal.js?v=8457903573"></script>
-<script src="planstock.js?v=5075402643"></script>
+<script src="planstock.js?v=0339211102"></script>
 <script src="matref.js?v=0638956299"></script>
 </body>
 </html>
