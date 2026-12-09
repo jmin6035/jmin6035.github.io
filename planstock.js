@@ -191,10 +191,10 @@
       `<div class="scroll"><table class="t ps9-t"><thead><tr><th class="l">출하 유형</th><th>사양</th><th>월 출하<br><small>최근 3달, t</small></th><th>안전재고</th><th>생산 시점<br><small>재고</small></th><th>생산 주기</th><th>최대 재고</th><th>적정 재고<br><small>평균</small></th></tr></thead><tbody>${row('상시 출하')}${row('간헐 출하')}</tbody></table></div>
       <p class="ps9-bt">검증(${md(B.test[0])}~${md(B.test[1])}): 출하 충족률 <b>${(T.testFill * 100).toFixed(1)}%</b> · 평균 재고 <b>${n0(T.testAvg)}t</b> <small>(실제 운영 ${n0(T.actAvg)}t, ${n0((T.testAvg / T.actAvg - 1) * 100)}%)</small> · 생산 <b>월 ${n1(T.testPerM)}회</b> <small>(실제 ${n1(B.actPerM)}회)</small></p>
       <details class="tv"><summary>정한 방법</summary><ul class="small" style="line-height:1.8;margin:6px 0 0;padding-left:20px">
-      <li>모든 일수 = <b>하루 출하(최근 3달 평균)</b> 기준. 안전재고 = 하루 출하 × 안전재고 일수 · 생산 시점 재고 = 안전재고 + 생산 소요 ${B.lead}일 · 최대 재고 = 생산 시점 + 생산 주기 · 적정 재고 = 안전재고 + 생산 주기의 절반(평균적으로 들고 있는 재고)</li>
+      <li>모든 일수 = <b>일평균 출하(최근 3달 평균)</b> 기준. 안전재고 = 일평균 출하 × 안전재고 일수 · 생산 시점 재고 = 안전재고 + 생산 소요 ${B.lead}일 · 최대 재고 = 생산 시점 + 생산 주기 · 적정 재고 = 안전재고 + 생산 주기의 절반(평균적으로 들고 있는 재고)</li>
       <li>재고가 생산 시점 아래로 내려가면 최대 재고까지 생산(최소 ${B.minLot}t, ${B.lead}일 뒤 입고) — 이 규칙으로 사양마다 실제 출하를 하루씩 흘려 보며 상시 · 간헐 출하 각각 안전재고 0~30일 × 생산 주기 7~90일을 함께 돌림(EOQ 등급은 쓰지 않음)</li>
       <li>고르는 조건: 앞 기간 출하 충족률 98.5% 이상 · 생산 횟수 합이 실제 운영(월 ${n1(B.actPerM)}회) 이하 — 그중 평균 재고가 가장 적은 쌍. 사양마다 따로 고르면 앞 기간에만 맞아 검증 충족률이 94.9%로 떨어져 출하 유형별 공통값으로 정함</li>
-      <li>재고일수 = 지금 재고 ÷ 하루 출하. 생산 시점 일수(상시 ${R['상시 출하'].ssDays + B.lead}일 · 간헐 ${R['간헐 출하'].ssDays + B.lead}일) 아래면 생산, 최대 일수 넘으면 과다</li></ul></details>`);
+      <li>재고일수 = 지금 재고 ÷ 일평균 출하. 생산 시점 일수(상시 ${R['상시 출하'].ssDays + B.lead}일 · 간헐 ${R['간헐 출하'].ssDays + B.lead}일) 아래면 생산, 최대 일수 넘으면 과다</li></ul></details>`);
   }
   function list9() {
     const L = rows9(), M = O.pat.months, T0 = O.today || O.asOf, lim = (d, k) => d && d.slice(0, 7) === M[k];
@@ -212,7 +212,7 @@
         + `${[0, 1, 2].map((k) => `<td>${(x.prodP || [])[k] ? `<b>${n0(x.prodP[k])}</b>` : '-'}</td>`).join('')}<td class="l">${od}</td><td>${x.bt == null ? '-' : `${n0(x.bt * 100)}%`}</td></tr>`;
     }).join('') || '<tr><td colspan="15" class="muted">해당 사양 없음</td></tr>';
     return card('ps9-list', '사양별 생산 판단', `출하 유형 → 소재별 · 지금 재고와 ${mon(M[2])} 말까지 예상 출하로 생산 필요일 · 소재 발주 기한`, '단위: 톤',
-      `<div class="seg" id="ps9-f">${seg}</div><div class="scroll" style="margin-top:10px"><table class="t ps9-t ps9-l"><thead><tr><th class="l" rowspan="2">사양<br><small>품명</small></th><th rowspan="2">하루<br>출하</th><th rowspan="2">지금<br>재고</th><th rowspan="2">재고<br>일수</th><th rowspan="2">안전<br>재고</th><th rowspan="2">생산 시점<br><small>재고</small></th><th rowspan="2">최대<br>재고</th><th rowspan="2">판정</th><th rowspan="2">생산<br>필요일</th><th colspan="3">생산 필요량</th><th class="l" rowspan="2">다음 소재<br>발주 기한</th><th rowspan="2">검증<br><small>충족률</small></th></tr>
+      `<div class="seg" id="ps9-f">${seg}</div><div class="scroll" style="margin-top:10px"><table class="t ps9-t ps9-l"><thead><tr><th class="l" rowspan="2">사양<br><small>품명</small></th><th rowspan="2">일평균<br>출하</th><th rowspan="2">지금<br>재고</th><th rowspan="2">재고<br>일수</th><th rowspan="2">안전<br>재고</th><th rowspan="2">생산 시점<br><small>재고</small></th><th rowspan="2">최대<br>재고</th><th rowspan="2">판정</th><th rowspan="2">생산<br>필요일</th><th colspan="3">생산 필요량</th><th class="l" rowspan="2">다음 소재<br>발주 기한</th><th rowspan="2">검증<br><small>충족률</small></th></tr>
       <tr>${M.map((m) => `<th>${mon(m)}</th>`).join('')}</tr></thead><tbody>${tr}</tbody></table></div>`);
   }
   function order9() {
