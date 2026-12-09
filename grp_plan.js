@@ -62,7 +62,7 @@
       for (let i = 0; i < 7; i++) {
         const x = new Date(c); x.setDate(c.getDate() + i); const s = ds(x);
         if (x < first || x > last) { h += '<td class="off"></td>'; continue; }
-        if (s < TODAY) { h += `<td class="off"><div class="gp-dn">${md(s)} 지난 날</div></td>`; continue; }
+        if (s < TODAY) { h += `<td class="off"><div class="gp-dn" title="지난 날짜 — 실적은 생산 실적 화면">${md(s)}</div></td>`; continue; }
         const L = Object.values(byD[s] || {}).sort((a, b) => b.t - a.t), T = L.reduce((q, v) => q + v.t, 0);
         h += `<td class="${s === TODAY ? 'today' : ''}${i > 4 ? ' we' : ''}"><div class="gp-dh"><span class="gp-dn">${md(s)}(${WD[(x.getDay() + 6) % 7]})</span>${T ? `<b class="gp-dt">${n0(T)}<small>t</small></b>` : ''}</div>`;
         L.slice(0, 4).forEach((v) => { h += `<div class="gp-it" style="--pc:${col[v.pdt] || '#495057'}" title="${esc(`${v.dst} · ${v.pdt} · ${n0(v.t)}t${v.tip ? '\n' + v.tip : ''}`)}"><span class="ds">${esc(sh(v.dst))}</span><span class="fm">${esc(v.pdt)}</span><span class="tt">${n0(v.t)}</span></div>`; });

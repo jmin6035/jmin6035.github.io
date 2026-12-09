@@ -19,13 +19,13 @@ html.v2 #ui-ctl { display: none !important; }
 .gp-kp { display: flex; gap: 18px; font-size: 14px; color: var(--ink-2); } .gp-kp b { font-size: 18px; color: var(--ink); font-variant-numeric: tabular-nums; margin-left: 4px; }
 .gp-fl { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 0 0 8px; } .gp-fl .lb { font-weight: 700; margin-right: 4px; font-size: 14px; }
 .gp-chip { border: 1px solid var(--line, #d6dbe3); background: var(--surface, #fff); border-radius: 16px; padding: 4px 12px; font: inherit; font-size: 13.5px; cursor: pointer; } .gp-chip.on { background: color-mix(in srgb, var(--brand, #1f5fae) 12%, #fff); border-color: var(--brand, #1f5fae); color: var(--brand, #1f5fae); font-weight: 700; } .gp-chip small { color: var(--ink-2); margin-left: 4px; font-weight: 400; font-size: 12px; }
-.gp-lg { display: flex; gap: 14px; font-size: 13px; color: var(--ink-2); margin-left: auto; } .gp-lg i { display: inline-block; width: 12px; height: 12px; border-left: 4px solid; margin-right: 4px; vertical-align: -2px; }
+.gp-lg { display: flex; gap: 14px; font-size: 13.5px; color: var(--ink-2); margin-left: auto; } .gp-lg i { display: inline-block; width: 12px; height: 12px; border-left: 4px solid; margin-right: 4px; vertical-align: -2px; }
 table.gp-cal { width: 100%; border-collapse: separate; border-spacing: 4px; table-layout: fixed; } table.gp-cal th { font-size: 13px; color: var(--ink-2); font-weight: 700; padding: 2px; border: 0; background: none; }
 table.gp-cal td { background: var(--surface, #fff); border: 1px solid var(--line, #d6dbe3); border-radius: 8px; vertical-align: top; padding: 5px 6px !important; height: 122px; text-align: left; }
 table.gp-cal tr.past td { height: 30px; } table.gp-cal td.off { background: var(--surface-2, #eef2f7); color: var(--ink-3, #9aa9b8); } table.gp-cal td.today { border: 2px solid var(--brand, #1f5fae); }
-.gp-dh { display: flex; justify-content: space-between; align-items: baseline; margin: 0 0 3px; } .gp-dn { font-size: 12.5px; color: var(--ink-2); } .gp-dt { font-size: 16px; font-weight: 800; font-variant-numeric: tabular-nums; } .gp-dt small { font-size: 11px; margin-left: 1px; }
+.gp-dh { display: flex; justify-content: space-between; align-items: baseline; margin: 0 0 3px; } .gp-dn { font-size: 12.5px; color: var(--ink-2); } .gp-dt { font-size: 16px; font-weight: 800; font-variant-numeric: tabular-nums; } .gp-dt small { font-size: 12px; margin-left: 1px; }
 .gp-it { display: grid; grid-template-columns: 1fr 34px 34px; gap: 3px; align-items: center; font-size: 12px; padding: 2px 4px; border-left: 4px solid; margin: 2px 0; background: color-mix(in srgb, var(--brand, #1f5fae) 8%, #fff); border-radius: 2px; }
-.gp-it .ds { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .gp-it .fm { color: var(--ink-2); font-size: 11px; } .gp-it .tt { text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; }
+.gp-it .ds { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .gp-it .fm { color: var(--ink-2); font-size: 12px; } .gp-it .tt { text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; }
 .gp-it.k1 { border-color: #174f86; } .gp-it.k2 { border-color: #3d8ad1; } .gp-it.k3 { border-color: #a9c9ea; border-left-style: dashed; background: #f7fafd; }
 .gp-more, .gp-none { font-size: 12px; color: var(--ink-2); padding: 2px 4px; }
 .gp-gi b { font-weight: 700; color: var(--ink-2); } .gp-gi.on b { color: #fff; }
@@ -36,12 +36,12 @@ html.v2 body main #gp-cal table.gp-cal td.off, html body main #gp-cal table.gp-c
 html.v2 body main #gp-cal table.gp-cal tr.past td, html body main #gp-cal table.gp-cal tr.past td { height: 28px !important; }
 .gp-it span { text-align: left; } .gp-it .tt { text-align: right !important; }
 
-.gp-mo { display: flex; gap: 4px; } .gp-mo button { min-width: 58px; border: 1px solid var(--line, #d6dbe3); background: var(--surface, #fff); border-radius: 8px; padding: 6px 10px; font: inherit; font-size: 15px; font-weight: 800; cursor: pointer; } .gp-mo button small { font-size: 11px; font-weight: 400; margin-left: 2px; } .gp-mo button.on { background: var(--brand, #1f5fae); color: #fff; border-color: transparent; }
+.gp-mo { display: flex; gap: 4px; } .gp-mo button { min-width: 58px; border: 1px solid var(--line, #d6dbe3); background: var(--surface, #fff); border-radius: 8px; padding: 6px 10px; font: inherit; font-size: 15px; font-weight: 800; cursor: pointer; } .gp-mo button small { font-size: 13.5px; font-weight: 400; margin-left: 2px; } .gp-mo button.on { background: var(--brand, #1f5fae); color: #fff; border-color: transparent; }
 .gp-chip i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; background: var(--pc); margin-right: 5px; vertical-align: -1px; }
 html body main #gp-cal table.gp-cal td:not(.off), html.v2 body main #gp-cal table.gp-cal tbody tr td:not(.off) { background: #fff !important; }
 html body main #gp-cal table.gp-cal td.we:not(.off), html.v2 body main #gp-cal table.gp-cal tbody tr td.we:not(.off) { background: #fff1f1 !important; border-color: #f1a5a5 !important; } #gp-cal td.we .gp-dn { color: #c92a2a !important; font-weight: 800; } html body main #gp-cal table.gp-cal thead tr th.we, html.v2 body main #gp-cal table.gp-cal thead tr th.we, html.v2 body main #gp-cal table.gp-cal thead tr th.we.stk-bg { background: #c92a2a !important; color: #fff !important; }
 .gp-it { border-left: 5px solid var(--pc) !important; background: color-mix(in srgb, var(--pc) 16%, #fff) !important; border-radius: 3px; }
-.gp-it { grid-template-columns: minmax(0, 1fr) auto 34px !important; } .gp-it .fm { color: var(--pc) !important; font-weight: 700; white-space: nowrap; font-size: 10.5px; } .gp-it .tt { font-size: 12.5px; }
+.gp-it { grid-template-columns: minmax(0, 1fr) auto 34px !important; } .gp-it .fm { color: var(--pc) !important; font-weight: 700; white-space: nowrap; font-size: 12px; } .gp-it .tt { font-size: 12.5px; }
 .gp-dt { font-size: 17px !important; color: #0b2e59; } .gp-none { color: var(--ink-3, #9aa9b8) !important; }
 </style>
 </head>
@@ -64,6 +64,6 @@ html body main #gp-cal table.gp-cal td.we:not(.off), html.v2 body main #gp-cal t
 <script src="ui/shell.js?v=3942019364"></script>
 <script src="engine/crypto.js?v=9400621833"></script>
 <script src="ui/ct.js?v=4825786268"></script>
-<script src="grp_plan.js?v=5010279039"></script>
+<script src="grp_plan.js?v=1796858378"></script>
 </body>
 </html>
