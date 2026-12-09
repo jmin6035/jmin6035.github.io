@@ -62,16 +62,41 @@
     const R = (MO && MO.rows) || []; if (!R.length) return '';
     const T0 = MO.today || UI.today(), CM = T0.slice(0, 7), MS = (MO.months || []).filter((m) => R.some((r) => (r.mon || {})[m] > 0.5));
     const g = {};
-    R.forEach((r) => { const arr = {}; ((r.det || {}).po || []).forEach((x) => { const d = String(x[3] || '').replace(/-/g, ''); let m = d.length >= 6 ? `${d.slice(0, 4)}-${d.slice(4, 6)}` : CM; if (m < CM) m = CM; arr[m] = (arr[m] || 0) + (+x[6] || 0); });
-      const G = (g[r.mat] = g[r.mat] || { n: 0, sp: 0, stock: 0, po: 0, need: 0, end: {} }); G.n++; G.sp += +r.specs || 0; G.stock += +r.stock || 0; G.po += +r.po || 0; G.need += +r.need || 0;
+    R.forEach((r) => { const arr = {}; ((r.det || {}).po || []).forEach((x) => { const d = String(x[3] || '').replace(/-/g, ''); let m = d.length >= 6 ? `${d.slice(0, 4)}-${d.slice(4, 6)}` : CM; if (m < CM) m = CM; arr[m] = (arr[m] || 0) + (+x[6] || 0) * (r.share ?? 1); });   /* 12/9 계획재 몫(판매 비율)만 */
+      const G = (g[r.mat] = g[r.mat] || { n: 0, sp: 0, stock: 0, po: 0, need: 0, end: {} }); G.n++; G.sp += +r.specs || 0; G.stock += +r.stock || 0; G.po += +r.po || 0; G.sa = (G.sa || 0) + (+r.stockAll || 0); G.pa = (G.pa || 0) + (+r.poAll || 0); G.need += +r.need || 0;
       let e = +r.stock || 0; MS.forEach((m) => { e += (arr[m] || 0) - ((r.mon || {})[m] || 0); G.end[m] = (G.end[m] || 0) + e; }); });
     const L = Object.entries(g).sort((a, b) => b[1].stock - a[1].stock);
-    const tot = L.reduce((q, [, G]) => { q.n += G.n; q.sp += G.sp; q.stock += G.stock; q.po += G.po; q.need += G.need; MS.forEach((m) => { q.end[m] = (q.end[m] || 0) + G.end[m]; }); return q; }, { n: 0, sp: 0, stock: 0, po: 0, need: 0, end: {} });
-    const row = (k, G, cls) => `<tr class="${cls || ''}"><td class="l"><b>${esc(k)}</b></td><td>${G.sp}</td><td>${G.n}</td><td><b>${n0(G.stock)}</b></td><td>${n0(G.po)}</td><td>${n0(G.need)}</td>${MS.map((m) => `<td class="${G.end[m] < -0.5 ? 'bad' : ''}"><b>${n0(G.end[m])}</b></td>`).join('')}</tr>`;
-    return card('ps-mst', '계획재 소재 재고', `${md(T0)} 아침 MES 소재재고 List · 월말 = 소재 재고 + 납기 달 발주 후 미입고 − 생산에 쓸 소재 · 두께×폭별 상세는 '소재 재고 수준' 탭`, '단위: 톤',
-      `<div class="scroll"><table class="t big ps-mst"><thead><tr><th class="l" rowspan="2">소재</th><th rowspan="2" title="계획재 사양(두께 · 폭 · 색상) 수 — 색상만 다른 사양은 같은 소재를 씀">사양</th><th rowspan="2" title="소재는 두께×폭으로만 구분(색상은 컬러 라인에서 입힘)">두께×폭</th><th rowspan="2">지금 소재 재고</th><th rowspan="2">발주 후 미입고</th><th rowspan="2">생산에 쓸 소재<br><small>${MS.length ? `${mon(MS[0])}~${mon(MS[MS.length - 1])}` : ''}</small></th><th colspan="${MS.length}">월말 소재 재고(예상)</th></tr><tr>${MS.map((m) => `<th>${mon(m)}</th>`).join('')}</tr></thead><tbody>${L.map(([k, G]) => row(k, G)).join('')}${row('합계', tot, 'ps9-tot')}</tbody></table></div>
+    const tot = L.reduce((q, [, G]) => { q.n += G.n; q.sp += G.sp; q.stock += G.stock; q.po += G.po; q.sa = (q.sa || 0) + (G.sa || 0); q.pa = (q.pa || 0) + (G.pa || 0); q.need += G.need; MS.forEach((m) => { q.end[m] = (q.end[m] || 0) + G.end[m]; }); return q; }, { n: 0, sp: 0, stock: 0, po: 0, need: 0, end: {} });
+    const row = (k, G, cls) => `<tr class="${cls || ''}"><td class="l"><b>${esc(k)}</b></td><td>${G.sp}</td><td>${G.n}</td><td><b>${n0(G.stock)}</b><br><small class="muted">전체 ${n0(G.sa)}</small></td><td>${n0(G.po)}<br><small class="muted">전체 ${n0(G.pa)}</small></td><td>${n0(G.need)}</td>${MS.map((m) => `<td class="${G.end[m] < -0.5 ? 'bad' : ''}"><b>${n0(G.end[m])}</b></td>`).join('')}</tr>`;
+    return card('ps-mst', '계획재 소재 재고', `${md(T0)} 아침 MES 소재재고 List · 재고 · 미입고 = MES × 계획재 비율 · 월말 = 재고 + 납기 달 미입고 − 생산에 쓸 소재`, '단위: 톤',
+      `<div class="scroll"><table class="t big ps-mst"><thead><tr><th class="l" rowspan="2">소재</th><th rowspan="2" title="계획재 사양(두께 · 폭 · 색상) 수 — 색상만 다른 사양은 같은 소재를 씀">사양</th><th rowspan="2" title="소재는 두께×폭으로만 구분(색상은 컬러 라인에서 입힘)">두께×폭</th><th rowspan="2" title="MES 소재 재고 × 두께×폭별 계획재 비율('계획재 비율' 탭)">지금 소재 재고<br><small>계획재 몫</small></th><th rowspan="2" title="MES 발주 후 미입고 × 계획재 비율">발주 후 미입고<br><small>계획재 몫</small></th><th rowspan="2">생산에 쓸 소재<br><small>${MS.length ? `${mon(MS[0])}~${mon(MS[MS.length - 1])}` : ''}</small></th><th colspan="${MS.length}">월말 소재 재고(예상)</th></tr><tr>${MS.map((m) => `<th>${mon(m)}</th>`).join('')}</tr></thead><tbody>${L.map(([k, G]) => row(k, G)).join('')}${row('합계', tot, 'ps9-tot')}</tbody></table></div>
       <p class="small">월말 = 두께×폭별 월말 소재 재고를 더한 값(남는 두께×폭과 모자라는 두께×폭이 섞임 — 모자라는 두께×폭은 '소재 재고 수준' 탭 빨간 칸). 소재 재고 = 아직 컬러에 안 들어간 원소재 코일(제품 재고와 다름)</p>`);
   }
+  function shareCard() {   // 12/9 사용자 '마케팅은 주문재/계획재 구분 없이 통으로 소재 발주 → 계획재 사양 판매 실적 비율로 계획재 몫 · 사양별 비율 세부 탭'
+    const R = ((MO && MO.rows) || []).filter((r) => r.shareInfo);
+    if (!R.length) return '<section class="card"><p class="muted">계획재 비율 자료가 없습니다(다음 포털 갱신 때 생성)</p></section>';
+    const I0 = R[0].shareInfo, dd = (x) => `${+String(x).slice(4, 6)}/${+String(x).slice(6, 8)}`, pc = (v) => `${Math.round(v * 100)}%`;
+    const one = (r) => { const i = r.shareInfo;
+      const sp = i.specs.map(([c, t]) => `<tr><td class="l">${esc(c)}</td><td>${n0(t)}</td><td>${i.all > 0.5 ? pc(t / i.all) : '-'}</td></tr>`).join('');
+      const ot = i.other.map(([c, t]) => `<tr><td class="l">${esc(c)}</td><td>${n0(t)}</td><td>${i.all > 0.5 ? pc(t / i.all) : '-'}</td></tr>`).join('');
+      return `<tr><td><b>${(+r.thk).toFixed(2)}</b></td><td><b>${r.wdt}</b></td><td>${r.specs}</td><td>${n0(i.all)}</td><td>${n0(i.plan)}</td><td class="${i.none ? 'muted' : ''}"><b>${i.none ? '출하 없음 → 100%' : pc(r.share)}</b>${i.from !== I0.from ? `<small class="ps-b">${dd(i.from)}~ 기준</small>` : ''}</td>`
+        + `<td>${n0(r.stockAll)}</td><td><b>${n0(r.stock)}</b></td><td>${n0(r.poAll)}</td><td><b>${n0(r.po)}</b></td>`
+        + `<td class="l"><details><summary>계획재 ${i.specs.length} · 그 밖 ${i.nOther}색상</summary><div class="ps-dtw"><div><h4>계획재 사양(색상)</h4><table class="t ps-dt2"><thead><tr><th>색상</th><th>출하</th><th>비율</th></tr></thead><tbody>${sp}</tbody></table></div><div><h4>그 밖(주문재) 많은 색상${i.nOther > i.other.length ? ` 위 ${i.other.length}` : ''}</h4>${ot ? `<table class="t ps-dt2"><thead><tr><th>색상</th><th>출하</th><th>비율</th></tr></thead><tbody>${ot}</tbody></table>` : '<p class="muted">없음</p>'}</div></div></details></td></tr>`; };
+    const sum = (a, lab, cls) => { const S = (f) => a.reduce((q, r) => q + (+f(r) || 0), 0), all = S((r) => r.shareInfo.all), pl = S((r) => r.shareInfo.plan);
+      return `<tr class="${cls}"><td class="l" colspan="2"><b>${lab}</b></td><td>${S((r) => r.specs)}</td><td>${n0(all)}</td><td>${n0(pl)}</td><td><b>${all > 0.5 ? pc(pl / all) : '-'}</b></td><td>${n0(S((r) => r.stockAll))}</td><td><b>${n0(S((r) => r.stock))}</b></td><td>${n0(S((r) => r.poAll))}</td><td><b>${n0(S((r) => r.po))}</b></td><td></td></tr>`; };
+    const G = {}; R.forEach((r) => (G[r.mat] = G[r.mat] || []).push(r));
+    let body = '';
+    Object.entries(G).sort((a, b) => b[1].reduce((q, r) => q + r.poAll, 0) - a[1].reduce((q, r) => q + r.poAll, 0)).forEach(([mat, a]) => {
+      body += `<tr class="ps9-gh"><td colspan="11">${esc(mat)}<span>${a.length}개 두께×폭 · ${a.reduce((q, r) => q + r.specs, 0)}사양</span></td></tr>`
+        + a.sort((x, y) => (+y.thk - +x.thk) || (+y.wdt - +x.wdt)).map(one).join('') + sum(a, `${esc(mat)} 계`, 'ps-sub');
+    });
+    body += sum(R, '합계', 'ps-tot');
+    return card('ps-share', '계획재 비율', `두께×폭별 계획재 몫 = ${dd(I0.from)}~${dd(I0.to)} 컬러건재 출하 중 계획재 사양(두께 · 폭 · 색상) 비율 · 소재 재고 · 발주 후 미입고(MES)에 곱함`, '단위: 톤',
+      `<div class="scroll"><table class="t ps9-t ps-shr"><thead><tr><th rowspan="2">두께</th><th rowspan="2">폭</th><th rowspan="2">계획재<br>사양</th><th colspan="3">출하 ${dd(I0.from)}~${dd(I0.to)}</th><th colspan="2">소재 재고</th><th colspan="2">발주 후 미입고</th><th class="l" rowspan="2">사양별 출하</th></tr>
+      <tr><th>전체</th><th>계획재</th><th>계획재 비율</th><th>MES 전체</th><th>계획재 몫</th><th>MES 전체</th><th>계획재 몫</th></tr></thead><tbody>${body}</tbody></table></div>
+      <p class="small">마케팅은 소재를 주문재 · 계획재 구분 없이 같은 두께×폭으로 발주하고 같은 재고를 씀 → 계획재 몫 = 전체 × 계획재 비율. 출하가 30t 안 되는 두께×폭은 1월~ 전체 출하로, 출하가 없으면 100%. 이 몫이 '재고 수준' 탭 계획재 소재 재고 · '소재 재고 수준' 탭 부족 · 월말 소재 재고에 그대로 들어감</p>`);
+  }
+
   function matCard() {   // 12/9 사용자 'MES 소재 재고 · 발주현황 그대로 · 12월에 소재를 총 얼마 발주해야 · 합계는 표 밑에 · 재고 많은 순'
     const R = (MO && MO.rows) || []; if (!R.length) return card('ps-osum', '계획재 소재 필요', '', '', '<p class="muted">발주 자료가 없습니다</p>');
     const MS = (MO.months || []).filter((m) => R.some((r) => (r.mon || {})[m] > 0.5)), T0 = MO.today || UI.today(), CM = T0.slice(0, 7), fmt = (r) => `${r.thk}×${r.wdt}`;
@@ -79,7 +104,7 @@
     const ordNow = (r) => (r.byOrd || []).filter((o) => o[2].slice(0, 7) === CM && o[2] >= T0).reduce((q, o) => q + o[4], 0);   // 이번 달 발주 마감 · 아직 안 지남
     const ordLate = (r) => (r.byOrd || []).filter((o) => o[2] < T0).reduce((q, o) => q + o[4], 0);
     R.forEach((r) => { r.now = ordNow(r); r.lateT = ordLate(r);
-      const arr = {}; ((r.det || {}).po || []).forEach((x) => { const d = String(x[3] || '').replace(/-/g, ''); let m = d.length >= 6 ? `${d.slice(0, 4)}-${d.slice(4, 6)}` : CM; if (m < CM) m = CM; arr[m] = (arr[m] || 0) + (+x[6] || 0); });   // 발주 후 미입고 → 납기 달에 들어옴(지난 납기 = 이번 달)
+      const arr = {}; ((r.det || {}).po || []).forEach((x) => { const d = String(x[3] || '').replace(/-/g, ''); let m = d.length >= 6 ? `${d.slice(0, 4)}-${d.slice(4, 6)}` : CM; if (m < CM) m = CM; arr[m] = (arr[m] || 0) + (+x[6] || 0) * (r.share ?? 1); });   /* 12/9 계획재 몫(판매 비율)만 */   // 발주 후 미입고 → 납기 달에 들어옴(지난 납기 = 이번 달)
       let e = +r.stock || 0; r.endM = {}; MS.forEach((m) => { e += (arr[m] || 0) - ((r.mon || {})[m] || 0); r.endM[m] = e; }); r.arrM = arr; });   // 12/9 사용자 '소재 재고도 월말 예상량까지'
     const win = {}; R.forEach((r) => (r.byOrd || []).forEach((o) => { if (o[2].slice(0, 7) === CM && o[2] >= T0) { const k = r.mat; (win[k] = win[k] || { t: 0, o0: o[1], o1: o[2], arr: o[3] }).t += o[4]; } }));
     const lateSum = R.reduce((q, r) => q + r.lateT, 0), nowSum = R.reduce((q, r) => q + r.now, 0);
@@ -89,7 +114,7 @@
       return `<div class="ps-dtw"><div><h4>MES 소재 재고 ${D.stk.length}코일</h4>${st}</div><div><h4>MES 소재 발주현황(아직 안 들어온 것)</h4>${po}</div></div>`; };
     let rid = 0;
     const ME = MS.slice(0, 3), NC = MS.length + ME.length + 7;
-    const cells = (r) => `${MS.map((m) => `<td>${n0((r.mon || {})[m])}</td>`).join('')}<td><b>${n0(r.need)}</b></td><td>${n0(r.stock)}<small class="ps-b">${r.wait > 0.5 ? `지시 대기 ${n0(r.wait)}` : ''}</small></td><td>${n0(r.po)}</td><td class="${r.gap > 0.5 ? 'bad' : ''}"><b>${n0(r.gap)}</b>${r.lateT > 0.5 ? `<small class="ps-b neg">마감 지남 ${n0(r.lateT)}</small>` : ''}</td>${ME.map((m) => { const v = (r.endM || {})[m] || 0; return `<td class="${v < -0.5 ? 'bad' : ''}">${n0(v)}</td>`; }).join('')}`;
+    const cells = (r) => `${MS.map((m) => `<td>${n0((r.mon || {})[m])}</td>`).join('')}<td><b>${n0(r.need)}</b></td><td>${n0(r.stock)}<small class="ps-b">${r.stockAll != null ? `전체 ${n0(r.stockAll)}` : ''}${r.wait > 0.5 ? `<br>지시 대기 ${n0(r.wait)}` : ''}</small></td><td>${n0(r.po)}${r.poAll != null ? `<small class="ps-b">전체 ${n0(r.poAll)}</small>` : ''}</td><td class="${r.gap > 0.5 ? 'bad' : ''}"><b>${n0(r.gap)}</b>${r.lateT > 0.5 ? `<small class="ps-b neg">마감 지남 ${n0(r.lateT)}</small>` : ''}</td>${ME.map((m) => { const v = (r.endM || {})[m] || 0; return `<td class="${v < -0.5 ? 'bad' : ''}">${n0(v)}</td>`; }).join('')}`;
     const row = (r) => { const id = 'mo' + (rid++); return `<tr class="ps-mrow" data-x="${id}" title="눌러서 MES 소재 재고 · 발주 줄 보기"><td class="l">▸ ${esc(fmt(r))}${r.raw && r.raw.length ? `<small class="ps-b">소재 ${r.raw[0]}×${r.raw[1]} · ${esc(r.use || '')}</small>` : ''}</td><td>${r.specs}</td>${cells(r)}`
       + `<td class="l">${(() => { const nx = (r.byOrd || []).filter((o) => o[2] >= T0).sort((a, b) => (a[2] < b[2] ? -1 : 1))[0]; return nx ? `${md(nx[1])}~${md(nx[2])} 발주 ${n0(nx[4])}t → ${md(nx[3])} 입고` : (r.lateT > 0.5 ? '<b class="neg">마감 지남만 남음</b>' : '충분'); })()}</td></tr><tr class="ps-mdet" id="${id}" hidden><td colspan="${NC}">${det(r)}</td></tr>`; };
     const sumOf = (a, mat) => { const t = { mat, mon: {}, endM: {}, need: 0, stock: 0, wait: 0, po: 0, gap: 0, now: 0, lateT: 0 }; a.forEach((r) => { MS.forEach((m) => { t.mon[m] = (t.mon[m] || 0) + ((r.mon || {})[m] || 0); t.endM[m] = (t.endM[m] || 0) + ((r.endM || {})[m] || 0); }); ['need', 'stock', 'wait', 'po', 'gap', 'now', 'lateT'].forEach((k) => { t[k] += +r[k] || 0; }); }); return t; };
@@ -113,7 +138,7 @@
       + `<tr>${MS.map((m) => `<th>${mon(m)}</th>`).join('')}<th>계</th></tr></thead><tbody>${gl.map(([k, G]) => mrow(k, G)).join('')}${mrow('합계', GT, 'ps-tot')}</tbody></table></div>`
       + `<h3 class="ps9-h3">두께×폭별 <small>줄을 누르면 MES 소재 재고 코일 · 발주 줄</small></h3>`;
     return card('ps-osum', '계획재 소재 필요', `소재 재고 = ${md(T0)} 아침 MES 소재재고 List · 발주 = MES 소재 발주현황 · 생산분 = 사양 탭 새 기준 생산`, '단위: 톤', head
-      + `<div class="scroll"><table class="t ps9-t ps-mo"><thead><tr><th class="l" rowspan="2">두께×폭</th><th rowspan="2">사양</th><th colspan="${MS.length + 1}">생산분 소재 필요</th><th rowspan="2" title="MES 소재 재고(사용가능 + 작업지시대기 + 가공대기) 중 이 소재 두께×폭 · 적용소재 구매처. 작은 글씨 = 그중 작업지시 대기">소재 재고</th><th rowspan="2" title="MES 소재 발주현황: 이미 발주했지만 아직 안 들어온 양(발주량 − 입고). 종결 · 6개월 넘은 발주 · 잔량 1t(또는 10%) 이하는 뺌">발주 후 미입고</th><th rowspan="2">부족</th><th colspan="${ME.length}" title="소재 재고 + 그달까지 납기인 발주 후 미입고 − 그달까지 생산분 소재 필요. 마이너스 = 그만큼 소재 없음">월말 소재 재고(예상)</th><th class="l" rowspan="2">다음 발주</th></tr>
+      + `<div class="scroll"><table class="t ps9-t ps-mo"><thead><tr><th class="l" rowspan="2">두께×폭</th><th rowspan="2">사양</th><th colspan="${MS.length + 1}">생산분 소재 필요</th><th rowspan="2" title="MES 소재 재고(사용가능 + 작업지시대기 + 가공대기) × 계획재 비율. 작은 글씨 전체 = MES 그대로(주문재와 같이 씀)">소재 재고<br><small>계획재 몫</small></th><th rowspan="2" title="MES 소재 발주현황 미입고(발주량 − 입고) × 계획재 비율 — 마케팅이 주문재 · 계획재 구분 없이 발주. 작은 글씨 전체 = MES 그대로">발주 후 미입고<br><small>계획재 몫</small></th><th rowspan="2">부족</th><th colspan="${ME.length}" title="소재 재고 + 그달까지 납기인 발주 후 미입고 − 그달까지 생산분 소재 필요. 마이너스 = 그만큼 소재 없음">월말 소재 재고(예상)</th><th class="l" rowspan="2">다음 발주</th></tr>
       <tr>${MS.map((m) => `<th>${mon(m)}</th>`).join('')}<th>계</th>${ME.map((m) => `<th>${mon(m)}</th>`).join('')}</tr></thead><tbody>${body}</tbody></table></div>
       <p class="small">○월 생산분 = 그 달 컬러 생산에 들어갈 소재(수입 FH 전전월 10~20일 발주 → 7일경 입고, 서림 GI 전전월 1~10일 발주 → 5일 입고). 발주 후 미입고 = MES 소재 발주현황에서 발주 나갔지만 아직 안 들어온 양(수입 FH = 컬러가 도금에 낸 자가재 발주). 부족 = 필요 − (소재 재고 + 발주 후 미입고), 앞 달 생산분부터 채움</p>`);
   }
@@ -346,7 +371,7 @@
   /* 12/9 사용자 '계획재 내부에서 세부 탭 — 기존 양식대로 재고 수준 · 월별 생산량 · 소재 재고 수준 두고 사양 탭 추가' */
   let pt = 'stock';
   try { pt = sessionStorage.getItem('ps-tab') || 'stock'; } catch (e) { /* 무시 */ }
-  const PT = [['stock', '재고 수준'], ['prod', '월별 생산량'], ['mat', '소재 재고 수준'], ['spec', '사양']];
+  const PT = [['stock', '재고 수준'], ['prod', '월별 생산량'], ['mat', '소재 재고 수준'], ['share', '계획재 비율'], ['spec', '사양']];
   function render() {
     const tabs = `<nav class="ps-tabs" role="tablist" aria-label="계획재">${PT.map(([k, l]) => `<button type="button" role="tab" data-pt="${k}" aria-selected="${k === pt}">${l}</button>`).join('')}</nav>`;
     const P9 = O.pat && O.pat.specs;
@@ -354,6 +379,7 @@
       + `<div data-pp="stock">${trend()}${matStockCard()}${mixCard()}</div>`
       + `<div data-pp="prod">${months()}<section class="card" id="ps-cal"><h2>계획재 캘린더 <small>사양별 생산 일정과 소재 발주(업체·수량·기한) · 날짜 선택 시 상세</small><span class="unit">단위: 톤</span></h2><div id="ps-calbox"></div></section></div>`
       + `<div data-pp="mat">${matCard()}${byMat()}</div>`
+      + `<div data-pp="share">${shareCard()}</div>`
       + `<div data-pp="spec">${P9 ? rule9() + list9() + order9() : '<section class="card"><p class="muted">사양 판단 자료가 없습니다(다음 포털 갱신 때 생성)</p></section>'}</div>`;
     const bx = $('ps-basis-box'); if (bx) bx.innerHTML = basis().replace(/^<section[^>]*>/, '').replace(/<\/section>$/, '').replace(/<h2>[^]*?<\/h2>/, '<h3 class="ref-h">계산 기준</h3>');
     $('ca-meta').innerHTML = `<span><b>실적</b>${UI.fmtDate(O.asOf)}까지</span><span><b>시작 재고</b>${+O.stockMonth.slice(4)}월 말</span><span><b>기준</b>계획재 사양 ${O.n}개 사양</span><span><b>계산</b>${UI.fmtDateTime(O.built)}</span>`;
