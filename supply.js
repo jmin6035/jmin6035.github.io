@@ -1131,7 +1131,7 @@
       ${spec ? `<details class="oj-det"><summary>컬러건재 계획재 소재 사양별 판정</summary>${spec}</details>` : ''}`;
   }
   function specTbl(MO) {
-    const rows = (MO.rows || []).filter((r) => r.judge !== '발주 안 함');
+    const rows = (MO.rows || []).filter((r) => r.judge !== '발주 안 함').sort((a, b) => (+b.thk - +a.thk) || (+b.wdt - +a.wdt));   // 12/9 사용자 '모든 표 내림차순'(docs/16 규칙 29): 두께 → 폭 내림차순
     if (!rows.length) return '';
     const J = { '발주': 'oj-go', '확인(마감 지남)': 'oj-late' };
     return `<div class="oj-spec-h">계획재 소재 사양: 발주 필요·발주 지연 ${rows.length}건</div><table class="oj-t oj-st"><thead><tr><th>소재(두께×폭)</th><th>구매</th><th>판정</th><th class="r">3달 필요</th><th class="r">재고</th><th class="r">발주 완료분</th><th class="r">3달 발주 필요</th><th class="r">발주 지연</th><th>발주 → 입고</th></tr></thead><tbody>`

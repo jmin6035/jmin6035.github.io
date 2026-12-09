@@ -1243,3 +1243,6 @@ html:root body main table.xl.xl.xl :is(td, th).xsel { outline: 2px solid #000; o
 /* 11/17: 머리글을 따라 내려오는 표(stk·stk-js)에서 화면별 'thead th { background: transparent !important }' 가 바탕을 지워 머리글 글자가 첫 줄과 겹치던 것(01 소재 그룹별 표 390) — :is(#_, *) 로 id 규칙보다 앞섬 */
 html body main :is(#_, *) table:is(.stk, .stk-js) thead :is(th, td).stk-bg { background: var(--surface) !important; }
 html .card:has(> .xbtn):not(:has(> h2)):not(:has(> h3)):not(:has(> .head-row)) { padding-top: 60px; }   /* 11/17: 제목 없는 카드(소재 캘린더 칸 상세 등)에서 '엑셀' 단추가 표 머리글을 가리던 것 */
+
+/* 12/9 사용자 '모든 표는 가운데 맞춤, 규칙에 박아라'(docs/16 규칙 29): 포털 모든 표의 머리 · 칸 글자 가운데. 판생(pan/ 화면)은 건드리지 않음 — pan/ 스타일을 읽는 화면 제외 */
+html:not(:has(link[href*="pan/"])) table :is(th, td):not(.tip *, .tipbox *) { text-align: center !important; }

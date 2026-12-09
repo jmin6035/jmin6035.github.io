@@ -39,7 +39,8 @@
   /* 계획재 사양표: 소재(수입 FH · 서림 GI) → 품명 순, 사양 = 두께 × 폭 · 상도 색상 */
   MatRef.specHtml = (P) => {
     if (!P || !P.specs) return UI.empty('계획재 사양 자료 없음', '다음 자동 게시 뒤');
-    const S = P.specs.slice().sort((a, b) => String(a.mat).localeCompare(String(b.mat)) || String(a.product).localeCompare(String(b.product)) || String(a.spec).localeCompare(String(b.spec)));
+    const tw = (s) => { const p = String(s.spec).split(/\s+/); return [+p[0] || 0, +p[1] || 0]; };   // 12/9 사용자 '두께 폭 내림차순 전부'(docs/16 규칙 29): 소재 안에서 두께 → 폭 내림차순
+    const S = P.specs.slice().sort((a, b) => String(a.mat).localeCompare(String(b.mat)) || tw(b)[0] - tw(a)[0] || tw(b)[1] - tw(a)[1] || String(a.spec).localeCompare(String(b.spec)));
     const mats = [...new Set(S.map((s) => s.mat))];
     const sz = (sp) => { const p = String(sp).split(/\s+/); return p.length >= 3 ? `<b>${esc(p[0])} × ${esc(UI.fmtN(+p[1]))}</b> <span class="muted">${esc(p.slice(2).join(' '))}</span>` : esc(sp); };
     const body = mats.map((m) => {
