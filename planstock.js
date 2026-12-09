@@ -129,37 +129,65 @@
       <p class="small">사양별 목표 합 ${n0(O.byMat.reduce((a, x) => a + (+x.target || 0), 0))}t · 계획재 전체 목표 ${n0(PS_TARGET)}t(11/18 결정). 서림 GI 사양은 서림 공급이 27년부터라 현재는 다른 GI(주로 포스코 광양)로 만들고 있음: 구분은 운영안 표기 그대로.</p>`);
   }
 
-  /* 12/9 사용자 '원래 양식 유지하면서 · 언제 나갈지 알아야 다다음 달 생산 · 미리 소재 발주': 원래 표 오른쪽에 실적 기준 4칸(O.pat — cglplan/planstock.py pattern) */
-  function pat(i) {
-    const x = O.pat && O.pat.specs ? O.pat.specs[i] : null;
-    if (!x) return '<td class="ps-n">-</td><td class="ps-n">-</td><td class="ps-n">-</td><td class="ps-n">-</td>';
-    const o = x.orderNext, kind = x.kind === '간헐 출하' && x.gapW ? `간헐<small class="muted ps-b">${n1(x.gapW)}주마다 ${n0(x.lotW)}t</small>` : x.kind === '상시 출하' ? `상시<small class="muted ps-b">하루 ${n1(x.day)}t</small>` : esc(x.kind);
-    const nd = x.need ? `${md(x.need)}<small class="muted ps-b">${n0((x.prods || [])[0] ? x.prods[0].t : 0)}t</small>` : (['전환 검토', '출하 중단'].includes(x.act) ? `<small class="muted">${esc(x.act)}</small>` : '-');
-    const od = o ? `<b>${md(o.o1)}</b> ${esc(o.kind)}<small class="muted ps-b">${md(o.d)} 생산분 ${n0(o.t)}t</small>` : (x.prods && x.prods.length ? '<span class="muted" title="2월 말까지 생산분은 발주 기한이 이미 지남 — 기발주 · 소재 재고로">기발주분</span>' : '-');
-    return `<td class="ps-n">${kind}</td><td class="ps-n" title="${esc(x.ssWhy)}">${n1(x.ss)}</td><td class="ps-n">${nd}</td><td class="ps-n l">${od}</td>`;
+  /* 12/9 사용자 '기존 양식을 전부 버리고, 과거 실적으로 백테스팅해서 최적의 안전재고 · 재고일수 · 생산주기 · 재고수준 다시':
+     자료 = O.pat(cglplan/planstock.py pattern, 기준 = data/plan_specs/backtest_1209.json) — ① 관리 기준(백테스트) ② 사양별 생산 판단 ③ 소재 발주 요약 */
+  const PACT = (a) => (a === '생산 필요' ? 'bad' : /월 생산$/.test(a) ? 'warn' : a === '재고 과다' ? 'info' : '');
+  const TIDY = ['전환 검토', '출하 중단', '출하 없음'];
+  let pf = 'risk';
+  const rows9 = () => O.pat.specs.map((x, i) => ({ ...x, i, s: O.specs[i] }));
+  const live = (x) => !TIDY.includes(x.act);
+  function head9() {
+    const L = rows9(), A = L.filter(live), sm = (a, k) => a.reduce((q, x) => q + (+x[k] || 0), 0);
+    const now = L.filter((x) => x.act === '생산 필요').length, ords = {};
+    L.forEach((x) => { const o = x.orderNext; if (o) { const k = `${o.o1}|${o.kind}`; (ords[k] = ords[k] || { o1: o.o1, kind: o.kind, n: 0, t: 0 }).n++; ords[k].t += o.t; } });
+    const o1 = Object.values(ords).sort((a, b) => a.o1.localeCompare(b.o1))[0];
+    const stock = sm(L, 'stock'), tgt = sm(A, 'tgt'), mx = sm(A, 'max');
+    return `<section class="card ps9-k"><div><small>계획재 재고</small><b>${n0(stock)}t</b></div><div><small>적정 재고</small><b>${n0(tgt)}t</b><em class="${stock > mx ? 'neg' : ''}">${stock > tgt ? '+' : ''}${n0(stock - tgt)}t</em></div><div><small>최대 재고</small><b>${n0(mx)}t</b></div>`
+      + `<div><small>지금 생산 필요</small><b class="${now ? 'neg' : ''}">${now}사양</b></div><div><small>다음 소재 발주 기한</small><b>${o1 ? `${md(o1.o1)} ${esc(o1.kind)}` : '-'}</b>${o1 ? `<em>${o1.n}사양 · ${n0(o1.t)}t</em>` : ''}</div></section>`;
   }
-  function specs() {
-    const S = O.specs, R = O.rows;
-    const has = (r) => (flt === 'all' ? true : flt === 'risk' ? (r.flags || []).some((f) => f === 'short' || f === 'low' || f === 'shortNext' || f === 'behind') : (r.flags || []).includes(flt));
-    const key = { end: (r) => (r.end ? r.end[0] - S[r.i].safe : 0), stock: (r) => -r.stock, cover: (r) => (r.cover == null ? 1e9 : r.cover) }[sortK];
-    const list = R.filter(has).sort((a, b) => key(a) - key(b));
-    const cnt = (f) => (f === 'all' ? R.length : f === 'risk' ? R.filter((r) => (r.flags || []).some((x) => ['short', 'low', 'shortNext', 'behind'].includes(x))).length : (O.flags[f] || 0));
-    const seg = [['risk', '조치 필요'], ...ORDER.map((f) => [f, FLAG[f][0]]), ['all', '전체']].map(([f, l]) => `<button type="button" data-f="${f}" aria-pressed="${f === flt}">${l} <small>${cnt(f)}</small></button>`).join('');
-    const rows = list.map((r) => {
-      const s = S[r.i];
-      const fl = (r.flags || []).map((f) => `<span class="tag ${FLAG[f][1]}">${FLAG[f][0]}</span>`).join(' ');
-      const e = r.end || [];
-      const ec = (v) => (v < 0 ? 'bad' : v < s.safe ? 'warn' : '');
-      return `<tr><td class="l nm">${esc(s.product)}</td><td class="l">${esc(s.spec)}</td><td class="l">${esc(s.mat)}</td><td class="l">${esc(s.owner)}</td>
-        <td><b>${n1(r.stock)}</b></td><td>${n1(s.safe)} / ${n1(s.target)}</td><td>${n1(r.prodM)}<small class="muted ps-b">${n1(r.planDue)} / ${n1(r.planM)}</small></td><td>${n1(r.shipM)}<small class="muted ps-b">${n1(r.fcM)}</small></td>
-        <td class="${ec(e[0])}"><b>${n1(e[0])}</b></td><td class="${ec(e[1])}">${n1(e[1])}</td><td class="${ec(e[2])}">${n1(e[2])}</td><td>${r.cover == null ? '-' : n0(r.cover)}</td><td class="l">${fl}</td>${pat(r.i)}</tr>`;
-    }).join('') || '<tr><td colspan="17" class="muted">해당 사양 없음</td></tr>';
-    const m1 = O.months.indexOf(O.month);
-    return card('ps-spec', '사양별 진도·예측', '위험 사양 우선 표시 · 정렬 기준: 월말 예상(안전재고 대비) / 재고 / 커버 일수', '단위: 톤',
-      `<div class="seg" id="ps-f">${seg}</div><div class="seg" id="ps-s" style="margin-top:8px">${[['end', '월말 예상 낮은 순'], ['cover', '커버 일수 짧은 순'], ['stock', '재고 많은 순']].map(([k, l]) => `<button type="button" data-s="${k}" aria-pressed="${k === sortK}">${l}</button>`).join('')}</div>
-      <div class="scroll" style="margin-top:12px"><table class="t"><thead><tr><th class="l">품명</th><th class="l">사양</th><th class="l">소재</th><th class="l">담당</th><th>재고<br><small>현재</small></th><th>안전 / 목표</th><th>${mon(O.month)} 생산 <small>실적 / 일정 / 월계획</small></th><th>${mon(O.month)} 출하 <small>실적 / 예측</small></th>
-      <th>${mon(O.months[m1])}말</th><th>${mon(O.months[m1 + 1] || '')}말</th><th>${mon(O.months[m1 + 2] || '')}말</th><th>커버 <small>일</small></th><th class="l">판정</th><th class="ps-n">출하 유형<br><small>1~어제 실적</small></th><th class="ps-n">안전재고<br><small>실적 기준</small></th><th class="ps-n">생산<br>필요일</th><th class="ps-n l">다음 소재<br>발주 기한</th></tr></thead><tbody>${rows}</tbody></table></div>
-      <p class="small"><b>오른쪽 4칸(12/9 추가)</b> 1월~어제 MES 출하 실적 기준 — 출하 유형: 상시 출하(거의 매주 나감) · 간헐 출하(몇 주에 한 번 묶음) · 안전재고: 상시 = 1.65 × 주 출하량 표준편차, 간헐 = 출하 있는 주 물량 상위 10% · 생산 필요일: 지금 재고에서 예상 출하(상시 = 최근 3달 하루 출하, 간헐 = 출하 간격마다 1회 물량)를 하루씩 빼 가며 '안전재고 + 하루 출하 × 7일' 아래로 처음 내려가는 날 · 다음 소재 발주 기한: 2월 말까지 이어 본 생산분 중 발주 기한이 안 지난 첫 생산분(수입 FH 전전월 10~20일 · 서림 GI 1~10일 · P-GI 매주 월요일).<br>커버 일수 = 현재 재고 ÷ (이번 달 판매 예측 ÷ 30). 일정 = 운영안 생산 배치를 월 전체에 펼친 날짜로 오늘까지 만들었어야 할 양(통합 계획과 같은 규칙).</p>`);
+  function rule9() {
+    const B = O.pat.bt; if (!B) return ''; B.lead = B.lead || O.pat.lead || 7;
+    const L = rows9().filter(live), R = B.rule, T = B.total;
+    const row = (k) => { const r = R[k], a = L.filter((x) => x.kind === k), d = a.reduce((q, x) => q + x.day, 0);
+      return `<tr><td class="l"><b>${k}</b><small class="muted ps-b">${k === '상시 출하' ? '거의 매주 나감(출하 있는 주 간격 1.32주 미만)' : '몇 주에 한 번 묶음으로 나감'}</small></td><td>${a.length}</td><td>${n0(d * 30.4)}</td>`
+        + `<td><b>${r.ssDays}일</b></td><td>${r.ssDays + B.lead}일</td><td><b>${r.cycle}일</b><small class="muted ps-b">월 ${n1(30.4 / r.cycle)}회</small></td><td>${r.ssDays + B.lead + r.cycle}일</td><td>${n0(r.ssDays + r.cycle / 2)}일</td></tr>`; };
+    return card('ps9-rule', '계획재 관리 기준', `출하 유형별 · ${md(B.train[0])}~${md(B.train[1])} 실적으로 고르고 ${md(B.test[0])}~${md(B.test[1])} 실적으로 검증`, '',
+      `<div class="scroll"><table class="t ps9-t"><thead><tr><th class="l">출하 유형</th><th>사양</th><th>월 출하<br><small>최근 3달, t</small></th><th>안전재고</th><th>생산 시점<br><small>재고</small></th><th>생산 주기</th><th>최대 재고</th><th>적정 재고<br><small>평균</small></th></tr></thead><tbody>${row('상시 출하')}${row('간헐 출하')}</tbody></table></div>
+      <p class="ps9-bt">검증(${md(B.test[0])}~${md(B.test[1])}): 출하 충족률 <b>${(T.testFill * 100).toFixed(1)}%</b> · 평균 재고 <b>${n0(T.testAvg)}t</b> <small>(실제 운영 ${n0(T.actAvg)}t, ${n0((T.testAvg / T.actAvg - 1) * 100)}%)</small> · 생산 <b>월 ${n1(T.testPerM)}회</b> <small>(실제 ${n1(B.actPerM)}회)</small></p>
+      <details class="tv"><summary>정한 방법</summary><ul class="small" style="line-height:1.8;margin:6px 0 0;padding-left:20px">
+      <li>모든 일수 = <b>하루 출하(최근 3달 평균)</b> 기준. 안전재고 = 하루 출하 × 안전재고 일수 · 생산 시점 재고 = 안전재고 + 생산 소요 ${B.lead}일 · 최대 재고 = 생산 시점 + 생산 주기 · 적정 재고 = 안전재고 + 생산 주기의 절반(평균적으로 들고 있는 재고)</li>
+      <li>재고가 생산 시점 아래로 내려가면 최대 재고까지 생산(최소 ${B.minLot}t, ${B.lead}일 뒤 입고) — 이 규칙으로 사양마다 실제 출하를 하루씩 흘려 보며 안전재고 0~30일 × 생산 주기 7~90일 80가지를 돌림</li>
+      <li>사양마다 따로 고르면 앞 기간에만 맞아 검증 기간 충족률 94.9%로 떨어짐 → 출하 유형별 공통값 중 앞 기간 충족률 98% 이상에서 평균 재고가 가장 적은 값</li>
+      <li>재고일수 = 지금 재고 ÷ 하루 출하. 생산 시점 일수(상시 ${R['상시 출하'].ssDays + B.lead}일 · 간헐 ${R['간헐 출하'].ssDays + B.lead}일) 아래면 생산, 최대 일수 넘으면 과다</li></ul></details>`);
+  }
+  function list9() {
+    const L = rows9(), M = O.pat.months, T0 = O.today || O.asOf, lim = (d, k) => d && d.slice(0, 7) === M[k];
+    const has = { risk: (x) => x.act === '생산 필요' || (x.orderNext && x.orderNext.o1 <= addD(T0, 31)), m0: (x) => lim(x.need, 0), m1: (x) => lim(x.need, 1), m2: (x) => lim(x.need, 2), over: (x) => x.act === '재고 과다', tidy: (x) => TIDY.includes(x.act), all: () => true };
+    const F = [['risk', '조치 필요'], ['m0', `${mon(M[0])} 생산`], ['m1', `${mon(M[1])} 생산`], ['m2', `${mon(M[2])} 생산`], ['over', '재고 과다'], ['tidy', '전환 검토 · 출하 중단'], ['all', '전체']];
+    const seg = F.map(([f, l]) => `<button type="button" data-pf="${f}" aria-pressed="${f === pf}">${l} <small>${L.filter(has[f]).length}</small></button>`).join('');
+    const KO = { '상시 출하': 0, '간헐 출하': 1 }, list = L.filter(has[pf]).sort((a, b) => ((KO[a.kind] ?? 2) - (KO[b.kind] ?? 2)) || String(a.s.mat).localeCompare(String(b.s.mat)) || String(a.need || '9').localeCompare(String(b.need || '9')) || b.day - a.day);
+    let g = null;
+    const tr = list.map((x) => {
+      const gk = `${x.kind} · ${x.s.mat}`, hd = gk !== g ? `<tr class="ps9-gh"><td colspan="15" style="text-align:left !important">${esc(x.kind)} <span>${esc(x.s.mat)}</span></td></tr>` : ''; g = gk;
+      const cov = x.cover == null ? '-' : n0(x.cover), cc = x.cover != null && x.day > 0.05 && x.stock < x.rop ? 'neg' : '';
+      const o = x.orderNext, od = o ? `<b>${md(o.o1)}</b> ${esc(o.kind)}<small class="muted ps-b">${md(o.d)} 생산분 ${n0(o.t)}t</small>` : (x.prods && x.prods.length ? '<span class="muted" title="2월 말까지 생산분은 발주 기한이 이미 지남 — 기발주 · 소재 재고로">기발주분</span>' : '-');
+      return hd + `<tr><td class="l"><b>${esc(x.s.spec)}</b><small class="muted ps-b">${esc(x.s.product)}</small></td><td>${n1(x.day)}</td><td><b>${n0(x.stock)}</b></td><td class="${cc}">${cov}</td>`
+        + `<td title="${esc(x.ssWhy)}">${n0(x.ss)}</td><td>${n0(x.rop)}</td><td>${n0(x.max)}</td><td><span class="tag ${PACT(x.act)}">${esc(x.act)}</span></td><td>${x.need ? md(x.need) : '-'}</td>`
+        + `${[0, 1, 2].map((k) => `<td>${(x.prodP || [])[k] ? `<b>${n0(x.prodP[k])}</b>` : '-'}</td>`).join('')}<td class="l">${od}</td><td>${x.bt == null ? '-' : `${n0(x.bt * 100)}%`}</td></tr>`;
+    }).join('') || '<tr><td colspan="15" class="muted">해당 사양 없음</td></tr>';
+    return card('ps9-list', '사양별 생산 판단', `출하 유형 → 소재별 · 지금 재고와 ${mon(M[2])} 말까지 예상 출하로 생산 필요일 · 소재 발주 기한`, '단위: 톤',
+      `<div class="seg" id="ps9-f">${seg}</div><div class="scroll" style="margin-top:10px"><table class="t ps9-t ps9-l"><thead><tr><th class="l" rowspan="2">사양<br><small>품명</small></th><th rowspan="2">하루<br>출하</th><th rowspan="2">지금<br>재고</th><th rowspan="2">재고<br>일수</th><th rowspan="2">안전<br>재고</th><th rowspan="2">생산 시점<br><small>재고</small></th><th rowspan="2">최대<br>재고</th><th rowspan="2">판정</th><th rowspan="2">생산<br>필요일</th><th colspan="3">생산 필요량</th><th class="l" rowspan="2">다음 소재<br>발주 기한</th><th rowspan="2">검증<br><small>충족률</small></th></tr>
+      <tr>${M.map((m) => `<th>${mon(m)}</th>`).join('')}</tr></thead><tbody>${tr}</tbody></table></div>`);
+  }
+  function order9() {
+    const L = rows9(), by = {};
+    L.forEach((x) => (x.prods || []).forEach((p) => { if (p.late) return; const k = `${p.o1}|${p.kind}`; const b = (by[k] = by[k] || { o0: p.o0, o1: p.o1, kind: p.kind, arr: p.arr, t: 0, n: new Set(), prodM: {} }); b.t += p.t; b.n.add(x.i); b.prodM[p.d.slice(0, 7)] = (b.prodM[p.d.slice(0, 7)] || 0) + p.t; }));
+    const R = Object.values(by).sort((a, b) => a.o1.localeCompare(b.o1));
+    const late = L.reduce((q, x) => q + (x.prods || []).filter((p) => p.late).reduce((a, p) => a + p.t, 0), 0);
+    return card('ps9-ord', '소재 발주 요약', `${mon(O.pat.months[2])} 말까지 생산 필요량 중 발주 기한이 남은 것 · 기한 순`, '단위: 톤(제품)',
+      `<div class="scroll"><table class="t ps9-t"><thead><tr><th>발주 기한</th><th>소재</th><th>발주 창구</th><th>입고</th><th>사양</th><th>생산 필요량</th><th class="l">생산 달</th></tr></thead><tbody>`
+      + (R.map((b) => `<tr><td><b>${md(b.o1)}</b></td><td>${esc(b.kind)}</td><td>${md(b.o0)}~${md(b.o1)}</td><td>${md(b.arr)}</td><td>${b.n.size}</td><td><b>${n0(b.t)}</b></td><td class="l">${Object.entries(b.prodM).map(([m, t]) => `${mon(m)} ${n0(t)}t`).join(' · ')}</td></tr>`).join('') || '<tr><td colspan="7" class="muted">기한 남은 발주 없음</td></tr>')
+      + `</tbody></table></div><p class="small">${mon(O.pat.months[2])} 말까지 생산 필요량 중 발주 기한이 이미 지난 ${n0(late)}t는 기발주분 · 소재 재고로 대야 함(기존 소재 발주 현황과 대조).</p>`);
   }
 
   function basis() {
@@ -178,21 +206,14 @@
 
   const specDiv = () => specs().replace(/^<section class="card" id="ps-spec">/, '<div id="ps-spec">').replace(/<\/section>$/, '</div>');
   function render() {
-    $('ca-main').innerHTML = trend()
-      + `<section class="card" id="ps-cal"><h2>계획재 캘린더 <small>사양별 생산 일정과 소재 발주(업체·수량·기한) · 날짜 선택 시 상세</small><span class="unit">단위: 톤</span></h2><div id="ps-calbox"></div></section>`
-      + `<div class="grid2 rowc">${orderSum()}${fhCard()}</div>`
-      + `<div class="grid2 rowc">${months()}${byMat()}</div>`
-      + `<details class="card more" id="ps-more"><summary><h2>사양별 상세 <small>${O.n}개 사양: 진도·월말 예상·판정 · 출하 유형 · 생산 필요일 · 소재 발주 기한</small></h2></summary>${specDiv()}</details>`
-;
-    const bx = $('ps-basis-box'); if (bx) bx.innerHTML = basis().replace(/^<section[^>]*>/, '').replace(/<\/section>$/, '').replace(/<h2>[^]*?<\/h2>/, '<h3 class="ref-h">계산 기준</h3>');   // 11/11: 맨 아래 '기준·사양' 접기 한 곳에(사양표·리드타임과 같이)
-    $('ca-meta').innerHTML = `<span><b>실적</b>${UI.fmtDate(O.asOf)}까지</span><span><b>시작 재고</b>${+O.stockMonth.slice(4)}월 말</span><span><b>기준</b>계획재 운영안 ${O.n}개 사양</span><span><b>계산</b>${UI.fmtDateTime(O.built)}</span>`;
-    calInit();
-    UI.reveal($('ca-main')); UI.count($('ca-main')); bindTip($('ca-main'));
+    if (!O.pat || !O.pat.specs) { $('ca-main').innerHTML = '<section class="card"><p class="muted">계획재 판단 자료가 없습니다(다음 포털 갱신 때 생성)</p></section>'; return; }
+    $('ca-main').innerHTML = head9() + rule9() + list9() + order9();
+    $('ca-meta').innerHTML = `<span><b>실적</b>${UI.fmtDate(O.asOf)}까지</span><span><b>하루 출하</b>최근 3달 평균</span><span><b>대상</b>계획재 ${O.n}개 사양</span><span><b>계산</b>${UI.fmtDateTime(O.built)}</span>`;
+    UI.reveal($('ca-main')); bindTip($('ca-main'));
     wire();
   }
   function wire() {
-    document.querySelectorAll('#ps-f button').forEach((b) => b.addEventListener('click', () => { flt = b.dataset.f; $('ps-spec').outerHTML = specDiv(); wire(); }));
-    document.querySelectorAll('#ps-s button').forEach((b) => b.addEventListener('click', () => { sortK = b.dataset.s; $('ps-spec').outerHTML = specDiv(); wire(); }));
+    document.querySelectorAll('#ps9-f button').forEach((b) => b.addEventListener('click', () => { pf = b.dataset.pf; $('ps9-list').outerHTML = list9(); wire(); }));
   }
   let env = null, MO = null;
   const envReady = GP.latest('planstock.enc.json');
