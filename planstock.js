@@ -65,8 +65,8 @@
     const dd = (v) => { const x = String(v || '').replace(/-/g, ''); return x.length >= 8 ? `${+x.slice(4, 6)}/${+x.slice(6, 8)}` : (x || '-'); };
     const det = (r) => { const D = r.det || { stk: [], po: [] };   // 12/9 사용자 'MES 소재 발주현황 · 소재 재고를 그대로': 이 두께×폭으로 센 MES 줄 그대로
       const st = D.stk.length ? `<table class="t ps-dt2"><thead><tr><th>소재번호</th><th>재고구분</th><th>구매처</th><th>두께×폭</th><th>톤</th><th>입고일</th></tr></thead><tbody>${D.stk.sort((a, b) => b[5] - a[5]).map((x) => `<tr><td>${esc(x[0])}</td><td>${esc(x[1])}</td><td>${esc(String(x[2]).replace(/^\w+:\s*/, ''))}</td><td>${x[3]}×${x[4]}</td><td>${n1(x[5])}</td><td>${dd(x[6])}</td></tr>`).join('')}</tbody></table>` : '<p class="muted">MES 소재 재고 없음</p>';
-      const po = D.po.length ? `<table class="t ps-dt2"><thead><tr><th>발주번호</th><th>구매처</th><th>발주일</th><th>납기</th><th>발주량</th><th>입고</th><th>잔량</th></tr></thead><tbody>${D.po.map((x) => `<tr><td>${esc(x[0])}</td><td>${esc(x[1])}</td><td>${dd(x[2])}</td><td>${dd(x[3])}</td><td>${n1(x[4])}</td><td>${n1(x[5])}</td><td><b>${n1(x[6])}</b></td></tr>`).join('')}</tbody></table>` : '<p class="muted">MES 발주 잔량 없음</p>';
-      return `<div class="ps-dtw"><div><h4>MES 소재 재고 ${D.stk.length}코일</h4>${st}</div><div><h4>MES 소재 발주현황(잔량 있는 것)</h4>${po}</div></div>`; };
+      const po = D.po.length ? `<table class="t ps-dt2"><thead><tr><th>발주번호</th><th>구매처</th><th>발주일</th><th>납기</th><th>발주량</th><th>입고</th><th>미입고</th></tr></thead><tbody>${D.po.map((x) => `<tr><td>${esc(x[0])}</td><td>${esc(x[1])}</td><td>${dd(x[2])}</td><td>${dd(x[3])}</td><td>${n1(x[4])}</td><td>${n1(x[5])}</td><td><b>${n1(x[6])}</b></td></tr>`).join('')}</tbody></table>` : '<p class="muted">이미 낸 발주 중 안 들어온 것 없음</p>';
+      return `<div class="ps-dtw"><div><h4>MES 소재 재고 ${D.stk.length}코일</h4>${st}</div><div><h4>MES 소재 발주현황(아직 안 들어온 것)</h4>${po}</div></div>`; };
     let rid = 0;
     const row = (r, tot) => { const id = 'mo' + (rid++); return `<tr${tot ? ' class="ps-sub"' : ` class="ps-mrow" data-x="${id}" title="눌러서 MES 소재 재고 · 발주 줄 보기"`}><td class="l">${tot ? `<b>${esc(r.mat)} 계</b>` : `▸ ${esc(fmt(r))}`}</td><td>${tot ? '' : r.specs}</td>${MS.map((m) => `<td>${n0((r.mon || {})[m])}</td>`).join('')}<td><b>${n0(r.need)}</b></td><td>${n0(r.stock)}</td><td>${n0(r.wait)}</td><td>${n0(r.po)}</td><td class="${r.gap > 0.5 ? 'bad' : ''}"><b>${n0(r.gap)}</b></td>`
       + `<td class="l">${tot ? '' : (r.gap > 0.5 && r.order ? `${r.judge && /지남/.test(r.judge) ? '<b class="neg">마감 지남</b> · ' : ''}${md(r.order[0])}~${md(r.order[1])} 발주 → ${md(r.arrive)} 입고` : '충분')}</td></tr>`
@@ -78,9 +78,9 @@
       body += row(t, true) + a.sort((x, y) => y.gap - x.gap || y.need - x.need).map((r) => row(r)).join('');
     });
     return card('ps-osum', '계획재 소재 발주', `04 발주 화면과 같은 기준 · ${md(MO.today)} MES 재고 · 발주 잔량`, '단위: 톤',
-      `<div class="scroll"><table class="t ps9-t ps-mo"><thead><tr><th class="l" rowspan="2">두께×폭</th><th rowspan="2">사양</th><th colspan="${MS.length + 1}">생산분 소재 필요</th><th rowspan="2" title="MES 컬러 소재 재고(사용가능 + 작업지시대기) 중 이 두께×폭">소재 재고</th><th rowspan="2" title="소재 재고 중 작업지시가 이미 나간 양(소재 재고에 포함)">그중 지시 대기</th><th rowspan="2" title="MES 소재 발주 중 아직 안 들어온 양">발주 잔량</th><th rowspan="2">부족</th><th class="l" rowspan="2">다음 발주</th></tr>
+      `<div class="scroll"><table class="t ps9-t ps-mo"><thead><tr><th class="l" rowspan="2">두께×폭</th><th rowspan="2">사양</th><th colspan="${MS.length + 1}">생산분 소재 필요</th><th rowspan="2" title="MES 컬러 소재 재고(사용가능 + 작업지시대기) 중 이 두께×폭">소재 재고</th><th rowspan="2" title="소재 재고 중 작업지시가 이미 나간 양(소재 재고에 포함)">그중 지시 대기</th><th rowspan="2" title="MES 소재 발주(이미 발주 나간 것) − 입고 = 아직 안 들어온 양. 종결 · 6개월 넘은 발주 · 잔량 1t(또는 10%) 이하는 뺌">발주 후 미입고</th><th rowspan="2">부족</th><th class="l" rowspan="2">다음 발주</th></tr>
       <tr>${MS.map((m) => `<th>${mon(m)}</th>`).join('')}<th>계</th></tr></thead><tbody>${body}</tbody></table></div>
-      <p class="small">○월 생산분 = 그 달 컬러 생산에 들어갈 소재(수입 FH는 전전월 10~20일 발주 → 그 달 7일경 입고). 소재 재고 = 도금 · 컬러 들어가기 전 원소재 코일(MES 컬러 소재 재고). 부족 = 필요 − (소재 재고 + 발주 잔량)</p>`);
+      <p class="small">○월 생산분 = 그 달 컬러 생산에 들어갈 소재(수입 FH는 전전월 10~20일 발주 → 그 달 7일경 입고). 소재 재고 = 도금 · 컬러 들어가기 전 원소재 코일(MES 컬러 소재 재고). 발주 후 미입고 = MES 소재 발주현황에서 이미 발주했지만 아직 안 들어온 양(수입 FH = 컬러가 도금에 낸 자가재 발주). 부족 = 필요 − (소재 재고 + 발주 후 미입고)</p>`);
   }
 
   function trend() {
