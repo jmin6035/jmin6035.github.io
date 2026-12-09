@@ -258,6 +258,7 @@
       <tr><td class="l"><b>비교한 범위</b></td><td class="l">상시 · 비정기 출하 각각 안전재고 0~30일 × 생산 주기 7~90일</td></tr>
       <tr><td class="l"><b>고른 조건</b></td><td class="l">${md(B.train[0])}~${md(B.train[1])} 즉시 출하율 98.5% 이상 · 생산 횟수가 실제 운영(월 ${n1(B.actPerM)}회) 이하 → 그중 평균 재고가 가장 적은 일수</td></tr>
       <tr><td class="l"><b>검증</b></td><td class="l">고를 때 안 쓴 ${md(B.test[0])}~${md(B.test[1])}: 즉시 출하율 <b>${(B.total.testFill * 100).toFixed(1)}%</b>(출하 요청 때 재고로 바로 나간 비율) · 평균 재고 <b>${n0(B.total.testAvg)}t</b>(실제 운영 ${n0(B.total.actAvg)}t) · 생산 <b>월 ${n1(B.total.testPerM)}회</b></td></tr>
+      ${B.full ? `<tr><td class="l"><b>같은 기간 전체</b></td><td class="l">${md(B.full.from)}~${md(B.full.to)}: 즉시 출하율 <b>${(B.full.fill * 100).toFixed(1)}%</b> · 평균 재고 <b>${n0(B.full.avg)}t</b> · 생산 월 ${B.full.perM}회. 전체 기간으로 다시 고르면 상시 ${B.full.alt.rule['상시 출하'].ssDays}일·${B.full.alt.rule['상시 출하'].cycle}일 · 비정기 ${B.full.alt.rule['비정기 출하'].ssDays}일·${B.full.alt.rule['비정기 출하'].cycle}일(재고 ${n0(B.full.alt.avg)}t · 생산 월 ${B.full.alt.perM}회): 재고는 비슷하고 생산이 잦아 지금 기준 유지. 1~3월은 일평균 출하(직전 91일) 계산용</td></tr>` : ''}
       <tr><td class="l"><b>출하 유형 나눔</b></td><td class="l">상시 출하 = 출하 있는 주 간격 1.32주 미만(거의 매주) · 비정기 출하 = 그 이상(몇 주에 한 번 묶음) — 사양마다 따로 맞추면 앞 기간에만 맞아(검증 94.9%) 유형별 공통값으로</td></tr>
       </tbody></table></div>`);
   }
