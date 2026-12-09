@@ -106,7 +106,7 @@
       g += `<rect class="hit" x="${x(i) - (W - pl0 - pr) / xs.length / 2}" y="${pt}" width="${(W - pl0 - pr) / xs.length}" height="${H - pt - pb}" data-tip="${tp}"/>`;
     });
     const T = O.tot, sr = T.stock / T.target, er = T.end[0] / T.target, tn = (r) => (r > 1.5 ? 'bad' : r > 1.1 ? 'warn' : 'good');
-    const head = `<div class="ps-head"><span><b class="ps-n">${n0(T.stock)}t</b> ${md(O.asOf)} 추정 · 목표 ${n0(T.target)}t의 <b class="tone-${tn(sr)}">${Math.round(sr * 100)}%</b></span><span>${mon(O.month)} 생산 <b>${n0(T.prodM)}t</b> / 계획 ${n0(T.planM)}t · 출하 <b>${n0(T.shipM)}t</b> / 예측 ${n0(T.fcM)}t</span><span>${mon(O.month)}말 예상 <b>${n0(T.end[0])}t</b> (목표의 <b class="tone-${tn(er)}">${Math.round(er * 100)}%</b>)${O.flags.short ? ` · 월말 결품 ${O.flags.short}개 사양` : ''}</span></div>`;   // 예전 '주요 지표' 4칸을 그래프 머리로(11/2 사용자 '숫자 따로 그래프 따로 말고 하나로')
+    const head = `<div class="ps-head"><span><b class="ps-n">${n0(T.stock)}t</b> ${md(O.asOf)} ${O.stockSrc === 'today' ? 'MES 재고' : '재고'} · 목표 ${n0(T.target)}t의 <b class="tone-${tn(sr)}">${Math.round(sr * 100)}%</b></span><span>${mon(O.month)} 생산 <b>${n0(T.prodM)}t</b> / 계획 ${n0(T.planM)}t · 출하 <b>${n0(T.shipM)}t</b> / 예측 ${n0(T.fcM)}t</span><span>${mon(O.month)}말 예상 <b>${n0(T.end[0])}t</b> (목표의 <b class="tone-${tn(er)}">${Math.round(er * 100)}%</b>)${O.flags.short ? ` · 월말 결품 ${O.flags.short}개 사양` : ''}</span></div>`;   // 예전 '주요 지표' 4칸을 그래프 머리로(11/2 사용자 '숫자 따로 그래프 따로 말고 하나로')
     return card('ps-trend', '계획재 재고 추이', `${+String(O.stockMonth).slice(4)}월말 MES 재고 + 매일 생산 − 출하 · 점선 = ${mon(O.month)}말까지 예상(남은 계획 생산 − 남은 예측 판매)`, '단위: 톤',
       head + `<div class="legend"><span><i class="box" style="background:var(--s1)"></i>계획재 ${O.n}개 사양 재고</span><span><i class="box" style="background:var(--good)"></i>목표 ${n0(O.tot.target)}t</span></div><div class="chart"><svg viewBox="0 0 ${W} ${H}" class="cv" role="img" aria-label="계획재 재고 추이">${g}</svg></div>`);
   }
@@ -233,7 +233,7 @@
       ['한 번 생산량', '일평균 출하 × 생산 주기', (q) => `${n1(q.d)} × ${q.r.cycle}일 = <b>${n0(q.lot)}t</b>`],
       ['최대 재고', '생산 시점 재고 + 한 번 생산량', (q) => `${n0(q.rop)} + ${n0(q.lot)} = <b>${n0(q.mx)}t</b>`],
       ['적정 재고', '안전재고 + 한 번 생산량 ÷ 2(평균적으로 들고 있는 양)', (q) => `${n0(q.ss)} + ${n0(q.lot / 2)} = <b>${n0(q.tg)}t</b>`],
-      ['지금 재고', 'MES 월말 재고 + 그 뒤 생산 − 출하', (q) => `<b>${n0(q.x.stock)}t</b>`],
+      ['지금 재고', O.stockSrc === 'today' ? `MES 오늘 제품 재고(${md(O.asOf)})` : `MES ${+String(O.stockMonth).slice(4)}월말 재고 + ${md(addD(O.stockMonth.slice(0, 4) + '-' + O.stockMonth.slice(4) + '-28', 4).slice(0, 8) + '01')}~${md(O.asOf)} 생산 − 출하`, (q) => `<b>${n0(q.x.stock)}t</b>`],
       ['재고일수', '지금 재고 ÷ 일평균 출하', (q) => `${n0(q.x.stock)} ÷ ${n1(q.d)} = <b>${n0(q.cov)}일</b>`],
       ['판정', '재고가 생산 시점 재고 아래로 내려가는 날 = 생산 필요일', (q) => (q.x.need ? `<b>${md(q.x.need)}</b> 생산` : '두 달 안 생산 없음')],
     ];

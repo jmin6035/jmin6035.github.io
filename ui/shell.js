@@ -631,7 +631,8 @@
     });
   }
   let tidyT = 0; const tidySoon = () => { clearTimeout(tidyT); tidyT = setTimeout(() => { tidyTables(); try { v2Tidy(); } catch (e) { /* 무시 */ } try { stickyHeads(); } catch (e) { /* 무시 */ } }, 120); };
-  const boot = () => { build(); fresh(); watchExport(); ctlStrip(); tidySoon(); try { new MutationObserver(tidySoon).observe(document.querySelector('main') || document.body, { childList: true, subtree: true }); } catch (e) { /* 무시 */ } addEventListener('resize', () => { document.querySelectorAll('main table[data-tidy]').forEach((t) => delete t.dataset.tidy); tidySoon(); }); };
+  const lblEdit = () => { try { if (/\/pan\//.test(location.pathname) || document.getElementById('lbl-js')) return; const me = document.querySelector('script[src*="ui/shell.js"]'); const x = document.createElement('script'); x.id = 'lbl-js'; x.src = (me ? me.src.replace(/shell\.js.*$/, '') : 'ui/') + 'label_edit.js'; document.body.appendChild(x); } catch (e) { /* 무시 */ } };   // 12/9 글자 고치기
+  const boot = () => { lblEdit(); build(); fresh(); watchExport(); ctlStrip(); tidySoon(); try { new MutationObserver(tidySoon).observe(document.querySelector('main') || document.body, { childList: true, subtree: true }); } catch (e) { /* 무시 */ } addEventListener('resize', () => { document.querySelectorAll('main table[data-tidy]').forEach((t) => delete t.dataset.tidy); tidySoon(); }); };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 
   /* 표 줄 번호(--ri) — 줄 나타나기 애니메이션 순서. 새로 그려지는 표도 자동 */
