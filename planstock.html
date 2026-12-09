@@ -55,7 +55,7 @@ html body main table.ps9-t :is(th, td), html.v2 body main table.ps9-t tbody tr t
 html body main table.ps9-t td.l, html body main table.ps9-t th.l { text-align: left !important; } html body main table.ps9-t td.neg { color: var(--bad); font-weight: 700; }
 html body main table.ps9-l tr.ps9-gh td, html.v2 body main table.ps9-l tr.ps9-gh td, html body main table.ps9-l tr.ps9-gh td#al-c { background: var(--surface-2, #eef2f7) !important; text-align: left !important; font-weight: 800; padding: 6px 10px !important; } table.ps9-l tr.ps9-gh span { font-weight: 500; color: var(--ink-2); margin-left: 8px; }
 .ps9-bt { margin: 10px 0 0; font-size: 14.5px; } .ps9-bt small { color: var(--ink-2); }
-#ps9-rule table.ps9-t { width: auto; min-width: 760px; } #ps9-ord table.ps9-t { width: auto; min-width: 760px; }
+#ps9-rule .ps9-two table.ps9-t { width: 100%; } #ps9-ord table.ps9-t { width: auto; min-width: 760px; }
 @media (max-width: 1420px) { #ps9-list table.ps9-l tr:first-child th:last-child, #ps9-list table.ps9-l tbody tr:not(.ps9-gh) td:last-child { display: none; } }   /* 좁은 창: 검증 즉시 출하율 칸 숨김 */
 @media (max-width: 1100px) { .ps9-k { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .ps-tabs { display: flex; gap: 8px; margin: 0 0 12px; flex-wrap: wrap; } .ps-tabs button { flex: 1; min-width: 150px; padding: 10px 14px; border: 1px solid var(--line, #d6dbe3); border-radius: 10px; background: var(--surface, #fff); color: var(--ink); font: inherit; font-size: 16px; font-weight: 800; cursor: pointer; } .ps-tabs button[aria-selected="true"] { background: var(--brand, #1f5fae); color: #fff; border-color: transparent; }
@@ -67,6 +67,8 @@ html body main #ps-mix table.ps-mix tr.ps9-gh td, html.v2 body main #ps-mix tabl
 #ps-calbox .ps-dt { display: block; font-size: 17px; font-weight: 800; color: #0b2e59; text-align: right; margin: -18px 0 2px; font-variant-numeric: tabular-nums; } #ps-calbox .ps-dt small { font-size: 11px; margin-left: 1px; } #ps-calbox .chip { white-space: normal !important; overflow: visible !important; text-overflow: clip !important; font-size: 12px !important; line-height: 1.25; height: auto !important; white-space: pre-line !important; }
 @media (max-width: 1600px) { html body main #ps9-list table.ps9-l :is(th, td), html.v2 body main #ps9-list table.ps9-l tbody tr td, html.v2 body main #ps9-list table.ps9-l thead tr th { padding: 4px 5px !important; font-size: 13.5px !important; } }
 @media (max-width: 1420px) { html body main #ps9-list table.ps9-l :is(th, td), html.v2 body main #ps9-list table.ps9-l tbody tr td, html.v2 body main #ps9-list table.ps9-l thead tr th { padding: 3px 3px !important; font-size: 12.5px !important; } html body main table.ps9-l td small.ps-b { font-size: 11px; } }
+@media (max-width: 1420px) { html body main #ps-osum table.ps-mo :is(th, td), html.v2 body main #ps-osum table.ps-mo tbody tr td, html.v2 body main #ps-osum table.ps-mo thead tr th { padding: 3px 4px !important; font-size: 13px !important; } }
+.ps9-two { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 18px; align-items: start; } .ps9-two > div > .ps9-h3:first-child { margin-top: 0; } .ps9-two table.ps9-t, .ps9-two table.ps9-c { min-width: 0 !important; width: 100% !important; } html body main .ps9-two table.ps9-t :is(th, td), html.v2 body main .ps9-two table.ps9-t tbody tr td { white-space: normal !important; padding: 4px 5px !important; } html body main .ps9-two table.ps9-c td.l:not(:first-child), html.v2 body main .ps9-two table.ps9-c tbody tr td.l:not(:first-child) { text-align: left !important; font-size: 13.5px; } @media (max-width: 1280px) { .ps9-two { grid-template-columns: 1fr; } }
 .ps9-h3 { font-size: 16px; margin: 16px 0 6px; } .ps9-h3 small { font-weight: 400; color: var(--ink-2); font-size: 13.5px; margin-left: 8px; }
 html body main table.ps9-c, html.v2 body main table.ps9-c { width: auto !important; min-width: 760px; } html body main table.ps9-c td.l, html body main table.ps9-c th.l { text-align: left !important; white-space: normal !important; } table.ps9-c th small.ps-b { display: block; font-size: 12px; font-weight: 400; }
 </style>
@@ -93,7 +95,7 @@ html body main table.ps9-c, html.v2 body main table.ps9-c { width: auto !importa
 <script src="ui/shell.js?v=6336290963"></script>
 <script src="engine/crypto.js?v=9400621833"></script>
 <script src="ui/cal.js?v=7582226477"></script>
-<script src="planstock.js?v=6198870395"></script>
+<script src="planstock.js?v=3948327581"></script>
 <script src="matref.js?v=0638956299"></script>
 </body>
 </html>

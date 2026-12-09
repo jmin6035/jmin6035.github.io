@@ -71,9 +71,9 @@
       body += row(t, true) + a.sort((x, y) => y.gap - x.gap || y.need - x.need).map((r) => row(r)).join('');
     });
     return card('ps-osum', '계획재 소재 발주', `04 발주 화면과 같은 기준 · ${md(MO.today)} MES 재고 · 발주 잔량`, '단위: 톤',
-      `<div class="scroll"><table class="t ps9-t ps-mo"><thead><tr><th class="l" rowspan="2">두께×폭</th><th rowspan="2">사양</th><th colspan="${MS.length + 1}">생산분 소재 필요</th><th rowspan="2">재고</th><th rowspan="2">입고 대기</th><th rowspan="2" title="MES 발주 중 아직 안 들어온 양">발주 잔량</th><th rowspan="2">부족</th><th class="l" rowspan="2">다음 발주</th></tr>
+      `<div class="scroll"><table class="t ps9-t ps-mo"><thead><tr><th class="l" rowspan="2">두께×폭</th><th rowspan="2">사양</th><th colspan="${MS.length + 1}">생산분 소재 필요</th><th rowspan="2" title="MES 컬러 소재 재고(사용가능 + 작업지시대기) 중 이 두께×폭">소재 재고</th><th rowspan="2" title="소재 재고 중 작업지시가 이미 나간 양(소재 재고에 포함)">그중 지시 대기</th><th rowspan="2" title="MES 소재 발주 중 아직 안 들어온 양">발주 잔량</th><th rowspan="2">부족</th><th class="l" rowspan="2">다음 발주</th></tr>
       <tr>${MS.map((m) => `<th>${mon(m)}</th>`).join('')}<th>계</th></tr></thead><tbody>${body}</tbody></table></div>
-      <p class="small">○월 생산분 = 그 달 컬러 생산에 들어갈 소재(수입 FH는 전전월 10~20일 발주 → 그 달 7일경 입고). 부족 = 필요 − (재고 + 입고 대기 + 발주 잔량)</p>`);
+      <p class="small">○월 생산분 = 그 달 컬러 생산에 들어갈 소재(수입 FH는 전전월 10~20일 발주 → 그 달 7일경 입고). 소재 재고 = 도금 · 컬러 들어가기 전 원소재 코일(MES 컬러 소재 재고). 부족 = 필요 − (소재 재고 + 발주 잔량)</p>`);
   }
 
   function trend() {
@@ -165,10 +165,10 @@
     O.specs.forEach((sp, i) => { if (P9[i]) tg[sp.mat] = (tg[sp.mat] || 0) + (+P9[i].tgt || 0); });
     const rows = O.byMat.map((b) => `<tr><td class="l nm">${esc(b.mat)}</td><td>${b.n}</td><td><b>${n0(b.stock)}</b></td><td>${n0(tg[b.mat])}</td><td>${n0(b.prodM)}</td><td>${n0(b.planM)}</td><td>${n0(b.shipM)}</td><td>${n0(b.fcM)}</td><td><b>${n0(b.end)}</b></td></tr>`).join('');
     const M0 = mon(O.month);
-    return card('ps-mat', '소재 구분별 계획재', `운영안 소재 구분 · ${M0} 진도`, '단위: 톤',
-      `<div class="scroll"><table class="t big"><thead><tr><th class="l" rowspan="2">소재</th><th rowspan="2">사양</th><th rowspan="2">지금 재고</th><th rowspan="2" title="사양 탭 새 기준 적정 재고(안전재고 + 한 번 생산량 ÷ 2)를 소재별로 더한 값">적정 재고</th><th colspan="2">${M0} 생산</th><th colspan="2">${M0} 출하</th><th rowspan="2">${M0}말 예상</th></tr>
+    return card('ps-mat', '소재 구분별 계획재 제품 재고', `완성된 컬러 계획재 코일 · 사양을 운영안 소재 구분으로 묶음 · ${M0} 진도`, '단위: 톤',
+      `<div class="scroll"><table class="t big"><thead><tr><th class="l" rowspan="2">소재</th><th rowspan="2">사양</th><th rowspan="2" title="완성된 컬러 계획재 제품 재고(위 소재 재고와 다름)">제품 재고</th><th rowspan="2" title="사양 탭 새 기준 적정 재고(안전재고 + 한 번 생산량 ÷ 2)를 소재별로 더한 값">적정 재고</th><th colspan="2">${M0} 생산</th><th colspan="2">${M0} 출하</th><th rowspan="2">${M0}말 예상</th></tr>
       <tr><th>실적</th><th title="지금 컬러 가동계획(운영안)에 들어간 이번 달 생산">가동계획</th><th>실적</th><th>예상</th></tr></thead><tbody>${rows}</tbody></table></div>
-      <p class="small">${M0}말 예상 = 지금 재고 + 가동계획 남은 생산 − 남은 출하 예상. 서림 GI 사양은 서림 공급이 27년부터라 지금은 다른 GI(주로 포스코 광양)로 만듦</p>`);
+      <p class="small">제품 재고 = 컬러 공정을 마친 계획재 코일(${+String(O.stockMonth).slice(4)}월말 MES 재고 + 그 뒤 생산 − 출하). 위 표 소재 재고는 아직 생산에 안 들어간 원소재. ${M0}말 예상 = 제품 재고 + 가동계획 남은 생산 − 남은 출하 예상. 서림 GI 사양은 서림 공급이 27년부터라 지금은 다른 GI(주로 포스코 광양)로 만듦</p>`);
   }
 
 
@@ -251,8 +251,7 @@
       return `<tr><td class="l"><b>${k}</b><small class="muted ps-b">${k === '상시 출하' ? '거의 매주 나감(출하 있는 주 간격 1.32주 미만)' : '몇 주에 한 번 묶음으로 나감'}</small></td><td>${a.length}</td><td>${n0(d * 30.4)}</td>`
         + `<td><b>${r.ssDays}일</b></td><td>${r.ssDays + B.lead}일</td><td><b>${r.cycle}일</b><small class="muted ps-b">월 ${n1(30.4 / r.cycle)}회</small></td><td>${r.ssDays + B.lead + r.cycle}일</td><td>${n0(r.ssDays + r.cycle / 2)}일</td></tr>`; };
     return card('ps9-rule', '계획재 관리 기준', `출하 유형별 · ${md(B.train[0])}~${md(B.train[1])} 실적으로 고르고 ${md(B.test[0])}~${md(B.test[1])} 실적으로 검증`, '',
-      `<div class="scroll"><table class="t ps9-t"><thead><tr><th class="l">출하 유형</th><th>사양</th><th>월 출하<br><small>최근 3달, t</small></th><th>안전재고</th><th>생산 시점<br><small>재고</small></th><th>생산 주기</th><th>최대 재고</th><th>적정 재고<br><small>평균</small></th></tr></thead><tbody>${row('상시 출하')}${row('비정기 출하')}</tbody></table></div>
-      ${calc9(L, B)}
+      `<div class="ps9-two"><div><h3 class="ps9-h3">출하 유형별 기준</h3><div class="scroll"><table class="t ps9-t"><thead><tr><th class="l">출하 유형</th><th>사양</th><th>월 출하<br><small>최근 3달, t</small></th><th>안전재고</th><th>생산 시점<br><small>재고</small></th><th>생산 주기</th><th>최대 재고</th><th>적정 재고<br><small>평균</small></th></tr></thead><tbody>${row('상시 출하')}${row('비정기 출하')}</tbody></table></div>
       <h3 class="ps9-h3">정한 방법 <small>백테스트</small></h3><div class="scroll"><table class="t ps9-t ps9-c"><tbody>
       <tr><td class="l"><b>시험한 규칙</b></td><td class="l">재고가 생산 시점 재고 아래로 내려가면 최대 재고까지 생산(${B.lead}일 뒤 입고, 최소 ${B.minLot}t)</td></tr>
       <tr><td class="l"><b>돌려 본 자료</b></td><td class="l">사양마다 올해 실제 출하를 하루씩 그대로 넣음</td></tr>
@@ -261,7 +260,8 @@
       <tr><td class="l"><b>검증</b></td><td class="l">고를 때 안 쓴 ${md(B.test[0])}~${md(B.test[1])}: 즉시 출하율 <b>${(B.total.testFill * 100).toFixed(1)}%</b>(출하 요청 때 재고로 바로 나간 비율) · 평균 재고 <b>${n0(B.total.testAvg)}t</b>(실제 운영 ${n0(B.total.actAvg)}t) · 생산 <b>월 ${n1(B.total.testPerM)}회</b></td></tr>
       ${B.full ? `<tr><td class="l"><b>같은 기간 전체</b></td><td class="l">${md(B.full.from)}~${md(B.full.to)}: 즉시 출하율 <b>${(B.full.fill * 100).toFixed(1)}%</b> · 평균 재고 <b>${n0(B.full.avg)}t</b> · 생산 월 ${B.full.perM}회. 전체 기간으로 다시 고르면 상시 ${B.full.alt.rule['상시 출하'].ssDays}일·${B.full.alt.rule['상시 출하'].cycle}일 · 비정기 ${B.full.alt.rule['비정기 출하'].ssDays}일·${B.full.alt.rule['비정기 출하'].cycle}일(재고 ${n0(B.full.alt.avg)}t · 생산 월 ${B.full.alt.perM}회): 재고는 비슷하고 생산이 잦아 지금 기준 유지. 1~3월은 일평균 출하(직전 91일) 계산용</td></tr>` : ''}
       <tr><td class="l"><b>출하 유형 나눔</b></td><td class="l">상시 출하 = 출하 있는 주 간격 1.32주 미만(거의 매주) · 비정기 출하 = 그 이상(몇 주에 한 번 묶음) — 사양마다 따로 맞추면 앞 기간에만 맞아(검증 94.9%) 유형별 공통값으로</td></tr>
-      </tbody></table></div>`);
+      </tbody></table></div></div><div>${calc9(L, B)}</div></div>
+      `);
   }
   function list9() {
     const L = rows9(), M = O.pat.months, T0 = O.today || O.asOf, lim = (d, k) => d && d.slice(0, 7) === M[k];
