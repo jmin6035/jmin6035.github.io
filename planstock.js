@@ -62,8 +62,15 @@
     const R = (MO && MO.rows) || []; if (!R.length) return card('ps-osum', '계획재 소재 발주', '', '', '<p class="muted">발주 자료가 없습니다</p>');
     const MS = MO.months || [], fmt = (r) => `${r.thk}×${r.wdt}`;
     const grp = {}; R.forEach((r) => (grp[r.mat] = grp[r.mat] || []).push(r));
-    const row = (r, tot) => `<tr${tot ? ' class="ps-sub"' : ''}><td class="l">${tot ? `<b>${esc(r.mat)} 계</b>` : esc(fmt(r))}</td><td>${tot ? '' : r.specs}</td>${MS.map((m) => `<td>${n0((r.mon || {})[m])}</td>`).join('')}<td><b>${n0(r.need)}</b></td><td>${n0(r.stock)}</td><td>${n0(r.wait)}</td><td>${n0(r.po)}</td><td class="${r.gap > 0.5 ? 'bad' : ''}"><b>${n0(r.gap)}</b></td>`
-      + `<td class="l">${tot ? '' : (r.gap > 0.5 && r.order ? `${md(r.order[0])}~${md(r.order[1])} 발주 → ${md(r.arrive)} 입고` : '충분')}</td></tr>`;
+    const dd = (v) => { const x = String(v || '').replace(/-/g, ''); return x.length >= 8 ? `${+x.slice(4, 6)}/${+x.slice(6, 8)}` : (x || '-'); };
+    const det = (r) => { const D = r.det || { stk: [], po: [] };   // 12/9 사용자 'MES 소재 발주현황 · 소재 재고를 그대로': 이 두께×폭으로 센 MES 줄 그대로
+      const st = D.stk.length ? `<table class="t ps-dt2"><thead><tr><th>소재번호</th><th>재고구분</th><th>구매처</th><th>두께×폭</th><th>톤</th><th>입고일</th></tr></thead><tbody>${D.stk.sort((a, b) => b[5] - a[5]).map((x) => `<tr><td>${esc(x[0])}</td><td>${esc(x[1])}</td><td>${esc(String(x[2]).replace(/^\w+:\s*/, ''))}</td><td>${x[3]}×${x[4]}</td><td>${n1(x[5])}</td><td>${dd(x[6])}</td></tr>`).join('')}</tbody></table>` : '<p class="muted">MES 소재 재고 없음</p>';
+      const po = D.po.length ? `<table class="t ps-dt2"><thead><tr><th>발주번호</th><th>구매처</th><th>발주일</th><th>납기</th><th>발주량</th><th>입고</th><th>잔량</th></tr></thead><tbody>${D.po.map((x) => `<tr><td>${esc(x[0])}</td><td>${esc(x[1])}</td><td>${dd(x[2])}</td><td>${dd(x[3])}</td><td>${n1(x[4])}</td><td>${n1(x[5])}</td><td><b>${n1(x[6])}</b></td></tr>`).join('')}</tbody></table>` : '<p class="muted">MES 발주 잔량 없음</p>';
+      return `<div class="ps-dtw"><div><h4>MES 소재 재고 ${D.stk.length}코일</h4>${st}</div><div><h4>MES 소재 발주현황(잔량 있는 것)</h4>${po}</div></div>`; };
+    let rid = 0;
+    const row = (r, tot) => { const id = 'mo' + (rid++); return `<tr${tot ? ' class="ps-sub"' : ` class="ps-mrow" data-x="${id}" title="눌러서 MES 소재 재고 · 발주 줄 보기"`}><td class="l">${tot ? `<b>${esc(r.mat)} 계</b>` : `▸ ${esc(fmt(r))}`}</td><td>${tot ? '' : r.specs}</td>${MS.map((m) => `<td>${n0((r.mon || {})[m])}</td>`).join('')}<td><b>${n0(r.need)}</b></td><td>${n0(r.stock)}</td><td>${n0(r.wait)}</td><td>${n0(r.po)}</td><td class="${r.gap > 0.5 ? 'bad' : ''}"><b>${n0(r.gap)}</b></td>`
+      + `<td class="l">${tot ? '' : (r.gap > 0.5 && r.order ? `${r.judge && /지남/.test(r.judge) ? '<b class="neg">마감 지남</b> · ' : ''}${md(r.order[0])}~${md(r.order[1])} 발주 → ${md(r.arrive)} 입고` : '충분')}</td></tr>`
+      + (tot ? '' : `<tr class="ps-mdet" id="${id}" hidden><td colspan="${MS.length + 8}">${det(r)}</td></tr>`); };
     let body = '';
     Object.entries(grp).sort((x, y) => (x[0] === '수입 FH' ? -1 : y[0] === '수입 FH' ? 1 : 0)).forEach(([mat, a]) => {
       const t = { mat, mon: {}, need: 0, stock: 0, wait: 0, po: 0, gap: 0 };
@@ -318,6 +325,7 @@
   }
   function wire() {
     document.querySelectorAll('.ps-tabs button').forEach((b) => { b.onclick = () => { pt = b.dataset.pt; try { sessionStorage.setItem('ps-tab', pt); } catch (e) { /* 무시 */ } show(); }; });
+    document.querySelectorAll('#ps-osum tr.ps-mrow').forEach((t) => { t.onclick = () => { const d = $(t.dataset.x); d.hidden = !d.hidden; t.cells[0].innerHTML = t.cells[0].innerHTML.replace(/^[▸▾]/, d.hidden ? '▸' : '▾'); }; });
     document.querySelectorAll('#ps9-f button').forEach((b) => { b.onclick = () => { pf = b.dataset.pf; $('ps9-list').outerHTML = list9(); wire(); }; });
   }
   let env = null, MO = null;
