@@ -122,6 +122,45 @@
       <p class="small">목표 ${n0(T.target)}t</p>`);
   }
 
+  // ---------- 컬러건재 판매계획 · 계획재 : 주문재(12/9 사용자 '판매계획 총량을 계획재 · 주문재가 나눠 먹으면 계획재가 줄지 않나') ----------
+  function mixCard() {
+    const X = O.mix; if (!X || !X.ship) return '';
+    const y0 = String(O.asOf).slice(0, 4), y1 = String(+y0 + 1), M = [...Array(12).keys()];
+    const ym = (y, i) => `${y}-${String(i + 1).padStart(2, '0')}`;
+    const cur = String(O.asOf).slice(0, 7);
+    const sh = (i) => X.ship[ym(y0, i)] || null, full = (i) => ym(y0, i) < cur && !!sh(i);
+    const fm = M.filter(full), avg = (k) => fm.reduce((a, i) => a + sh(i)[k], 0) / (fm.length || 1);
+    const pl0 = (X.plan[y0] || []).map((v) => v * 1000), fc0 = (X.fcst[y0] || []).map((v) => v * 1000), pl1 = (X.plan[y1] || []).map((v) => v * 1000);
+    const ord = M.map((i) => (full(i) ? sh(i)[1] : avg(1))), pln = M.map((i) => (full(i) ? sh(i)[0] : avg(0)));
+    const share = pl1.map((v, i) => v - ord[i]), gap = share.map((v, i) => v - pln[i]);
+        const td = (v, c) => `<td class="${c || ''}">${v}</td>`, neg = (v) => (v < -0.5 ? 'neg' : '');
+    const part = (i) => !full(i) && sh(i);
+    const hd = `<thead><tr><th class="l">구분</th>${M.map((i) => `<th>${i + 1}월${part(i) ? `<small class="ps-b">${+String(O.asOf).slice(8, 10)}일까지</small>` : ''}</th>`).join('')}<th>계</th></tr></thead>`;
+    const gh = (t, sub) => `<tr class="ps9-gh"><td colspan="14">${t}<span>${sub}</span></td></tr>`;
+    const row = (lab, f, tot, cls) => `<tr><td class="l">${lab}</td>${M.map((i) => f(i)).join('')}${tot}</tr>`;
+    const s0 = M.map((i) => sh(i)), tS = (k) => sum(fm.map((i) => s0[i][k]));
+    const fmL = fm.length ? `${fm[0] + 1}~${fm[fm.length - 1] + 1}월` : '';
+    const sum = (a) => a.reduce((q, v) => q + (v || 0), 0);
+    const sumIf = (f) => sum(gap.filter(f)), shortM = M.filter((i) => gap[i] < -0.5), overM = M.filter((i) => gap[i] > 0.5);
+    const rng = (a) => a.reduce((g, i) => { const l = g[g.length - 1]; if (l && l[1] === i - 1) l[1] = i; else g.push([i, i]); return g; }, []).map(([x, y]) => (x === y ? `${x + 1}` : `${x + 1}~${y + 1}`)).join('·') + '월';
+    const head = pl1.length ? `<p class="ps9-bt">${y1.slice(2)}년 계획재 몫 <b>${n0(sum(share))}t</b>(판매계획 ${n0(sum(pl1))}t − 주문재 ${n0(sum(ord))}t) · ${y0.slice(2)}년 계획재 출하 ${n0(sum(pln))}t 대비 <b class="${sum(gap) < -0.5 ? 'neg' : 'pos'}">${sum(gap) > 0.5 ? '+' : ''}${n0(sum(gap))}t</b>`
+      + (shortM.length ? ` · 부족 ${rng(shortM)} <b class="neg">${n0(sumIf((v) => v < -0.5))}t</b>` : '') + (overM.length ? ` · 여유 ${rng(overM)} <b class="pos">+${n0(sumIf((v) => v > 0.5))}t</b>` : '') + '</p>' : '';
+    const body = `<div class="scroll"><table class="t ps9-t ps-mix">${hd}<tbody>
+      ${gh(`${y0.slice(2)}년 실적`, `MES 컬러건재판매그룹 출하 · 계획재 = 계획재 운영안 사양`)}
+      ${row('판매계획(경영)', (i) => td(n0(pl0[i])), td(n0(sum(fm.map((i) => pl0[i]))) + `<small class="ps-b">${fmL}</small>`))}
+      ${row('<b>출하 계</b>', (i) => td(s0[i] ? `<b>${n0(s0[i][0] + s0[i][1])}</b>` : '-'), td(`<b>${n0(tS(0) + tS(1))}</b><small class="ps-b">${fmL}</small>`))}
+      ${row('주문재', (i) => td(s0[i] ? n0(s0[i][1]) : '-'), td(n0(tS(1))))}
+      ${row('계획재', (i) => td(s0[i] ? n0(s0[i][0]) : '-'), td(n0(tS(0))))}
+      ${row('계획재 비중', (i) => td(s0[i] ? `${Math.round(100 * s0[i][0] / (s0[i][0] + s0[i][1]))}%` : '-'), td(`<b>${Math.round(100 * tS(0) / (tS(0) + tS(1)))}%</b>`))}
+      ${pl1.length ? gh(`${y1.slice(2)}년 판매계획`, `주문재 · 계획재 출하 = ${y0.slice(2)}년 같은 달 실적(다 안 찬 달은 ${fmL} 평균)`)
+      + row('판매계획', (i) => td(`<b>${n0(pl1[i])}</b>`), td(`<b>${n0(sum(pl1))}</b>`))
+      + row('주문재', (i) => td(n0(ord[i])), td(n0(sum(ord))))
+      + row('<b title="판매계획 − 주문재">계획재 몫</b>', (i) => td(`<b>${n0(share[i])}</b>`), td(`<b>${n0(sum(share))}</b>`))
+      + row('계획재 출하', (i) => td(n0(pln[i])), td(n0(sum(pln))))
+      + row('<b title="계획재 몫 − 계획재 출하">과부족</b>', (i) => td(`<b>${gap[i] > 0.5 ? '+' : ''}${n0(gap[i])}</b>`, neg(gap[i])), td(`<b>${sum(gap) > 0.5 ? '+' : ''}${n0(sum(gap))}</b>`, neg(sum(gap)))) : ''}
+      </tbody></table></div><p class="small">판매계획: ${esc(X.src)}. 부족한 달은 계획재 생산을 줄이면 그만큼 재고가 빠짐: 앞 달에 재고로 미리 쌓아 둠</p>`;
+    return card('ps-mix', '컬러건재 판매계획 · 계획재 : 주문재', '판매계획 총량에서 주문재를 빼고 남는 계획재 몫', '단위: 톤', head + body);
+  }
   function byMat() {
     const rows = O.byMat.map((b) => `<tr><td class="l nm">${esc(b.mat)}</td><td>${b.n}</td><td><b>${n0(b.stock)}</b></td><td>${n0(b.target)}</td><td>${n0(b.prodM)} / ${n0(b.planM)}</td><td>${n0(b.shipM)} / ${n0(b.fcM)}</td><td><b>${n0(b.end)}</b></td></tr>`).join('');
     return card('ps-mat', '소재 구분별', `운영안 소재발주구분 · ${mon(O.month)} 진도`, '단위: 톤',
@@ -258,7 +297,7 @@
     const tabs = `<nav class="ps-tabs" role="tablist" aria-label="계획재">${PT.map(([k, l]) => `<button type="button" role="tab" data-pt="${k}" aria-selected="${k === pt}">${l}</button>`).join('')}</nav>`;
     const P9 = O.pat && O.pat.specs;
     $('ca-main').innerHTML = tabs
-      + `<div data-pp="stock">${trend()}${byMat()}</div>`
+      + `<div data-pp="stock">${trend()}${mixCard()}${byMat()}</div>`
       + `<div data-pp="prod">${months()}<section class="card" id="ps-cal"><h2>계획재 캘린더 <small>사양별 생산 일정과 소재 발주(업체·수량·기한) · 날짜 선택 시 상세</small><span class="unit">단위: 톤</span></h2><div id="ps-calbox"></div></section></div>`
       + `<div data-pp="mat"><div class="grid2 rowc">${orderSum()}${fhCard()}</div></div>`
       + `<div data-pp="spec">${P9 ? rule9() + list9() + order9() : '<section class="card"><p class="muted">사양 판단 자료가 없습니다(다음 포털 갱신 때 생성)</p></section>'}</div>`;

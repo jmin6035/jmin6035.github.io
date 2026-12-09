@@ -59,6 +59,8 @@ html body main table.ps9-l tr.ps9-gh td, html.v2 body main table.ps9-l tr.ps9-gh
 @media (max-width: 1420px) { #ps9-list table.ps9-l tr:first-child th:last-child, #ps9-list table.ps9-l tbody tr:not(.ps9-gh) td:last-child { display: none; } }   /* 좁은 창: 검증 충족률 칸 숨김 */
 @media (max-width: 1100px) { .ps9-k { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .ps-tabs { display: flex; gap: 8px; margin: 0 0 12px; flex-wrap: wrap; } .ps-tabs button { flex: 1; min-width: 150px; padding: 10px 14px; border: 1px solid var(--line, #d6dbe3); border-radius: 10px; background: var(--surface, #fff); color: var(--ink); font: inherit; font-size: 16px; font-weight: 800; cursor: pointer; } .ps-tabs button[aria-selected="true"] { background: var(--brand, #1f5fae); color: #fff; border-color: transparent; }
+#ps-mix table.ps-mix { width: 100%; } html body main #ps-mix table.ps-mix :is(th, td), html.v2 body main #ps-mix table.ps-mix tbody tr td { padding: 4px 6px !important; font-size: 13.5px; height: auto !important; text-align: right !important; } html body main #ps-mix table.ps-mix :is(td, th).l, html.v2 body main #ps-mix table.ps-mix tbody tr td.l { text-align: left !important; }
+html body main #ps-mix table.ps-mix tr.ps9-gh td, html.v2 body main #ps-mix table.ps-mix tbody tr.ps9-gh td { background: var(--surface-2, #eef2f7) !important; text-align: left !important; font-weight: 800; padding: 6px 10px !important; } #ps-mix table.ps-mix tr.ps9-gh span { font-weight: 500; color: var(--ink-2); margin-left: 10px; } #ps-mix table.ps-mix td.neg { color: var(--bad); } #ps-mix table.ps-mix th small.ps-b { display: block; font-size: 12px; font-weight: 400; } #ps-mix .ps9-bt b.neg { color: var(--bad); } #ps-mix .ps9-bt b.pos { color: var(--good, #1a7f4b); }
 .ps9-h3 { font-size: 16px; margin: 16px 0 6px; } .ps9-h3 small { font-weight: 400; color: var(--ink-2); font-size: 13.5px; margin-left: 8px; }
 html body main table.ps9-c, html.v2 body main table.ps9-c { width: auto !important; min-width: 760px; } html body main table.ps9-c td.l, html body main table.ps9-c th.l { text-align: left !important; white-space: normal !important; } table.ps9-c th small.ps-b { display: block; font-size: 12px; font-weight: 400; }
 </style>
@@ -85,7 +87,7 @@ html body main table.ps9-c, html.v2 body main table.ps9-c { width: auto !importa
 <script src="ui/shell.js?v=8072248119"></script>
 <script src="engine/crypto.js?v=9400621833"></script>
 <script src="ui/cal.js?v=8457903573"></script>
-<script src="planstock.js?v=8391263663"></script>
+<script src="planstock.js?v=2934210137"></script>
 <script src="matref.js?v=0638956299"></script>
 </body>
 </html>
