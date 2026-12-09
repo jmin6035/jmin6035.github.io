@@ -1,7 +1,7 @@
 /* 그룹별 가동계획(12/9 사용자 '그룹장이 우리 부서는 품목-목적지로 몇 톤을 언제 생산하나를 캘린더로 · 품명 필터 · 01 계획에 추가')
    12/9 사용자 '주문 전 계획 집어치우고 월별 가동계획에 깐 것 그대로 취합 · 1~2월도 · 캘린더 진하게':
    자료 = 01 일별 가동계획과 같은 계획(도금 = 매일 재계획 목적지 배분 latest.plan dest, 컬러 = 통합 계획 integrated.color). 그룹 = 계획 구분 → 판매그룹,
-   도금 = 목적지 · 강종, 컬러 = 고객사(지역) · 품명. 달 = 계획이 있는 이번 달부터. 칸 바탕 진하기 = 그날 톤(그 달 최대 대비), 막대 색 = 강종 · 품명 */
+   도금 = 목적지 · 강종, 컬러 = 고객사(지역) · 품명. 달 = 계획이 있는 이번 달부터. 막대 색 = 강종 · 품명, 칸 바탕 흰색 · 주말 빨강(12/9). 계획재 = '계획재', 고객 없는 주문재 등 = 같은 품명 미생산 주문 고객 */
 (function () {
   const $ = (id) => document.getElementById(id), PW_KEY = 'cgl-analysis-pw', WD = '월화수목금토일';
   const n0 = (v) => Math.round(+v || 0).toLocaleString('ko-KR'), md = (s) => `${+s.slice(5, 7)}/${+s.slice(8, 10)}`;
@@ -12,15 +12,22 @@
   let R = [], TODAY = '', MON = '', P = '도금', G = null; const F = new Set();
   const GM = { 도금수출: '도금수출그룹', 도금국내: '도금판매그룹', 자동차내수: '자동차강판판매그룹', 자동차수출: '자동차강판판매그룹', 자가재: '컬러공장(자가재)' };
   const CGM = { 건재수출: '컬러수출그룹', 가전수출: '컬러수출그룹', 가전내수: '컬러수출그룹', 주문재: '컬러건재판매그룹', 계획재: '컬러건재판매그룹', 수요개발: '수요개발그룹' };
-  function build(L, W) {   // 12/9 사용자 '월별 가동계획에 깐 것 그대로 취합': 도금 = 매일 재계획 목적지 배분(latest.plan dest), 컬러 = 통합 계획(integrated.color) — 01 일별 가동계획과 같은 자료
+  function build(L, W, CP) {   // 12/9 사용자 '월별 가동계획에 깐 것 그대로 취합': 도금 = 매일 재계획 목적지 배분(latest.plan dest), 컬러 = 통합 계획(integrated.color) — 01 일별 가동계획과 같은 자료
     const out = [];
     for (const x of ((L && L.result) || {}).dest || []) {
       const [d, ln, gr, dep, dst, , , t] = x; if (!(+t > 0)) continue;
       out.push({ p: '도금', g: GM[dep] || dep, d, ln, dst: /생산 완료|^$/.test(dst || '') ? dep : dst, pdt: gr, t: +t });
     }
+    // 12/9 사용자 '주문재는 목적지 없나': 통합 계획의 주문재 · 가전내수 등은 품명별 월 소요량이라 고객 칸이 비어 있음 → 같은 그룹 · 같은 품명의 미생산 주문(컬러 주문진도) 고객으로 표시
+    const CU = {}; for (const o of (CP && CP.rows) || []) { if (!(+o.remT > 0.5) || !o.cus || !o.pdtNm) continue; const k = o.grp + '|' + o.pdtNm, m = (CU[k] = CU[k] || {}); m[o.cus] = (m[o.cus] || 0) + +o.remT; }
+    const cusOf = (g, pd) => { const m = CU[g + '|' + String(pd).replace(/\(.*\)$/, '')]; if (!m) return null; const a = Object.entries(m).sort((x, y) => y[1] - x[1]); return { lab: sh(a[0][0]) + (a.length > 1 ? ` 외 ${a.length - 1}` : ''), tip: '이 품명 미생산 주문 고객: ' + a.slice(0, 8).map(([c, t]) => `${c} ${n0(t)}t`).join(', ') + (a.length > 8 ? ` 외 ${a.length - 8}곳` : '') }; };
     for (const c of (W && W.color) || []) for (const r of c.rows || []) {
       if (!(+r[5] > 0)) continue;
-      out.push({ p: '컬러', g: CGM[r[0]] || r[0] || '그룹 미상', d: c.d, ln: c.l, dst: r[2] || r[3] || r[0], pdt: r[1] || '-', t: +r[5] });
+      const g = CGM[r[0]] || r[0] || '그룹 미상';
+      let dst = r[2] || r[3], tip = '';
+      if (r[0] === '계획재') { tip = '계획재 사양 ' + (r[2] || ''); dst = '계획재'; }   // 12/9 사용자 '건재는 왜 두께 폭 사양으로 — 계획재로 적던가'
+      else if (!dst) { const cu = cusOf(g, r[1]); dst = cu ? cu.lab : r[0]; tip = cu ? cu.tip : '고객이 정해지지 않은 계획 물량'; }
+      out.push({ p: '컬러', g, d: c.d, ln: c.l, dst, tip, pdt: r[1] || '-', t: +r[5] });
     }
     return out;
   }
@@ -46,20 +53,19 @@
     $('gp-kp').innerHTML = `<span>${MON === TODAY.slice(0, 7) ? '남은 계획' : '월 계획'}<b>${n0(sum(rows))}t</b></span><span>${lab}<b>${n0(new Set(rows.map((r) => r.dst)).size)}곳</b></span><span>${plab}<b>${n0(new Set(rows.map((r) => r.pdt)).size)}종</b></span>`;
     $('gp-fl').innerHTML = `<span class="lb">${plab}</span>` + `<button type="button" class="gp-chip${F.size ? '' : ' on'}" data-f="">전체<small>${n0(sum(base))}t</small></button>`
       + order.map((p) => `<button type="button" class="gp-chip${F.has(p) ? ' on' : ''}" data-f="${esc(p)}" style="--pc:${col[p]}"><i></i>${esc(p)}<small>${n0(pm[p])}t</small></button>`).join('');
-    const byD = {}; rows.forEach((r) => { const d = (byD[r.d] = byD[r.d] || {}), k = r.dst + '|' + r.pdt, c = (d[k] = d[k] || { dst: r.dst, pdt: r.pdt, t: 0 }); c.t += r.t; });
-    const dayT = Object.values(byD).map((d) => Object.values(d).reduce((q, v) => q + v.t, 0)), mx = Math.max(1, ...dayT);
+    const byD = {}; rows.forEach((r) => { const d = (byD[r.d] = byD[r.d] || {}), k = r.dst + '|' + r.pdt, c = (d[k] = d[k] || { dst: r.dst, pdt: r.pdt, tip: r.tip || '', t: 0 }); c.t += r.t; });
     const y = +MON.slice(0, 4), m0 = mo - 1, first = new Date(y, m0, 1), last = new Date(y, m0 + 1, 0), ds = (x) => `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`;
     const st = new Date(first); st.setDate(1 - ((first.getDay() + 6) % 7));
-    let h = '<table class="gp-cal"><thead><tr>' + [...WD].map((w, i) => `<th class="${i > 4 ? 'we' : ''}" style="text-align:center !important">${w}</th>`).join('') + '</tr></thead><tbody>';
+    let h = '<table class="gp-cal"><thead><tr>' + [...WD].map((w, i) => `<th class="${i > 4 ? 'we' : ''}" style="text-align:center !important${i > 4 ? ';background:#c92a2a !important;color:#fff !important' : ''}">${w}</th>`).join('') + '</tr></thead><tbody>';
     for (let c = new Date(st); c <= last; c.setDate(c.getDate() + 7)) {
       const e = new Date(c); e.setDate(c.getDate() + 6); h += `<tr${ds(e) < TODAY ? ' class="past"' : ''}>`;
       for (let i = 0; i < 7; i++) {
         const x = new Date(c); x.setDate(c.getDate() + i); const s = ds(x);
         if (x < first || x > last) { h += '<td class="off"></td>'; continue; }
         if (s < TODAY) { h += `<td class="off"><div class="gp-dn">${md(s)} 지난 날</div></td>`; continue; }
-        const L = Object.values(byD[s] || {}).sort((a, b) => b.t - a.t), T = L.reduce((q, v) => q + v.t, 0), a = T ? Math.round(8 + 30 * T / mx) : 0;
-        h += `<td class="${s === TODAY ? 'today' : ''}${i > 4 ? ' we' : ''}" style="--a:${a}%"><div class="gp-dh"><span class="gp-dn">${md(s)}(${WD[(x.getDay() + 6) % 7]})</span>${T ? `<b class="gp-dt">${n0(T)}<small>t</small></b>` : ''}</div>`;
-        L.slice(0, 4).forEach((v) => { h += `<div class="gp-it" style="--pc:${col[v.pdt] || '#495057'}" title="${esc(`${v.dst} · ${v.pdt} · ${n0(v.t)}t`)}"><span class="ds">${esc(sh(v.dst))}</span><span class="fm">${esc(v.pdt)}</span><span class="tt">${n0(v.t)}</span></div>`; });
+        const L = Object.values(byD[s] || {}).sort((a, b) => b.t - a.t), T = L.reduce((q, v) => q + v.t, 0);
+        h += `<td class="${s === TODAY ? 'today' : ''}${i > 4 ? ' we' : ''}"><div class="gp-dh"><span class="gp-dn">${md(s)}(${WD[(x.getDay() + 6) % 7]})</span>${T ? `<b class="gp-dt">${n0(T)}<small>t</small></b>` : ''}</div>`;
+        L.slice(0, 4).forEach((v) => { h += `<div class="gp-it" style="--pc:${col[v.pdt] || '#495057'}" title="${esc(`${v.dst} · ${v.pdt} · ${n0(v.t)}t${v.tip ? '\n' + v.tip : ''}`)}"><span class="ds">${esc(sh(v.dst))}</span><span class="fm">${esc(v.pdt)}</span><span class="tt">${n0(v.t)}</span></div>`; });
         if (L.length > 4) h += `<div class="gp-more" title="${esc(L.slice(4).map((v) => `${v.dst} ${v.pdt} ${n0(v.t)}t`).join('\n'))}">외 ${L.length - 4}건 · ${n0(L.slice(4).reduce((q, v) => q + v.t, 0))}t</div>`;
         if (!L.length) h += '<div class="gp-none">생산 없음</div>';
         h += '</td>';
@@ -80,7 +86,8 @@
       const [a, b] = await Promise.all(['latest.plan.enc.json', 'integrated.enc.json'].map((n) => GP.latest(n)));
       if (!a && !b) throw new Error('자료 없음');
       const L = a ? await GP.decryptJSON(a, pw) : null, W = b ? await GP.decryptJSON(b, pw).catch(() => null) : null;
-      R = build(L, W); TODAY = window.UI && UI.today ? UI.today() : new Date().toLocaleDateString('sv-SE'); MON = TODAY.slice(0, 7);
+      let CP = null; try { CP = await GP.decryptJSON(await GP.latest('cc_order_progress.enc.json'), pw); } catch (e) { CP = null; }
+      R = build(L, W, CP); TODAY = window.UI && UI.today ? UI.today() : new Date().toLocaleDateString('sv-SE'); MON = TODAY.slice(0, 7);
       try { localStorage.setItem(PW_KEY, pw); } catch (e) { /* 무시 */ }
       $('gp-lock').hidden = true; $('gp-main').hidden = false; draw();
     } catch (e) {
