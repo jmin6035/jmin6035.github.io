@@ -181,12 +181,25 @@
     return `<section class="card ps9-k"><div><small>계획재 재고</small><b>${n0(stock)}t</b></div><div><small>적정 재고</small><b>${n0(tgt)}t</b><em class="${stock > mx ? 'neg' : ''}">${stock > tgt ? '+' : ''}${n0(stock - tgt)}t</em></div><div><small>최대 재고</small><b>${n0(mx)}t</b></div>`
       + `<div><small>지금 생산 필요</small><b class="${now ? 'neg' : ''}">${now}사양</b></div><div><small>다음 소재 발주 기한</small><b>${o1 ? `${md(o1.o1)} ${esc(o1.kind)}` : '-'}</b>${o1 ? `<em>${o1.n}사양 · ${n0(o1.t)}t</em>` : ''}</div></section>`;
   }
-  /* 12/9 사용자 'ㅇㅇ'(한 사양 예시 풀이를 정한 방법 안에): 지금 자료에서 상시 · 간헐 출하 가장 많이 나가는 사양 하나씩으로 칸마다 숫자를 이어 보임 */
-  function ex9(L, B) {
+  /* 12/9 사용자 '밑에 설명을 위 표처럼 직관적이게': 계산식 표 — 칸마다 계산과 실제 사양 숫자(상시 · 비정기 출하 가장 많이 나가는 사양 하나씩, 지금 자료로 계산) */
+  function calc9(L, B) {
     const one = (k) => L.filter((x) => x.kind === k && x.day > 0.05).sort((a, b) => b.day - a.day)[0];
-    const row = (x) => { if (!x) return ''; const r = B.rule[x.kind], d = x.day, ss = d * r.ssDays, rop = ss + d * B.lead, mx = rop + d * r.cycle, tg = ss + d * r.cycle / 2;
-      return `<li><b>예: ${esc(x.s.spec)}(${esc(x.kind)})</b> 일평균 출하 = 최근 3달 출하 ${n0(d * 91)}t ÷ 91일 = <b>${n1(d)}t</b> → 안전재고 ${n1(d)} × ${r.ssDays}일 = <b>${n0(ss)}t</b> → 생산 시점 재고 ${n0(ss)} + ${n1(d)} × ${B.lead}일 = <b>${n0(rop)}t</b>(이 아래로 내려가면 생산) → 최대 재고 ${n0(rop)} + ${n1(d)} × ${r.cycle}일 = <b>${n0(mx)}t</b>(한 번에 ${n0(d * r.cycle)}t 생산) → 적정 재고 ${n0(ss)} + ${n1(d)} × ${r.cycle / 2}일 = <b>${n0(tg)}t</b> · 지금 재고 ${n0(x.stock)}t ÷ ${n1(d)}t = 재고일수 <b>${n0(x.stock / d)}일</b>${x.need ? ` → 생산 필요일 <b>${md(x.need)}</b>` : ''}</li>`; };
-    return row(one('상시 출하')) + row(one('간헐 출하'));
+    const E = [one('상시 출하'), one('비정기 출하')].filter(Boolean);
+    const v = E.map((x) => { const r = B.rule[x.kind], d = x.day, ss = d * r.ssDays, rop = ss + d * B.lead;
+      return { x, r, d, ss, rop, mx: rop + d * r.cycle, lot: d * r.cycle, tg: ss + d * r.cycle / 2, cov: x.stock / d }; });
+    const R = [
+      ['일평균 출하', '최근 3달 출하 ÷ 91일', (q) => `${n0(q.d * 91)} ÷ 91 = <b>${n1(q.d)}t</b>`],
+      ['안전재고', '일평균 출하 × 안전재고 일수', (q) => `${n1(q.d)} × ${q.r.ssDays}일 = <b>${n0(q.ss)}t</b>`],
+      ['생산 시점 재고', '안전재고 + 일평균 출하 × 7일(생산해서 들어오기까지)', (q) => `${n0(q.ss)} + ${n1(q.d)} × ${B.lead}일 = <b>${n0(q.rop)}t</b>`],
+      ['한 번 생산량', '일평균 출하 × 생산 주기', (q) => `${n1(q.d)} × ${q.r.cycle}일 = <b>${n0(q.lot)}t</b>`],
+      ['최대 재고', '생산 시점 재고 + 한 번 생산량', (q) => `${n0(q.rop)} + ${n0(q.lot)} = <b>${n0(q.mx)}t</b>`],
+      ['적정 재고', '안전재고 + 한 번 생산량 ÷ 2(평균적으로 들고 있는 양)', (q) => `${n0(q.ss)} + ${n0(q.lot / 2)} = <b>${n0(q.tg)}t</b>`],
+      ['지금 재고', 'MES 월말 재고 + 그 뒤 생산 − 출하', (q) => `<b>${n0(q.x.stock)}t</b>`],
+      ['재고일수', '지금 재고 ÷ 일평균 출하', (q) => `${n0(q.x.stock)} ÷ ${n1(q.d)} = <b>${n0(q.cov)}일</b>`],
+      ['판정', '재고가 생산 시점 재고 아래로 내려가는 날 = 생산 필요일', (q) => (q.x.need ? `<b>${md(q.x.need)}</b> 생산` : '두 달 안 생산 없음')],
+    ];
+    return `<h3 class="ps9-h3">계산식 <small>예: 각 출하 유형에서 가장 많이 나가는 사양</small></h3><div class="scroll"><table class="t ps9-t ps9-c"><thead><tr><th class="l">항목</th><th class="l">계산</th>${v.map((q) => `<th class="l">${esc(q.x.kind)}<small class="ps-b">${esc(q.x.s.spec)}</small></th>`).join('')}</tr></thead><tbody>`
+      + R.map(([k, f, g]) => `<tr><td class="l"><b>${k}</b></td><td class="l">${f}</td>${v.map((q) => `<td class="l">${g(q)}</td>`).join('')}</tr>`).join('') + '</tbody></table></div>';
   }
   function rule9() {
     const B = O.pat.bt; if (!B) return ''; B.lead = B.lead || O.pat.lead || 7;
@@ -195,21 +208,23 @@
       return `<tr><td class="l"><b>${k}</b><small class="muted ps-b">${k === '상시 출하' ? '거의 매주 나감(출하 있는 주 간격 1.32주 미만)' : '몇 주에 한 번 묶음으로 나감'}</small></td><td>${a.length}</td><td>${n0(d * 30.4)}</td>`
         + `<td><b>${r.ssDays}일</b></td><td>${r.ssDays + B.lead}일</td><td><b>${r.cycle}일</b><small class="muted ps-b">월 ${n1(30.4 / r.cycle)}회</small></td><td>${r.ssDays + B.lead + r.cycle}일</td><td>${n0(r.ssDays + r.cycle / 2)}일</td></tr>`; };
     return card('ps9-rule', '계획재 관리 기준', `출하 유형별 · ${md(B.train[0])}~${md(B.train[1])} 실적으로 고르고 ${md(B.test[0])}~${md(B.test[1])} 실적으로 검증`, '',
-      `<div class="scroll"><table class="t ps9-t"><thead><tr><th class="l">출하 유형</th><th>사양</th><th>월 출하<br><small>최근 3달, t</small></th><th>안전재고</th><th>생산 시점<br><small>재고</small></th><th>생산 주기</th><th>최대 재고</th><th>적정 재고<br><small>평균</small></th></tr></thead><tbody>${row('상시 출하')}${row('간헐 출하')}</tbody></table></div>
-      <p class="ps9-bt">검증(${md(B.test[0])}~${md(B.test[1])}): 출하 충족률 <b>${(T.testFill * 100).toFixed(1)}%</b> · 평균 재고 <b>${n0(T.testAvg)}t</b> <small>(실제 운영 ${n0(T.actAvg)}t, ${n0((T.testAvg / T.actAvg - 1) * 100)}%)</small> · 생산 <b>월 ${n1(T.testPerM)}회</b> <small>(실제 ${n1(B.actPerM)}회)</small></p>
-      <details class="tv"><summary>정한 방법</summary><ul class="small" style="line-height:1.8;margin:6px 0 0;padding-left:20px">
-      <li>모든 일수 = <b>일평균 출하(최근 3달 평균)</b> 기준. 안전재고 = 일평균 출하 × 안전재고 일수 · 생산 시점 재고 = 안전재고 + 생산 소요 ${B.lead}일 · 최대 재고 = 생산 시점 + 생산 주기 · 적정 재고 = 안전재고 + 생산 주기의 절반(평균적으로 들고 있는 재고)</li>
-      <li>재고가 생산 시점 아래로 내려가면 최대 재고까지 생산(최소 ${B.minLot}t, ${B.lead}일 뒤 입고) — 이 규칙으로 사양마다 실제 출하를 하루씩 흘려 보며 상시 · 간헐 출하 각각 안전재고 0~30일 × 생산 주기 7~90일을 함께 돌림(EOQ 등급은 쓰지 않음)</li>
-      <li>고르는 조건: 앞 기간 출하 충족률 98.5% 이상 · 생산 횟수 합이 실제 운영(월 ${n1(B.actPerM)}회) 이하 — 그중 평균 재고가 가장 적은 쌍. 사양마다 따로 고르면 앞 기간에만 맞아 검증 충족률이 94.9%로 떨어져 출하 유형별 공통값으로 정함</li>
-      ${ex9(L, B)}
-      <li>재고일수 = 지금 재고 ÷ 일평균 출하. 생산 시점 일수(상시 ${R['상시 출하'].ssDays + B.lead}일 · 간헐 ${R['간헐 출하'].ssDays + B.lead}일) 아래면 생산, 최대 일수 넘으면 과다</li></ul></details>`);
+      `<div class="scroll"><table class="t ps9-t"><thead><tr><th class="l">출하 유형</th><th>사양</th><th>월 출하<br><small>최근 3달, t</small></th><th>안전재고</th><th>생산 시점<br><small>재고</small></th><th>생산 주기</th><th>최대 재고</th><th>적정 재고<br><small>평균</small></th></tr></thead><tbody>${row('상시 출하')}${row('비정기 출하')}</tbody></table></div>
+      ${calc9(L, B)}
+      <h3 class="ps9-h3">정한 방법 <small>백테스트</small></h3><div class="scroll"><table class="t ps9-t ps9-c"><tbody>
+      <tr><td class="l"><b>시험한 규칙</b></td><td class="l">재고가 생산 시점 재고 아래로 내려가면 최대 재고까지 생산(${B.lead}일 뒤 입고, 최소 ${B.minLot}t)</td></tr>
+      <tr><td class="l"><b>돌려 본 자료</b></td><td class="l">사양마다 올해 실제 출하를 하루씩 그대로 넣음</td></tr>
+      <tr><td class="l"><b>비교한 범위</b></td><td class="l">상시 · 비정기 출하 각각 안전재고 0~30일 × 생산 주기 7~90일</td></tr>
+      <tr><td class="l"><b>고른 조건</b></td><td class="l">${md(B.train[0])}~${md(B.train[1])} 출하 충족률 98.5% 이상 · 생산 횟수가 실제 운영(월 ${n1(B.actPerM)}회) 이하 → 그중 평균 재고가 가장 적은 일수</td></tr>
+      <tr><td class="l"><b>검증</b></td><td class="l">고를 때 안 쓴 ${md(B.test[0])}~${md(B.test[1])}: 충족률 <b>${(B.total.testFill * 100).toFixed(1)}%</b> · 평균 재고 <b>${n0(B.total.testAvg)}t</b>(실제 운영 ${n0(B.total.actAvg)}t) · 생산 <b>월 ${n1(B.total.testPerM)}회</b></td></tr>
+      <tr><td class="l"><b>출하 유형 나눔</b></td><td class="l">상시 출하 = 출하 있는 주 간격 1.32주 미만(거의 매주) · 비정기 출하 = 그 이상(몇 주에 한 번 묶음) — 사양마다 따로 맞추면 앞 기간에만 맞아(검증 94.9%) 유형별 공통값으로</td></tr>
+      </tbody></table></div>`);
   }
   function list9() {
     const L = rows9(), M = O.pat.months, T0 = O.today || O.asOf, lim = (d, k) => d && d.slice(0, 7) === M[k];
     const has = { risk: (x) => x.act === '생산 필요' || (x.orderNext && x.orderNext.o1 <= addD(T0, 31)), m0: (x) => lim(x.need, 0), m1: (x) => lim(x.need, 1), m2: (x) => lim(x.need, 2), over: (x) => x.act === '재고 과다', tidy: (x) => TIDY.includes(x.act), all: () => true };
     const F = [['risk', '조치 필요'], ['m0', `${mon(M[0])} 생산`], ['m1', `${mon(M[1])} 생산`], ['m2', `${mon(M[2])} 생산`], ['over', '재고 과다'], ['tidy', '전환 검토 · 출하 중단'], ['all', '전체']];
     const seg = F.map(([f, l]) => `<button type="button" data-pf="${f}" aria-pressed="${f === pf}">${l} <small>${L.filter(has[f]).length}</small></button>`).join('');
-    const KO = { '상시 출하': 0, '간헐 출하': 1 }, list = L.filter(has[pf]).sort((a, b) => ((KO[a.kind] ?? 2) - (KO[b.kind] ?? 2)) || String(a.s.mat).localeCompare(String(b.s.mat)) || String(a.need || '9').localeCompare(String(b.need || '9')) || b.day - a.day);
+    const KO = { '상시 출하': 0, '비정기 출하': 1 }, list = L.filter(has[pf]).sort((a, b) => ((KO[a.kind] ?? 2) - (KO[b.kind] ?? 2)) || String(a.s.mat).localeCompare(String(b.s.mat)) || String(a.need || '9').localeCompare(String(b.need || '9')) || b.day - a.day);
     let g = null;
     const tr = list.map((x) => {
       const gk = `${x.kind} · ${x.s.mat}`, hd = gk !== g ? `<tr class="ps9-gh"><td colspan="15" style="text-align:left !important">${esc(x.kind)} <span>${esc(x.s.mat)}</span></td></tr>` : ''; g = gk;
