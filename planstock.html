@@ -49,11 +49,7 @@ html body main table :is(td, th, #al-c) { text-align: center !important; }   /* 
 @media (max-width: 1500px) { #ca-main .grid2.rowc { grid-template-columns: minmax(0, 1fr); } }
 #ca-main table.t.big thead th { white-space: nowrap; }
 html body main #ps-spec table.t tbody td:nth-child(2) { white-space: nowrap !important; } @media (max-width: 1499px) { html body main #ps-spec table.t tbody td:nth-child(2) { font-size: 14px !important; padding-left: 5px !important; padding-right: 5px !important; letter-spacing: -.2px; } }   /* 11/25 수정 방 2(검수 1655): 사양 '0.37 1040 GB1EC60A' 가 119px 칸에서 꺾이던 것 — 한 줄(판정 칸이 대신 줄어듦) */
-html body main table.ps-st th, html body main table.ps-st td, html.v2 body main table.ps-st th, html.v2 body main table.ps-st td, html.v2 body main table.ps-st tbody tr td { padding: 3px 6px !important; height: auto !important; white-space: nowrap; font-size: 14px; }
-html body main table.ps-st td.r, html.v2 body main table.ps-st td.r { text-align: right !important; font-variant-numeric: tabular-nums; }
-html body main table.ps-st tr.ps-gh td, html.v2 body main table.ps-st tr.ps-gh td { background: var(--surface-2, #eef2f7) !important; text-align: left !important; font-weight: 800; padding: 6px 10px !important; } table.ps-st tr.ps-gh small { font-weight: 400; color: var(--ink-2); margin-left: 10px; }
-table.ps-st td small.ps-b { display: block; font-size: 12px; }
-@media (max-width: 1420px) { table.ps-st thead tr:first-child th:nth-child(6), table.ps-st tbody tr:not(.ps-gh) td:nth-child(6) { display: none; } }   /* 좁은 창: 출하 속도 칸 숨김(재고일수 · 예상 출하로 대신 봄) */
+#ps-spec th.ps-n, #ps-spec td.ps-n { background: color-mix(in srgb, var(--brand, #1f5fae) 5%, transparent); } #ps-spec td.ps-n small.ps-b { display: block; font-size: 12px; }
 </style>
 </head>
 <body>
@@ -78,7 +74,7 @@ table.ps-st td small.ps-b { display: block; font-size: 12px; }
 <script src="ui/shell.js?v=8072248119"></script>
 <script src="engine/crypto.js?v=9400621833"></script>
 <script src="ui/cal.js?v=8457903573"></script>
-<script src="planstock.js?v=9045512608"></script>
+<script src="planstock.js?v=6210935904"></script>
 <script src="matref.js?v=0638956299"></script>
 </body>
 </html>
