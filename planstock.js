@@ -147,13 +147,13 @@
       + (shortM.length ? ` · 부족 ${rng(shortM)} <b class="neg">${n0(sumIf((v) => v < -0.5))}t</b>` : '') + (overM.length ? ` · 여유 ${rng(overM)} <b class="pos">+${n0(sumIf((v) => v > 0.5))}t</b>` : '') + '</p>' : '';
     const body = `<div class="scroll"><table class="t ps9-t ps-mix">${hd}<tbody>
       ${gh(`${y0.slice(2)}년 실적`, `MES 컬러건재판매그룹 출하 · 계획재 = 계획재 운영안 사양`)}
-      ${row('판매계획(경영)', (i) => td(n0(pl0[i])), td(n0(sum(fm.map((i) => pl0[i]))) + `<small class="ps-b">${fmL}</small>`))}
+      ${row('<span title="연초 확정한 26년 경영계획 월별 판매량">경영계획</span>', (i) => td(n0(pl0[i])), td(n0(sum(fm.map((i) => pl0[i]))) + `<small class="ps-b">${fmL}</small>`))}
       ${row('<b>출하 계</b>', (i) => td(s0[i] ? `<b>${n0(s0[i][0] + s0[i][1])}</b>` : '-'), td(`<b>${n0(tS(0) + tS(1))}</b><small class="ps-b">${fmL}</small>`))}
       ${row('주문재', (i) => td(s0[i] ? n0(s0[i][1]) : '-'), td(n0(tS(1))))}
       ${row('계획재', (i) => td(s0[i] ? n0(s0[i][0]) : '-'), td(n0(tS(0))))}
       ${row('계획재 비중', (i) => td(s0[i] ? `${Math.round(100 * s0[i][0] / (s0[i][0] + s0[i][1]))}%` : '-'), td(`<b>${Math.round(100 * tS(0) / (tS(0) + tS(1)))}%</b>`))}
-      ${pl1.length ? gh(`${y1.slice(2)}년 판매계획`, `주문재 · 계획재 출하 = ${y0.slice(2)}년 같은 달 실적(다 안 찬 달은 ${fmL} 평균)`)
-      + row('판매계획', (i) => td(`<b>${n0(pl1[i])}</b>`), td(`<b>${n0(sum(pl1))}</b>`))
+      ${pl1.length ? gh(`${y1.slice(2)}년 판매계획(판생 11/17 안)`, `주문재 · 계획재 출하 = ${y0.slice(2)}년 같은 달 실적(다 안 찬 달은 ${fmL} 평균)`)
+      + row('<span title="판생점검(11/17) 27년 월별 판매계획">판매계획</span>', (i) => td(`<b>${n0(pl1[i])}</b>`), td(`<b>${n0(sum(pl1))}</b>`))
       + row('주문재', (i) => td(n0(ord[i])), td(n0(sum(ord))))
       + row('<b title="판매계획 − 주문재">계획재 몫</b>', (i) => td(`<b>${n0(share[i])}</b>`), td(`<b>${n0(sum(share))}</b>`))
       + row('계획재 출하', (i) => td(n0(pln[i])), td(n0(sum(pln))))
