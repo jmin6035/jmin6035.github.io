@@ -61,7 +61,7 @@
     document.addEventListener('DOMContentLoaded', () => { keep1(); new MutationObserver(kl).observe(document.body, { childList: true, subtree: true }); }); addEventListener('hashchange', kl); }
   const ADMN = '관리';
   /* 11/12 회의: 메뉴 순서 = 보고 순서 ① 계획 → ② 관제 → ③ 편성(docs/16 ★2). 새 양식 미리보기(V2)에서만 맨 위, 기존 메뉴는 '기타'(접힘) 아래 — 기본 화면 메뉴는 그대로 */
-  const MV2 = PV ? PV.menu : V2 ? [['v1', '계획', 'supply', [['gyehoek', 'gyehoek.html', '일별 가동계획'], ['sale', 'sale.html', '세부판매계획'], ['gyehoek', 'gyehoek.html#mat', '소재']]]   /* 12/6 사용자 '조정 · 도금 가동 현황 삭제' */   /* 11/17 사용자: 계획 규칙은 일별 가동계획 맨 아래 단추 · 11/23 통합 2단계: 도금 가동 현황(검수 1855: 월별 부하·라인 현황·월별 가동계획·7일 실적 절이 다른 화면에 같은 이름으로 없어 숨기지 않고 전체를 보임) */,
+  const MV2 = PV ? PV.menu : V2 ? [['v1', '계획', 'supply', [['gyehoek', 'gyehoek.html', '일별 가동계획'], ['grpplan', 'grp_plan.html', '그룹별 가동계획'], ['sale', 'sale.html', '세부판매계획'], ['gyehoek', 'gyehoek.html#mat', '소재']]]   /* 12/6 사용자 '조정 · 도금 가동 현황 삭제' */   /* 11/17 사용자: 계획 규칙은 일별 가동계획 맨 아래 단추 · 11/23 통합 2단계: 도금 가동 현황(검수 1855: 월별 부하·라인 현황·월별 가동계획·7일 실적 절이 다른 화면에 같은 이름으로 없어 숨기지 않고 전체를 보임) */,
     ['v2', '현황', 'home', [['hy', 'hy.html', '현황'], ['suju', 'suju.html#dash', '그룹별'], ['integrated', 'integrated.html', '제품 재고/출하']]]   /* 12/6 사용자 '수출 선적 · 4분기 전망 삭제' */,
     ['v3', '생산 편성', 'weekseq', [['wk', 'wk.html', '주간 관제'], ['pyeonseong', 'pyeonseong.html', '주간 편성'], ['seqchg', 'seq_chg.html', '생산 대상재 편성'], ['weekseq', 'week_seq.html', '작업 순서'], ['seqview', 'seq_view.html', '작업 순서 조회'], ['plan7', 'ct_plan.html?ins#cg', '미편성 넣기', 'd']]],
     /* 11/23 04 기타 통합 2단계(docs/34 §3, 예시 사이트 preview/pv.js 와 같은 묶음): 기타 42개 → 주문·납기 4 · 소재·재고 6 · 생산 실적 5 */

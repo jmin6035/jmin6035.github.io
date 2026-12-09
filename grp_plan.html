@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>그룹별 가동계획</title>
+<meta name="description" content="판매그룹별 12월 생산계획 달력 — 날짜마다 목적지 · 품명 · 톤, 품명 필터">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'><defs><clipPath id='c'><rect width='40' height='40' rx='11'/></clipPath></defs><g clip-path='url(%23c)'><rect width='40' height='40' fill='%231b3f5f'/><path d='M-6 30 30-6h9L3 30z' fill='%233774a1'/><path d='M4 40 40 4v9L13 40z' fill='%236cb1d8'/><path d='M17 40 40 17v8L25 40z' fill='%23fff'/></g></svg>">
+<link rel="stylesheet" href="ui/theme.css?v=2643396107">
+<style>
+main.wrap { max-width: none; }
+html.v2 #ui-ctl { display: none !important; }
+.gp { display: block; }
+.gp-side { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 0 0 12px; }
+.gp-pt { display: flex; gap: 4px; margin-right: 10px; } .gp-pt button { min-width: 64px; border: 1px solid var(--line, #d6dbe3); background: var(--surface, #fff); border-radius: 8px; padding: 7px; font: inherit; font-size: 14px; cursor: pointer; } .gp-pt button.on { background: var(--brand, #1f5fae); color: #fff; border-color: transparent; font-weight: 700; }
+.gp-gi { display: flex; gap: 8px; white-space: nowrap; padding: 7px 12px; border-radius: 8px; border: 1px solid var(--line, #d6dbe3); background: var(--surface, #fff); cursor: pointer; font-size: 14px; } .gp-gi b { font-variant-numeric: tabular-nums; } .gp-gi:hover { background: var(--surface-2, #eef2f7); } .gp-gi.on { background: var(--brand, #1f5fae); color: #fff; }
+.gp-h1 { font-size: 21px; margin: 0 0 4px; } .gp-sub { color: var(--ink-2); font-size: 13.5px; margin: 0 0 10px; }
+.gp-kp { display: flex; gap: 10px; margin: 0 0 10px; } .gp-kp div { background: var(--surface, #fff); border: 1px solid var(--line, #d6dbe3); border-radius: 10px; padding: 8px 16px; font-size: 13.5px; color: var(--ink-2); } .gp-kp b { display: block; font-size: 24px; color: var(--ink); font-variant-numeric: tabular-nums; }
+.gp-fl { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 0 0 8px; } .gp-fl .lb { font-weight: 700; margin-right: 4px; font-size: 14px; }
+.gp-chip { border: 1px solid var(--line, #d6dbe3); background: var(--surface, #fff); border-radius: 16px; padding: 4px 12px; font: inherit; font-size: 13.5px; cursor: pointer; } .gp-chip.on { background: color-mix(in srgb, var(--brand, #1f5fae) 12%, #fff); border-color: var(--brand, #1f5fae); color: var(--brand, #1f5fae); font-weight: 700; } .gp-chip small { color: var(--ink-2); margin-left: 4px; font-weight: 400; font-size: 12px; }
+.gp-lg { display: flex; gap: 16px; font-size: 13px; color: var(--ink-2); margin: 4px 2px; } .gp-lg i { display: inline-block; width: 12px; height: 12px; border-left: 4px solid; margin-right: 4px; vertical-align: -2px; }
+table.gp-cal { width: 100%; border-collapse: separate; border-spacing: 4px; table-layout: fixed; } table.gp-cal th { font-size: 13px; color: var(--ink-2); font-weight: 700; padding: 2px; border: 0; background: none; }
+table.gp-cal td { background: var(--surface, #fff); border: 1px solid var(--line, #d6dbe3); border-radius: 8px; vertical-align: top; padding: 5px 6px !important; height: 122px; text-align: left; }
+table.gp-cal tr.past td { height: 30px; } table.gp-cal td.off { background: var(--surface-2, #eef2f7); color: var(--ink-3, #9aa9b8); } table.gp-cal td.today { border: 2px solid var(--brand, #1f5fae); }
+.gp-dh { display: flex; justify-content: space-between; align-items: baseline; margin: 0 0 3px; } .gp-dn { font-size: 12.5px; color: var(--ink-2); } .gp-dt { font-size: 16px; font-weight: 800; font-variant-numeric: tabular-nums; } .gp-dt small { font-size: 11px; margin-left: 1px; }
+.gp-it { display: grid; grid-template-columns: 1fr 34px 34px; gap: 3px; align-items: center; font-size: 12px; padding: 2px 4px; border-left: 4px solid; margin: 2px 0; background: color-mix(in srgb, var(--brand, #1f5fae) 8%, #fff); border-radius: 2px; }
+.gp-it .ds { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .gp-it .fm { color: var(--ink-2); font-size: 11px; } .gp-it .tt { text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; }
+.gp-it.k1 { border-color: #174f86; } .gp-it.k2 { border-color: #3d8ad1; } .gp-it.k3 { border-color: #a9c9ea; border-left-style: dashed; background: #f7fafd; }
+.gp-more, .gp-none { font-size: 12px; color: var(--ink-2); padding: 2px 4px; }
+.gp-gi b { font-weight: 700; color: var(--ink-2); } .gp-gi.on b { color: #fff; }
+html body main #gp-cal table.gp-cal thead th, html.v2 body main #gp-cal table.gp-cal thead th { text-align: center !important; font-size: 13.5px !important; height: auto !important; padding: 6px 2px !important; }
+html body main #gp-cal table.gp-cal td, html.v2 body main #gp-cal table.gp-cal td, html.v2 body main #gp-cal table.gp-cal tbody tr td { text-align: left !important; vertical-align: top !important; padding: 5px 6px !important; border: 1px solid var(--line, #d6dbe3) !important; border-radius: 8px; }
+html.v2 body main #gp-cal table.gp-cal td.today, html body main #gp-cal table.gp-cal td.today { border: 2px solid var(--brand, #1f5fae) !important; }
+html.v2 body main #gp-cal table.gp-cal td.off, html body main #gp-cal table.gp-cal td.off { background: var(--surface-2, #eef2f7) !important; }
+html.v2 body main #gp-cal table.gp-cal tr.past td, html body main #gp-cal table.gp-cal tr.past td { height: 28px !important; }
+.gp-it span { text-align: left; } .gp-it .tt { text-align: right !important; }
+</style>
+</head>
+<body>
+<header id="shell" data-page="grpplan" data-crumb="그룹별 가동계획" data-title="그룹별 가동계획"></header>
+<main class="wrap">
+  <section class="card lock" id="gp-lock">
+    <div><div class="ic" aria-hidden="true">🔒</div><h2>불러오는 중…</h2>
+      <form class="unlock" id="gp-form" hidden><input type="password" id="gp-pw" placeholder="분석 암호" autocomplete="current-password" aria-label="분석 암호"><button type="submit">열기</button></form>
+      <p class="hint" id="gp-msg"></p></div>
+  </section>
+  <div id="gp-main" hidden data-notidy>
+    <div class="gp"><aside class="gp-side"><div class="gp-pt" id="gp-pt"></div><div id="gp-gl" style="display:contents"></div></aside>
+    <div><h1 class="gp-h1" id="gp-ttl"></h1><p class="gp-sub" id="gp-sub"></p><div class="gp-kp" id="gp-kp"></div><div class="gp-fl" id="gp-fl"></div>
+      <div class="gp-lg"><span><i style="border-color:#174f86"></i>작업지시 나감</span><span><i style="border-color:#3d8ad1"></i>소재 있음</span><span><i style="border-color:#a9c9ea;border-left-style:dashed"></i>소재 입고 예정</span></div>
+      <div id="gp-cal"></div></div></div>
+  </div>
+</main>
+<footer class="foot"><div class="wrap"><span>POSCO STEELEON 도금·컬러 가동계획</span></div></footer>
+<script src="ui/shell.js?v=8072248119"></script>
+<script src="engine/crypto.js?v=9400621833"></script>
+<script src="ui/ct.js?v=4825786268"></script>
+<script src="grp_plan.js?v=4540161107"></script>
+</body>
+</html>
