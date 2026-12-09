@@ -17,7 +17,7 @@
 #s2 table.tph td.ta { background: #fff4cc; color: #011e10; font-weight: 700; font-size: 14px; }
 #s2 table.tph tbody.tg { border-top: 3px solid #03532c; }
 #s2 table.tph tr.tgh td { background: #e3ecdf; color: #011e10; font-weight: 700; font-size: 14px; border-top: 3px solid #03532c; border-bottom: 2px solid #03532c; }
-#s2 table.tph tr.tgh td.tgn { text-align: left !important; padding-left: 12px; } #s2 table.tph tr.tgh td.tgn small { margin-left: 8px; font-weight: 400; color: #2e4334; }
+#s2 table.tph tr.tgh td.tgn { text-align: center !important; } #s2 table.tph tr.tgh td.tgn small { margin-left: 8px; font-weight: 400; color: #2e4334; }
 #s2 table.tph tr.tgh td.ta { background: #fde08a; }
 #s2 table.tph tr.td1 td { border-top: 2px solid #03532c; } #s2 table.tph tr.tp1 td { border-top: 1.5px solid #7d9784; }
 #s2 table.tph td.tc { background: #faf8f2; font-weight: 600; color: #011e10; white-space: normal; } #s2 table.tph td.tdn { background: #f1f5ef; font-weight: 700; }
@@ -26,3 +26,11 @@
 #s2 table.tph td.tt { color: #4a5a4e; }
 #s2 table.tph tbody tr:not(.tgh):hover td:not(.tc) { background-color: #eef4fb; }
 #s2 .tlg { font-size: 13.5px; color: #2e4334; margin: 0 0 6px; } #s2 .tlg .tl { color: #a7ada3; font-weight: 700; }
+/* 12/10 소재(AZ · MAC · AL) 단추 · 묶음 줄, 달 칸 = T/Hr 위 · 생산 톤 아래 */
+#s2 .tf0 { display: grid; padding: 4px 14px; border: 1px solid #7a4f06; border-radius: 8px; background: #fff; color: #5c3b04; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; text-align: center; }
+#s2 .tf0 small { font-size: 12px; font-weight: 400; } #s2 .tf0.on { background: #7a4f06; color: #fff; }
+#s2 table.tph tr.tfh td { background: #f6efe0; color: #3d2a05; font-weight: 700; border-top: 2px solid #7a4f06; border-bottom: 1.5px solid #7a4f06; }
+#s2 table.tph tr.tfh td.tfn { text-align: center !important; } #s2 table.tph tr.tfh td.tfn small { margin-left: 8px; font-weight: 400; color: #5c4a2a; }
+#s2 table.tph tr.tfh td.ta { background: #fde8a8; }
+#s2 table.tph td b { display: block; font-weight: inherit; line-height: 1.2; } #s2 table.tph td small { display: block; font-size: 12px; color: #6b7a6f; line-height: 1.2; font-weight: 400; }
+#s2 table.tph tr.tgh td.tgn small, #s2 table.tph tr.tfh td.tfn small { display: inline; }
