@@ -62,7 +62,7 @@
     }
     // 처음: 오늘이 보이는 달, 오늘(없으면 첫 일정)을 선택
     if (o.months.includes(today.slice(0, 7)) && !o.month) st.month = today.slice(0, 7);
-    st.sel = (byDay[today] && today.slice(0, 7) === st.month) ? today : (o.events.filter((e) => e.d.slice(0, 7) === st.month && e.d >= today).map((e) => e.d).sort()[0] || null);
+    st.sel = o.autoSel === false ? null : (byDay[today] && today.slice(0, 7) === st.month) ? today :   /* 12/10 autoSel:false = 처음엔 상세 닫음(화면 길이) */ (o.events.filter((e) => e.d.slice(0, 7) === st.month && e.d >= today).map((e) => e.d).sort()[0] || null);
     render();
     return { go: (d) => { st.month = d.slice(0, 7); st.sel = d; render(); } };
   };

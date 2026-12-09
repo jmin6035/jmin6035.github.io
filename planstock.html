@@ -49,6 +49,10 @@ html body main table :is(td, th, #al-c) { text-align: center !important; }   /* 
 @media (max-width: 1500px) { #ca-main .grid2.rowc { grid-template-columns: minmax(0, 1fr); } }
 #ca-main table.t.big thead th { white-space: nowrap; }
 html body main #ps-spec table.t tbody td:nth-child(2) { white-space: nowrap !important; } @media (max-width: 1499px) { html body main #ps-spec table.t tbody td:nth-child(2) { font-size: 14px !important; padding-left: 5px !important; padding-right: 5px !important; letter-spacing: -.2px; } }   /* 11/25 수정 방 2(검수 1655): 사양 '0.37 1040 GB1EC60A' 가 119px 칸에서 꺾이던 것 — 한 줄(판정 칸이 대신 줄어듦) */
+/* 12/10 검수 2250 가려짐: 맨 아래 줄이 '글자 고치기' 단추에 깔리지 않게 */ #ca-main { padding-bottom: 36px; }
+/* 12/10 검수 길이: 계획재 캘린더 칸 · 칩 촘촘히 */ #ps-calbox .calc { min-height: 84px; } #ps-calbox .chip { line-height: 1.15 !important; padding-top: 2px !important; padding-bottom: 2px !important; } #ps-calbox .cal-note { display: none; }
+/* 12/10 사양 탭 접기 */ details.ps9-more { margin-top: 10px; } details.ps9-more > summary { cursor: pointer; font-weight: 700; font-size: 14.5px; color: var(--accent, #1f5fa8); padding: 6px 0; }
+/* 12/10 한 줄 칸: 계획재분 / 전체 */ .ps-all { color: var(--ink-2); font-size: 13px; font-weight: 400; } .ps-all.neg { color: var(--bad); font-weight: 700; }
 /* 12/9 계획재 비율 탭: 사양별 출하는 눌러서 아래 넓은 줄 · 칩 */ #ps-share tr.ps-srow { cursor: pointer; } #ps-share tr.ps-srow:hover td, #ps-share tr.ps-srow.on td { background: #f3f7fc !important; } #ps-share td.ps-sx { color: var(--accent, #1f5fa8); font-weight: 700; } #ps-share tr.ps-sdet > td { background: #fbfcfe !important; white-space: normal !important; padding: 10px 14px !important; } .ps-shd { display: grid; grid-template-columns: 1fr; gap: 12px; text-align: left; } #ps-share tr.ps9-gh td { background: var(--surface-2, #eef2f7) !important; font-weight: 800; padding: 6px 10px !important; } #ps-share tr.ps9-gh span { margin-left: 10px; font-weight: 500; color: var(--ink-2); } .ps-shd h4 { margin: 0 0 8px; font-size: 14px; } .ps-chips { display: flex; flex-wrap: wrap; gap: 6px; } .ps-chip { display: inline-flex; align-items: baseline; gap: 5px; padding: 3px 9px; border: 1px solid #d7e0ea; border-radius: 6px; background: #fff; font-size: 13.5px; font-variant-numeric: tabular-nums; } .ps-chip em { font-style: normal; color: var(--ink-2); font-size: 13.5px; } .ps-shb { height: 5px; background: #e6ebf1; border-radius: 3px; margin: 3px auto 0; width: 70%; overflow: hidden; } .ps-shb i { display: block; height: 100%; background: #2b6cb0; } 
 /* 12/9 사양 탭(관리 기준 · 사양별 생산 판단 · 사양별 소재 발주 기한) */
 .ps9-k { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; padding: 14px 18px !important; } .ps9-k > div { display: flex; flex-direction: column; gap: 2px; } .ps9-k small { color: var(--ink-2); font-size: 13.5px; } .ps9-k b { font-size: 24px; font-variant-numeric: tabular-nums; } .ps9-k em { font-style: normal; font-size: 13.5px; color: var(--ink-2); } .ps9-k .neg { color: var(--bad); }
@@ -65,7 +69,7 @@ html body main #ps-mix table.ps-mix tr.ps9-gh td, html.v2 body main #ps-mix tabl
 html body main #ps-osum table.ps-mo :is(th, td) { text-align: center !important; white-space: nowrap; } html body main #ps-osum table.ps-mo :is(th, td).l { text-align: center !important; } #ps-osum tr.ps-sub td { background: var(--surface-2, #eef2f7) !important; } #ps-osum td.bad { color: var(--bad); }
 html body main #ps-mix table.ps-mix :is(th, td), html.v2 body main #ps-mix table.ps-mix tbody tr td, html body main #ps-mix table.ps-mix :is(td, th).l, html.v2 body main #ps-mix table.ps-mix tbody tr td.l { text-align: center !important; }
 html body main #ps-mix table.ps-mix tr.ps9-gh td, html.v2 body main #ps-mix table.ps-mix tbody tr.ps9-gh td { text-align: center !important; }
-#ps-calbox .ps-dt { display: block; font-size: 17px; font-weight: 800; color: #0b2e59; text-align: right; margin: -18px 0 2px; font-variant-numeric: tabular-nums; } #ps-calbox .ps-dt small { font-size: 11px; margin-left: 1px; } #ps-calbox .chip { white-space: normal !important; overflow: visible !important; text-overflow: clip !important; font-size: 12px !important; line-height: 1.25; height: auto !important; white-space: pre-line !important; }
+#ps-calbox .ps-dt { display: block; font-size: 17px; font-weight: 800; color: #0b2e59; text-align: right; margin: -18px 0 2px; font-variant-numeric: tabular-nums; } #ps-calbox .ps-dt small { font-size: 13.5px; margin-left: 1px; } #ps-calbox .chip { white-space: normal !important; overflow: visible !important; text-overflow: clip !important; font-size: 13.5px !important; line-height: 1.25; height: auto !important; white-space: pre-line !important; }
 @media (max-width: 1600px) { html body main #ps9-list table.ps9-l :is(th, td), html.v2 body main #ps9-list table.ps9-l tbody tr td, html.v2 body main #ps9-list table.ps9-l thead tr th { padding: 4px 5px !important; font-size: 13.5px !important; } }
 @media (max-width: 1420px) { html body main #ps9-list table.ps9-l :is(th, td), html.v2 body main #ps9-list table.ps9-l tbody tr td, html.v2 body main #ps9-list table.ps9-l thead tr th { padding: 3px 3px !important; font-size: 12.5px !important; } html body main table.ps9-l td small.ps-b { font-size: 11px; } }
 @media (max-width: 1700px) { html body main #ps-osum table.ps-mo :is(th, td), html.v2 body main #ps-osum table.ps-mo tbody tr td, html.v2 body main #ps-osum table.ps-mo thead tr th { padding: 3px 4px !important; font-size: 13px !important; } html body main #ps-osum table.ps-mo td.l:last-child { min-width: 120px; } }
@@ -102,8 +106,8 @@ html body main table.ps9-c, html.v2 body main table.ps9-c { width: auto !importa
 <div class="tipbox" id="ca-tip" role="tooltip"></div>
 <script src="ui/shell.js?v=3942019364"></script>
 <script src="engine/crypto.js?v=9400621833"></script>
-<script src="ui/cal.js?v=7582226477"></script>
-<script src="planstock.js?v=4906528638"></script>
+<script src="ui/cal.js?v=1796858009"></script>
+<script src="planstock.js?v=1796858009"></script>
 <script src="matref.js?v=2769636737"></script>
 </body>
 </html>
