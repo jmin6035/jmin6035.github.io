@@ -119,7 +119,11 @@
   }
 
   function trend() {
-    const D = O.daily, W = 1200, H = 340, pl0 = 64, pr = 150, pt = 16, pb = 34;
+    const D0 = O.daily, W = 1200, H = 340, pl0 = 64, pr = 150, pt = 16, pb = 34;
+    // 12/9 사용자 '재고 그래프에 11/30 재고도 포함': 출발점(전월 말 MES 재고) = 첫날 재고 − 첫날 생산 + 첫날 출하
+    const pd = new Date(D0.days[0] + 'T00:00:00'); pd.setDate(pd.getDate() - 1);
+    const d00 = `${pd.getFullYear()}-${String(pd.getMonth() + 1).padStart(2, '0')}-${String(pd.getDate()).padStart(2, '0')}`;
+    const D = { days: [d00].concat(D0.days), stock: [Math.round((D0.stock[0] - D0.prod[0] + D0.ship[0]) * 10) / 10].concat(D0.stock), prod: [null].concat(D0.prod), ship: [null].concat(D0.ship), future: D0.future };
     const xs = D.days.concat(D.future.map((x) => x[0]));
     const vals = D.stock.concat(D.future.map((x) => x[1]), [O.tot.target]);
     const sc = UI.scale(Math.max(...vals) * 1.05), ym = sc.hi;
@@ -140,7 +144,7 @@
     g += `<text x="${x(xs.length - 1) + 8}" y="${ly_}" class="lab">${D.future.length ? '월말 예상 ' : ''}${n0(lv)}</text>`;
     xs.forEach((d, i) => {
       const f = i >= n; const v = f ? D.future[i - n][1] : D.stock[i];
-      const tp = f ? `<b>${md(d)} 예상</b><br>재고 ${n0(v)}t` : `<b>${md(d)}</b><br>재고 ${n0(v)}t<br>생산 ${n0(D.prod[i])}t · 출하 ${n0(D.ship[i])}t`;
+      const tp = f ? `<b>${md(d)} 예상</b><br>재고 ${n0(v)}t` : (i === 0 ? `<b>${md(d)}</b><br>월말 MES 재고 ${n0(v)}t` : `<b>${md(d)}</b><br>재고 ${n0(v)}t<br>생산 ${n0(D.prod[i])}t · 출하 ${n0(D.ship[i])}t`);
       g += `<rect class="hit" x="${x(i) - (W - pl0 - pr) / xs.length / 2}" y="${pt}" width="${(W - pl0 - pr) / xs.length}" height="${H - pt - pb}" data-tip="${tp}"/>`;
     });
     const T = O.tot, E0 = T.endN ? T.endN[0] : T.end[0], sr = T.stock / T.target, er = E0 / T.target, tn = (r) => (r > 1.5 ? 'bad' : r > 1.1 ? 'warn' : 'good');
