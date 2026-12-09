@@ -49,6 +49,7 @@
     const V = calc(L, cm, rows), sr = P.sr || {}, ST = P.stockTrend || [], sd = ST.reduce((q, x) => (x[0] > q ? x[0] : q), '');
     window.__gg = { cm, V };
     const sAs = String(sr.asOf || '').slice(0, 10);
+    const pa4 = V.reduce((q, o) => q + (o.pa || 0), 0), dum = (rows || []).filter((r) => r.k === 'dummy').reduce((q, r) => q + (r.a[0] || 0) + (r.a[1] || 0), 0);   /* 12/9: 4그룹 합과 머리 '까지 실적'(라인 전체)의 차 = 그룹 없는 더미 */
     const body = V.map((o) => {
       const sale = o.sa == null || !o.ss ? none(o.nm === '자가재' ? '자가재는 컬러 소재로 넘김<br>출하 실적 없음' : '출하 실적 자료 없음') : (() => {
         const r = o.sa / o.ss, gap = o.sa - (o.sd || 0), st = gap >= 0 ? 'ok' : 'bad';
@@ -66,7 +67,7 @@
     }).join('');
     return `<section class="pn ggw" id="gg"><header><h2>${PS.mLab(cm)} 그룹별 목표 대비 실적</h2><span class="u">톤, 목표 = 판생 회의 시트 ${PS.mLab(cm)}(판매 계획 · 생산 계획 · 월말 재고 계획), 자가재 재고 목표는 회의 시트에 없어 가동포털 월 계획</span></header>
       <div class="ggh0"><span></span><span><b>판매</b><small>출하 실적 ÷ 판매 계획 · 눈금 = ${md(sAs)}까지 출하 계획</small></span><span><b>생산</b><small>${dAsOf ? `${md(dAsOf)}까지 ` : ''}생산 실적 ÷ 생산 계획 · 옅은 호 = 월말 전망</small></span><span><b>재고</b><small>${md(sd)} 제품 재고 ÷ 월말 재고 목표 · 눈금 = 목표(100%)</small></span></div>
-      <div class="ggb">${body}</div></section>`;
+      <div class="ggb">${body}</div>${dum > 0.5 ? `<p class="u ggnt">${dAsOf ? `${md(dAsOf)}까지 ` : ''}생산 4그룹 합 ${f0(pa4)}t + 그룹 없는 주문외(생산실 더미) ${f0(dum)}t = 라인 실적 ${f0(pa4 + dum)}t</p>` : ''}</section>`;
   }
   window.PANGG = { set(p) { P = p; }, html, has: () => !!P };
 })();
