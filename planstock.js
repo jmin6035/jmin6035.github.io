@@ -245,7 +245,7 @@
      자료 = O.pat(cglplan/planstock.py pattern, 기준 = data/plan_specs/backtest_1209.json) — ① 관리 기준(백테스트) ② 사양별 생산 판단 ③ 소재 발주 요약 */
   const PACT = (a) => (a === '생산 필요' ? 'bad' : /월 생산$/.test(a) ? 'warn' : a === '재고 과다' ? 'info' : '');
   const TIDY = ['전환 검토', '출하 중단', '출하 없음'];
-  let pf = 'all';
+  let pf = 'all', fT = '', fW = '';   // 12/9 사용자 '사양표에 두께 폭 필터'
   const rows9 = () => O.pat.specs.map((x, i) => { const a = String(O.specs[i].spec || '').split(' '); return { ...x, i, s: { ...O.specs[i], thk: +a[0], wdt: +a[1], color: a[2] || '' } }; });
   const live = (x) => !TIDY.includes(x.act);
   function head9() {
@@ -289,10 +289,10 @@
       <tr><td class="l"><b>시험한 규칙</b></td><td class="l">재고가 생산 시점 재고 아래로 내려가면 최대 재고까지 생산(${B.lead}일 뒤 입고, 최소 ${B.minLot}t)</td></tr>
       <tr><td class="l"><b>돌려 본 자료</b></td><td class="l">사양마다 올해 실제 출하를 하루씩 그대로 넣음</td></tr>
       <tr><td class="l"><b>비교한 범위</b></td><td class="l">상시 · 비정기 출하 각각 안전재고 0~30일 × 생산 주기 7~90일</td></tr>
-      <tr><td class="l"><b>고른 조건</b></td><td class="l">${md(B.train[0])}~${md(B.train[1])} 즉시 출하율 98.5% 이상 · 생산 횟수가 실제 운영(월 ${n1(B.actPerM)}회) 이하 → 그중 평균 재고가 가장 적은 일수</td></tr>
+      <tr><td class="l"><b>고른 조건</b></td><td class="l">${md(B.train[0])}~${md(B.train[1])} 즉시 출하율 97% 이상(379사양은 98.5% 이상 조합 없음) · 생산 횟수가 실제 운영(월 ${n1(B.actPerM)}회) 이하 → 그중 평균 재고가 가장 적은 일수</td></tr>
       <tr><td class="l"><b>검증</b></td><td class="l">고를 때 안 쓴 ${md(B.test[0])}~${md(B.test[1])}: 즉시 출하율 <b>${(B.total.testFill * 100).toFixed(1)}%</b>(출하 요청 때 재고로 바로 나간 비율) · 평균 재고 <b>${n0(B.total.testAvg)}t</b>(실제 운영 ${n0(B.total.actAvg)}t) · 생산 <b>월 ${n1(B.total.testPerM)}회</b></td></tr>
       ${B.full ? `<tr><td class="l"><b>같은 기간 전체</b></td><td class="l">${md(B.full.from)}~${md(B.full.to)}: 즉시 출하율 <b>${(B.full.fill * 100).toFixed(1)}%</b> · 평균 재고 <b>${n0(B.full.avg)}t</b> · 생산 월 ${B.full.perM}회. 1~3월은 일평균 출하(직전 91일) 계산용</td></tr>` : ''}
-      <tr><td class="l"><b>출하 유형 나눔</b></td><td class="l">상시 출하 = 출하 있는 주 간격 1.32주 미만(거의 매주) · 비정기 출하 = 그 이상(몇 주에 한 번 묶음) — 사양마다 따로 맞추면 앞 기간에만 맞아(검증 94.9%) 유형별 공통값으로</td></tr>
+      <tr><td class="l"><b>출하 유형 나눔</b></td><td class="l">상시 출하 = 출하 있는 주 간격 1.32주 미만(거의 매주) · 비정기 출하 = 그 이상(몇 주에 한 번 묶음) — 사양마다 따로 맞추면 앞 기간에만 맞아(검증에서 떨어짐) 유형별 공통값으로</td></tr>
       </tbody></table></div></div><div>${calc9(L, B)}</div></div>
       `);
   }
@@ -301,7 +301,7 @@
     const has = { risk: (x) => x.act === '생산 필요' || (x.orderNext && x.orderNext.o1 <= addD(T0, 31)), m0: (x) => lim(x.need, 0), m1: (x) => lim(x.need, 1), m2: (x) => lim(x.need, 2), over: (x) => x.act === '재고 과다', tidy: (x) => TIDY.includes(x.act), all: () => true };
     const F = [['all', '전체'], ['risk', '조치 필요'], ['m0', `${mon(M[0])} 생산`], ['m1', `${mon(M[1])} 생산`], ['m2', `${mon(M[2])} 생산`], ['over', '재고 과다'], ['tidy', '전환 검토 · 출하 중단']];
     const seg = F.map(([f, l]) => `<button type="button" data-pf="${f}" aria-pressed="${f === pf}">${l} <small>${L.filter(has[f]).length}</small></button>`).join('');
-    const KO = { '상시 출하': 0, '비정기 출하': 1 }, list = L.filter(has[pf]).sort((a, b) => ((KO[a.kind] ?? 2) - (KO[b.kind] ?? 2)) || String(a.s.mat).localeCompare(String(b.s.mat)) || (+b.s.thk - +a.s.thk) || (+b.s.wdt - +a.s.wdt) || String(a.s.color).localeCompare(String(b.s.color)));   // 12/9 사용자 '두께 폭 내림차순으로 각각 표기'
+    const KO = { '상시 출하': 0, '비정기 출하': 1 }, list = L.filter(has[pf]).filter((x) => (!fT || (+x.s.thk).toFixed(2) === fT) && (!fW || String(Math.round(x.s.wdt)) === fW)).sort((a, b) => ((KO[a.kind] ?? 2) - (KO[b.kind] ?? 2)) || String(a.s.mat).localeCompare(String(b.s.mat)) || (+b.s.thk - +a.s.thk) || (+b.s.wdt - +a.s.wdt) || String(a.s.color).localeCompare(String(b.s.color)));   // 12/9 사용자 '두께 폭 내림차순으로 각각 표기'
     const one = (x) => {
       const cov = x.cover == null ? '-' : n0(x.cover), cc = x.cover != null && x.day > 0.05 && x.stock < x.rop ? 'neg' : '';
       const o = x.orderNext, od = o ? `<b>${md(o.o1)}</b> ${esc(o.kind)}<small class="muted ps-b">${md(o.d)} 생산분 ${n0(o.t)}t</small>` : (x.prods && x.prods.length ? '<span class="muted" title="2월 말까지 생산분은 발주 기한이 이미 지남 — 기발주 · 소재 재고로">기발주분</span>' : '-');
@@ -315,7 +315,7 @@
     const tr = groups.map((G) => `<tr class="ps9-gh"><td colspan="17" style="text-align:left !important">${esc(G.x.kind)} <span>${esc(G.x.s.mat)}</span></td></tr>` + G.a.map(one).join('') + sumR(G.a, `${esc(G.x.kind)} ${esc(G.x.s.mat)} 계`, 'ps9-sub')).join('')
       + (list.length ? sumR(list, '합계', 'ps9-tot') : '<tr><td colspan="17" class="muted">해당 사양 없음</td></tr>');
     return card('ps9-list', '사양별 생산 판단', `출하 유형 → 소재별 · 지금 재고와 ${mon(M[2])} 말까지 예상 출하로 생산 필요일 · 소재 발주 기한`, '단위: 톤',
-      `<div class="seg" id="ps9-f">${seg}</div><div class="scroll" style="margin-top:10px"><table class="t ps9-t ps9-l"><thead><tr><th rowspan="2">두께</th><th rowspan="2">폭</th><th class="l" rowspan="2">색상<br><small>품명</small></th><th rowspan="2">일평균<br>출하</th><th rowspan="2">지금<br>재고</th><th rowspan="2">재고<br>일수</th><th rowspan="2">안전<br>재고</th><th rowspan="2">생산 시점<br><small>재고</small></th><th rowspan="2">최대<br>재고</th><th rowspan="2">판정</th><th rowspan="2">생산<br>필요일</th><th colspan="3">생산 필요량</th><th class="l" rowspan="2">다음 소재<br>발주 기한</th><th rowspan="2" title="9/1~12/8 검증 즉시 출하율(출하 요청 때 재고로 바로 나간 비율)">검증</th></tr>
+      `<div class="seg" id="ps9-f">${seg}</div><div class="ps9-tw"><label>두께 <select id="ps9-ft"><option value="">전체</option>${[...new Set(L.map((x) => (+x.s.thk).toFixed(2)))].sort((a, b) => b - a).map((v) => `<option${v === fT ? ' selected' : ''}>${v}</option>`).join('')}</select></label><label>폭 <select id="ps9-fw"><option value="">전체</option>${[...new Set(L.filter((x) => !fT || (+x.s.thk).toFixed(2) === fT).map((x) => String(Math.round(x.s.wdt))))].sort((a, b) => b - a).map((v) => `<option${v === fW ? ' selected' : ''}>${v}</option>`).join('')}</select></label>${fT || fW ? '<button type="button" id="ps9-fx">필터 지우기</button>' : ''}<span>${list.length}사양</span></div><div class="scroll" style="margin-top:10px"><table class="t ps9-t ps9-l"><thead><tr><th rowspan="2">두께</th><th rowspan="2">폭</th><th class="l" rowspan="2">색상<br><small>품명</small></th><th rowspan="2">일평균<br>출하</th><th rowspan="2">지금<br>재고</th><th rowspan="2">재고<br>일수</th><th rowspan="2">안전<br>재고</th><th rowspan="2">생산 시점<br><small>재고</small></th><th rowspan="2">최대<br>재고</th><th rowspan="2">판정</th><th rowspan="2">생산<br>필요일</th><th colspan="3">생산 필요량</th><th class="l" rowspan="2">다음 소재<br>발주 기한</th><th rowspan="2" title="9/1~12/8 검증 즉시 출하율(출하 요청 때 재고로 바로 나간 비율)">검증</th></tr>
       <tr>${M.map((m) => `<th>${mon(m)}</th>`).join('')}</tr></thead><tbody>${tr}</tbody></table></div>`);
   }
   function order9() {
@@ -357,6 +357,10 @@
     document.querySelectorAll('.ps-tabs button').forEach((b) => { b.onclick = () => { pt = b.dataset.pt; try { sessionStorage.setItem('ps-tab', pt); } catch (e) { /* 무시 */ } show(); }; });
     document.querySelectorAll('#ps-osum tr.ps-mrow').forEach((t) => { t.onclick = () => { const d = $(t.dataset.x); d.hidden = !d.hidden; t.cells[0].innerHTML = t.cells[0].innerHTML.replace(/^[▸▾]/, d.hidden ? '▸' : '▾'); }; });
     document.querySelectorAll('#ps9-f button').forEach((b) => { b.onclick = () => { pf = b.dataset.pf; $('ps9-list').outerHTML = list9(); wire(); }; });
+    const re9 = () => { $('ps9-list').outerHTML = list9(); wire(); };
+    if ($('ps9-ft')) $('ps9-ft').onchange = (e) => { fT = e.target.value; fW = ''; re9(); };
+    if ($('ps9-fw')) $('ps9-fw').onchange = (e) => { fW = e.target.value; re9(); };
+    if ($('ps9-fx')) $('ps9-fx').onclick = () => { fT = ''; fW = ''; re9(); };
   }
   let env = null, MO = null;
   const envReady = GP.latest('planstock.enc.json');
