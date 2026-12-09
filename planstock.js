@@ -88,8 +88,8 @@
       const po = D.po.length ? `<table class="t ps-dt2"><thead><tr><th>발주번호</th><th>구매처</th><th>발주일</th><th>납기</th><th>발주량</th><th>입고</th><th>미입고</th></tr></thead><tbody>${D.po.map((x) => `<tr><td>${esc(x[0])}</td><td>${esc(x[1])}</td><td>${dd(x[2])}</td><td>${dd(x[3])}</td><td>${n1(x[4])}</td><td>${n1(x[5])}</td><td><b>${n1(x[6])}</b></td></tr>`).join('')}</tbody></table>` : '<p class="muted">이미 낸 발주 중 안 들어온 것 없음</p>';
       return `<div class="ps-dtw"><div><h4>MES 소재 재고 ${D.stk.length}코일</h4>${st}</div><div><h4>MES 소재 발주현황(아직 안 들어온 것)</h4>${po}</div></div>`; };
     let rid = 0;
-    const NC = MS.length * 2 + 9;
-    const cells = (r) => `${MS.map((m) => `<td>${n0((r.mon || {})[m])}</td>`).join('')}<td><b>${n0(r.need)}</b></td><td>${n0(r.stock)}</td><td>${n0(r.wait)}</td><td>${n0(r.po)}</td><td class="${r.gap > 0.5 ? 'bad' : ''}"><b>${n0(r.gap)}</b></td><td class="${r.now > 0.5 ? 'ps-now' : ''}"><b>${n0(r.now)}</b>${r.lateT > 0.5 ? `<small class="ps-b neg">마감 지남 ${n0(r.lateT)}</small>` : ''}</td>${MS.map((m) => { const v = (r.endM || {})[m] || 0; return `<td class="${v < -0.5 ? 'bad' : ''}">${n0(v)}</td>`; }).join('')}`;
+    const ME = MS.slice(0, 3), NC = MS.length + ME.length + 7;
+    const cells = (r) => `${MS.map((m) => `<td>${n0((r.mon || {})[m])}</td>`).join('')}<td><b>${n0(r.need)}</b></td><td>${n0(r.stock)}<small class="ps-b">${r.wait > 0.5 ? `지시 대기 ${n0(r.wait)}` : ''}</small></td><td>${n0(r.po)}</td><td class="${r.gap > 0.5 ? 'bad' : ''}"><b>${n0(r.gap)}</b>${r.lateT > 0.5 ? `<small class="ps-b neg">마감 지남 ${n0(r.lateT)}</small>` : ''}</td>${ME.map((m) => { const v = (r.endM || {})[m] || 0; return `<td class="${v < -0.5 ? 'bad' : ''}">${n0(v)}</td>`; }).join('')}`;
     const row = (r) => { const id = 'mo' + (rid++); return `<tr class="ps-mrow" data-x="${id}" title="눌러서 MES 소재 재고 · 발주 줄 보기"><td class="l">▸ ${esc(fmt(r))}${r.raw && r.raw.length ? `<small class="ps-b">소재 ${r.raw[0]}×${r.raw[1]} · ${esc(r.use || '')}</small>` : ''}</td><td>${r.specs}</td>${cells(r)}`
       + `<td class="l">${(() => { const nx = (r.byOrd || []).filter((o) => o[2] >= T0).sort((a, b) => (a[2] < b[2] ? -1 : 1))[0]; return nx ? `${md(nx[1])}~${md(nx[2])} 발주 ${n0(nx[4])}t → ${md(nx[3])} 입고` : (r.lateT > 0.5 ? '<b class="neg">마감 지남만 남음</b>' : '충분'); })()}</td></tr><tr class="ps-mdet" id="${id}" hidden><td colspan="${NC}">${det(r)}</td></tr>`; };
     const sumOf = (a, mat) => { const t = { mat, mon: {}, endM: {}, need: 0, stock: 0, wait: 0, po: 0, gap: 0, now: 0, lateT: 0 }; a.forEach((r) => { MS.forEach((m) => { t.mon[m] = (t.mon[m] || 0) + ((r.mon || {})[m] || 0); t.endM[m] = (t.endM[m] || 0) + ((r.endM || {})[m] || 0); }); ['need', 'stock', 'wait', 'po', 'gap', 'now', 'lateT'].forEach((k) => { t[k] += +r[k] || 0; }); }); return t; };
@@ -102,11 +102,19 @@
         + sub(Object.assign(sumOf(a, mat), { n: a.reduce((q, r) => q + r.specs, 0) }), 'ps-sub', `${esc(mat)} 계`);
     });
     body += sub(Object.assign(sumOf(R, '합계'), { n: R.reduce((q, r) => q + r.specs, 0) }), 'ps-tot', '합계');
-    const head = `<div class="ps-ordk">${Object.entries(win).map(([m, w]) => `<div><small>${esc(m)} · ${md(w.o0)}~${md(w.o1)} 발주 → ${md(w.arr)} 입고</small><b>${n0(w.t)}t</b></div>`).join('')}`
-      + `<div><small>${+CM.slice(5)}월 발주 합계</small><b>${n0(nowSum)}t</b></div>${lateSum > 0.5 ? `<div class="neg"><small>마감 지난 부족(지금 바로 확인)</small><b>${n0(lateSum)}t</b></div>` : ''}</div>`;
+    const OM = [...new Set(R.flatMap((r) => (r.byOrd || []).map((o) => o[2].slice(0, 7))))].filter((m) => m >= CM).sort();   // 12/9 사용자 '월별 소재 필요량 · 12월에 전부 발주 이런 식 말고'
+    const gm = {}; R.forEach((r) => { const G = (gm[r.mat] = gm[r.mat] || { need: {}, ord: {}, late: 0 }); MS.forEach((m) => { G.need[m] = (G.need[m] || 0) + ((r.mon || {})[m] || 0); }); (r.byOrd || []).forEach((o) => { if (o[2] < T0) G.late += o[4]; else { const m = o[2].slice(0, 7); G.ord[m] = (G.ord[m] || 0) + o[4]; } }); });
+    const gl = Object.entries(gm).sort((a, b) => Object.values(b[1].need).reduce((q, v) => q + v, 0) - Object.values(a[1].need).reduce((q, v) => q + v, 0));
+    const GT = gl.reduce((q, [, G]) => { MS.forEach((m) => { q.need[m] = (q.need[m] || 0) + (G.need[m] || 0); }); OM.forEach((m) => { q.ord[m] = (q.ord[m] || 0) + (G.ord[m] || 0); }); q.late += G.late; return q; }, { need: {}, ord: {}, late: 0 });
+    const mrow = (k, G, cls) => `<tr class="${cls || ''}"><td class="l"><b>${esc(k)}</b></td>${MS.map((m) => `<td>${n0(G.need[m])}</td>`).join('')}<td><b>${n0(Object.values(G.need).reduce((q, v) => q + v, 0))}</b></td>`
+      + `<td class="${G.late > 0.5 ? 'bad' : ''}">${n0(G.late)}</td>${OM.map((m) => `<td class="${(G.ord[m] || 0) > 0.5 ? 'ps-now' : ''}"><b>${n0(G.ord[m])}</b></td>`).join('')}<td><b>${n0(OM.reduce((q, m) => q + (G.ord[m] || 0), 0))}</b></td></tr>`;
+    const head = `<h3 class="ps9-h3">월별 소재 필요 · 발주 <small>생산분 소재 필요 = 그 달 컬러 생산에 들어갈 소재 · 발주 = 그 필요 중 소재 재고 · 발주 후 미입고로 못 채우는 양을 발주 마감 달별로</small></h3>`
+      + `<div class="scroll"><table class="t ps9-t ps-mm"><thead><tr><th class="l" rowspan="2">소재</th><th colspan="${MS.length + 1}">생산분 소재 필요</th><th colspan="${OM.length + 2}">발주해야 할 양(발주 마감 달)</th></tr>`
+      + `<tr>${MS.map((m) => `<th>${mon(m)}</th>`).join('')}<th>계</th><th>마감 지남</th>${OM.map((m) => `<th>${mon(m)}</th>`).join('')}<th>계</th></tr></thead><tbody>${gl.map(([k, G]) => mrow(k, G)).join('')}${mrow('합계', GT, 'ps-tot')}</tbody></table></div>`
+      + `<h3 class="ps9-h3">두께×폭별 <small>줄을 누르면 MES 소재 재고 코일 · 발주 줄</small></h3>`;
     return card('ps-osum', '계획재 소재 발주', `소재 재고 = ${md(T0)} 아침 MES 소재재고 List · 발주 = MES 소재 발주현황 · 생산분 = 사양 탭 새 기준 생산`, '단위: 톤', head
-      + `<div class="scroll"><table class="t ps9-t ps-mo"><thead><tr><th class="l" rowspan="2">두께×폭</th><th rowspan="2">사양</th><th colspan="${MS.length + 1}">생산분 소재 필요</th><th rowspan="2" title="MES 소재 재고(사용가능 + 작업지시대기 + 가공대기) 중 이 소재 두께×폭 · 적용소재 구매처">소재 재고</th><th rowspan="2" title="소재 재고 중 작업지시가 이미 나간 양(소재 재고에 포함)">그중 지시 대기</th><th rowspan="2" title="MES 소재 발주현황: 이미 발주했지만 아직 안 들어온 양(발주량 − 입고). 종결 · 6개월 넘은 발주 · 잔량 1t(또는 10%) 이하는 뺌">발주 후 미입고</th><th rowspan="2">부족</th><th rowspan="2" title="부족 중 발주 마감이 이번 달인 양(아직 안 지남)">${+CM.slice(5)}월 발주</th><th colspan="${MS.length}" title="소재 재고 + 그달까지 납기인 발주 후 미입고 − 그달까지 생산분 소재 필요. 마이너스 = 그만큼 소재 없음">월말 소재 재고(예상)</th><th class="l" rowspan="2">다음 발주</th></tr>
-      <tr>${MS.map((m) => `<th>${mon(m)}</th>`).join('')}<th>계</th>${MS.map((m) => `<th>${mon(m)}</th>`).join('')}</tr></thead><tbody>${body}</tbody></table></div>
+      + `<div class="scroll"><table class="t ps9-t ps-mo"><thead><tr><th class="l" rowspan="2">두께×폭</th><th rowspan="2">사양</th><th colspan="${MS.length + 1}">생산분 소재 필요</th><th rowspan="2" title="MES 소재 재고(사용가능 + 작업지시대기 + 가공대기) 중 이 소재 두께×폭 · 적용소재 구매처. 작은 글씨 = 그중 작업지시 대기">소재 재고</th><th rowspan="2" title="MES 소재 발주현황: 이미 발주했지만 아직 안 들어온 양(발주량 − 입고). 종결 · 6개월 넘은 발주 · 잔량 1t(또는 10%) 이하는 뺌">발주 후 미입고</th><th rowspan="2">부족</th><th colspan="${ME.length}" title="소재 재고 + 그달까지 납기인 발주 후 미입고 − 그달까지 생산분 소재 필요. 마이너스 = 그만큼 소재 없음">월말 소재 재고(예상)</th><th class="l" rowspan="2">다음 발주</th></tr>
+      <tr>${MS.map((m) => `<th>${mon(m)}</th>`).join('')}<th>계</th>${ME.map((m) => `<th>${mon(m)}</th>`).join('')}</tr></thead><tbody>${body}</tbody></table></div>
       <p class="small">○월 생산분 = 그 달 컬러 생산에 들어갈 소재(수입 FH 전전월 10~20일 발주 → 7일경 입고, 서림 GI 전전월 1~10일 발주 → 5일 입고). 발주 후 미입고 = MES 소재 발주현황에서 발주 나갔지만 아직 안 들어온 양(수입 FH = 컬러가 도금에 낸 자가재 발주). 부족 = 필요 − (소재 재고 + 발주 후 미입고), 앞 달 생산분부터 채움</p>`);
   }
 
@@ -297,7 +305,7 @@
       `);
   }
   function list9() {
-    const L = rows9(), M = O.pat.months, T0 = O.today || O.asOf, lim = (d, k) => d && d.slice(0, 7) === M[k];
+    const L = rows9(), M = O.pat.months.slice(0, 3), T0 = O.today || O.asOf, lim = (d, k) => d && d.slice(0, 7) === M[k];
     const has = { risk: (x) => x.act === '생산 필요' || (x.orderNext && x.orderNext.o1 <= addD(T0, 31)), m0: (x) => lim(x.need, 0), m1: (x) => lim(x.need, 1), m2: (x) => lim(x.need, 2), over: (x) => x.act === '재고 과다', tidy: (x) => TIDY.includes(x.act), all: () => true };
     const F = [['all', '전체'], ['risk', '조치 필요'], ['m0', `${mon(M[0])} 생산`], ['m1', `${mon(M[1])} 생산`], ['m2', `${mon(M[2])} 생산`], ['over', '재고 과다'], ['tidy', '전환 검토 · 출하 중단']];
     const seg = F.map(([f, l]) => `<button type="button" data-pf="${f}" aria-pressed="${f === pf}">${l} <small>${L.filter(has[f]).length}</small></button>`).join('');
@@ -323,11 +331,11 @@
     L.forEach((x) => (x.prods || []).forEach((p) => { if (p.late) return; const k = `${p.o1}|${p.kind}`; const b = (by[k] = by[k] || { o0: p.o0, o1: p.o1, kind: p.kind, arr: p.arr, t: 0, n: new Set(), prodM: {} }); b.t += p.t; b.n.add(x.i); b.prodM[p.d.slice(0, 7)] = (b.prodM[p.d.slice(0, 7)] || 0) + p.t; }));
     const R = Object.values(by).sort((a, b) => a.o1.localeCompare(b.o1));
     const late = L.reduce((q, x) => q + (x.prods || []).filter((p) => p.late).reduce((a, p) => a + p.t, 0), 0);
-    return card('ps9-ord', '사양별 소재 발주 기한', `${mon(O.pat.months[2])} 말까지 생산 필요량 중 발주 기한이 남은 것 · 기한 순`, '단위: 톤(제품)',
+    return card('ps9-ord', '사양별 소재 발주 기한', `${mon(O.pat.months[O.pat.months.length - 1])} 말까지 생산 필요량 중 발주 기한이 남은 것 · 기한 순`, '단위: 톤(제품)',
       `<div class="scroll"><table class="t ps9-t"><thead><tr><th>발주 기한</th><th>소재</th><th>발주 창구</th><th>입고</th><th>사양</th><th>생산 필요량</th><th class="l">생산 달</th></tr></thead><tbody>`
       + (R.map((b) => `<tr><td><b>${md(b.o1)}</b></td><td>${esc(b.kind)}</td><td>${md(b.o0)}~${md(b.o1)}</td><td>${md(b.arr)}</td><td>${b.n.size}</td><td><b>${n0(b.t)}</b></td><td class="l">${Object.entries(b.prodM).map(([m, t]) => `${mon(m)} ${n0(t)}t`).join(' · ')}</td></tr>`).join('') || '<tr><td colspan="7" class="muted">기한 남은 발주 없음</td></tr>')
       + `<tr class="ps9-tot"><td><b>합계</b></td><td></td><td></td><td></td><td>${new Set(R.flatMap((b) => [...b.n])).size}</td><td><b>${n0(R.reduce((q, b) => q + b.t, 0))}</b></td><td></td></tr>`
-      + `</tbody></table></div><p class="small">${mon(O.pat.months[2])} 말까지 생산 필요량 중 발주 기한이 이미 지난 ${n0(late)}t는 기발주분 · 소재 재고로 대야 함(기존 소재 발주 현황과 대조).</p>`);
+      + `</tbody></table></div><p class="small">${mon(O.pat.months[O.pat.months.length - 1])} 말까지 생산 필요량 중 발주 기한이 이미 지난 ${n0(late)}t는 기발주분 · 소재 재고로 대야 함(기존 소재 발주 현황과 대조).</p>`);
   }
 
   const specDiv = () => specs().replace(/^<section class="card" id="ps-spec">/, '<div id="ps-spec">').replace(/<\/section>$/, '</div>');
