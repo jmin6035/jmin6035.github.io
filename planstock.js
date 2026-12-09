@@ -63,13 +63,13 @@
     const T0 = MO.today || UI.today(), CM = T0.slice(0, 7), MS = (MO.months || []).filter((m) => R.some((r) => (r.mon || {})[m] > 0.5));
     const g = {};
     R.forEach((r) => { const arr = {}; ((r.det || {}).po || []).forEach((x) => { const d = String(x[3] || '').replace(/-/g, ''); let m = d.length >= 6 ? `${d.slice(0, 4)}-${d.slice(4, 6)}` : CM; if (m < CM) m = CM; arr[m] = (arr[m] || 0) + (+x[6] || 0); });
-      const G = (g[r.mat] = g[r.mat] || { n: 0, stock: 0, po: 0, need: 0, end: {} }); G.n++; G.stock += +r.stock || 0; G.po += +r.po || 0; G.need += +r.need || 0;
+      const G = (g[r.mat] = g[r.mat] || { n: 0, sp: 0, stock: 0, po: 0, need: 0, end: {} }); G.n++; G.sp += +r.specs || 0; G.stock += +r.stock || 0; G.po += +r.po || 0; G.need += +r.need || 0;
       let e = +r.stock || 0; MS.forEach((m) => { e += (arr[m] || 0) - ((r.mon || {})[m] || 0); G.end[m] = (G.end[m] || 0) + e; }); });
     const L = Object.entries(g).sort((a, b) => b[1].stock - a[1].stock);
-    const tot = L.reduce((q, [, G]) => { q.n += G.n; q.stock += G.stock; q.po += G.po; q.need += G.need; MS.forEach((m) => { q.end[m] = (q.end[m] || 0) + G.end[m]; }); return q; }, { n: 0, stock: 0, po: 0, need: 0, end: {} });
-    const row = (k, G, cls) => `<tr class="${cls || ''}"><td class="l"><b>${esc(k)}</b></td><td>${G.n}</td><td><b>${n0(G.stock)}</b></td><td>${n0(G.po)}</td><td>${n0(G.need)}</td>${MS.map((m) => `<td class="${G.end[m] < -0.5 ? 'bad' : ''}"><b>${n0(G.end[m])}</b></td>`).join('')}</tr>`;
+    const tot = L.reduce((q, [, G]) => { q.n += G.n; q.sp += G.sp; q.stock += G.stock; q.po += G.po; q.need += G.need; MS.forEach((m) => { q.end[m] = (q.end[m] || 0) + G.end[m]; }); return q; }, { n: 0, sp: 0, stock: 0, po: 0, need: 0, end: {} });
+    const row = (k, G, cls) => `<tr class="${cls || ''}"><td class="l"><b>${esc(k)}</b></td><td>${G.sp}</td><td>${G.n}</td><td><b>${n0(G.stock)}</b></td><td>${n0(G.po)}</td><td>${n0(G.need)}</td>${MS.map((m) => `<td class="${G.end[m] < -0.5 ? 'bad' : ''}"><b>${n0(G.end[m])}</b></td>`).join('')}</tr>`;
     return card('ps-mst', '계획재 소재 재고', `${md(T0)} 아침 MES 소재재고 List · 월말 = 소재 재고 + 납기 달 발주 후 미입고 − 생산에 쓸 소재 · 두께×폭별 상세는 '소재 재고 수준' 탭`, '단위: 톤',
-      `<div class="scroll"><table class="t big ps-mst"><thead><tr><th class="l" rowspan="2">소재</th><th rowspan="2">두께×폭</th><th rowspan="2">지금 소재 재고</th><th rowspan="2">발주 후 미입고</th><th rowspan="2">생산에 쓸 소재<br><small>${MS.map((m) => mon(m)).join('~')}</small></th><th colspan="${MS.length}">월말 소재 재고(예상)</th></tr><tr>${MS.map((m) => `<th>${mon(m)}</th>`).join('')}</tr></thead><tbody>${L.map(([k, G]) => row(k, G)).join('')}${row('합계', tot, 'ps9-tot')}</tbody></table></div>
+      `<div class="scroll"><table class="t big ps-mst"><thead><tr><th class="l" rowspan="2">소재</th><th rowspan="2" title="계획재 사양(두께 · 폭 · 색상) 수 — 색상만 다른 사양은 같은 소재를 씀">사양</th><th rowspan="2" title="소재는 두께×폭으로만 구분(색상은 컬러 라인에서 입힘)">두께×폭</th><th rowspan="2">지금 소재 재고</th><th rowspan="2">발주 후 미입고</th><th rowspan="2">생산에 쓸 소재<br><small>${MS.length ? `${mon(MS[0])}~${mon(MS[MS.length - 1])}` : ''}</small></th><th colspan="${MS.length}">월말 소재 재고(예상)</th></tr><tr>${MS.map((m) => `<th>${mon(m)}</th>`).join('')}</tr></thead><tbody>${L.map(([k, G]) => row(k, G)).join('')}${row('합계', tot, 'ps9-tot')}</tbody></table></div>
       <p class="small">월말 = 두께×폭별 월말 소재 재고를 더한 값(남는 두께×폭과 모자라는 두께×폭이 섞임 — 모자라는 두께×폭은 '소재 재고 수준' 탭 빨간 칸). 소재 재고 = 아직 컬러에 안 들어간 원소재 코일(제품 재고와 다름)</p>`);
   }
   function matCard() {   // 12/9 사용자 'MES 소재 재고 · 발주현황 그대로 · 12월에 소재를 총 얼마 발주해야 · 합계는 표 밑에 · 재고 많은 순'
@@ -159,7 +159,7 @@
       const fc = NEW ? T.fcN[k] : T.fc[i0 + k], pr = NEW ? T.prodN[k] : T.prod[i0 + k], e = NEW ? T.endN[k] : T.end[k], tg = NEW ? T.tgtN : T.target, r = e / tg;
       return `<tr><td class="l nm">${mon(m)}${k === 0 ? ` <small class="muted">(${md(O.asOf)}까지 실적 포함)</small>` : ''}</td><td>${n0(fc)}</td><td><b>${n0(pr)}</b></td><td class="${e < 0 ? 'bad' : r < 0.8 ? 'warn' : ''}"><b>${n0(e)}</b></td><td>${n0(tg)}</td><td class="${e - tg > 0.5 ? 'warn' : ''}">${e - tg > 0 ? '+' : ''}${n0(e - tg)}</td></tr>`;
     }).join('');
-    return card('ps-mon', '월별 예측', `사양마다 재고가 생산 시점 재고 아래로 내려가면 최대 재고까지 생산 · 출하 = 최근 3달 출하 속도 · 계획재 ${O.n}사양`, '단위: 톤',
+    return card('ps-mon', '월별 예측', `사양마다 재고가 생산 기준선 아래로 내려가면 최대 재고까지 생산 · 출하 = 최근 3달 출하 속도 · 계획재 ${O.n}사양`, '단위: 톤',
       `<div class="scroll"><table class="t big"><thead><tr><th class="l">월</th><th>출하 예상</th><th>생산</th><th>월말 재고</th><th>적정 재고</th><th>적정 대비</th></tr></thead><tbody>${rows}</tbody></table></div>
       <p class="small">월말 재고가 적정 재고보다 많은 것은 지금 재고 중 몇몇 사양에 쏠린 과다 재고가 출하로 줄어드는 데 시간이 걸려서입니다(그 사양은 생산 안 함, 다른 사양은 적정 재고까지 생산).</p>`);
   }
@@ -278,13 +278,13 @@
     const R = [
       ['일평균 출하', '최근 3달 출하 ÷ 91일', (q) => `${n0(q.d * 91)} ÷ 91 = <b>${n1(q.d)}t</b>`],
       ['안전재고', '일평균 출하 × 안전재고 일수', (q) => `${n1(q.d)} × ${q.r.ssDays}일 = <b>${n0(q.ss)}t</b>`],
-      ['생산 시점 재고', '안전재고 + 일평균 출하 × 7일(생산해서 들어오기까지)', (q) => `${n0(q.ss)} + ${n1(q.d)} × ${B.lead}일 = <b>${n0(q.rop)}t</b>`],
+      ['생산 기준선', '안전재고 + 일평균 출하 × 7일(생산해서 들어오기까지)', (q) => `${n0(q.ss)} + ${n1(q.d)} × ${B.lead}일 = <b>${n0(q.rop)}t</b>`],
       ['한 번 생산량', '일평균 출하 × 생산 주기', (q) => `${n1(q.d)} × ${q.r.cycle}일 = <b>${n0(q.lot)}t</b>`],
-      ['최대 재고', '생산 시점 재고 + 한 번 생산량', (q) => `${n0(q.rop)} + ${n0(q.lot)} = <b>${n0(q.mx)}t</b>`],
+      ['최대 재고', '생산 기준선 + 한 번 생산량', (q) => `${n0(q.rop)} + ${n0(q.lot)} = <b>${n0(q.mx)}t</b>`],
       ['적정 재고', '안전재고 + 한 번 생산량 ÷ 2(평균적으로 들고 있는 양)', (q) => `${n0(q.ss)} + ${n0(q.lot / 2)} = <b>${n0(q.tg)}t</b>`],
       ['지금 재고', O.stockSrc === 'today' ? `MES 오늘 제품 재고(${md(O.asOf)})` : `MES ${+String(O.stockMonth).slice(4)}월말 재고 + ${md(addD(O.stockMonth.slice(0, 4) + '-' + O.stockMonth.slice(4) + '-28', 4).slice(0, 8) + '01')}~${md(O.asOf)} 생산 − 출하`, (q) => `<b>${n0(q.x.stock)}t</b>`],
       ['재고일수', '지금 재고 ÷ 일평균 출하', (q) => `${n0(q.x.stock)} ÷ ${n1(q.d)} = <b>${n0(q.cov)}일</b>`],
-      ['판정', '재고가 생산 시점 재고 아래로 내려가는 날 = 생산 필요일', (q) => (q.x.need ? `<b>${md(q.x.need)}</b> 생산` : '두 달 안 생산 없음')],
+      ['판정', '재고가 생산 기준선 아래로 내려가는 날 = 생산 필요일', (q) => (q.x.need ? `<b>${md(q.x.need)}</b> 생산` : '두 달 안 생산 없음')],
     ];
     return `<h3 class="ps9-h3">계산식 <small>예: 각 출하 유형에서 가장 많이 나가는 사양</small></h3><div class="scroll"><table class="t ps9-t ps9-c"><thead><tr><th class="l">항목</th><th class="l">계산</th>${v.map((q) => `<th class="l">${esc(q.x.kind)}<small class="ps-b">${esc(q.x.s.spec)}</small></th>`).join('')}</tr></thead><tbody>`
       + R.map(([k, f, g]) => `<tr><td class="l"><b>${k}</b></td><td class="l">${f}</td>${v.map((q) => `<td class="l">${g(q)}</td>`).join('')}</tr>`).join('') + '</tbody></table></div>';
@@ -296,9 +296,9 @@
       return `<tr><td class="l"><b>${k}</b><small class="muted ps-b">${k === '상시 출하' ? '거의 매주 나감(출하 있는 주 간격 1.32주 미만)' : '몇 주에 한 번 묶음으로 나감'}</small></td><td>${a.length}</td><td>${n0(d * 30.4)}</td>`
         + `<td><b>${r.ssDays}일</b></td><td>${r.ssDays + B.lead}일</td><td><b>${r.cycle}일</b><small class="muted ps-b">월 ${n1(30.4 / r.cycle)}회</small></td><td>${r.ssDays + B.lead + r.cycle}일</td><td>${n0(r.ssDays + r.cycle / 2)}일</td></tr>`; };
     return card('ps9-rule', '계획재 관리 기준', `출하 유형별 · ${md(B.train[0])}~${md(B.train[1])} 실적으로 고르고 ${md(B.test[0])}~${md(B.test[1])} 실적으로 검증`, '',
-      `<div class="ps9-two"><div><h3 class="ps9-h3">출하 유형별 기준</h3><div class="scroll"><table class="t ps9-t"><thead><tr><th class="l">출하 유형</th><th>사양</th><th>월 출하<br><small>최근 3달, t</small></th><th>안전재고</th><th>생산 시점<br><small>재고</small></th><th>생산 주기</th><th>최대 재고</th><th>적정 재고<br><small>평균</small></th></tr></thead><tbody>${row('상시 출하')}${row('비정기 출하')}</tbody></table></div>
+      `<div class="ps9-two"><div><h3 class="ps9-h3">출하 유형별 기준</h3><div class="scroll"><table class="t ps9-t"><thead><tr><th class="l">출하 유형</th><th>사양</th><th>월 출하<br><small>최근 3달, t</small></th><th>안전재고</th><th>생산<br>기준선</th><th>생산 주기</th><th>최대 재고</th><th>적정 재고<br><small>평균</small></th></tr></thead><tbody>${row('상시 출하')}${row('비정기 출하')}</tbody></table></div>
       <h3 class="ps9-h3">정한 방법 <small>백테스트</small></h3><div class="scroll"><table class="t ps9-t ps9-c"><tbody>
-      <tr><td class="l"><b>시험한 규칙</b></td><td class="l">재고가 생산 시점 재고 아래로 내려가면 최대 재고까지 생산(${B.lead}일 뒤 입고, 최소 ${B.minLot}t)</td></tr>
+      <tr><td class="l"><b>시험한 규칙</b></td><td class="l">재고가 생산 기준선 아래로 내려가면 최대 재고까지 생산(${B.lead}일 뒤 입고, 최소 ${B.minLot}t)</td></tr>
       <tr><td class="l"><b>돌려 본 자료</b></td><td class="l">사양마다 올해 실제 출하를 하루씩 그대로 넣음</td></tr>
       <tr><td class="l"><b>비교한 범위</b></td><td class="l">상시 · 비정기 출하 각각 안전재고 0~30일 × 생산 주기 7~90일</td></tr>
       <tr><td class="l"><b>고른 조건</b></td><td class="l">${md(B.train[0])}~${md(B.train[1])} 즉시 출하율 ${esc((String(B.how || '').match(/≥ ([\d.]+%)/) || [])[1] || '98.5%')} 이상 · 생산 횟수가 실제 운영(월 ${n1(B.actPerM)}회) 이하 → 그중 평균 재고가 가장 적은 일수</td></tr>
@@ -327,7 +327,7 @@
     const tr = groups.map((G) => `<tr class="ps9-gh"><td colspan="17" style="text-align:center !important">${esc(G.x.kind)} <span>${esc(G.x.s.mat)}</span></td></tr>` + G.a.map(one).join('') + sumR(G.a, `${esc(G.x.kind)} ${esc(G.x.s.mat)} 계`, 'ps9-sub')).join('')
       + (list.length ? sumR(list, '합계', 'ps9-tot') : '<tr><td colspan="17" class="muted">해당 사양 없음</td></tr>');
     return card('ps9-list', '사양별 생산 판단', `출하 유형 → 소재별 · 지금 재고와 ${mon(M[2])} 말까지 예상 출하로 생산 필요일 · 소재 발주 기한`, '단위: 톤',
-      `<div class="seg" id="ps9-f">${seg}</div><div class="ps9-tw"><label>두께 <select id="ps9-ft"><option value="">전체</option>${[...new Set(L.map((x) => (+x.s.thk).toFixed(2)))].sort((a, b) => b - a).map((v) => `<option${v === fT ? ' selected' : ''}>${v}</option>`).join('')}</select></label><label>폭 <select id="ps9-fw"><option value="">전체</option>${[...new Set(L.filter((x) => !fT || (+x.s.thk).toFixed(2) === fT).map((x) => String(Math.round(x.s.wdt))))].sort((a, b) => b - a).map((v) => `<option${v === fW ? ' selected' : ''}>${v}</option>`).join('')}</select></label>${fT || fW ? '<button type="button" id="ps9-fx">필터 지우기</button>' : ''}<span>${list.length}사양</span></div><div class="scroll" style="margin-top:10px"><table class="t ps9-t ps9-l"><thead><tr><th rowspan="2">두께</th><th rowspan="2">폭</th><th class="l" rowspan="2">색상<br><small>품명</small></th><th rowspan="2" title="최근 3달 출하 ÷ 91일 × 30.4(12/9 사용자 '일평균 말고 월평균 출하')">월평균<br>출하</th><th rowspan="2">지금<br>재고</th><th rowspan="2">재고<br>일수</th><th rowspan="2">안전<br>재고</th><th rowspan="2">생산 시점<br><small>재고</small></th><th rowspan="2">최대<br>재고</th><th rowspan="2">판정</th><th rowspan="2">생산<br>필요일</th><th colspan="3">생산 필요량</th><th class="l" rowspan="2">다음 소재<br>발주 기한</th><th rowspan="2" title="9/1~12/8 검증 즉시 출하율(출하 요청 때 재고로 바로 나간 비율)">검증</th></tr>
+      `<div class="seg" id="ps9-f">${seg}</div><div class="ps9-tw"><label>두께 <select id="ps9-ft"><option value="">전체</option>${[...new Set(L.map((x) => (+x.s.thk).toFixed(2)))].sort((a, b) => b - a).map((v) => `<option${v === fT ? ' selected' : ''}>${v}</option>`).join('')}</select></label><label>폭 <select id="ps9-fw"><option value="">전체</option>${[...new Set(L.filter((x) => !fT || (+x.s.thk).toFixed(2) === fT).map((x) => String(Math.round(x.s.wdt))))].sort((a, b) => b - a).map((v) => `<option${v === fW ? ' selected' : ''}>${v}</option>`).join('')}</select></label>${fT || fW ? '<button type="button" id="ps9-fx">필터 지우기</button>' : ''}<span>${list.length}사양</span></div><div class="scroll" style="margin-top:10px"><table class="t ps9-t ps9-l"><thead><tr><th rowspan="2">두께</th><th rowspan="2">폭</th><th class="l" rowspan="2">색상<br><small>품명</small></th><th rowspan="2" title="최근 3달 출하 ÷ 91일 × 30.4(12/9 사용자 '일평균 말고 월평균 출하')">월평균<br>출하</th><th rowspan="2">지금<br>재고</th><th rowspan="2">재고<br>일수</th><th rowspan="2">안전<br>재고</th><th rowspan="2" title="재고가 이 선 아래로 내려가면 생산(안전재고 + 생산해서 들어오기까지 7일 출하)">생산<br>기준선</th><th rowspan="2">최대<br>재고</th><th rowspan="2">판정</th><th rowspan="2">생산<br>필요일</th><th colspan="3">생산 필요량</th><th class="l" rowspan="2">다음 소재<br>발주 기한</th><th rowspan="2" title="9/1~12/8 검증 즉시 출하율(출하 요청 때 재고로 바로 나간 비율)">검증</th></tr>
       <tr>${M.map((m) => `<th>${mon(m)}</th>`).join('')}</tr></thead><tbody>${tr}</tbody></table></div>`);
   }
   function order9() {
