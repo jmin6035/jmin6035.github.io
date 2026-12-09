@@ -49,7 +49,7 @@ html body main table :is(td, th, #al-c) { text-align: center !important; }   /* 
 @media (max-width: 1500px) { #ca-main .grid2.rowc { grid-template-columns: minmax(0, 1fr); } }
 #ca-main table.t.big thead th { white-space: nowrap; }
 html body main #ps-spec table.t tbody td:nth-child(2) { white-space: nowrap !important; } @media (max-width: 1499px) { html body main #ps-spec table.t tbody td:nth-child(2) { font-size: 14px !important; padding-left: 5px !important; padding-right: 5px !important; letter-spacing: -.2px; } }   /* 11/25 수정 방 2(검수 1655): 사양 '0.37 1040 GB1EC60A' 가 119px 칸에서 꺾이던 것 — 한 줄(판정 칸이 대신 줄어듦) */
-/* 12/10 검수 2250 가려짐: 맨 아래 줄이 '글자 고치기' 단추에 깔리지 않게 */ #ca-main { padding-bottom: 36px; }
+/* 12/10 검수 2250 가려짐: 맨 아래 줄이 '글자 고치기' 단추에 깔리지 않게 */ #ca-main { padding-bottom: 36px; } #ps-mst .scroll { padding-right: 96px; }   /* 12/10 게시 관문: 맨 오른쪽 숫자가 글자 고치기 단추 밑에 깔림 */
 /* 12/10 검수 길이: 계획재 캘린더 칸 · 칩 촘촘히 */ #ps-calbox .calc { min-height: 84px; } #ps-calbox .chip { line-height: 1.15 !important; padding-top: 2px !important; padding-bottom: 2px !important; } #ps-calbox .cal-note { display: none; }
 /* 12/10 사양 탭 접기 */ details.ps9-more { margin-top: 10px; } details.ps9-more > summary { cursor: pointer; font-weight: 700; font-size: 14.5px; color: var(--accent, #1f5fa8); padding: 6px 0; }
 /* 12/10 한 줄 칸: 계획재분 / 전체 */ .ps-all { color: var(--ink-2); font-size: 13px; font-weight: 400; } .ps-all.neg { color: var(--bad); font-weight: 700; }
@@ -107,7 +107,7 @@ html body main table.ps9-c, html.v2 body main table.ps9-c { width: auto !importa
 <script src="ui/shell.js?v=3942019364"></script>
 <script src="engine/crypto.js?v=9400621833"></script>
 <script src="ui/cal.js?v=1796858009"></script>
-<script src="planstock.js?v=1796859075"></script>
+<script src="planstock.js?v=1796859409"></script>
 <script src="matref.js?v=2769636737"></script>
 </body>
 </html>
