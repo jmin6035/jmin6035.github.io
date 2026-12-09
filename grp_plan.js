@@ -40,8 +40,8 @@
     [...F].forEach((f) => { if (!pm[f]) F.delete(f); });
     const rows = base.filter((r) => !F.size || F.has(r.pdt));
     $('gp-ttl').textContent = G ? `${G} ${mo}월 생산계획` : `${mo}월 생산계획`;
-    $('gp-sub').textContent = `일별 가동계획(생산 캘린더) 중 ${G || ''} 주문 · ${TODAY} 기준 · 칸 = ${lab} · 품명 · 톤`;
-    $('gp-kp').innerHTML = `<div>${mo}월 남은 생산 계획<b>${n0(sum(rows))}t</b></div><div>${lab}<b>${n0(new Set(rows.map((r) => r.dst)).size)}곳</b></div><div>품명<b>${n0(new Set(rows.map((r) => r.pdt)).size)}종</b></div>`;
+    $('gp-ttl').title = `일별 가동계획(생산 캘린더) 중 ${G || ''} 주문 · ${TODAY} 기준 · 칸 = ${lab} · 품명 · 톤`;
+    $('gp-kp').innerHTML = `<span>남은 계획<b>${n0(sum(rows))}t</b></span><span>${lab}<b>${n0(new Set(rows.map((r) => r.dst)).size)}곳</b></span><span>품명<b>${n0(new Set(rows.map((r) => r.pdt)).size)}종</b></span><span>${TODAY.slice(5).replace('-', '/')} 기준</span>`;
     $('gp-fl').innerHTML = '<span class="lb">품명</span>' + `<button type="button" class="gp-chip${F.size ? '' : ' on'}" data-f="">전체<small>${n0(sum(base))}t</small></button>`
       + Object.entries(pm).sort((a, b) => b[1] - a[1]).map(([p, t]) => `<button type="button" class="gp-chip${F.has(p) ? ' on' : ''}" data-f="${esc(p)}">${esc(p)}<small>${n0(t)}t</small></button>`).join('');
     const byD = {}; rows.forEach((r) => { const d = (byD[r.d] = byD[r.d] || {}), k = r.dst + '|' + r.pdt, c = (d[k] = d[k] || { dst: r.dst, pdt: r.pdt, t: 0, k: {} }); c.t += r.t; c.k[r.k] = (c.k[r.k] || 0) + r.t; });

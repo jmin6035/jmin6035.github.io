@@ -11,14 +11,15 @@
 main.wrap { max-width: none; }
 html.v2 #ui-ctl { display: none !important; }
 .gp { display: block; }
-.gp-side { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 0 0 12px; }
+.gp-side { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 0 0 10px; }
 .gp-pt { display: flex; gap: 4px; margin-right: 10px; } .gp-pt button { min-width: 64px; border: 1px solid var(--line, #d6dbe3); background: var(--surface, #fff); border-radius: 8px; padding: 7px; font: inherit; font-size: 14px; cursor: pointer; } .gp-pt button.on { background: var(--brand, #1f5fae); color: #fff; border-color: transparent; font-weight: 700; }
 .gp-gi { display: flex; gap: 8px; white-space: nowrap; padding: 7px 12px; border-radius: 8px; border: 1px solid var(--line, #d6dbe3); background: var(--surface, #fff); cursor: pointer; font-size: 14px; } .gp-gi b { font-variant-numeric: tabular-nums; } .gp-gi:hover { background: var(--surface-2, #eef2f7); } .gp-gi.on { background: var(--brand, #1f5fae); color: #fff; }
 .gp-h1 { font-size: 21px; margin: 0 0 4px; } .gp-sub { color: var(--ink-2); font-size: 13.5px; margin: 0 0 10px; }
-.gp-kp { display: flex; gap: 10px; margin: 0 0 10px; } .gp-kp div { background: var(--surface, #fff); border: 1px solid var(--line, #d6dbe3); border-radius: 10px; padding: 8px 16px; font-size: 13.5px; color: var(--ink-2); } .gp-kp b { display: block; font-size: 24px; color: var(--ink); font-variant-numeric: tabular-nums; }
+.gp-top { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 22px; margin: 0 0 8px; } .gp-top .gp-h1 { margin: 0; }
+.gp-kp { display: flex; gap: 18px; font-size: 14px; color: var(--ink-2); } .gp-kp b { font-size: 18px; color: var(--ink); font-variant-numeric: tabular-nums; margin-left: 4px; }
 .gp-fl { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 0 0 8px; } .gp-fl .lb { font-weight: 700; margin-right: 4px; font-size: 14px; }
 .gp-chip { border: 1px solid var(--line, #d6dbe3); background: var(--surface, #fff); border-radius: 16px; padding: 4px 12px; font: inherit; font-size: 13.5px; cursor: pointer; } .gp-chip.on { background: color-mix(in srgb, var(--brand, #1f5fae) 12%, #fff); border-color: var(--brand, #1f5fae); color: var(--brand, #1f5fae); font-weight: 700; } .gp-chip small { color: var(--ink-2); margin-left: 4px; font-weight: 400; font-size: 12px; }
-.gp-lg { display: flex; gap: 16px; font-size: 13px; color: var(--ink-2); margin: 4px 2px; } .gp-lg i { display: inline-block; width: 12px; height: 12px; border-left: 4px solid; margin-right: 4px; vertical-align: -2px; }
+.gp-lg { display: flex; gap: 14px; font-size: 13px; color: var(--ink-2); margin-left: auto; } .gp-lg i { display: inline-block; width: 12px; height: 12px; border-left: 4px solid; margin-right: 4px; vertical-align: -2px; }
 table.gp-cal { width: 100%; border-collapse: separate; border-spacing: 4px; table-layout: fixed; } table.gp-cal th { font-size: 13px; color: var(--ink-2); font-weight: 700; padding: 2px; border: 0; background: none; }
 table.gp-cal td { background: var(--surface, #fff); border: 1px solid var(--line, #d6dbe3); border-radius: 8px; vertical-align: top; padding: 5px 6px !important; height: 122px; text-align: left; }
 table.gp-cal tr.past td { height: 30px; } table.gp-cal td.off { background: var(--surface-2, #eef2f7); color: var(--ink-3, #9aa9b8); } table.gp-cal td.today { border: 2px solid var(--brand, #1f5fae); }
@@ -46,8 +47,8 @@ html.v2 body main #gp-cal table.gp-cal tr.past td, html body main #gp-cal table.
   </section>
   <div id="gp-main" hidden data-notidy>
     <div class="gp"><aside class="gp-side"><div class="gp-pt" id="gp-pt"></div><div id="gp-gl" style="display:contents"></div></aside>
-    <div><h1 class="gp-h1" id="gp-ttl"></h1><p class="gp-sub" id="gp-sub"></p><div class="gp-kp" id="gp-kp"></div><div class="gp-fl" id="gp-fl"></div>
-      <div class="gp-lg"><span><i style="border-color:#174f86"></i>작업지시 나감</span><span><i style="border-color:#3d8ad1"></i>소재 있음</span><span><i style="border-color:#a9c9ea;border-left-style:dashed"></i>소재 입고 예정</span></div>
+    <div><div class="gp-top"><h1 class="gp-h1" id="gp-ttl"></h1><div class="gp-kp" id="gp-kp"></div></div><div class="gp-fl"><span id="gp-fl" style="display:contents"></span>
+      <span class="gp-lg"><span><i style="border-color:#174f86"></i>작업지시 나감</span><span><i style="border-color:#3d8ad1"></i>소재 있음</span><span><i style="border-color:#a9c9ea;border-left-style:dashed"></i>소재 입고 예정</span></span></div>
       <div id="gp-cal"></div></div></div>
   </div>
 </main>
@@ -55,6 +56,6 @@ html.v2 body main #gp-cal table.gp-cal tr.past td, html body main #gp-cal table.
 <script src="ui/shell.js?v=8072248119"></script>
 <script src="engine/crypto.js?v=9400621833"></script>
 <script src="ui/ct.js?v=4825786268"></script>
-<script src="grp_plan.js?v=4540161107"></script>
+<script src="grp_plan.js?v=4209415397"></script>
 </body>
 </html>
