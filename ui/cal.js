@@ -4,7 +4,7 @@
      kinds: { order: { name: '발주 마감', color: 'var(--bad)' }, … },   // 종류(범례·필터, 순서 = 칸 안 표시 순서)
      events: [{ d: 'YYYY-MM-DD', kind, chip: '짧은 글', tone?: 'bad'|'warn'|'ok', … }],
      detail: (d, evs) => HTML,                              // 날짜를 누르면 아래에 보일 상세
-     today: 'YYYY-MM-DD', maxChips: 4, note: '설명 한 줄'
+     today: 'YYYY-MM-DD', maxChips: 4, note: '설명 한 줄', dayTotal?: (d, evs) => HTML(날짜 아래 큰 글씨)
    })
    날짜 칸: 숫자(오늘 테두리, 주말 빨강) + 종류별 칩(색 = 종류, 진하기 = 급함). 칩이 많으면 '+n건'. */
 (function () {
@@ -40,7 +40,7 @@
         const chips = evs.slice(0, max).map((e) => `<span class="chip k-${e.kind} ${e.tone || ''}" style="--kc:${o.kinds[e.kind].color}">${esc(e.chip)}</span>`).join('')
           + (evs.length > max ? `<span class="more">+${evs.length - max}건</span>` : '');
         h += `<button type="button" class="calc ${d === today ? 'today' : ''} ${d < today ? 'past' : ''} ${d === st.sel ? 'sel' : ''} ${evs.length ? 'has' : ''}" data-d="${d}" style="--ci:${i}" aria-label="${d} ${evs.length}건">`
-          + `<span class="dn ${wd >= 5 ? 'we' : ''}">${+d.slice(8)}</span>${chips}</button>`;
+          + `<span class="dn ${wd >= 5 ? 'we' : ''}">${+d.slice(8)}</span>${o.dayTotal ? o.dayTotal(d, evs) : ''}${chips}</button>`;   // 12/9: 날짜 옆 큰 합계(선택)
       });
       return h + '</div>';
     }

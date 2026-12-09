@@ -61,6 +61,12 @@ html body main table.ps9-l tr.ps9-gh td, html.v2 body main table.ps9-l tr.ps9-gh
 .ps-tabs { display: flex; gap: 8px; margin: 0 0 12px; flex-wrap: wrap; } .ps-tabs button { flex: 1; min-width: 150px; padding: 10px 14px; border: 1px solid var(--line, #d6dbe3); border-radius: 10px; background: var(--surface, #fff); color: var(--ink); font: inherit; font-size: 16px; font-weight: 800; cursor: pointer; } .ps-tabs button[aria-selected="true"] { background: var(--brand, #1f5fae); color: #fff; border-color: transparent; }
 #ps-mix table.ps-mix { width: 100%; } html body main #ps-mix table.ps-mix :is(th, td), html.v2 body main #ps-mix table.ps-mix tbody tr td { padding: 4px 6px !important; font-size: 13.5px; height: auto !important; text-align: right !important; } html body main #ps-mix table.ps-mix :is(td, th).l, html.v2 body main #ps-mix table.ps-mix tbody tr td.l { text-align: left !important; }
 html body main #ps-mix table.ps-mix tr.ps9-gh td, html.v2 body main #ps-mix table.ps-mix tbody tr.ps9-gh td { background: var(--surface-2, #eef2f7) !important; text-align: left !important; font-weight: 800; padding: 6px 10px !important; } #ps-mix table.ps-mix tr.ps9-gh span { font-weight: 500; color: var(--ink-2); margin-left: 10px; } #ps-mix table.ps-mix td.neg { color: var(--bad); } #ps-mix table.ps-mix th small.ps-b { display: block; font-size: 12px; font-weight: 400; } #ps-mix .ps9-bt b.neg { color: var(--bad); } #ps-mix .ps9-bt b.pos { color: var(--good, #1a7f4b); }
+html body main #ps-osum table.ps-mo :is(th, td) { text-align: center !important; white-space: nowrap; } html body main #ps-osum table.ps-mo :is(th, td).l { text-align: left !important; } #ps-osum tr.ps-sub td { background: var(--surface-2, #eef2f7) !important; } #ps-osum td.bad { color: var(--bad); }
+html body main #ps-mix table.ps-mix :is(th, td), html.v2 body main #ps-mix table.ps-mix tbody tr td, html body main #ps-mix table.ps-mix :is(td, th).l, html.v2 body main #ps-mix table.ps-mix tbody tr td.l { text-align: center !important; }
+html body main #ps-mix table.ps-mix tr.ps9-gh td, html.v2 body main #ps-mix table.ps-mix tbody tr.ps9-gh td { text-align: center !important; }
+#ps-calbox .ps-dt { display: block; font-size: 17px; font-weight: 800; color: #0b2e59; text-align: right; margin: -18px 0 2px; font-variant-numeric: tabular-nums; } #ps-calbox .ps-dt small { font-size: 11px; margin-left: 1px; } #ps-calbox .chip { white-space: normal !important; overflow: visible !important; text-overflow: clip !important; font-size: 12px !important; line-height: 1.25; height: auto !important; white-space: pre-line !important; }
+@media (max-width: 1600px) { html body main #ps9-list table.ps9-l :is(th, td), html.v2 body main #ps9-list table.ps9-l tbody tr td, html.v2 body main #ps9-list table.ps9-l thead tr th { padding: 4px 5px !important; font-size: 13.5px !important; } }
+@media (max-width: 1420px) { html body main #ps9-list table.ps9-l :is(th, td), html.v2 body main #ps9-list table.ps9-l tbody tr td, html.v2 body main #ps9-list table.ps9-l thead tr th { padding: 3px 3px !important; font-size: 12.5px !important; } html body main table.ps9-l td small.ps-b { font-size: 11px; } }
 .ps9-h3 { font-size: 16px; margin: 16px 0 6px; } .ps9-h3 small { font-weight: 400; color: var(--ink-2); font-size: 13.5px; margin-left: 8px; }
 html body main table.ps9-c, html.v2 body main table.ps9-c { width: auto !important; min-width: 760px; } html body main table.ps9-c td.l, html body main table.ps9-c th.l { text-align: left !important; white-space: normal !important; } table.ps9-c th small.ps-b { display: block; font-size: 12px; font-weight: 400; }
 </style>
@@ -86,8 +92,8 @@ html body main table.ps9-c, html.v2 body main table.ps9-c { width: auto !importa
 <div class="tipbox" id="ca-tip" role="tooltip"></div>
 <script src="ui/shell.js?v=6336290963"></script>
 <script src="engine/crypto.js?v=9400621833"></script>
-<script src="ui/cal.js?v=8457903573"></script>
-<script src="planstock.js?v=6803916774"></script>
+<script src="ui/cal.js?v=7582226477"></script>
+<script src="planstock.js?v=6198870395"></script>
 <script src="matref.js?v=0638956299"></script>
 </body>
 </html>
