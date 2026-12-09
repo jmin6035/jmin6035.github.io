@@ -106,20 +106,23 @@
       g += `<rect class="hit" x="${x(i) - (W - pl0 - pr) / xs.length / 2}" y="${pt}" width="${(W - pl0 - pr) / xs.length}" height="${H - pt - pb}" data-tip="${tp}"/>`;
     });
     const T = O.tot, sr = T.stock / T.target, er = T.end[0] / T.target, tn = (r) => (r > 1.5 ? 'bad' : r > 1.1 ? 'warn' : 'good');
-    const head = `<div class="ps-head"><span><b class="ps-n">${n0(T.stock)}t</b> ${md(O.asOf)} ${O.stockSrc === 'today' ? 'MES 재고' : '재고'} · 목표 ${n0(T.target)}t의 <b class="tone-${tn(sr)}">${Math.round(sr * 100)}%</b></span><span>${mon(O.month)} 생산 <b>${n0(T.prodM)}t</b> / 계획 ${n0(T.planM)}t · 출하 <b>${n0(T.shipM)}t</b> / 예측 ${n0(T.fcM)}t</span><span>${mon(O.month)}말 예상 <b>${n0(T.end[0])}t</b> (목표의 <b class="tone-${tn(er)}">${Math.round(er * 100)}%</b>)${O.flags.short ? ` · 월말 결품 ${O.flags.short}개 사양` : ''}</span></div>`;   // 예전 '주요 지표' 4칸을 그래프 머리로(11/2 사용자 '숫자 따로 그래프 따로 말고 하나로')
+    const head = `<div class="ps-head"><span><b class="ps-n">${n0(T.stock)}t</b> ${md(O.asOf)} ${O.stockSrc === 'today' ? 'MES 재고' : '재고'} · 목표 ${n0(T.target)}t의 <b class="tone-${tn(sr)}">${Math.round(sr * 100)}%</b></span><span>${mon(O.month)} 생산 <b>${n0(T.prodM)}t</b> / 계획 ${n0(T.planM)}t · 출하 <b>${n0(T.shipM)}t</b> / 예측 ${n0(T.fcM)}t</span><span>${mon(O.month)}말 예상(지금 가동계획대로) <b>${n0(T.end[0])}t</b> (목표의 <b class="tone-${tn(er)}">${Math.round(er * 100)}%</b>)${O.flags.short ? ` · 월말 결품 ${O.flags.short}개 사양` : ''}</span></div>`;   // 예전 '주요 지표' 4칸을 그래프 머리로(11/2 사용자 '숫자 따로 그래프 따로 말고 하나로')
     return card('ps-trend', '계획재 재고 추이', `${+String(O.stockMonth).slice(4)}월말 MES 재고 + 매일 생산 − 출하 · 점선 = ${mon(O.month)}말까지 예상(남은 계획 생산 − 남은 예측 판매)`, '단위: 톤',
       head + `<div class="legend"><span><i class="box" style="background:var(--s1)"></i>계획재 ${O.n}개 사양 재고</span><span><i class="box" style="background:var(--good)"></i>목표 ${n0(O.tot.target)}t</span></div><div class="chart"><svg viewBox="0 0 ${W} ${H}" class="cv" role="img" aria-label="계획재 재고 추이">${g}</svg></div>`);
   }
 
-  function months() {
-    const T = O.tot, ms = O.months, i0 = ms.indexOf(O.month);
+  function months() {   // 12/9 사용자 '적정재고가 있으니 3월까지 어느 정도 유지돼야': 새 기준(사양 탭 계산) 생산 · 월말 + 지금 가동계획(운영안 · 안전재고 기준)에 들어간 생산 비교
+    const T = O.tot, ms = O.months, i0 = ms.indexOf(O.month), NEW = !!T.endN;
     const rows = ms.slice(i0).map((m, k) => {
-      const e = T.end[k], r = e / T.target;
-      return `<tr><td class="l nm">${mon(m)}${k === 0 ? ' <small class="muted">(남은 분)</small>' : ''}</td><td title="TF 예측 ${n0((T.fcTF || T.fc)[i0 + k])}t">${n0(k === 0 && T.fcM != null ? Math.max(0, T.fcM - (T.shipM || 0)) : T.fc[i0 + k])}</td><td title="운영안 ${n0((T.prodTF || T.prod)[i0 + k])}t">${n0(k === 0 && T.planM != null ? Math.max(0, T.planM - (T.prodM || 0)) : T.prod[i0 + k])}</td><td><b>${n0(e)}</b></td><td class="${r > 1.5 ? 'bad' : r > 1.1 ? 'warn' : ''}">${Math.round(r * 100)}%</td></tr>`;
+      const fc = NEW ? T.fcN[k] : T.fc[i0 + k], pr = NEW ? T.prodN[k] : T.prod[i0 + k], e = NEW ? T.endN[k] : T.end[k];
+      const tg = NEW ? T.tgtN : T.target, r = e / tg;
+      return `<tr><td class="l nm">${mon(m)}${k === 0 ? ` <small class="muted">(${md(O.asOf)}까지 실적 포함)</small>` : ''}</td><td>${n0(fc)}</td><td><b>${n0(pr)}</b></td><td class="${e < 0 ? 'bad' : r < 0.8 ? 'warn' : ''}"><b>${n0(e)}</b></td><td>${n0(tg)}</td>`
+        + (NEW ? `<td class="muted">${n0(T.prod[i0 + k])}</td><td class="${T.end[k] < tg * 0.8 ? 'warn' : ''}">${n0(T.end[k])}</td>` : '') + '</tr>';
     }).join('');
-    return card('ps-mon', '월별 예측', '다음 달부터 출하 = 실제 출하 속도 반영 · 생산 = 목표 재고 유지 양(컬러 계획과 같은 기준)', '단위: 톤',
-      `<div class="scroll"><table class="t big"><thead><tr><th class="l">월</th><th title="TF 판매 예측과 최근 3개월 실제 출하 평균 중 작은 값(이번 달은 TF 예측)">출하 예상</th><th title="운영안 이하, 목표 재고를 지키는 양까지(이번 달은 운영안)">생산</th><th>월말 예상 재고</th><th>목표 대비</th></tr></thead><tbody>${rows}</tbody></table></div>
-      <p class="small">목표 ${n0(T.target)}t</p>`);
+    const sub = NEW ? '새 기준(사양 탭): 사양마다 재고가 생산 시점 재고 아래로 내려가면 최대 재고까지 생산 · 출하 = 최근 3달 출하 속도' : '다음 달부터 출하 = 실제 출하 속도 · 생산 = 목표 재고 유지 양';
+    return card('ps-mon', '월별 예측', sub, '단위: 톤',
+      `<div class="scroll"><table class="t big"><thead><tr><th class="l" rowspan="2">월</th><th colspan="4">새 기준</th>${NEW ? '<th colspan="2">지금 가동계획(운영안)</th>' : ''}</tr><tr><th>출하 예상</th><th>생산</th><th>월말 재고</th><th>적정 재고</th>${NEW ? '<th>생산</th><th>월말 재고</th>' : ''}</tr></thead><tbody>${rows}</tbody></table></div>
+      ${NEW ? `<p class="small">월말 재고가 적정 재고(${n0(T.tgtN)}t)보다 큰 것은 지금 재고 ${n0(T.stock)}t 중 사양 몇 개에 쏠린 과다 재고가 출하로 줄어드는 데 시간이 걸려서입니다(다른 사양은 적정 재고까지 생산). 지금 가동계획(운영안 · 안전재고만 지킴)대로면 월말 재고가 계속 줄어듭니다.</p>` : `<p class="small">목표 ${n0(T.target)}t</p>`}`);
   }
 
   // ---------- 컬러건재 판매계획 · 계획재 : 주문재(12/9 사용자 '판매계획 총량을 계획재 · 주문재가 나눠 먹으면 계획재가 줄지 않나') ----------
