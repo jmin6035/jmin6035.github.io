@@ -32,7 +32,7 @@
     ['ct3', '생산계획', 'supply', [['supply', 'supply.html', '월간 가동'], ['plan7', 'ct_plan.html', '생산 일정'], ['weekseq', 'week_seq.html', '작업 순서'],
       ['plan7', 'ct_plan.html#load', '라인 부하', 'd'], ['plan7', 'ct_plan.html#cmp', '계획 변경', 'd']]],
     ['ct4', '소재·재고', 'matcal', [['matcal', 'matcal.html', '소재 관제'], ['procure', 'procure.html', '발주'], ['integrated', 'integrated.html', '제품 재고'],
-      ['planstock', 'planstock.html', '계획재', 'd'], ['prodsum', 'ct_prod.html#ship', '출하', 'd']]],
+      ['planstock', 'planstock.html', '계획재', 'd'], ['cbstock', 'cbstock.html', '컬러건재 재고', 'd'], ['prodsum', 'ct_prod.html#ship', '출하', 'd']]],
     ['ct5', '실적·보고', 'platact', [['platact', 'plating_actual.html', '도금 실적'], ['coloract', 'color_actual.html', '컬러 실적'],
       ['status', 'status.html', '도금 가동 현황', 'd'], ['prodsum', 'ct_prod.html#run', '가동·휴지', 'd'], ['perf', 'ct_perf.html#cause', '미달 원인', 'd']]],
     ['ct6', '계획 기준', 'rules', [['rules', 'rules.html', '계획 규칙']]],
@@ -66,7 +66,7 @@
     ['v3', '생산 편성', 'weekseq', [['wk', 'wk.html', '주간 관제'], ['pyeonseong', 'pyeonseong.html', '주간 편성'], ['seqchg', 'seq_chg.html', '생산 대상재 편성'], ['weekseq', 'week_seq.html', '작업 순서'], ['seqview', 'seq_view.html', '작업 순서 조회'], ['plan7', 'ct_plan.html?ins#cg', '미편성 넣기', 'd']]],
     /* 11/23 04 기타 통합 2단계(docs/34 §3, 예시 사이트 preview/pv.js 와 같은 묶음): 기타 42개 → 주문·납기 4 · 소재·재고 6 · 생산 실적 5 */
     /* 12/6 사용자 '도금 · 컬러 주문진도 탭, 납기 위험, 납기 캘린더 삭제 · 주문진도(전체)는 생산 대상재 편성의 라인별 진행 단계로 대체하고 삭제': 4 주문·납기 메뉴 통째로 뺌(아래 HIDE) */
-    ['v5', '소재·재고', 'matcal', [['matcal', 'matcal.html', '부족·발주'], ['procure', 'procure.html', '발주'], ['planstock', 'planstock.html', '계획재']]]   /* 12/6 사용자: 포스코 룸·장납기 입력 삭제 · 제품 재고 + 출하 → 02 현황 '제품 재고/출하' */,
+    ['v5', '소재·재고', 'matcal', [['matcal', 'matcal.html', '부족·발주'], ['procure', 'procure.html', '발주'], ['planstock', 'planstock.html', '계획재'], ['cbstock', 'cbstock.html', '컬러건재 재고']]]   /* 12/6 사용자: 포스코 룸·장납기 입력 삭제 · 제품 재고 + 출하 → 02 현황 '제품 재고/출하' */,
     ['v6', '생산 실적', 'platact', [['platact', 'plating_actual.html', '도금 실적'], ['coloract', 'color_actual.html', '컬러 실적'], ['prodsum', 'ct_prod.html#run', '가동·휴지'], ['plan7', 'ct_plan.html#load', '라인 부하']]]] : [];
   /* 12/4 사용자 '사장님 보신다 — 미완성 전부 숨겨라 · 주간편성 무조건 숨겨라': 숨길 화면(메뉴에서 빼고, 주소로 열면 홈으로) */
   const HIDE = ['pan/dg.html', 'risk.html', 'cg_order.html', 'cc_order.html', 'ct_orders.html', 'status.html', 'board.html', 'ct_perf.html'];   /* 12/6 사용자: 도금 가동 현황 · 4분기 전망 · 미달 원인 삭제 */   /* 12/6 사용자: 주문·납기 다섯 탭 삭제(주소로 열면 현황으로) */   /* 12/6 사용자 '숨긴 탭도 전부 다시 꺼내라': 주간 편성 · 생산 대상재 편성 다시 보임 */   /* 12/4 사용자: 주간 편성 · 생산 대상재 편성만 없애고 작업 순서 · 주간 관제 · 작업 순서 조회는 살림 */
@@ -94,7 +94,7 @@
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', stripGo); else stripGo();
   }
   const TKEY = 'cgl-theme', SKEY = 'cgl-scope', NKEY = 'cgl-nav-open';
-  const ONLY = { status: 'G', rolling: 'G', platact: 'G', coloract: 'C', planstock: 'C', wo: 'C', colorstat: 'C', colorcalc: 'C' };     // 도금 자료만 있는 화면
+  const ONLY = { status: 'G', rolling: 'G', platact: 'G', coloract: 'C', planstock: 'C', cbstock: 'C', wo: 'C', colorstat: 'C', colorcalc: 'C' };     // 도금 자료만 있는 화면
   const SCN = { all: '전체', G: '도금', C: '컬러' };
   const DOCS = ['conditions', 'guide', 'requests', 'glossary', 'doc'];
   const UI = window.UI = window.UI || {};
@@ -144,6 +144,7 @@
     platact: 'M4 20h16M6 20v-6M10 20V9M14 20v-8M18 20V5',
     coloract: 'M4 20h16M6 20v-6M10 20V9M14 20v-8M18 20V5',
     planstock: 'M12 3 20 7.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9',
+    cbstock: 'M4 20V9l8-5 8 5v11M8 20v-6h8v6M8 17h8',
     wo: 'M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01',
     cgwo: 'M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01',
     cgtasks: 'M4 5h16v15H4zM4 9h16M8 3v4M16 3v4M8 13h3M13 13h3M8 16.5h3',
@@ -404,6 +405,7 @@
     coloract: '컬러 4라인 이번 달 진도, 일별·주별 생산, 속도, 품명, 휴지. 지난주가 12주 평균과 얼마나 다른지',
     colorstat: '컬러 1~4CCL 4분기 계획의 월별 간트(지난 날 = 실적), 라인 한도 대비 편성, 그룹별 물량, 미편성 물량. 도금 가동 현황과 같은 역할',
     colorcalc: '(계획 담당자용) 판매계획·계획재 운영안·휴지계획 엑셀을 올려 컬러 4분기 일별 계획을 다시 계산하고, 현재 게시 계획과 비교한 뒤 게시. 서버와 같은 계산식(브라우저 안에서 실행), 도금은 기준 계획 유지',
+    cbstock: '컬러건재(내수) 제품 재고를 사양 · 소재별로: 과잉 · 정체 재고와 재고 개월수(12/9 분석 엑셀과 같은 식)',
     planstock: '계획재 운영안(TF) 88개 사양의 재고·생산·판매 진도와 월말 재고 예측. \'조치 필요\'부터 보고 담당자별로 확인',
     cgcal: '라인별 월말까지 생산 캘린더 — 현장 작업지시(확정)·소재 있는 주문(편성)·입고 예정(예상), 수요일 확정·준수율',
     cccal: '컬러 1~4CCL 라인별 월말까지 생산 캘린더 — MES 작업지시 · 컬러 계획 편성 · 소재 현황',

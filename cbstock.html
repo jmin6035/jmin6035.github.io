@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>컬러건재 재고</title>
+<meta name="description" content="컬러건재(내수) 제품 재고: 사양 · 소재별 과잉 · 정체 재고와 재고 개월수">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'><defs><clipPath id='c'><rect width='40' height='40' rx='11'/></clipPath></defs><g clip-path='url(%23c)'><rect width='40' height='40' fill='%231b3f5f'/><path d='M-6 30 30-6h9L3 30z' fill='%233774a1'/><path d='M4 40 40 4v9L13 40z' fill='%236cb1d8'/><path d='M17 40 40 17v8L25 40z' fill='%23fff'/></g></svg>">
+<link rel="stylesheet" href="ui/theme.css?v=7765420745">
+<style>
+.ps-tabs { display: flex; gap: 8px; margin: 14px 0 12px; flex-wrap: wrap; }
+.ps-tabs button { flex: 1; min-width: 150px; padding: 10px 14px; border: 1px solid var(--line, #d6dbe3); border-radius: 10px; background: var(--surface, #fff); color: var(--ink); font: inherit; font-size: 16px; font-weight: 800; cursor: pointer; }
+.ps-tabs button[aria-selected="true"] { background: var(--brand, #1f5fae); color: #fff; border-color: transparent; }
+.cb-k { grid-template-columns: repeat(5, minmax(0, 1fr)); } @media (max-width: 1100px) { .cb-k { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+table.cb-t { width: 100%; } table.cb-t :is(th, td) { text-align: center !important; white-space: nowrap; } table.cb-t th small { font-weight: 400; }
+table.cb-t td.b { font-weight: 700; } table.cb-t td.bad { color: var(--bad); } table.cb-t td.mac { color: #6c3483; font-weight: 700; }
+table.cb-t tr.sum td { background: var(--tint-2); font-weight: 800; }
+table.cb-t tr.grp td { background: #e6edf6; cursor: pointer; } table.cb-t tr.grp:hover td { background: #dbe5f1; }
+table.cb-t tr.cb-tx td { background: #f6f8fb; cursor: pointer; } table.cb-t tr.cb-tx:hover td { background: #eef3f9; }
+table.cb-t tr.cb-sp td { font-size: 13.5px; color: var(--ink-2); }
+html body main #ca-main table.cb-t :is(thead, tbody) :is(th, td) { padding-left: 8px !important; padding-right: 8px !important; } table.cb-t td.wl { white-space: normal !important; word-break: keep-all; min-width: 120px; }
+.cb-gs { font-weight: 400; color: var(--ink-2); margin-left: 8px; } table.cb-t td.cb-gl, table.cb-t td.cb-al { white-space: normal !important; word-break: keep-all; font-size: 13.5px; min-width: 110px; max-width: 150px; }
+@media (max-width: 1440px) { html body main #ca-main table.cb-t :is(thead, tbody) :is(th, td) { padding-left: 5px !important; padding-right: 5px !important; } html body main #ca-main table.cb-t tbody :is(th, td) { font-size: 15px !important; } }
+.jg { display: inline-block; padding: 1px 8px; border-radius: 10px; font-weight: 700; font-size: 13.5px; } .jg.j-ov { background: #fadbd8; color: #b0271a; } .jg.j-st { background: #eaecee; color: #4d5656; } .jg.j-no { background: #fdebd0; color: #9a6206; }
+.cb-f { margin: 0 0 10px; } .cb-sc { max-height: 70vh; overflow: auto; } #cb-tw .cb-sc { max-height: 46vh; } .cb-sc thead th { position: sticky; top: 0; z-index: 1; } .cb-sc thead tr:nth-child(2) th { top: 37px; }
+</style>
+</head>
+<body>
+<header id="shell" data-page="cbstock" data-crumb="컬러" data-title="컬러건재 재고" data-sub="컬러건재(내수) 제품 재고를 사양 · 소재별로: 과잉 · 정체 재고와 재고 개월수 — 12/9 분석 엑셀과 같은 식, 2시간마다 새로"></header>
+<main class="wrap">
+  <div class="docmeta" id="ca-meta"></div>
+  <div id="ca-main" style="margin-top:12px">
+    <section class="card lock" id="ca-lock">
+      <div id="ca-lockbox"><div class="ic" aria-hidden="true">🔒</div><h2>불러오는 중…</h2>
+        <form class="unlock" id="ca-form" hidden><input type="password" id="ca-pw" placeholder="분석 암호" autocomplete="current-password" aria-label="분석 암호"><button type="submit">열기</button></form>
+        <p class="hint" id="ca-msg"></p></div>
+      <div class="skel" id="ca-skel" hidden><i style="width:40%"></i><i></i><i style="width:80%"></i></div>
+    </section>
+  </div>
+</main>
+<footer class="foot"><div class="wrap"><span>원자료: MES 컬러 제품 재고 · 출하 · 생산 실적 · 계획재 사양표(TF 구매 Guide) · 소재 재고 · 소재 발주현황</span><span>POSCO STEELEON 도금·컬러 가동계획</span></div></footer>
+<div class="tipbox" id="ca-tip" role="tooltip"></div>
+<script src="ui/shell.js?v=1149395498"></script>
+<script src="engine/crypto.js?v=9400621833"></script>
+<script src="cbstock.js?v=7533274624"></script>
+</body>
+</html>
