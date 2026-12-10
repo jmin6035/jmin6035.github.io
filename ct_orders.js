@@ -37,7 +37,7 @@
   const addM_ = (ym, k) => { const d = new Date(+ym.slice(0, 4), +ym.slice(5, 7) - 1 + k, 1); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`; };
   const monNow = () => String((M && M.asOf) || CT.today && CT.today() || '').slice(0, 7);
   const monOf = (due) => { const c = monNow(), m = String(due || '').slice(0, 7); return !m || m <= c ? c : m >= addM_(c, 3) ? 'later' : m; };
-  const inMon = (due) => !PS.mon || PS.mon === 'all' || monOf(due) === PS.mon;
+  const inMon = (due, wo) => !PS.mon || PS.mon === 'all' || PS.mon === monNow() || (!wo && monOf(due) === PS.mon);   // 12/11 사용자 '12월 1월 따로 나누지 말라 · 1월에 작업지시량이 왜 있나': 당월 탭 = 납기 상관없이 전부(MES 와 같음), 다음 달 탭 = 그 달 납기 중 작업지시 전만(작업지시는 지금 생산 = 당월)
   /* 주문진도 단계(11/5 사용자): 주문 총량 → 소재 매치 전 → 소재 매치 후(→ 컬러는 부원료 발주라 부자재 대기 같이) → 작업 대기 → 작업지시량.
      '도금도 컬러랑 동일하게 단어 매칭': 도금의 소재 매치 = 소재(F/H) 입고 완료, 작업지시량 = 현장 작업지시 목록에 오른 주문. 주문마다 한 칸, 합 = 총량 */
   const K0 = '소재 매치 전', KP = '소재 매치 후';
@@ -88,23 +88,24 @@
     const cl = sel.filter((l) => CAPC[l]), gl = sel.filter((l) => CAPG[l]);
     if (cc && cl.length) {
       const shut = new Set((M.C || M.all || []).filter((o) => o.pl === 'C' && o.closed).map((o) => o.src));   // 전량 출하·잔량 미생산 마감(MES 종결 전): 아래 목록과 같게 뺌
-      const allC = cl.length === Object.keys(CAPC).length, R0 = (cc.rows || []).filter((r) => cl.includes(r.line) || (allC && !CAPC[r.line])), R = R0.filter((r) => !shut.has(r) && !r.dummy && inMon(r.due)).map((r) => (CAPC[r.line] || r.line === '라인 미정' ? r : { ...r, line: '라인 미정', lineEst: r.line || null })), cap = cl.reduce((a, l) => a + CAPC[l], 0);
+      const allC = cl.length === Object.keys(CAPC).length, R0 = (cc.rows || []).filter((r) => cl.includes(r.line) || (allC && !CAPC[r.line])), R = R0.filter((r) => !shut.has(r) && !r.dummy && inMon(r.due, catC(r) === KW)).map((r) => (CAPC[r.line] || r.line === '라인 미정' ? r : { ...r, line: '라인 미정', lineEst: r.line || null })), cap = cl.reduce((a, l) => a + CAPC[l], 0);
       const ex = cl.reduce((a, l) => { const e = (cc.excl || {})[l] || {}; return { zero: a.zero + ((e.zero || [])[0] || 0), small: a.small + ((e.small || [])[0] || 0), zT: a.zT + ((e.zero || [])[1] || 0), sT: a.sT + ((e.small || [])[1] || 0) }; }, { zero: 0, small: 0, zT: 0, sT: 0 });
       const can = R.filter((r) => r.mchT > 0.0005).reduce((a, r) => a + Math.min(+r.remT || 0, +r.mchT || 0), 0);
       const exA = (k) => cl.reduce((a, l) => { const e = (((cc.excl || {})[l] || {})[k]) || []; return a.map((v, i) => v + (+e[i] || 0)); }, [0, 0, 0, 0, 0]);
       out.push({ pl: 'C', nm: '컬러', R, cap, can, ex: Object.assign(ex, { shut: R0.filter((r) => shut.has(r)).length, dummy: R0.filter((r) => r.dummy && !shut.has(r)).length }), cusLoaded: !!cc.cusLoaded, exZ: exA('zero'), exS: exA('small'), cats: CFG.C.leaves.map(([k, c, t]) => { const rs = R.filter((r) => catC(r) === k); return { k, c, t, n: rs.length, rem: rs.reduce((a, r) => a + (+r.remT || 0), 0), remX: rs.reduce((a, r) => a + tonOf(r, k), 0), rs }; }) });   // 11/13 사용자 '합은 똑같아야': 단계 톤 = 주문 잔여(주문량 − 생산량) → 매치 전 + 매치 후 + 작업지시량 = 충당량 · MES 지시량(1020 지시 잔량·1030 지시중량)은 remX 로 작게
+      { const kw = out[out.length - 1].cats.find((c) => c.k === KW); if (kw) kw.remX = kw.rs.reduce((a, r) => a + (r.s1030 ? (+r.s1030.t || 0) : (+r.cfmT || 0)), 0); }   // 12/11 사용자 '작업지시량 1라인 안 맞음': MES 작업지시량 = 1030 확정 지시 무게(주문 잔여 아님)
     }
     if (gl.length && (D0 || {}).cg_order_progress) {
       // 11/9 도금도 컬러와 같게: 주문잔여량 1,000kg 넘는 것(계약번호 5번째 T·Q 는 포함)
       // 11/13 사용자 '주문서 전부 다 연동': 라인 '공용'(AL 두 라인 가능)·라인 없음 주문은 도금 전체(두 라인)를 볼 때 '라인 미정'으로 합계에 넣음(전엔 17건 314t 빠짐): 라인 하나만 볼 땐 안 넣음(두 라인 이중 계상 방지)
       const tq = (o) => /^[TQ]$/.test(String(o.id || '').charAt(4));
-      const allG = gl.length === Object.keys(CAPG).length, G = (M.G || []).filter((o) => (gl.includes(o.line) || (allG && !CAPG[o.line])) && inMon(o.due)).map((o) => (CAPG[o.line] ? o : { ...o, line: '라인 미정', lineEst: o.line || null })), R = G.filter((o) => !o.closed && ((o.remT || 0) > 1 || (tq(o) && (o.remT || 0) > 0.0005))), capL = Object.fromEntries((((D0 || {}).cg_order_progress || {}).cover || {}).lines?.filter((x) => x.specDay).map((x) => [x.line, x.specDay]) || []), cap = gl.reduce((a, l) => a + (capL[l] || CAPG[l]), 0);   // 11/9: 하루 능력 = 재계획 하루 톤(도금 주문진도와 같은 값): 고정 927t 였음
+      const allG = gl.length === Object.keys(CAPG).length, G = (M.G || []).filter((o) => (gl.includes(o.line) || (allG && !CAPG[o.line])) && inMon(o.due, catG(o) === KW)).map((o) => (CAPG[o.line] ? o : { ...o, line: '라인 미정', lineEst: o.line || null })), R = G.filter((o) => !o.closed && ((o.remT || 0) > 1 || (tq(o) && (o.remT || 0) > 0.0005))), capL = Object.fromEntries((((D0 || {}).cg_order_progress || {}).cover || {}).lines?.filter((x) => x.specDay).map((x) => [x.line, x.specDay]) || []), cap = gl.reduce((a, l) => a + (capL[l] || CAPG[l]), 0);   // 11/9: 하루 능력 = 재계획 하루 톤(도금 주문진도와 같은 값): 고정 927t 였음
       const gSmall = G.filter((o) => !o.closed && (o.remT || 0) > 0.0005 && (o.remT || 0) <= 1 && !tq(o));
       const can = R.filter((o) => catG(o) !== K0).reduce((a, o) => a + o.remT, 0);
       out.push({ pl: 'G', nm: '도금', R, cap, can, ex: { zero: G.length - R.length - gSmall.length, small: gSmall.length, zT: 0, sT: gSmall.reduce((a, o) => a + (o.remT || 0), 0) }, all: G, cats: CFG.G.leaves.map(([k, c, t]) => { const rs = R.filter((o) => catG(o) === k); return { k, c, t, n: rs.length, rem: rs.reduce((a, o) => a + (o.remT || 0), 0), rs }; }) });
       // 11/13 검토: 03 생산 편성 · 작업 순서의 '작업지시 1,637t' = MES 지시 코일 무게(지시중량), 여기 1,627t = 11월까지 납기 주문 잔여 → 컬러와 같은 정의(큰 숫자 = 주문 잔여, 작은 글씨 = 지시중량)
       const CL = ((D0 || {}).cg_calendar || {}).lines, kw = out[out.length - 1].cats.find((c) => c.k === '작업지시량');
-      if (CL && kw) kw.remX = gl.reduce((a, l) => a + (CL[l] || []).reduce((q, c) => q + (+c.conf || 0), 0), 0);
+      if (CL && kw) kw.remX = kw.n ? gl.reduce((a, l) => a + (CL[l] || []).reduce((q, c) => q + (+c.conf || 0), 0), 0) : 0;   // 12/11: 지시 무게(MES 작업지시량) — 다음 달 탭은 작업지시 주문이 없으니 0
     }
     return out;
   }
@@ -121,13 +122,13 @@
     const subT = (k) => sumT(m0.rs.filter((r) => F.subOf(r) === k));
     const m0s = d.pl === 'C' ? (subT('미발주') > 0.5 ? ` · <span class="bad nw">미발주 ${n0(subT('미발주'))}t</span>` : '') : [['입고 지연', subT('입고 지연')], ['미발주', subT('미발주')]].filter((x) => x[1] > 0.5).map(([k, v]) => ` · <span class="bad nw">${k} ${n0(v)}t</span>`).join('');
     const hd = (rs, k) => `<span class="nw">${n0(hSum(rs, k))}시간</span> · ${dayTxt(rs, k)}`;
-    const wT = d.pl === 'C' ? w.rem : w.rem, wN = d.pl === 'C' ? w.rs.reduce((a, r) => a + (r.s1030 ? r.s1030.n : (+r.cfmN || 0)), 0) : w.n;
+    const wT = w.remX != null ? w.remX : w.rem, wN = d.pl === 'C' ? w.rs.reduce((a, r) => a + (r.s1030 ? r.s1030.n : (+r.cfmN || 0)), 0) : w.n;
     const gTxt = (rs) => { const o = {}; rs.forEach((r) => { const g = gName(String(r.grp || '-').replace(/그룹$|판매그룹$/, '')); o[g] = (o[g] || 0) + (+r.remT || 0); }); const e = Object.entries(o).filter((x) => x[1] >= 0.5).sort((a, b) => b[1] - a[1]); return e.length ? `<div class="gq">${e.map(([g, v]) => `<span class="nw">${esc(g)} ${n0(v)}</span>`).join(' · ')}</div>` : ''; };
     const tiles = `<div class="pts p${4 + F.tiles.length}">${tile('미생산 주문', n0(tot), '톤', `<span title="주문량 − 생산량 · 1,000kg 넘는 것(계약번호 5번째 T·Q 포함)">${n0(n)}건</span>${gTxt(d.R, '')}`, '', xk('ALL'))}`
       + tile(K0, n0(m0.rem), '톤', `${n0(m0.n)}건${m0s}${gTxt(m0.rs, K0)}`, m0.rem > 0.5 ? 'bad' : '', xk(K0))
       + tile(KP, n0(mtT), '톤', `${n0(mtN)}건 · ${hd(mtR, KP)}${gTxt(mtR, KP)}`, '', xk(KP))
       + F.tiles.map((k) => { const c = cat(k); return tile(`└ ${k}`, n0(c.rem), '톤', `<span${c.remX != null && Math.abs(c.remX - c.rem) >= 0.5 ? ` title="${esc(`지시 코일 무게 ${n0(c.remX)}t`)}"` : ''}>${n0(c.n)}건</span> · ${hd(c.rs, k)}${gTxt(c.rs, k)}`, (k === '부자재 대기' || k === '불량') && c.rem > 0.5 ? 'warn' : '', xk(k)); }).join('')
-      + tile(KW, n0(wT), '톤', `<span${w.remX != null ? ` title="${esc(`지시 코일 무게 ${n0(w.remX)}t`)}"` : ''}>지시 ${n0(wN)}건</span>${d.pl === 'C' && w.n !== wN ? ` · 계약 ${n0(w.n)}건` : ''} · ${hd(w.rs, KW)}${gTxt(w.rs, KW)}`, 'ok', xk(KW)) + '</div>';
+      + tile(KW, n0(wT), '톤', `<span title="작업지시량 = MES 지시 코일 무게 · 아래 표 미생산(t) = 그 주문들의 주문 잔여">지시 ${n0(wN)}건</span>${w.remX != null && Math.abs(w.remX - w.rem) >= 0.5 ? ` · <span class="nw">주문 잔여 ${n0(w.rem)}t</span>` : ''}${d.pl === 'C' && w.n !== wN ? ` · 계약 ${n0(w.n)}건` : ''} · ${hd(w.rs, KW)}${gTxt(w.rs, KW)}`, 'ok', xk(KW)) + '</div>';
     const pct = (v) => `${tot ? Math.round(v / tot * 100) : 0}%`;
     const row = (ex, cls, sw, nm, cnt, t, h, dy, txt, pre, cs) => `<tr class="${cls}${ex ? ' ck' : ''}"${ex ? ` data-ex="${esc(ex)}" aria-expanded="${PS.open === ex}"${tip(ex.slice(2))}` : ''}>${pre || ''}<td class="nw"${cs ? ' colspan="2"' : ''}${txt ? ` title="${esc(txt)}"` : ''}>${sw ? `<i class="sw" style="background:${sw}"></i>` : ''}${nm}${ex ? `<span class="tg">${PS.open === ex ? '▾' : '▸'}</span>` : ''}</td><td class="r">${n0(cnt)}</td><td class="r"><b>${n0(t)}</b></td><td class="r">${pct(t)}</td><td class="r">${h == null ? '<span class="mu">–</span>' : `${n0(h)}시간`}</td><td class="r">${dy || '<span class="mu">–</span>'}</td></tr>`;
     /* 12/6 사용자 '주간 관제처럼 표 양식': 단계 = 세로로 합친 칸 · 그 옆 계 · 세부(└ 줄 → 합친 칸 아래 세부) */
@@ -193,7 +194,7 @@
     return `<section class="pc"><div class="pch"><b>${esc(title)}</b><span>기준 <b class="dt">${md(((D0 || {})[d.pl === 'C' ? 'cc_order_progress' : 'cg_order_progress'] || {}).asOf)}</b> · ${monTxt()}</span></div>${tiles}${segBar(d.cats, true, d.pl)}<div class="lg2"><div>${leg}</div>${lday ? `<div class="lg2r">${lday}</div>` : ''}</div>${pos ? `<div class="lg2b">${pos}</div>` : ''}${exp}${det}${note}</section>`;
   }
   // 납기 달 탭 이름(카드 제목·부제 같은 말): 11/13 점검: 도금 부제 '납기 무관'이 탭 필터와 모순이던 것
-  const monTxt = () => (PS.mon === 'all' || !PS.mon ? '납기 전체' : PS.mon === 'later' ? `${+addM_(monNow(), 3).slice(5)}월 이후 납기` : PS.mon === monNow() ? `${+PS.mon.slice(5)}월 납기까지(지난 납기 포함)` : `${+PS.mon.slice(5)}월 납기`);
+  const monTxt = () => (PS.mon === 'all' || !PS.mon ? '납기 전체' : PS.mon === 'later' ? `${+addM_(monNow(), 3).slice(5)}월 이후 납기` : PS.mon === monNow() ? '납기 전체(작업지시 포함)' : `${+PS.mon.slice(5)}월 납기 · 작업지시 전`);
   const allLines = () => (CT.inScope('G') ? ['1CGL', '2CGL'] : []).concat(CT.inScope('C') ? (((D0 || {}).cc_order_progress || {}).lines || []) : []);
   function lineTabs() {
     const lines = allLines(); if (PS.line && !lines.includes(PS.line)) PS.line = '';
@@ -206,14 +207,14 @@
     let body = '';
     if (!PS.line) {
       const mini = lines.map((l) => { const d = psData([l])[0]; if (!d) return ''; const tot = d.cats.reduce((a, c) => a + c.rem, 0);
-        return `<button type="button" class="pm" data-l="${l}"><div class="h"><b>${l}</b><span>${n0(d.cats.reduce((a, c) => a + c.n, 0))}건</span></div><div class="v">${n0(tot)}<small>t<span class="mw"> 미생산</span></small></div>${segBar(d.cats, false, d.pl)}<div class="s">${(() => { const g = (k) => (d.cats.find((c) => c.k === k) || { rem: 0 }).rem; return `<span class="nw">매치 전 <b class="bad">${n0(g(K0))}t</b></span> · <span class="nw">작업지시량 <b>${n0(g('작업지시량'))}t</b></span>`; })()}</div></button>`; }).join('');
+        return `<button type="button" class="pm" data-l="${l}"><div class="h"><b>${l}</b><span>${n0(d.cats.reduce((a, c) => a + c.n, 0))}건</span></div><div class="v">${n0(tot)}<small>t<span class="mw"> 미생산</span></small></div>${segBar(d.cats, false, d.pl)}<div class="s">${(() => { const g = (k) => { const c = d.cats.find((x) => x.k === k) || { rem: 0 }; return k === KW && c.remX != null ? c.remX : c.rem; }; return `<span class="nw">매치 전 <b class="bad">${n0(g(K0))}t</b></span> · <span class="nw">작업지시량 <b>${n0(g('작업지시량'))}t</b></span>`; })()}</div></button>`; }).join('');
       const unl = psData(lines).map((d) => { const rs = d.R.filter((r) => r.line === '라인 미정'), tot = rs.reduce((a, r) => a + (+r.remT || 0), 0); if (tot < 0.5) return '';   // 12/10 사용자 '당월에는 전부 다 보이게': 라인 미정 주문도 카드로(라인 카드 합 = 주문진도 합)
         const cats = d.cats.map((c) => { const q = c.rs.filter((r) => r.line === '라인 미정'); return { ...c, n: q.length, rem: q.reduce((x, r) => x + (+r.remT || 0), 0) }; }), g = (k) => (cats.find((c) => c.k === k) || { rem: 0 }).rem;
         return `<div class="pm pm-un"><div class="h"><b>라인 미정</b><span>${d.nm} ${n0(rs.length)}건</span></div><div class="v">${n0(tot)}<small>t<span class="mw"> 미생산</span></small></div>${segBar(cats, false, d.pl)}<div class="s"><span class="nw">매치 전 <b class="bad">${n0(g(K0))}t</b></span> · <span class="nw">작업지시량 <b>${n0(g('작업지시량'))}t</b></span></div></div>`; }).join('');
       body = (noMini ? '' : `<div class="pms${unl ? ' pms-n' : ''}"${unl ? ` style="--pn:${lines.length + (unl.match(/pm-un/g) || []).length}"` : ''}>${mini}${unl}</div>`) + psData(lines).sort((x, y) => (x.pl === 'G' ? 0 : 1) - (y.pl === 'G' ? 0 : 1)).map(   /* 도금 먼저 → 컬러(11/11 · 11/12 사용자 — 12/6 검토 B: 주문진도(전체)는 컬러가 먼저였음) */
         (d) => psCard(d, `${d.nm} 주문진도`)).join('');
     } else body = psData([PS.line]).map((d) => psCard(d, `${PS.line} 주문진도`)).join('');
-    const c = monNow(), MB = [[c, `${+c.slice(5)}월 <small>지난 납기 포함</small>`], [addM_(c, 1), `${+addM_(c, 1).slice(5)}월`], [addM_(c, 2), `${+addM_(c, 2).slice(5)}월`], ['later', `${+addM_(c, 3).slice(5)}월 이후`], ['all', '전체']].filter(([k]) => k !== 'later' || [...(((D0 || {}).cc_order_progress || {}).rows || []), ...((M && M.G) || [])].some((r) => monOf(r.due) === 'later'));   // 그 뒤 납기가 없으면 탭 숨김
+    const c = monNow(), MB = [[c, `${+c.slice(5)}월 <small>전체 납기</small>`], [addM_(c, 1), `${+addM_(c, 1).slice(5)}월`], [addM_(c, 2), `${+addM_(c, 2).slice(5)}월`], ['later', `${+addM_(c, 3).slice(5)}월 이후`]].filter(([k]) => k !== 'later' || [...(((D0 || {}).cc_order_progress || {}).rows || []), ...((M && M.G) || [])].some((r) => monOf(r.due) === 'later'));   // 그 뒤 납기가 없으면 탭 숨김
     const tabs = `<div class="ps-mon" role="tablist" aria-label="납기 달">${MB.map(([k, t]) => `<button type="button" role="tab" data-mon="${k}" aria-selected="${PS.mon === k}" class="${PS.mon === k ? 'on' : ''}">${t}</button>`).join('')}<span>납기 기준</span></div>`;
     return `<div class="ps">${tabs}${body}</div>`;
   }
