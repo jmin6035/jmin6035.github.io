@@ -88,7 +88,7 @@
     const cl = sel.filter((l) => CAPC[l]), gl = sel.filter((l) => CAPG[l]);
     if (cc && cl.length) {
       const shut = new Set((M.C || M.all || []).filter((o) => o.pl === 'C' && o.closed).map((o) => o.src));   // 전량 출하·잔량 미생산 마감(MES 종결 전): 아래 목록과 같게 뺌
-      const R0 = (cc.rows || []).filter((r) => cl.includes(r.line)), R = R0.filter((r) => !shut.has(r) && !r.dummy && inMon(r.due)), cap = cl.reduce((a, l) => a + CAPC[l], 0);
+      const allC = cl.length === Object.keys(CAPC).length, R0 = (cc.rows || []).filter((r) => cl.includes(r.line) || (allC && !CAPC[r.line])), R = R0.filter((r) => !shut.has(r) && !r.dummy && inMon(r.due)).map((r) => (CAPC[r.line] || r.line === '라인 미정' ? r : { ...r, line: '라인 미정', lineEst: r.line || null })), cap = cl.reduce((a, l) => a + CAPC[l], 0);
       const ex = cl.reduce((a, l) => { const e = (cc.excl || {})[l] || {}; return { zero: a.zero + ((e.zero || [])[0] || 0), small: a.small + ((e.small || [])[0] || 0), zT: a.zT + ((e.zero || [])[1] || 0), sT: a.sT + ((e.small || [])[1] || 0) }; }, { zero: 0, small: 0, zT: 0, sT: 0 });
       const can = R.filter((r) => r.mchT > 0.0005).reduce((a, r) => a + Math.min(+r.remT || 0, +r.mchT || 0), 0);
       const exA = (k) => cl.reduce((a, l) => { const e = (((cc.excl || {})[l] || {})[k]) || []; return a.map((v, i) => v + (+e[i] || 0)); }, [0, 0, 0, 0, 0]);
@@ -207,7 +207,10 @@
     if (!PS.line) {
       const mini = lines.map((l) => { const d = psData([l])[0]; if (!d) return ''; const tot = d.cats.reduce((a, c) => a + c.rem, 0);
         return `<button type="button" class="pm" data-l="${l}"><div class="h"><b>${l}</b><span>${n0(d.cats.reduce((a, c) => a + c.n, 0))}건</span></div><div class="v">${n0(tot)}<small>t 미생산</small></div>${segBar(d.cats, false, d.pl)}<div class="s">${(() => { const g = (k) => (d.cats.find((c) => c.k === k) || { rem: 0 }).rem; return `<span class="nw">매치 전 <b class="bad">${n0(g(K0))}t</b></span> · <span class="nw">작업지시량 <b>${n0(g('작업지시량'))}t</b></span>`; })()}</div></button>`; }).join('');
-      body = (noMini ? '' : `<div class="pms">${mini}</div>`) + psData(lines).sort((x, y) => (x.pl === 'G' ? 0 : 1) - (y.pl === 'G' ? 0 : 1)).map(   /* 도금 먼저 → 컬러(11/11 · 11/12 사용자 — 12/6 검토 B: 주문진도(전체)는 컬러가 먼저였음) */
+      const unl = psData(lines).map((d) => { const rs = d.R.filter((r) => r.line === '라인 미정'), tot = rs.reduce((a, r) => a + (+r.remT || 0), 0); if (tot < 0.5) return '';   // 12/10 사용자 '당월에는 전부 다 보이게': 라인 미정 주문도 카드로(라인 카드 합 = 주문진도 합)
+        const cats = d.cats.map((c) => { const q = c.rs.filter((r) => r.line === '라인 미정'); return { ...c, n: q.length, rem: q.reduce((x, r) => x + (+r.remT || 0), 0) }; }), g = (k) => (cats.find((c) => c.k === k) || { rem: 0 }).rem;
+        return `<div class="pm pm-un"><div class="h"><b>라인 미정</b><span>${d.nm} ${n0(rs.length)}건</span></div><div class="v">${n0(tot)}<small>t 미생산</small></div>${segBar(cats, false, d.pl)}<div class="s"><span class="nw">매치 전 <b class="bad">${n0(g(K0))}t</b></span> · <span class="nw">작업지시량 <b>${n0(g('작업지시량'))}t</b></span></div></div>`; }).join('');
+      body = (noMini ? '' : `<div class="pms${unl ? ' pms-n' : ''}"${unl ? ` style="--pn:${lines.length + (unl.match(/pm-un/g) || []).length}"` : ''}>${mini}${unl}</div>`) + psData(lines).sort((x, y) => (x.pl === 'G' ? 0 : 1) - (y.pl === 'G' ? 0 : 1)).map(   /* 도금 먼저 → 컬러(11/11 · 11/12 사용자 — 12/6 검토 B: 주문진도(전체)는 컬러가 먼저였음) */
         (d) => psCard(d, `${d.nm} 주문진도`)).join('');
     } else body = psData([PS.line]).map((d) => psCard(d, `${PS.line} 주문진도`)).join('');
     const c = monNow(), MB = [[c, `${+c.slice(5)}월 <small>지난 납기 포함</small>`], [addM_(c, 1), `${+addM_(c, 1).slice(5)}월`], [addM_(c, 2), `${+addM_(c, 2).slice(5)}월`], ['later', `${+addM_(c, 3).slice(5)}월 이후`], ['all', '전체']].filter(([k]) => k !== 'later' || [...(((D0 || {}).cc_order_progress || {}).rows || []), ...((M && M.G) || [])].some((r) => monOf(r.due) === 'later'));   // 그 뒤 납기가 없으면 탭 숨김
@@ -323,6 +326,7 @@
     $('co-ps').innerHTML = progSum(); bindPS();
   }
   function bindPS(noMini) {
+    document.querySelectorAll('#co-ps .lg2').forEach((g) => { const w = g.querySelector(':scope > div:first-child .ct-wrap'); if (w && w.scrollWidth > w.clientWidth + 2) g.classList.add('lg2-1'); });   // 12/10: 컬러 상태표(작업가능일 칸)가 1500 폭에서 오른쪽 표에 밀려 잘리던 것 — 넘치면 위아래로
     const re = () => { const y = scrollY; $('co-ps').innerHTML = progSum(noMini); bindPS(noMini); scrollTo(0, y); };
     if (noMini) {   // 11/27 검수 1035: 편성 화면 맨 위는 칸 · 막대만, 상태별 표 · 포스코 단계 · 상세 표는 접음(누르면 펼침)
       const fold = () => document.querySelectorAll('#co-ps .pc').forEach((p) => { p.classList.toggle('pf', PF); const b = p.querySelector('.pf-b'); if (b) { b.textContent = PF ? '그룹별 · 상태별 ▸' : '그룹별 · 상태별 접기 ▾'; b.setAttribute('aria-expanded', String(!PF)); } });
