@@ -52,7 +52,7 @@
     for (const g of O.specs) {
       const rs = onlyX ? g.rows.filter((x) => x[11]) : g.rows, op = openG.has(g.g);
       const c = g.cnt, cn = [`과잉 ${c['과잉']}`, `정체 ${c['정체']}`].concat(g.g !== '사양표 밖' ? [`재고 없음 ${c['재고 없음']}`] : []).join(' · ');
-      body += `<tr class="grp cb-gx" data-g="${esc(g.g)}" aria-expanded="${op}"><td colspan="5" class="b">${op ? '▾' : '▸'} ${esc(g.lab)} <span class="cb-gs">${g.rows.length}사양 · ${cn}</span></td><td class="b">${n0(g.stock)}</td><td>${n0(g.m3)}</td><td>${n0(g.m6)}</td><td>${n1(g.mon)}</td><td>${n0(g.o90)}</td><td></td><td></td></tr>`;
+      body += `<tr class="grp cb-gx" data-g="${esc(g.g)}" aria-expanded="${op}"><td colspan="5" class="b">${op ? '▾' : '▸'} ${esc(g.lab)} <span class="cb-gs">${g.rows.length}사양 · ${cn}</span></td><td class="b">${n0(g.stock)}</td><td></td><td></td><td></td><td>${n0(g.o90)}</td><td></td><td></td></tr>`;   /* 월 판매 · 개월수는 '구분별' 표 한 곳에만(여기 합은 목록에 든 사양만이라 값이 달라 보임 — 한 숫자는 한 곳) */
       if (op) body += rs.map((x) => `<tr>${specTds(x)}</tr>`).join('') || '<tr><td colspan="12" class="muted">해당 사양 없음</td></tr>';
     }
     const n = O.specs.reduce((a, g) => a + g.rows.length, 0);
