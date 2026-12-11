@@ -25,7 +25,7 @@
   function kpis() {
     const K = O.kpi, st = K.stock || 1;
     const k = (l, v, u, b, tone) => `<div class="kpi${tone ? ' tone-' + tone : ''}"><div class="l">${l}</div><div class="v${tone === 'bad' ? ' bv' : ''}">${v}<small>${u}</small></div><div class="b">${b}</div></div>`;
-    return `<div class="kpis cb-k">${k('현재 재고', n0(K.stock), 't', `AZ ${n0(K.ty.AZ)} · MAC ${n0(K.ty.MAC)} · GI ${n0(K.ty.GI)}`)}`
+    return `<div class="kpis cb-k">${k('현재 재고', n0(K.stock), 't', `AZ ${n0(K.ty.AZ)} · MAC ${n0(K.ty.MAC)} · GI ${n0(K.ty.GI)}${K.stock - K.ty.AZ - K.ty.MAC - K.ty.GI >= 0.5 ? ` · 기타 ${n0(K.stock - K.ty.AZ - K.ty.MAC - K.ty.GI)}` : ''}`)}`
       + k('월 판매', n0(K.m3), 't', `최근 3개월 평균 · 6개월 평균 ${n0(K.m6)}t`)
       + k('재고 개월수', n1(K.mon), '개월', '재고 ÷ 월 판매(3개월)')
       + k('90일 넘은 재고', n0(K.o90), 't', `재고의 ${pct(K.o90 / st)}`, 'bad')

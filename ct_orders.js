@@ -78,7 +78,7 @@
   const tonOf = (r, k) => (!r.src && r.pl !== 'G' && k === KW ? (r.s1030 ? +r.s1030.t : (+r.cfmT || 0)) : !r.src && r.pl !== 'G' && MATCHED.includes(k) && r.subT != null ? +r.subT : (+r.remT || 0));   // 11/10: 1020 단계 = 1020 지시 잔량(1020 화면 지시중량과 같음)   // 11/9: 작업지시량 = 1030 지시중량, 그 밖 = 1010 주문잔여량
   const byLine = (rs, k) => { const o = {}; rs.forEach((r) => { o[r.line] = (o[r.line] || 0) + hrsOf(r, k); }); return o; };
   const dayTxt = (rs, k) => { const h = byLine(rs, k), ls = Object.keys(h).sort(); if (!ls.length) return ''; if (ls.length === 1) return `<b>${(h[ls[0]] / 24).toFixed(1)}일</b>`;
-    const mx = ls.reduce((a, l) => (h[l] > h[a] ? l : a), ls[0]); return `<span class="nw">최대 <b>${(h[mx] / 24).toFixed(1)}일</b>(${mx})</span>`; };
+    const mx = ls.reduce((a, l) => (h[l] > h[a] ? l : a), ls[0]); return `<span class="nw" title="라인 중 가장 긴 작업가능일" style="white-space:nowrap"><b>${(h[mx] / 24).toFixed(1)}일</b>(${mx})</span>`; };   /* 12/11 검수 0930 어긋남 3: '최대' 글자를 머리(최대 작업가능일)로 — 칸 안 꺾임 */
   // 11/13 사용자 '소재 상황까지': 도금 = F/H 발주·입고 톤 · 예상 입고일(필요일보다 늦으면 빨강), 컬러 = 매치·소재 톤 · 부자재 가능일
   const matTxtG = (r) => { const x = r.src || {}; if (r.matSt === '확보') return '입고 완료'; const p = []; if (r.purT) p.push(`발주 ${n1(r.purT)}t`); if (r.entT) p.push(`입고 ${n1(r.entT)}t`);
     if (r.eta) { const t0 = (((D0 || {}).cg_order_progress || {}).asOf || '').slice(0, 10), gone = t0 && r.eta < t0; p.push(`<span class="${gone || (r.needIn && r.eta > r.needIn) ? 'bad' : ''}">예상 ${md(r.eta)}${gone ? ' · 입고 지연' : ''}</span>`); } if (r.needIn) p.push(`필요 ${md(r.needIn)}`); return p.join(' · ') || (CT.posco(x).pre ? esc(CT.posco(x).pre) : '-'); };
@@ -138,7 +138,7 @@
       + row(xk(KP), 'grp pl-gs', '', mtS.length ? '계' : `<b>${esc(lab(d.pl, KP))}</b>`, mtN, mtT, hSum(mtR, KP), dayTxt(mtR, KP), d.pl === 'C' ? '매치 끝: 부자재 발주·입고 → 작업지시' : '소재 입고 끝: 작업지시 전', mtS.length ? gth(`<b>${esc(lab(d.pl, KP))}</b>`, 1 + mtS.length) : '', !mtS.length)
       + mtS.map((c) => row(xk(c.k), `ind${c.n ? '' : ' mu'}`, c.c, esc(String(lab(d.pl, c.k)).replace(/^└\s*/, '')), c.n, c.rem, hSum(c.rs, c.k), dayTxt(c.rs, c.k), c.t)).join('')
       + row(xk(KW), w.n ? '' : 'mu', F.leaves[F.leaves.length - 1][1], esc(KW), w.n, w.rem, hSum(w.rs, KW), dayTxt(w.rs, KW), F.leaves[F.leaves.length - 1][2] + (d.pl === 'C' ? ` · 지시 ${n0(wN)}건` : ''), '', true);
-    const leg = `<div class="ct-wrap"><table class="ct-t pl-t"><thead><tr><th colspan="2">상태</th><th class="r">건수</th><th class="r" title="주문량 − 생산량">미생산(t)</th><th class="r">비중</th><th class="r">작업시간</th><th class="r">작업가능일</th></tr></thead><tbody>${body}`
+    const leg = `<div class="ct-wrap"><table class="ct-t pl-t"><thead><tr><th colspan="2">상태</th><th class="r">건수</th><th class="r" title="주문량 − 생산량">미생산(t)</th><th class="r">비중</th><th class="r">작업시간</th><th class="r" title="라인이 여럿이면 가장 긴 라인">최대<br>작업가능일</th></tr></thead><tbody>${body}`
       + `<tr class="tot ck" data-ex="${esc(xk('ALL'))}" aria-expanded="${PS.open === xk('ALL')}"><td colspan="2">합계 ▸</td><td class="r">${n0(n)}</td><td class="r"><b>${n0(tot)}</b></td><td class="r">100%</td><td></td><td></td></tr></tbody></table></div>`;
     // 라인별 작업가능일(24시간 기준): 라인 하나만 골라도 표시
     const ls = [...new Set(d.R.map((r) => r.line))].sort();
@@ -189,12 +189,12 @@
     tb += tr(0, '미생산 주문', ag(d.R), null, 'b') + tr(1, K0, ag(m0.rs), null, 'b') + F.sub.map(([k]) => tr(2, k, ag(m0.rs.filter((r) => F.subOf(r) === k)), null)).join('')
       + tr(1, esc(lab(d.pl, KP)), ag(mtR), dy(mtR, KP), 'b') + mtS.map((c) => tr(2, esc(lab(d.pl, c.k)), ag(c.rs), dy(c.rs, c.k))).join('') + tr(1, KW, ag(w.rs), dy(w.rs, KW), 'b')
       + (d.pl === 'C' ? tr(1, '1,000kg 이하(제외)', d.exS, null, 'mu') + tr(0, '미생산 없음(제외)', d.exZ, null, 'mu') : tr(0, '미생산 없음·생산 완료(제외)', ag((d.all || []).filter((o) => !d.R.includes(o))), null, 'mu'));
-    const det = `<details class="pd"><summary>상세 표</summary><div class="ct-wrap"><table class="ct-t pdt"><thead><tr><th>구분</th><th class="r">건수</th><th class="r">주문량(t)</th><th class="r">생산량(t)</th><th class="r">미생산(t)</th><th class="r">매치량(t)</th><th class="r">작업가능일</th></tr></thead><tbody>${tb}</tbody></table></div></details>`;
+    const det = `<details class="pd"><summary>상세 표</summary><div class="ct-wrap"><table class="ct-t pdt"><thead><tr><th>구분</th><th class="r">건수</th><th class="r">주문량(t)</th><th class="r">생산량(t)</th><th class="r">미생산(t)</th><th class="r">매치량(t)</th><th class="r" title="라인이 여럿이면 가장 긴 라인">최대<br>작업가능일</th></tr></thead><tbody>${tb}</tbody></table></div></details>`;
     const note = '';   // 11/17 용어 점검: 계산 설명 줄 삭제(정의는 맨 아래 기준·사양)
-    return `<section class="pc"><div class="pch"><b>${esc(title)}</b><span>기준 <b class="dt">${md(((D0 || {})[d.pl === 'C' ? 'cc_order_progress' : 'cg_order_progress'] || {}).asOf)}</b> · ${monTxt()}</span></div>${tiles}${segBar(d.cats, true, d.pl)}<div class="lg2"><div>${leg}</div>${lday ? `<div class="lg2r">${lday}</div>` : ''}</div>${pos ? `<div class="lg2b">${pos}</div>` : ''}${exp}${det}${note}</section>`;
+    return `<section class="pc"><div class="pch"><b>${esc(title)}</b><span>기준 <b class="dt">${md(((D0 || {})[d.pl === 'C' ? 'cc_order_progress' : 'cg_order_progress'] || {}).asOf)}</b> · ${monTxt()}</span></div>${tiles}${segBar(d.cats, true, d.pl)}<div class="lg2"><div>${leg}</div>${lday ? `<div class="lg2r">${window.innerWidth <= 1400 ? `<details class="lg2d"><summary>라인별 작업가능일 보기</summary>${lday}</details>` : lday}</div>` : ''}</div>${pos ? `<div class="lg2b">${pos}</div>` : ''}${exp}${det}${note}</section>`;
   }
   // 납기 달 탭 이름(카드 제목·부제 같은 말): 11/13 점검: 도금 부제 '납기 무관'이 탭 필터와 모순이던 것
-  const monTxt = () => (PS.mon === 'all' || !PS.mon ? '납기 전체' : PS.mon === 'later' ? `${+addM_(monNow(), 3).slice(5)}월 이후 납기` : PS.mon === monNow() ? '납기 전체(작업지시 포함)' : `${+PS.mon.slice(5)}월 납기 · 작업지시 전`);
+  const monTxt = () => (PS.mon === 'all' || !PS.mon ? '납기 전체' : PS.mon === 'later' ? `${+addM_(monNow(), 3).slice(5)}월 이후 납기` : PS.mon === monNow() ? '납기 전체(작업지시 포함)' : `${+PS.mon.slice(5)}월 납기 · 작업지시 전(컬러 = 1030 확정 지시 전 · 도금 = 현장 작업지시 전, 지시 나간 주문은 당월 탭에만)`);
   const allLines = () => (CT.inScope('G') ? ['1CGL', '2CGL'] : []).concat(CT.inScope('C') ? (((D0 || {}).cc_order_progress || {}).lines || []) : []);
   function lineTabs() {
     const lines = allLines(); if (PS.line && !lines.includes(PS.line)) PS.line = '';

@@ -7,7 +7,7 @@
 <meta name="description" content="주차별 생산 대상재 확정 · 생산 우선순위 · 확정 뒤 바뀐 것">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'><defs><clipPath id='c'><rect width='40' height='40' rx='11'/></clipPath></defs><g clip-path='url(%23c)'><rect width='40' height='40' fill='%231b3f5f'/><path d='M-6 30 30-6h9L3 30z' fill='%233774a1'/><path d='M4 40 40 4v9L13 40z' fill='%236cb1d8'/><path d='M17 40 40 17v8L25 40z' fill='%23fff'/></g></svg>">
 <link rel="stylesheet" href="ui/theme.css?v=7765420745">
-<link rel="stylesheet" href="ui/ord_prog.css?v=8843555903">
+<link rel="stylesheet" href="ui/ord_prog.css?v=3522739272">
 <style>
 main.wrap { max-width: none; }
 html.v2 #ui-ctl { display: none !important; }
@@ -30,7 +30,7 @@ table.sc-t tr.sc-gh td { background: var(--surface-2, #eef2f7); text-align: left
 #sc-main .card { margin-bottom: 14px; } #sc-main .card > h2 small { font-weight: 500; color: var(--ink-2); font-size: 14px; margin-left: 8px; }
 table.sc-t td.cfst b, table.sc-t th small, table.sc-t td.cfst small { display: block; } table.sc-t td.cfst small, table.sc-t th small { font-size: 13.5px; color: var(--ink-2); font-weight: 400; } table.sc-t td.cfst b.neg { color: var(--bad); }
 html.v2 main table.sc-t td.v2-r:not(.neg) { color: var(--ink) !important; }   /* 공통 자동 빨강(줄 전체)은 끄고 차이 칸만 */
-table.sc-t td.rs { white-space: normal !important; text-align: left !important; min-width: 180px; max-width: 240px; font-size: 13.5px; line-height: 1.35; } table.sc-t td.rs b { font-weight: 700; } table.sc-t td.rs b.neg { color: var(--bad); }
+table.sc-t td.rs { white-space: nowrap !important; text-align: center !important; min-width: 180px; font-size: 13.5px; line-height: 1.35; } table.sc-t td.rs b { font-weight: 700; } table.sc-t td.rs b.neg { color: var(--bad); }
 html.v2 main table.sc-t td.neg { color: var(--bad) !important; font-weight: 700; }
 .sc-pg { display: flex; gap: 8px; margin: 0 0 12px; } .sc-pg button { flex: 1; display: flex; flex-direction: row; justify-content: center; align-items: baseline; gap: 10px; padding: 9px 8px; border: 1px solid var(--line, #d6dbe3); border-radius: 10px; background: var(--surface, #fff); color: var(--ink); font-size: 17px; font-weight: 800; cursor: pointer; } .sc-pg button small { font-size: 13.5px; font-weight: 500; color: var(--ink-2); } .sc-pg button.on { background: var(--ink, #1b2a3a); color: #fff; border-color: var(--ink, #1b2a3a); } .sc-pg button.on small { color: #dfe6ee; }
 .sc-st { display: flex; justify-content: center; gap: 18px; margin: 0 0 12px; font-size: 14px; color: var(--ink-2); } .sc-st b.neg { color: var(--bad); }
@@ -51,7 +51,7 @@ html.v2 body main section.card:has(> button.xbtn) { position: relative; padding-
 .g9two { display: grid; grid-template-columns: 1fr; gap: 10px 16px; align-items: start; } html.v2 body main .g9two > table.sc-t.g9c { min-width: 0 !important; width: 100% !important; }
 @media (max-width: 1880px) { .g9two { grid-template-columns: 1fr 1fr; }  .g9wrap { flex-direction: column; } .g9side { position: static; max-height: none; width: 100%; box-sizing: border-box; flex: none; } }
 table.sc-sum tbody tr { cursor: pointer; } table.sc-sum tbody tr:hover td { background: color-mix(in srgb, var(--accent, #2b6cb0) 6%, transparent); } table.sc-sum tbody tr.on td { background: color-mix(in srgb, var(--accent, #2b6cb0) 14%, transparent); font-weight: 700; } table.sc-sum td.lb { color: var(--ink-2); } table.sc-sum tr.ln td { background: var(--surface-2, #eef2f7); } table.sc-sum tr.ln td:first-child small { display: inline; margin-left: 10px; font-size: 13.5px; color: var(--ink-2); font-weight: 400; } table.sc-sum tr.gr td:first-child { padding-left: 28px !important; }
-table.sc-t td.dst { white-space: normal !important; max-width: 130px; } table.sc-t td.mt { white-space: normal !important; max-width: 96px; font-size: 13.5px; } table.sc-t td.cn { font-size: 13.5px; } table.sc-t td.dst small, table.sc-t th small { display: block; font-size: 13.5px; color: var(--ink-2); font-weight: 400; } table.sc-sum th:first-child, table.sc-sum td:first-child { text-align: left !important; padding-left: 12px !important; }
+table.sc-t td.dst { white-space: normal !important; max-width: 130px; } table.sc-t td.mt { white-space: nowrap !important; font-size: 13.5px; } table.sc-t td.cn { font-size: 13.5px; } table.sc-t td.dst small, table.sc-t th small { display: block; font-size: 13.5px; color: var(--ink-2); font-weight: 400; } table.sc-sum th:first-child, table.sc-sum td:first-child { text-align: left !important; padding-left: 12px !important; }
 .sc-rule { margin-top: 12px; font-size: 13.5px; color: var(--ink-2); text-align: left; } .sc-rule summary { cursor: pointer; } .sc-rule p { margin: 6px 0 0; }
 @media (max-width: 700px) { .sc-pg { flex-direction: column; } }
 /* 12/1 사용자 '레이아웃 이게 최선이가': 보충 후보 표를 촘촘히(줄 높이 50 → 30px) · 그룹은 목적지 옆 작은 글씨 */
@@ -86,7 +86,7 @@ html body main table.sc-t.sc-sum tr.ln > td { border-top: 2px solid var(--ink-2)
 <script src="ui/shell.js?v=9665314383"></script>
 <script src="engine/crypto.js?v=9400621833"></script>
 <script src="ui/ct.js?v=4825786268"></script>
-<script>window.CTORD_LIB = 1;</script><script src="ct_orders.js?v=1299018507"></script>
+<script>window.CTORD_LIB = 1;</script><script src="ct_orders.js?v=5827349871"></script>
 <script src="seq_chg.js?v=3426760836"></script>
 </body>
 </html>

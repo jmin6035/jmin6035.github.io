@@ -90,3 +90,7 @@ html body main #co-ps .lg2 > div:first-child table.pl-t :is(th, td), html.v2 bod
 html body main #co-ps .lg2 .lg2r table.pos-t :is(th, td), html.v2 body main #co-ps .lg2 .lg2r table.pos-t tbody tr :is(th, td) { padding-left: 5px !important; padding-right: 5px !important; } html body main #co-ps .lg2 .lg2r table.pos-t :is(th, td):first-child { width: auto !important; }   /* 12/10 오른쪽 라인별 작업가능일 표 4CCL 칸 잘림(1500) */
 html body main .pms.pms-n .pm .v { font-size: 24px !important; } html body main .pms.pms-n .pm .v small { display: inline; margin-left: 1px; } html body main .pms.pms-n .pm .v .mw { display: none; }   /* 12/10 8칸: 'XX,XXXt' 한 줄(미생산 글자는 위 '미생산 주문' 표에서 앎) — 카드 높이 줄여 창 길이 그대로 */
 html body main .pms.pms-n .pm .h span::after { content: ' 미생산'; }   /* 12/10 숫자 옆 '미생산'을 건수 옆으로 */
+html body main #co-ps .pt .v small { font-size: 13.5px !important; }   /* 12/11 검수 0930 다듬기: 타일 단위 '톤' 12.5px → 13.5 */
+html body main #co-ps .lg2 > div:first-child table.pl-t :is(thead, tbody) :is(th, td) { font-size: 15px !important; }   /* 12/11 검수 0930 길이 · 꺾임: 컬러 상태표가 1500 폭에서 오른쪽 표 옆에 들어가게(넘치면 위아래로 쌓여 창 2장 넘김) */
+@media (min-width: 1401px) { html body main #co-ps .lg2:not(.lg2-1) { grid-template-columns: minmax(0, 1fr) minmax(484px, 33%); column-gap: 16px; } html body main #co-ps .lg2 .lg2r { padding-left: 12px; } }   /* 12/11: 상태표 자리 넓힘(오른쪽 표는 471px 그대로 들어감) */
+.lg2d > summary { cursor: pointer; font-weight: 700; padding: 6px 0; color: var(--brand, #1f5fae); }
