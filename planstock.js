@@ -59,6 +59,86 @@
         return h;
       } });
   }
+  /* 12/11 사용자 '계획재 캘린더를 엑셀로 받게 — 달력 그대로면 행 · 열이 이상하게 나온다': 달력 모양 대신 사양(세로) × 날짜(가로) 표.
+     시트 = 달마다 생산 일정 + 생산 목록(하루 · 사양 한 줄) + 소재 발주 · 입고. 값 = 지금 화면에 떠 있는 게시 자료(2시간 갱신) 그대로 */
+  const xlLoad = () => (window.ExcelJS ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'vendor/exceljs.min.js'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); }));
+  async function calXlsx(btn) {
+    btn.disabled = true; const lab = btn.textContent; btn.textContent = '만드는 중…';
+    try {
+      await xlLoad();
+      const WD = '일월화수목금토', dw = (d) => WD[new Date(d + 'T00:00:00').getDay()], T0 = O.today && O.today > O.asOf ? O.today : O.asOf;
+      const built = String(O.built || ''), bTxt = `${md(built)} ${built.slice(11, 16)}`, basis = `자료 기준 ${bTxt} · 실적 ${md(O.asOf)}까지 · 단위 톤`;
+      const thin = { style: 'thin', color: { argb: 'FFBFC6D0' } }, BD = { top: thin, bottom: thin, left: thin, right: thin }, CT = { horizontal: 'center', vertical: 'middle' };
+      const F = (c) => ({ type: 'pattern', pattern: 'solid', fgColor: { argb: c } }), FP = F('FFDBE8F8'), FD = F('FFE4E6EA'), FH = F('FFDFE7F1'), FS = F('FFF3F5F8'), FT = F('FFE3EBE4'), FN = F('FF1F4E79');
+      const cell = (ws, r, c, v, o = {}) => { const x = ws.getCell(r, c); x.value = v; x.border = BD; x.alignment = CT; if (o.fill) x.fill = o.fill; if (o.font) x.font = o.font; if (o.fmt) x.numFmt = o.fmt; return x; };
+      const colL = (c) => { let s = ''; for (let n = c; n > 0; n = Math.floor((n - 1) / 26)) s = String.fromCharCode(65 + ((n - 1) % 26)) + s; return s; };
+      const R1 = (v) => Math.round(v * 10) / 10;
+      const recs = [];   // 하루 · 사양 한 줄
+      O.events.forEach((e) => { if (e.kind !== 'prod' && e.kind !== 'done') return; (e.items || []).forEach((x) => { const a = String(x[1] || '').split(' '); recs.push({ d: e.d, k: e.kind, nm: x[0], t: +a[0], w: +a[1], c: a[2] || '', line: x[2] || '', ton: +x[3] || 0, mat: x[4] || '', dest: x[5] || '' }); }); });
+      const wb = new ExcelJS.Workbook();
+      const MS = [...new Set(recs.map((r) => r.d.slice(0, 7)))].filter((m) => m >= '2026-09').sort();
+      MS.forEach((m) => {
+        const y = +m.slice(0, 4), mo = +m.slice(5), nd = new Date(y, mo, 0).getDate(), days = Array.from({ length: nd }, (_, i) => `${m}-${String(i + 1).padStart(2, '0')}`);
+        const ws = wb.addWorksheet(`${String(y).slice(2)}년 ${mo}월 생산 일정`, { views: [{ state: 'frozen', xSplit: 6, ySplit: 3 }], pageSetup: { orientation: 'landscape', fitToPage: true, fitToWidth: 1, fitToHeight: 0 } });
+        const R = recs.filter((r) => r.d.slice(0, 7) === m), sp = {};
+        R.forEach((r) => { const key = [r.mat, r.nm, r.t, r.w, r.c].join('|'); const s = (sp[key] = sp[key] || { mat: r.mat, nm: r.nm, t: r.t, w: r.w, c: r.c, v: {}, k: {}, tot: 0 }); s.v[r.d] = (s.v[r.d] || 0) + r.ton; if (r.k === 'prod' || !s.k[r.d]) s.k[r.d] = r.k; s.tot += r.ton; });
+        const G = {}; Object.values(sp).forEach((s) => (G[s.mat] = G[s.mat] || []).push(s));
+        const GL = Object.entries(G).sort((a, b) => b[1].reduce((q, s) => q + s.tot, 0) - a[1].reduce((q, s) => q + s.tot, 0));   // 톤 많은 소재 먼저
+        const C0 = 7, CL = C0 + nd - 1, last = colL(CL);
+        ws.mergeCells(1, 1, 1, CL); cell(ws, 1, 1, `'${String(y).slice(2)}.${mo}월 계획재 생산 일정 (${basis} · 파랑 = 계획, 회색 = 실적)`, { font: { bold: true, size: 13 } }).alignment = { horizontal: 'left', vertical: 'middle' };
+        ['소재', '품명', '두께', '폭', '색상', '월 계'].forEach((h, i) => { ws.mergeCells(2, i + 1, 3, i + 1); cell(ws, 2, i + 1, h, { fill: FH, font: { bold: true } }); });
+        days.forEach((d, i) => { const we = /[토일]/.test(dw(d)), td = d === T0, f = td ? { fill: FN, font: { bold: true, color: { argb: 'FFFFFFFF' } } } : { fill: FH, font: { bold: true, color: { argb: we ? 'FFC0392B' : 'FF1C2430' } } };
+          cell(ws, 2, C0 + i, i + 1, f); cell(ws, 3, C0 + i, dw(d), f); });
+        let r = 4; const subs = [];
+        GL.forEach(([mat, L]) => {
+          L.sort((a, b) => (b.t - a.t) || (b.w - a.w) || a.c.localeCompare(b.c) || a.nm.localeCompare(b.nm));   // 두께 → 폭 큰 순
+          const r0 = r;
+          L.forEach((s) => {
+            [s.mat, s.nm, s.t, s.w, s.c].forEach((v, i) => cell(ws, r, i + 1, v, i === 2 ? { fmt: '0.00#' } : i === 3 ? { fmt: '0' } : {}));
+            days.forEach((d, i) => { const v = s.v[d]; cell(ws, r, C0 + i, v ? R1(v) : null, v ? { fill: s.k[d] === 'done' ? FD : FP, fmt: '#,##0' } : {}); });
+            cell(ws, r, 6, { formula: `SUM(${colL(C0)}${r}:${last}${r})`, result: R1(s.tot) }, { font: { bold: true }, fmt: '#,##0' }); r++;
+          });
+          ws.mergeCells(r, 1, r, 5); cell(ws, r, 1, `${mat} 계 (${L.length}사양)`, { fill: FS, font: { bold: true } });
+          for (let c = 6; c <= CL; c++) { const L1 = colL(c), v = c === 6 ? L.reduce((q, s) => q + s.tot, 0) : L.reduce((q, s) => q + (s.v[days[c - C0]] || 0), 0); cell(ws, r, c, { formula: `SUM(${L1}${r0}:${L1}${r - 1})`, result: R1(v) }, { fill: FS, font: { bold: true }, fmt: '#,##0;-#,##0;""' }); }
+          subs.push(r); r++;
+        });
+        ws.mergeCells(r, 1, r, 5); cell(ws, r, 1, '일 계', { fill: FT, font: { bold: true } });
+        for (let c = 6; c <= CL; c++) { const L1 = colL(c), v = R.filter((x) => c === 6 || x.d === days[c - C0]).reduce((q, x) => q + x.ton, 0); cell(ws, r, c, { formula: subs.map((k) => `${L1}${k}`).join('+') || '0', result: R1(v) }, { fill: FT, font: { bold: true }, fmt: '#,##0;-#,##0;""' }); }
+        ws.getColumn(1).width = 10; ws.getColumn(2).width = 12; ws.getColumn(3).width = 6; ws.getColumn(4).width = 6; ws.getColumn(5).width = 12; ws.getColumn(6).width = 8;
+        for (let c = C0; c <= CL; c++) ws.getColumn(c).width = 5.6;
+        ws.getColumn(6).eachCell((x) => { x.border = { ...BD, right: { style: 'medium', color: { argb: 'FF1D6F42' } } }; });
+      });
+      // 생산 목록
+      const wl = wb.addWorksheet('생산 목록', { views: [{ state: 'frozen', ySplit: 2 }] });
+      const LH = ['날짜', '요일', '구분', '소재', '품명', '두께', '폭', '색상', '라인', '톤', '주 출하처'];
+      wl.mergeCells(1, 1, 1, LH.length); cell(wl, 1, 1, `계획재 생산 목록 (${basis} · 하루 · 사양 한 줄)`, { font: { bold: true, size: 13 } }).alignment = { horizontal: 'left', vertical: 'middle' };
+      LH.forEach((h, i) => cell(wl, 2, i + 1, h, { fill: FH, font: { bold: true } }));
+      recs.filter((x) => x.d >= '2026-09').sort((a, b) => (a.d < b.d ? -1 : a.d > b.d ? 1 : b.ton - a.ton)).forEach((x, i) => {
+        const rr = i + 3, dd = new Date(x.d + 'T00:00:00'), f = x.k === 'done' ? { fill: FD } : {};
+        [[new Date(Date.UTC(dd.getFullYear(), dd.getMonth(), dd.getDate())), 'yyyy-mm-dd'], [dw(x.d)], [x.k === 'done' ? '실적' : '계획'], [x.mat], [x.nm], [x.t, '0.00#'], [x.w, '0'], [x.c], [x.line || '-'], [R1(x.ton), '#,##0.0'], [x.dest || '-']]
+          .forEach(([v, fm], j) => cell(wl, rr, j + 1, v, { ...f, ...(fm ? { fmt: fm } : {}) }));
+      });
+      wl.autoFilter = { from: { row: 2, column: 1 }, to: { row: 2, column: LH.length } };
+      [12, 6, 6, 10, 12, 7, 7, 12, 7, 9, 40].forEach((w, i) => { wl.getColumn(i + 1).width = w; });
+      wl.getColumn(11).alignment = { horizontal: 'left', vertical: 'middle' };
+      // 소재 발주 · 입고
+      const wo = wb.addWorksheet('소재 발주 · 입고', { views: [{ state: 'frozen', ySplit: 2 }] });
+      const OH = ['소재', '업체', '발주 시작', '발주 마감', '입고일', '투입 생산 시작', '투입 생산 끝', '필요량', '발주 완료분', '남은 발주', '판정', '사양(두께×폭 톤)'];
+      wo.mergeCells(1, 1, 1, OH.length); cell(wo, 1, 1, `계획재 소재 발주 · 입고 (${basis} · 필요량은 소재 재고를 빼기 전 값)`, { font: { bold: true, size: 13 } }).alignment = { horizontal: 'left', vertical: 'middle' };
+      OH.forEach((h, i) => cell(wo, 2, i + 1, h, { fill: FH, font: { bold: true } }));
+      const OD = [...new Map(O.events.filter((e) => e.kind === 'order').map((e) => [`${e.order.kind}|${e.order.o1}|${e.order.arr}`, e.order])).values()].sort((a, b) => (a.o1 < b.o1 ? -1 : 1));
+      const dt = (s) => { const p = String(s || '').slice(0, 10).split('-'); return p.length === 3 ? new Date(Date.UTC(+p[0], +p[1] - 1, +p[2])) : null; };
+      OD.forEach((o, i) => { const rr = i + 3, left = Math.max(0, o.t - (o.ordered || 0)), bad = o.state === 'past' && left > 0.5;
+        [[o.kind], [o.sup], [dt(o.o0), 'mm/dd'], [dt(o.o1), 'mm/dd'], [dt(o.arr), 'mm/dd'], [dt(o.prodFrom), 'mm/dd'], [dt(o.prodTo), 'mm/dd'], [R1(o.t), '#,##0'], [o.ordered != null ? R1(o.ordered) : '-', '#,##0'], [R1(left), '#,##0'], [ST[o.state][0]], [(o.items || []).map((x) => `${x[0]} ${Math.round(x[1])}t`).join(', ')]]
+          .forEach(([v, fm], j) => cell(wo, rr, j + 1, v, { ...(fm ? { fmt: fm } : {}), ...(j === 10 && bad ? { font: { bold: true, color: { argb: 'FFC0392B' } } } : {}) })); });
+      [9, 18, 10, 10, 9, 12, 12, 9, 10, 9, 15, 70].forEach((w, i) => { wo.getColumn(i + 1).width = w; });
+      wo.getColumn(12).alignment = { horizontal: 'left', vertical: 'middle', wrapText: true };
+      const buf = await wb.xlsx.writeBuffer(), a = document.createElement('a'), fn = `계획재_캘린더_${built.slice(2, 10).replace(/-/g, '')}_${built.slice(11, 16).replace(':', '')}.xlsx`;
+      a.href = URL.createObjectURL(new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' })); a.download = fn; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+      if (UI.toast) UI.toast('내려받음: ' + fn);
+    } catch (e) { alert('엑셀 만들기 실패: ' + e.message); console.error(e); }
+    btn.disabled = false; btn.textContent = lab;
+  }
   function matStockCard() {   // 12/9 사용자 '소재 재고 어디 있는데': 재고 수준 탭에 소재 재고 · 월말 예상(소재 구매구분별) — 숫자 = 소재 재고 수준 탭 표와 같은 계산
     const R = (MO && MO.rows) || []; if (!R.length) return '';
     const T0 = MO.today || UI.today(), CM = T0.slice(0, 7), MS = (MO.months || []).filter((m) => R.some((r) => (r.mon || {})[m] > 0.5));
@@ -374,7 +454,7 @@
     const P9 = O.pat && O.pat.specs;
     $('ca-main').innerHTML = tabs
       + `<div data-pp="stock">${trend()}${matStockCard()}${mixCard()}</div>`
-      + `<div data-pp="prod">${months()}<section class="card" id="ps-cal"><h2>계획재 캘린더 <small>사양별 생산 일정과 소재 발주(업체·수량·기한) · 날짜 선택 시 상세</small><span class="unit">단위: 톤</span></h2><div id="ps-calbox"></div></section></div>`
+      + `<div data-pp="prod">${months()}<section class="card" id="ps-cal"><button type="button" class="xbtn noprint" id="ps-calx" title="사양(세로) × 날짜(가로) 표로 받기 — 달마다 생산 일정 · 생산 목록 · 소재 발주 · 입고">⤓ 엑셀</button><h2>계획재 캘린더 <small>사양별 생산 일정과 소재 발주(업체·수량·기한) · 날짜 선택 시 상세</small><span class="unit">단위: 톤</span></h2><div id="ps-calbox"></div></section></div>`
       + `<div data-pp="mat">${matCard()}${byMat()}</div>`
       + `<div data-pp="share">${shareCard()}</div>`
       + `<div data-pp="spec">${P9 ? rule9() + list9() + order9() : '<section class="card"><p class="muted">사양 판단 자료가 없습니다(다음 포털 갱신 때 생성)</p></section>'}</div>`;
@@ -389,6 +469,7 @@
     document.querySelectorAll('.ps-tabs button').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.pt === pt)));
   }
   function wire() {
+    const cx = $('ps-calx'); if (cx) cx.onclick = () => calXlsx(cx);
     document.querySelectorAll('.ps-tabs button').forEach((b) => { b.onclick = () => { pt = b.dataset.pt; try { sessionStorage.setItem('ps-tab', pt); } catch (e) { /* 무시 */ } show(); }; });
     document.querySelectorAll('#ps-share tr.ps-srow').forEach((t) => { t.onclick = () => { const d = $(t.dataset.x); d.hidden = !d.hidden; t.lastElementChild.textContent = d.hidden ? '▸ 보기' : '▾ 접기'; t.classList.toggle('on', !d.hidden); }; });
     document.querySelectorAll('#ps9-ord tr.ps9-lx').forEach((t) => { t.onclick = () => { const h = !document.querySelector('#ps9-ord tr.ps9-later').hidden; document.querySelectorAll('#ps9-ord tr.ps9-later').forEach((x) => { x.hidden = h; }); t.cells[0].textContent = h ? t.cells[0].textContent.replace('▾', '▸').replace('접기', '펴기') : t.cells[0].textContent.replace('▸', '▾').replace('펴기', '접기'); }; });
