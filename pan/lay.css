@@ -1,0 +1,60 @@
+/* 판생 주문 · 소재(12/11) — 틀은 xl.css(강판 테마) 그대로. 여기는 채움 막대 · 날짜 띠 · 내역 표만.
+   구분 색은 dataviz 검증 통과분(파랑 · 청록 · 보라 · 주황) + 회색(연결 없음) + 빨강(발주 전, 상태색). 색만으로 구분하지 않고 항상 이름을 같이 둠 */
+:root { --k0: #257de0; --k1: #00b894; --k2: #6a4ce2; --k3: #8a8f98; --k4: #f47230; --k5: #dc3c3d;
+  --bar2: #84b9f3; --on-fill: oklch(99% 0.004 150);
+  --heat1: #e3effd; --heat2: #cce3fd; --heat3: #b6d5f8; --heat4: #9dc8f7; --off: #c0392b; }
+.lay-ctl { display: flex; flex-wrap: wrap; gap: var(--space-lg); align-items: center; margin-top: var(--space-md); }
+.lay-seg { display: inline-flex; gap: var(--space-2xs); }
+.lay-seg button { font: inherit; font-size: var(--text-sm); font-weight: 700; padding: var(--space-xs) var(--space-md); border: 0; border-radius: var(--radius-key); cursor: pointer;
+  background: var(--color-plate-2); color: var(--color-ink); box-shadow: 0 3px 0 var(--color-plate-3); }
+.xlb .lay-seg button[aria-pressed="true"] { background: var(--pan-g, var(--color-gun)) !important; color: var(--on-fill) !important; box-shadow: none; translate: 0 3px; }
+.lay-seg button:active { translate: 0 3px; box-shadow: none; }
+.lay-seg button:focus-visible, table.lay-band td.d:focus-visible, table.lay-band td.sg:focus-visible, table.x.lay-fill tbody tr:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 2px; }
+.lay-asof { color: var(--color-floor-mute); font-size: var(--text-sm); }
+.lay-kd { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 4px; vertical-align: -1px; }
+.lay-kd.k0 { background: var(--k0); } .lay-kd.k1 { background: var(--k1); } .lay-kd.k2 { background: var(--k2); } .lay-kd.k3 { background: var(--k3); } .lay-kd.k4 { background: var(--k4); } .lay-kd.k5 { background: var(--k5); }
+.lay-lgd { display: flex; flex-wrap: wrap; gap: var(--space-md); font-size: var(--text-sm); color: var(--color-ink-2); margin: var(--space-sm) 0 0; }
+/* 1. 채움 */
+table.x.lay-fill td, table.x.lay-fill th { text-align: center; }
+table.x.lay-fill tr.pick td { background: var(--color-edit); } table.x.lay-fill tbody tr { cursor: pointer; } table.x.lay-fill tr.tot { cursor: default; }
+.lay-bar { position: relative; display: inline-block; width: min(260px, 22vw); height: 14px; border-radius: 4px; background: var(--color-plate-3); vertical-align: middle; overflow: hidden; }
+.lay-bar i { position: absolute; top: 0; bottom: 0; left: 0; } .lay-bar i.a { background: var(--k0); } .lay-bar i.b { background: var(--bar2); border-left: 2px solid var(--color-plate); }
+.lay-pct { display: inline-block; min-width: 3.4em; font-weight: 800; margin-left: var(--space-sm); font-variant-numeric: tabular-nums; }
+.lay-pct.over { color: var(--off); }
+/* 2. 날짜 띠 — 왼쪽 이름 칸 고정, 날짜는 가로 */
+.lay-band-w { overflow-x: auto; border-radius: var(--radius-well); }
+table.lay-band { border-collapse: separate; border-spacing: 0; width: 100%; font-variant-numeric: tabular-nums; }
+table.lay-band th, table.lay-band td { text-align: center; font-size: var(--text-sm); padding: 4px 1px; letter-spacing: -0.02em; border-bottom: 1px solid var(--color-rule); border-right: 1px solid var(--color-rule); white-space: nowrap; background: var(--color-plate); color: var(--color-ink); }
+table.lay-band thead th { background: var(--color-gun); color: var(--color-plate-ink); font-weight: 700; border-color: var(--color-gun-hi); }
+table.lay-band thead th.we { color: var(--color-accent); }
+table.lay-band .sg { position: sticky; left: 0; z-index: 2; min-width: 92px; font-weight: 800; }
+table.lay-band .ss { position: sticky; left: 92px; z-index: 2; min-width: 84px; text-align: center; }
+table.lay-band .st { position: sticky; left: 176px; z-index: 2; min-width: 62px; font-weight: 800; border-right: 2px solid var(--color-gun-hi); }
+table.lay-band thead .sg, table.lay-band thead .ss, table.lay-band thead .st { z-index: 3; }
+table.lay-band td.d { cursor: pointer; min-width: 34px; } table.lay-band td.d.we { background: var(--color-plate-2); }
+table.lay-band td.h1 { background: var(--heat1); } table.lay-band td.h2 { background: var(--heat2); } table.lay-band td.h3 { background: var(--heat3); } table.lay-band td.h4 { background: var(--heat4); font-weight: 800; }
+table.lay-band td.sel { outline: 3px solid var(--color-accent-deep); outline-offset: -3px; }
+table.lay-band tr.gt td { font-weight: 700; background: var(--color-plate-2); border-bottom: 2px solid var(--color-gun-hi); } table.lay-band tr.gt td.h1, table.lay-band tr.gt td.h2, table.lay-band tr.gt td.h3, table.lay-band tr.gt td.h4 { background: var(--color-plate-2); }
+table.lay-band tr.gt td.sg, table.lay-band td.sg { cursor: pointer; } table.lay-band td.sg.pick, table.lay-band tr.pick td.ss, table.lay-band tr.pick td.st { background: var(--color-edit); }
+table.lay-band tr.all td { font-weight: 700; background: var(--color-plate-3); } table.lay-band tr.offr td { color: var(--off); font-weight: 700; }
+table.lay-band td.bk, table.lay-band th.bk { min-width: 58px; white-space: normal; line-height: 1.2; }
+table.lay-band .d1 { border-left: 2px solid var(--color-gun-hi); }
+table.lay-band.kd .ss { min-width: 178px; } table.lay-band.kd .st { left: 270px; }
+.xlb main > section.xl { margin-top: 0; padding-top: var(--space-md); padding-bottom: var(--space-md); }
+.xlb main#ct-main { gap: var(--space-md); padding-top: var(--space-lg); padding-bottom: var(--space-xl); }
+.lay-hd { display: flex; flex-wrap: wrap; gap: var(--space-md) var(--space-xl); align-items: flex-end; justify-content: space-between; margin-bottom: var(--space-md); }
+.lay-hd .lead { margin-bottom: 0; } .lay-hd .lay-ctl { margin-top: 0; }
+.xlb .xl-top { padding-bottom: var(--space-sm); } table.x.lay-fill td { padding-top: 4px; padding-bottom: 4px; } table.x.lay-dt td { padding-top: 4px; padding-bottom: 4px; }
+table.x.lay-dt td.mt { min-width: 180px; } table.x.lay-dt td, table.x.lay-dt th { padding-left: 4px; padding-right: 4px; }
+/* 3. 내역 */
+.lay-dt-w { max-height: 300px; overflow: auto; border-radius: var(--radius-well); }
+table.x.lay-dt th { position: sticky; top: 0; z-index: 1; } table.x.lay-dt td { text-align: center; vertical-align: middle; font-size: var(--text-sm); }
+table.x.lay-dt td.nw { white-space: nowrap; } table.x.lay-dt td.n { font-weight: 800; font-variant-numeric: tabular-nums; }
+table.x.lay-dt tr.day td { background: var(--color-plate-3); font-weight: 800; text-align: center; }
+table.x.lay-dt .off { display: inline-block; border: 1px solid var(--off); color: var(--off); border-radius: 4px; padding: 0 4px; font-weight: 700; margin-left: 4px; white-space: nowrap; }
+table.x.lay-dt small { display: block; font-size: var(--text-sm); color: var(--color-edit-ink); line-height: 1.35; }
+.lay-fam { display: inline-block; min-width: 3.2em; border-radius: 4px; padding: 0 8px; font-weight: 800; background: var(--color-gun); color: var(--color-plate-ink); }
+.lay-none { padding: var(--space-xl); text-align: center; color: var(--color-muted); }
+.lay-dh { display: flex; flex-wrap: wrap; gap: var(--space-md); align-items: baseline; margin: 0 0 var(--space-sm); font-size: var(--text-sm); color: var(--color-ink-2); }
+.lay-dh b { font-size: var(--text-md); color: var(--color-ink); }
+.lay-kd.kb { background: var(--bar2); }
