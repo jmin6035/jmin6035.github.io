@@ -79,7 +79,7 @@
       .sort((x, y) => W.seq.indexOf(x[IX.when]) - W.seq.indexOf(y[IX.when]) || GRP[st.plant].indexOf(gname(x[IX.grp])) - GRP[st.plant].indexOf(gname(y[IX.grp])) || sp(y[IX.spec])[0] - sp(x[IX.spec])[0] || sp(y[IX.spec])[1] - sp(x[IX.spec])[1] || x[IX.kind] - y[IX.kind]);   /* 날 안에서는 두께 → 폭 내림차순(화면 규칙 29) */
     const tot = a.reduce((s, r) => s + r[IX.t], 0), off = a.filter((r) => r[IX.off]).reduce((s, r) => s + r[IX.t], 0), cc = st.plant === '컬러';
     const hd = `<div class="lay-dh"><b>${esc(st.grp || '전체 그룹')}${st.sub ? ` · ${esc(st.sub)}` : ''} · ${st.day ? esc(wl(st.day)) : '전체 날짜'}</b><span>${a.length}줄 · ${n0(tot)}t${off >= 0.5 ? ` · 납기 ${mon()}월 아님 ${n0(off)}t` : ''}</span>${st.day || st.sub ? '<span class="lay-seg"><button type="button" id="lay-all">그룹 전체 보기</button></span>' : ''}</div>`;
-    if (!a.length) return `${hd}<p class="lay-none">깔린 주문 · 소재 없음</p>`;
+    if (!a.length) return `${hd}<p class="lay-none">주문 · 소재 없음</p>`;
     const showG = !st.grp, cols = ['옮김', '구분', ...(showG ? ['그룹'] : []), cc ? '품명' : '강종', '두께×폭', ...(cc ? ['top color'] : []), '용도', '향', '납기', '필요일', '소재 진행', '계약번호', '톤'];
     let h = '', i = 0;
     while (i < a.length) { let j = i; while (j < a.length && a[j][IX.when] === a[i][IX.when]) j++;
@@ -104,11 +104,11 @@
       <div class="xl-top"><div class="lay-hd"><div><h1>주문 · 소재</h1><p class="lead">${mon()}월 납기 주문과 ${mon()}월 도착 소재, 그룹 · 날짜</p></div>
         <div class="lay-ctl">${seg('lay-ym', P.months.map((m) => [m.ym, `${+m.ym.slice(5, 7)}월`]), st.ym)}${seg('lay-plant', [['도금', '도금'], ['컬러', '컬러']], st.plant)}${st.plant === '도금' ? seg('lay-split', [['fam', '강종으로'], ['kind', '소재 구분으로']], st.split) : ''}
           <span class="lay-asof">주문 ${esc(P.asOf.orders)} · 소재 발주 ${esc(P.asOf.po)}</span></div></div>
-        <div class="counts"><div><span>판생 ${mon()}월 생산량</span><b>${n0(tg)}t</b></div><div class="on"><span>깔린 주문 · 소재(채움 ${tg > 0 ? Math.round(100 * sm / tg) : 0}%)</span><b>${n0(sm)}t</b></div><div><span>소재만 발주(주문서 전)</span><b>${n0(ronly)}t</b></div><div><span>소재 발주 전</span><b>${n0(nopo)}t</b></div><div><span>납기 ${mon()}월 아님</span><b>${n0(off)}t</b></div></div></div>
+        <div class="counts"><div><span>판생 ${mon()}월 생산량</span><b>${n0(tg)}t</b></div><div class="on"><span>주문 · 소재 계(채움 ${tg > 0 ? Math.round(100 * sm / tg) : 0}%)</span><b>${n0(sm)}t</b></div><div><span>소재만 발주(주문서 전)</span><b>${n0(ronly)}t</b></div><div><span>소재 발주 전</span><b>${n0(nopo)}t</b></div><div><span>납기 ${mon()}월 아님</span><b>${n0(off)}t</b></div></div></div>
       <section class="xl" id="s1"><div class="hd"><span class="no">1</span><h2>그룹별 채움</h2></div>${fillHtml()}</section>
       <section class="xl" id="s2"><div class="hd"><span class="no">2</span><h2>날짜별 주문 · 소재</h2>${mvN ? `<span class="lay-mv"><i class="lay-mvk"></i>옮겨 본 것 ${mvN}줄 · ${n0(mvT)}t${mvE ? ` · <b class="er">소재 입고 전 ${mvE}줄</b>` : ''}<span class="lay-seg"><button type="button" id="lay-mv0">되돌리기</button></span></span>` : ''}</div>${bandHtml(rows, W)}
         <p class="lay-lgd">${P.kinds.map((k, i) => `<span><i class="lay-kd k${i}"></i>${esc(k)}</span>`).join('')}</p>
-        <p class="lay-lgd"><span>깐 날짜 = 소재가 전달 안에 들어오는 주문서는 필요일, 이 달에 들어오는 소재는 발주 인도기한 날 · 그룹 이름을 누르면 ${st.plant === '도금' && st.split === 'fam' ? '강종' : '구분'} 줄이 펴짐 · 단위 톤</span><span>날짜 옮겨 보기 = 고른 칸이나 내역의 날짜 줄 · 손잡이를 끌어 날짜 칸에 놓기(자료는 그대로)</span></p></section>
+        <p class="lay-lgd"><span>날짜 = 소재가 전달 안에 들어오는 주문서는 필요일, 이 달에 들어오는 소재는 발주 인도기한 날 · 그룹 이름을 누르면 ${st.plant === '도금' && st.split === 'fam' ? '강종' : '구분'} 줄이 펴짐 · 단위 톤</span><span>날짜 옮겨 보기 = 고른 칸이나 내역의 날짜 줄 · 손잡이를 끌어 날짜 칸에 놓기(자료는 그대로)</span></p></section>
       <section class="xl" id="s3"><div class="hd"><span class="no">3</span><h2>주문 · 소재 내역</h2></div>${detailHtml(rows, W)}</section>`;
     const on = (id, f) => { const e = document.getElementById(id); if (e) e.querySelectorAll('button').forEach((b) => b.addEventListener('click', () => { f(b.dataset.v); draw(); })); };
     on('lay-ym', (v) => { st.ym = v; st.day = ''; st.sub = ''; }); on('lay-plant', (v) => { st.plant = v; st.grp = GRP[v][0]; st.day = ''; st.sub = ''; }); on('lay-split', (v) => { st.split = v; st.sub = ''; st.day = ''; });
