@@ -295,3 +295,6 @@
       + `<h4>주문 추적</h4><ol class="ct-tl">${o.steps.map((s) => `<li class="${s.st}"><div class="t"><b>${esc(s.k)}</b><span>${s.st === 'na' && /출하/.test(s.k) ? '실적 없음' : st[s.st]}</span></div><div class="d">${s.d ? `실제·예정 ${CT.md(s.d)}` : ''}${s.plan ? ` · 필요 ${CT.md(s.plan)}` : ''}</div>${s.note ? `<div class="n">${esc(s.note)}</div>` : ''}</li>`).join('')}</ol>`;
   };
 })();
+
+/* 12/12 끌어다 놓기 공통(ui/drag.js): 드래그 선택 합계 · 담기 · 드롭존 · 리사이즈 핸들 — 모든 화면에 한 번만 */
+(function () { if (window.__cglDragL) return; window.__cglDragL = 1; var s = document.createElement('script'); s.src = 'ui/drag.js?v=2612121830'; s.defer = true; (document.head || document.documentElement).appendChild(s); })();

@@ -58,3 +58,19 @@ table.x.lay-dt small { display: block; font-size: var(--text-sm); color: var(--c
 .lay-dh { display: flex; flex-wrap: wrap; gap: var(--space-md); align-items: baseline; margin: 0 0 var(--space-sm); font-size: var(--text-sm); color: var(--color-ink-2); }
 .lay-dh b { font-size: var(--text-md); color: var(--color-ink); }
 .lay-kd.kb { background: var(--bar2); }
+/* 날짜 옮겨 보기(12/12) — 고른 칸 · 날짜 줄 · 손잡이를 끌어 날짜 칸에 놓기. 놓을 날짜 칸 전체가 켜짐 */
+:root { --mv: var(--k4); --dp: #fff1c9; --dpe: #fde0dc; --tip-shadow: oklch(20% 0.02 250 / 0.3); }
+table.lay-band td.d.sel[draggable="true"] { cursor: grab; }
+table.lay-band td.mv { box-shadow: inset 0 -3px 0 var(--mv); }
+table.lay-band .dp { background: var(--dp) !important; color: var(--color-ink) !important; box-shadow: inset 2px 0 0 var(--color-accent-deep), inset -2px 0 0 var(--color-accent-deep); }
+table.lay-band .dp.dpe { background: var(--dpe) !important; box-shadow: inset 2px 0 0 var(--off), inset -2px 0 0 var(--off); }
+body.lay-drag table.lay-band td.d, body.lay-drag table.lay-band th { cursor: copy; }
+.lay-tip { position: fixed; z-index: 620; pointer-events: none; visibility: hidden; padding: var(--space-xs) var(--space-md); border-radius: var(--radius-key); background: var(--color-gun); color: var(--color-plate-ink); font-size: var(--text-sm); font-weight: 700; white-space: nowrap; box-shadow: 0 6px 16px var(--tip-shadow); }
+.lay-tip b { margin-left: var(--space-sm); color: var(--color-accent); }
+.lay-mv { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--space-sm); margin-left: var(--space-md); font-size: var(--text-sm); font-weight: 700; color: var(--color-ink); }
+.lay-mv .er { color: var(--off); } .lay-mvk { display: inline-block; width: 14px; height: 4px; border-radius: 2px; background: var(--mv); }
+.lay-grip { display: inline-block; fill: var(--color-ink-2); vertical-align: -3px; }
+table.x.lay-dt td.gp { cursor: grab; width: 30px; } table.x.lay-dt td.gp:focus-visible { outline: 3px solid var(--color-focus); outline-offset: -3px; }
+table.x.lay-dt tr.day { cursor: grab; } table.x.lay-dt tr.day .lay-grip { margin-right: var(--space-sm); }
+table.x.lay-dt .mvl { display: block; margin-top: 2px; line-height: 1.5; }
+table.x.lay-dt .mvb { display: inline-block; border: 1px solid var(--mv); color: var(--color-ink); border-radius: 4px; padding: 0 4px; font-weight: 700; white-space: nowrap; }

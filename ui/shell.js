@@ -688,3 +688,6 @@
     }
   }, { passive: true });
 })();
+
+/* 12/12 끌어다 놓기 공통(ui/drag.js): 드래그 선택 합계 · 담기 · 드롭존 · 리사이즈 핸들 — 모든 화면에 한 번만 */
+(function () { if (window.__cglDragL) return; window.__cglDragL = 1; var s = document.createElement('script'); s.src = 'ui/drag.js?v=2612121830'; s.defer = true; (document.head || document.documentElement).appendChild(s); })();
