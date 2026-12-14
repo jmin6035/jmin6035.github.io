@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<script>/* 12/15 사용자 '01 02 03 각 대표 탭에 니가 만든 거 넣어라 — 새로 만들라 했냐': 포털 틀(왼쪽 메뉴 · 세부 탭)은 그대로, 이 대표 탭 내용만 3판 화면(v3/admin.html). ?old = 옛 내용 */(function(){if(!/[?&]old\b/.test(location.search)){window.V3EMB='v3/admin.html';if(!location.hash||location.hash==='#')document.documentElement.classList.add('v3emb');}})();</script>
+<script>/* 12/15 사용자 '01 02 03 각 대표 탭에 니가 만든 거 넣어라 — 새로 만들라 했냐': 포털 틀(왼쪽 메뉴 · 세부 탭)은 그대로, 이 대표 탭 내용만 3판 화면(v3/admin.html). ?old = 옛 내용 */(function(){if(/[?&]new\b/.test(location.search)){window.V3EMB='v3/admin.html';if(!location.hash||location.hash==='#')document.documentElement.classList.add('v3emb');}})();</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>계획 규칙</title>
 <meta name="description" content="도금·컬러 계획을 만드는 핵심 규칙과 지금 값, 규칙 수치 바꾸기(적용 요청)">
@@ -167,7 +167,7 @@ html body main table :is(td, th, #al-c) { text-align: center !important; }   /* 
   </div>
 </main>
 <footer class="foot"><div class="wrap"><span></span><span>POSCO STEELEON 도금·컬러 가동계획</span></div></footer>
-<script src="ui/shell.js?v=0059490973"></script>
+<script src="ui/shell.js?v=1215d"></script>
 <script src="rules_logic.js?v=3639542617"></script>
 <script src="engine/crypto.js?v=9400621833"></script>
 <script>
@@ -387,6 +387,6 @@ html body main table :is(td, th, #al-c) { text-align: center !important; }   /* 
   if (s) unlock(s); else $('t-lock').hidden = false;
 })();
 </script>
-<script src="ui/v3emb.js?v=1215c"></script>
+<script src="ui/v3emb.js?v=1215d"></script>
 </body>
 </html>

@@ -13,7 +13,7 @@
   if (!EMB) {
     const TO = { 'hy.html': 'hy.html', 'plan.html': 'gyehoek.html', 'sales.html': 'gyehoek.html', 'mat.html': 'matcal.html', 'procure.html': 'matcal.html', 'stock.html': 'matcal.html', 'act.html': 'plating_actual.html', 'admin.html': 'rules.html' };
     const f = location.pathname.split('/').pop();
-    if (TO[f]) { location.replace('../' + TO[f]); return; }
+    if (TO[f]) { location.replace('../' + TO[f] + '?new'); return; }
   }
   if (EMB) { document.documentElement.classList.add('emb'); const bs = document.querySelector('base'); if (bs) bs.target = '_top'; }
   document.querySelectorAll('link[href*="ui/v2.css"], link[href*="ui/v3.css"]').forEach((l) => l.remove());

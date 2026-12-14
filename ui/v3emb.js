@@ -21,4 +21,6 @@
   const sync = () => { const on = !location.hash || location.hash === '#'; document.documentElement.classList.toggle('v3emb', on); f.style.display = on ? '' : 'none'; };
   window.addEventListener('hashchange', sync);
   sync();
+  const offSub = () => document.querySelectorAll('.shell-nav .nv-sub a[aria-current], .ct-tabs a[aria-current], .ct-tabs a.on').forEach((a) => { a.removeAttribute('aria-current'); a.classList.remove('on'); });
+  [300, 1000, 2500].forEach((ms) => setTimeout(offSub, ms));
 })();

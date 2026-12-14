@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<script>/* 12/15 사용자 '01 02 03 각 대표 탭에 니가 만든 거 넣어라 — 새로 만들라 했냐': 포털 틀(왼쪽 메뉴 · 세부 탭)은 그대로, 이 대표 탭 내용만 3판 화면(v3/mat.html). ?old = 옛 내용 */(function(){if(!/[?&]old\b/.test(location.search)){window.V3EMB='v3/mat.html';if(!location.hash||location.hash==='#')document.documentElement.classList.add('v3emb');}})();</script>
+<script>/* 12/15 사용자 '01 02 03 각 대표 탭에 니가 만든 거 넣어라 — 새로 만들라 했냐': 포털 틀(왼쪽 메뉴 · 세부 탭)은 그대로, 이 대표 탭 내용만 3판 화면(v3/mat.html). ?old = 옛 내용 */(function(){if(/[?&]new\b/.test(location.search)){window.V3EMB='v3/mat.html';if(!location.hash||location.hash==='#')document.documentElement.classList.add('v3emb');}})();</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>소재 관제</title>
 <meta name="description" content="일별 가동 · 자가재 · 구매 소재(발주·입고·재고) · 제품 재고를 한 달력에서">
@@ -256,7 +256,7 @@ html body main table :is(td, th, #al-c) { text-align: center !important; }   /* 
 </main>
 <footer class="foot"><div class="wrap"><span></span><span>POSCO STEELEON 도금·컬러 가동계획</span></div></footer>
 <div class="tipbox" id="s-tip" role="tooltip"></div>
-<script src="ui/shell.js?v=0059490973"></script>
+<script src="ui/shell.js?v=1215d"></script>
 <script src="engine/crypto.js?v=9400621833"></script>
 <script src="ui/cal.js?v=1620490828"></script>
 <script src="ui/proccalc.js?v=7222817409"></script>
@@ -287,6 +287,6 @@ html body main table :is(td, th, #al-c) { text-align: center !important; }   /* 
   })();
 })();
 </script>
-<script src="ui/v3emb.js?v=1215c"></script>
+<script src="ui/v3emb.js?v=1215d"></script>
 </body>
 </html>
