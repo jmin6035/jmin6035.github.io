@@ -84,44 +84,31 @@
     });
     return { R, asOf: SJ.asOf };
   }
-  // 12/15 사용자 '이거 어떻게 좀 바꿔 봐라, 심각하다': 계단선이 막대 · 숫자를 가로질러 읽기 어려웠음 → 그날 월차를 막대마다 짧은 가로선으로,
-  //   숫자는 막대 · 선 중 높은 쪽 위에 하나, 빨강(월차의 90% 미만) 막대는 숫자 아래에 '월차보다 −n'을 가로로. 남은 날은 연한 막대만(숫자 없음)
+  // 12/15 사용자 '아예 틀을 바꿔라' → '달력 칸': 한 달을 달력(월~일)으로, 칸마다 그날 실적 톤 · 월차 대비 %, 칸 색 = 초록(100% 이상) · 노랑(90~100%) · 빨강(90% 미만), 남은 날 = 계획 톤 연하게
   function drawDaily(el, m) {
-    const { R, asOf } = dailyRows(m), Wd = Math.max(300, el.clientWidth), H = 300, L0 = 56, Rr = Wd < 700 ? 8 : 190, T = 44, B = 28, n = R.length, cw = (Wd - L0 - Rr) / n;
-    const mx = Math.max(1, ...R.map((x) => Math.max(x.p, x.q, x.a || 0))) * 1.12, sc = UI.scale(mx), Y = (v) => T + (H - T - B) * (1 - v / sc.hi), X = (i) => L0 + cw * i;
-    const k = PK[m.p], A = R.filter((x) => x.a != null), nA = A.length, lastI = R.reduce((a, x, i) => (x.a != null ? i : a), -1);
-    let s = `<svg width="${Wd}" height="${H}" viewBox="0 0 ${Wd} ${H}" role="img" aria-label="일별 생산">`, lab = '', hit = '';
-    // 범례(그림 위 한 줄)
-    s += `<rect class="f-${k}" x="${L0}" y="8" width="14" height="14" rx="3"/><text class="ax" x="${L0 + 20}" y="20">실적</text>`
-      + `<rect class="f-bad" x="${L0 + 66}" y="8" width="14" height="14" rx="3"/><text class="ax" x="${L0 + 86}" y="20">월차의 90% 미만</text>`
-      + `<line x1="${L0 + 212}" x2="${L0 + 234}" y1="15" y2="15" style="stroke:var(--ink);stroke-width:3.5"/><text class="ax" x="${L0 + 240}" y="20">그날 월차 계획</text>`
-      + `<rect class="f-${k}m" fill-opacity=".6" x="${L0 + 362}" y="8" width="14" height="14" rx="3"/><text class="ax" x="${L0 + 382}" y="20">남은 계획</text>`;
-    for (const v of sc.ticks) s += `<line class="gl" x1="${L0}" x2="${Wd - Rr}" y1="${Y(v)}" y2="${Y(v)}"/><text class="ax" x="${L0 - 8}" y="${Y(v) + 5}" text-anchor="end">${UI.tick(v, sc.step)}</text>`;
-    let nLo = 0, sLo = 0;
-    R.forEach((x, i) => {
-      const bx = X(i) + cw * 0.14, bw = cw * 0.72, cx = bx + bw / 2;
+    const { R, asOf } = dailyRows(m), k = PK[m.p];
+    if (!R.length) { el.innerHTML = ''; return; }
+    const dow = (d) => (new Date(d + 'T00:00:00Z').getUTCDay() + 6) % 7;   // 월 = 0
+    const A = R.filter((x) => x.a != null), sa = A.reduce((a, x) => a + x.a, 0), sp = A.reduce((a, x) => a + x.p, 0), rem = R.filter((x) => x.a == null), rq = rem.reduce((a, x) => a + x.q, 0);
+    const cnt = { g: 0, y: 0, r: 0 };
+    const cell = (x) => {
+      const dd = +x.d.slice(8, 10), tip = `${md(x.d)} ${x.a != null ? `실적 ${n0(x.a)}톤${x.by.length > 1 ? ` (${x.by.map(([l, v]) => `${l} ${n0(v)}`).join(' · ')})` : ''}` : `남은 계획 ${n0(x.q)}톤`} · 그날 월차 ${n0(x.p)}톤`;
       if (x.a != null) {
-        const lo = x.p > 0 && UI.rate(x.a / x.p * 100) === 'bad';
-        if (x.a > 0) s += `<rect class="${lo ? 'f-bad' : 'f-' + k}" x="${bx}" y="${Y(x.a)}" width="${bw}" height="${Math.max(0, Y(0) - Y(x.a))}" rx="3"/>`;
-        if (x.p > 0) s += `<line x1="${bx - 2}" x2="${bx + bw + 2}" y1="${Y(x.p)}" y2="${Y(x.p)}" style="stroke:var(--ink);stroke-width:3.5;stroke-linecap:round"/>`;
-        const top = Math.min(Y(x.a), x.p > 0 ? Y(x.p) : Y(x.a)) - 6;
-        lab += `<text class="lv" x="${cx}" y="${top}" text-anchor="middle"${lo ? ' style="fill:var(--bad)"' : ''}>${n0(x.a)}</text>`;
-        if (lo) { if (Y(0) - Y(x.a) >= 24 && bw >= (n0(x.p - x.a).length + 1) * 10 + 4) lab += `<text x="${cx}" y="${Y(x.a) + 17}" text-anchor="middle" style="fill:#fff;font-size:13.5px;font-weight:800">−${n0(x.p - x.a)}</text>`; nLo++; sLo += x.p - x.a; }
-      } else {
-        if (x.q > 0) s += `<rect class="f-${k}m" fill-opacity=".6" x="${bx}" y="${Y(x.q)}" width="${bw}" height="${Math.max(0, Y(0) - Y(x.q))}" rx="3"/>`;
-        if (x.p > 0) s += `<line x1="${bx - 2}" x2="${bx + bw + 2}" y1="${Y(x.p)}" y2="${Y(x.p)}" style="stroke:var(--ink3);stroke-width:3;stroke-linecap:round"/>`;
+        const r = x.p > 0 ? x.a / x.p * 100 : null, c = r == null ? 'n' : r >= 100 ? 'g' : r >= 90 ? 'y' : 'r';
+        if (c !== 'n') cnt[c]++;
+        return `<div class="dc dc-${c}" title="${esc(tip)}"><i>${dd}</i><b>${x.a ? n0(x.a) : '휴지'}</b><span>${r == null ? '월차 없음' : `월차의 ${Math.round(r)}%`}</span></div>`;
       }
-      s += `<text class="ax" x="${X(i) + cw / 2}" y="${H - 7}" text-anchor="middle"${i === lastI ? ' style="fill:var(--ink);font-weight:800"' : ''}>${+x.d.slice(8, 10)}</text>`;
-      const tip = `${md(x.d)} ${x.a != null ? `실적 ${n0(x.a)}톤${x.by.length > 1 ? ` (${x.by.map(([l, v]) => `${l} ${n0(v)}`).join(' · ')})` : ''}` : `남은 계획 ${n0(x.q)}톤`} · 그날 월차 ${n0(x.p)}톤${x.a != null && x.p ? ` · 차이 ${x.a - x.p >= 0 ? '+' : '−'}${n0(Math.abs(x.a - x.p))}` : ''}`;
-      hit += `<rect class="hit" x="${X(i)}" y="${T}" width="${cw}" height="${H - T - B}"><title>${esc(tip)}</title></rect>`;
-    });
-    if (lastI >= 0 && lastI < n - 1) { const xx = X(lastI + 1); s += `<line x1="${xx}" x2="${xx}" y1="${T - 6}" y2="${Y(0)}" class="mk" stroke-width="1.2" stroke-dasharray="4 4" style="stroke:var(--ink3)"/><text class="ax" x="${xx + 6}" y="${T + 6}">${md(addD(asOf, 1))} 오늘</text>`; }
-    const sa = A.reduce((a, x) => a + x.a, 0), sp = A.reduce((a, x) => a + x.p, 0), rem = R.filter((x) => x.a == null), rq = rem.reduce((a, x) => a + x.q, 0), tx = Wd - Rr + 18;
-    if (nA && Rr > 100) s += `<text x="${tx}" y="${T + 6}" class="t-ink2" style="font-size:15px">${md(A[0].d)}~${+A[nA - 1].d.slice(8, 10)} 실적</text><text x="${tx}" y="${T + 32}" class="t-${k}" style="font-size:20px;font-weight:800">${n0(sa)}톤</text>`
-      + `<text x="${tx}" y="${T + 56}" style="font-size:15px;font-weight:700;fill:${sa >= sp ? 'var(--ok, #1a7f4b)' : 'var(--bad)'}">월차보다 ${sa - sp >= 0 ? '+' : '−'}${n0(Math.abs(sa - sp))}톤</text><text x="${tx}" y="${T + 76}" class="t-ink2" style="font-size:15px">하루 평균 ${n0(sa / nA)}톤</text>`;
-    if (nLo && Rr > 100) s += `<text x="${tx}" y="${T + 110}" style="font-size:15px;font-weight:800;fill:var(--bad)">빨강 ${nLo}일 · −${n0(sLo)}톤</text>`;
-    if (rem.length && rq > 0 && Rr > 100) s += `<text x="${tx}" y="${T + 144}" class="t-ink2" style="font-size:15px">${md(rem[0].d)}~${+rem[rem.length - 1].d.slice(8, 10)} 남은 계획</text><text x="${tx}" y="${T + 168}" class="t-ink" style="font-size:18px;font-weight:800">${n0(rq)}톤</text><text x="${tx}" y="${T + 190}" class="t-ink2" style="font-size:15px">하루 평균 ${n0(rq / rem.length)}톤</text>`;
-    el.innerHTML = s + lab + hit + '</svg>';
+      return `<div class="dc dc-f" title="${esc(tip)}"><i>${dd}${x.d === addD(asOf, 1) ? ' 오늘' : ''}</i><b>${x.q ? n0(x.q) : '–'}</b><span>계획</span></div>`;
+    };
+    let h = '<div class="dcal">' + ['월', '화', '수', '목', '금', '토', '일'].map((w, i) => `<div class="dh${i > 4 ? ' we' : ''}">${w}</div>`).join('');
+    for (let i = 0; i < dow(R[0].d); i++) h += '<div class="dc dc-x"></div>';
+    h += R.map(cell).join('') + '</div>';
+    const side = `<div class="dsum">`
+      + (A.length ? `<div><small>${md(A[0].d)}~${+A[A.length - 1].d.slice(8, 10)} 실적</small><b class="t-${k}">${n0(sa)}톤</b><em style="color:${sa >= sp ? 'var(--ok, #1a7f4b)' : 'var(--bad)'}">월차보다 ${sa - sp >= 0 ? '+' : '−'}${n0(Math.abs(sa - sp))}톤</em><small>하루 평균 ${n0(sa / A.length)}톤</small></div>` : '')
+      + `<div class="dlg"><span><i class="dc-g"></i>월차의 100% 이상 ${cnt.g}일</span><span><i class="dc-y"></i>90~100% ${cnt.y}일</span><span><i class="dc-r"></i>90% 미만 ${cnt.r}일</span></div>`
+      + (rem.length && rq > 0 ? `<div><small>${md(rem[0].d)}~${+rem[rem.length - 1].d.slice(8, 10)} 남은 계획</small><b>${n0(rq)}톤</b><small>하루 평균 ${n0(rq / rem.length)}톤</small></div>` : '')
+      + '</div>';
+    el.innerHTML = `<div class="dwrap">${h}${side}</div>`;
   }
 
   // 라인별 주간 추이: 최근 10주 · 같은 눈금 · 점선 = 앞 N주 평균(옛 weekly 의 avg 식)

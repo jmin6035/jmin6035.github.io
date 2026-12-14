@@ -124,6 +124,26 @@ table.t td.bw { width: 34%; }
   .sm { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
   .dt table.t td { white-space: normal; }
 }
+/* 12/15 일별 생산 달력(사용자 '달력 칸') */
+.dwrap { display: grid; grid-template-columns: minmax(0, 1fr) 230px; gap: 18px; align-items: start; }
+.dcal { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; }
+.dcal .dh { text-align: center; font-size: 14px; font-weight: 700; color: var(--ink2); padding-bottom: 2px; } .dcal .dh.we { color: var(--bad); }
+.dc { border-radius: 8px; padding: 5px 8px 6px; min-height: 64px; display: flex; flex-direction: column; justify-content: space-between; text-align: center; border: 1px solid var(--line); }
+.dc i { font-style: normal; font-size: 13.5px; font-weight: 700; text-align: left; opacity: .85; }
+.dc b { font-size: 19px; font-weight: 800; line-height: 1.15; }
+.dc span { font-size: 13.5px; font-weight: 700; }
+.dc-g { background: #dff2e5; border-color: #9fd4b0; color: #14532d; }
+.dc-y { background: #fdf3d2; border-color: #ead48a; color: #713f12; }
+.dc-r { background: #fbdcdc; border-color: #ee9a9a; color: #8a1c1c; }
+.dc-n { background: var(--sf); }
+.dc-f { background: transparent; border-style: dashed; color: var(--ink3); } .dc-f b { font-weight: 700; }
+.dc-x { border: 0; background: transparent; }
+:root[data-theme="dark"] .dc-g { background: #173a24; border-color: #2c6b43; color: #bfe8cc; } :root[data-theme="dark"] .dc-y { background: #3d3214; border-color: #7a6424; color: #f5e2a8; } :root[data-theme="dark"] .dc-r { background: #4a1d1f; border-color: #8a3a3c; color: #f6c2c2; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .dc-g { background: #173a24; border-color: #2c6b43; color: #bfe8cc; } :root:not([data-theme="light"]) .dc-y { background: #3d3214; border-color: #7a6424; color: #f5e2a8; } :root:not([data-theme="light"]) .dc-r { background: #4a1d1f; border-color: #8a3a3c; color: #f6c2c2; } }
+.dsum { display: flex; flex-direction: column; gap: 16px; } .dsum > div { display: flex; flex-direction: column; gap: 2px; }
+.dsum small { font-size: 14px; color: var(--ink2); } .dsum b { font-size: 21px; font-weight: 800; } .dsum em { font-style: normal; font-size: 15px; font-weight: 700; }
+.dlg span { display: flex; align-items: center; gap: 7px; font-size: 14px; } .dlg i { width: 14px; height: 14px; border-radius: 3px; border: 1px solid var(--line); display: inline-block; }
+@media (max-width: 700px) { .dwrap { grid-template-columns: minmax(0, 1fr); } .dc { min-height: 54px; padding: 4px; } .dc b { font-size: 15px; } .dc span { font-size: 13.5px; } }
 </style>
 </head>
 <body>
@@ -131,6 +151,6 @@ table.t td.bw { width: 34%; }
 <script src="engine/crypto.js?v=9400621833"></script>
 <script src="ui/ct.js?v=2004625199"></script>
 <script src="v3/v3.js?v=1215e"></script>
-<script src="v3/act.js?v=1215i"></script>
+<script src="v3/act.js?v=1215j"></script>
 </body>
 </html>
