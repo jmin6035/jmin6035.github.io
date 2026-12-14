@@ -97,7 +97,7 @@ body.xlb { background: var(--bg); color: var(--tx); padding-bottom: 0; } body.xl
 @media (max-width: 60rem) { #ct-main.pg0 { padding: var(--space-md) var(--space-sm) var(--space-3xl); gap: var(--space-md); } .fcs { grid-template-columns: minmax(0, 1fr); } .kp { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-sm); } .stp { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: var(--space-sm); }
   .dw { width: 100%; top: auto; height: 78vh; border-left: 0; border-top: 1px solid var(--bd); border-radius: var(--r) var(--r) 0 0; } .bl { grid-template-columns: 60px minmax(0, 1fr) 96px; gap: var(--space-xs); } .t th, .t td { padding-inline: var(--space-3xs); } .fc, .pn { padding: var(--space-sm); }
   .cl b { display: none; } .cl.ev b { display: inline; } .cl.ev em { display: none; } .cd { padding: var(--space-3xs); } .k b { font-size: var(--text-2xl); } }
-.cl { gap: var(--space-3xs); } .cl.sts b { letter-spacing: -.05em; } .cd { padding-inline: var(--space-3xs); }
+.cl { gap: var(--space-3xs); } .cl.sts b { letter-spacing: -.05em; }   /* 12/15 판생 관문 P14: 1920 폭에서 AL-STS 1,025 칸이 8px 넘침 */ .cd { padding-inline: var(--space-3xs); }
 .pn header .ln { grid-column: 1; grid-row: 1; justify-self: start; font-size: var(--fs); color: var(--tx3); }
 .t tfoot tr.pl th, .t tfoot tr.pl td { background: var(--card); color: var(--tx3); font-weight: 400; } .t tfoot tr.pl td.c { color: var(--tx3); font-weight: 500; }
 
@@ -1357,3 +1357,5 @@ input.xin { position: absolute; inset: 0; width: 100%; height: 100%; box-sizing:
 .rqv .rqtile small, .rqv .rqtile span { font-size: 13.5px; } .rqv .rqnote { font-size: 13.5px; color: var(--tx2); margin: -6px 0 12px; }
 .rqv .rqd i { font-size: 13px; } .rqv table.rqt td small { font-size: 13.5px; }
 .rqv .rqd i { font-size: 13.5px; }
+/* 12/15 판생 관문 P14: 1920 폭에서 2CGL AL-STS 1,025 칸이 8px 넘침(네 자리 톤) — AL-STS 칸만 글자 간격 · 여백을 조금 줄임 */
+.cal0 .cd .cl.sts:has(> .ln0) { padding-left: 13px !important; padding-right: 1px !important; gap: 1px; } .cal0 .cd .cl.sts b { font-size: 13.5px; letter-spacing: -.06em; } .cal0 .cd .cl.sts em { letter-spacing: -.06em; }
