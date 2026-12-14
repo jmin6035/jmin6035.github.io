@@ -70,13 +70,15 @@ a.go { color: var(--dg); font-weight: 700; text-decoration: none; font-size: 15p
 .fl { position: relative; height: 40px; } .fl .bg { position: absolute; left: 0; right: 0; top: 17px; height: 6px; border-radius: 3px; background: var(--grid); }
 .fl .rg { position: absolute; top: 14px; height: 12px; border-radius: 6px; background: var(--dg-m); } .fl .mn { position: absolute; top: 12px; width: 16px; height: 16px; border-radius: 50%; background: var(--dg); transform: translateX(-50%); border: 2px solid var(--dot); }
 .fl .p9 { position: absolute; top: 9px; width: 3px; height: 22px; background: var(--mark); transform: translateX(-50%); } .fl .tf { position: absolute; top: 0; bottom: 0; border-left: 2px dashed var(--mark); }
-.fl .tx { position: absolute; font-size: 14px; font-weight: 750; white-space: nowrap; transform: translateX(-50%); line-height: 1; } .fl .tx.a { top: -4px; color: var(--dg); } .fl .tx.b { bottom: -6px; }
-.fax { position: relative; height: 22px; color: var(--ink2); font-size: 14px; } .fax span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
+.fl .tx { position: absolute; font-size: 14px; font-weight: 750; white-space: nowrap; transform: translateX(-50%); line-height: 1; background: var(--sf); padding: 0 2px; z-index: 1; }
+.dbh { position: relative; display: flex; justify-content: space-between; padding: 0 10px; } .dbh b { position: absolute; top: 0; transform: translateX(-50%); white-space: nowrap; color: var(--ink); background: var(--sf); padding: 0 4px; font-weight: 750; }
+.k .v .pre { font-size: 16px; font-weight: 700; color: var(--ink2); margin-right: 6px; } .fl .tx.a { top: -4px; color: var(--dg); } .fl .tx.b { bottom: -6px; }
+.fax { position: relative; height: 22px; color: var(--ink2); font-size: 14px; } .fax span { position: absolute; transform: translateX(-50%); white-space: nowrap; } .fax .tfa { font-weight: 800; color: var(--ink); }
 .ch { flex: 1 1 0; min-height: 180px; position: relative; overflow: hidden; } .ch svg { display: block; }
 .ch text { font-size: 14px; fill: var(--ink2); font-family: inherit; } .ch .gl { stroke: var(--grid); } .ch .tf { stroke: var(--mark); stroke-dasharray: 5 4; stroke-width: 1.5; }
 .ar2 .side > .card:last-child { flex: 1 1 auto; display: flex; flex-direction: column; }
 @media (max-width: 1480px) {
-  .k .v { font-size: 26px; } .k .s { font-size: 14px; } .k { padding: 7px 10px 8px; }
+  .k .v { font-size: 26px; } .k .s { font-size: 14px; white-space: normal; line-height: 1.25; } .k { padding: 7px 10px 8px; }
   .pd { grid-template-columns: 80px minmax(0, 1fr) 236px; } .dv { grid-template-columns: 150px 66px minmax(0, 1fr) 76px; }
   .fh { grid-template-columns: 128px minmax(0, 1fr) 74px; }
   .cg .v b { font-size: 15px; } .cg .dh { font-size: 14px; }

@@ -30,7 +30,7 @@
   V3.frame({ page: 'plan', title: '계획' });
   let G = null, X = null, GR = null, MI = 0, GV = 0, VW = 0, today = '';
   { const h = location.hash; VW = /tbl/.test(h) ? 1 : /load/.test(h) ? 2 : 0; GV = /grp/.test(h) && VW !== 2 ? 1 : 0; const m = h.match(/-m(\d)/); if (m) MI = +m[1]; }
-  const setHash = () => { try { history.replaceState(null, '', `#${['fig', 'tbl', 'load'][VW]}${GV ? '-grp' : ''}${MI ? '-m' + MI : ''}`); } catch (e) { /* 무시 */ } };
+  const setHash = () => { try { history.replaceState(null, '', `${location.pathname}${location.search}#${['fig', 'tbl', 'load'][VW]}${GV ? '-grp' : ''}${MI ? '-m' + MI : ''}`); } catch (e) { /* 무시 */ } };
   V3.on('tab', (i) => { if (i === 1) location.href = 'v3/sales.html'; });
   V3.on('mi', (i) => { MI = i; setHash(); render(); });
   V3.on('gv', (i) => { GV = i; if (GV && VW === 2) VW = 0; setHash(); render(); });
@@ -123,21 +123,29 @@
   function weeks(ds) { const W = []; ds.forEach((d, i) => { if (!i || wd(d) === 3) W.push([i, i]); else W[W.length - 1][1] = i; }); return W; }
   const wkLab = (ds, a, b) => (b - a >= 2 ? `${md(ds[a])}~${+ds[b].slice(8)}` : '');
 
-  /* ── 위 두 칸: 공장 합 · 월차 대비 · 판생 계획 / 라인(그룹)별 ── */
+  /* ── 위 두 칸: 공장 합 · 판생 계획 · 월차 대비 / 라인(그룹)별 ──
+     12/15 사용자 '저 기준선이 뭐고 넘친 게 얼마인지 한눈에 느껴지나': 선(판생 계획)에 이름 · 값을 그 자리에, 차이(판생비 · 월차비)는 숫자로, 작은 막대도 머리 줄에 뜻과 차이 칸 */
+  // 막대 아래 글: 선 위치(%)에 끝을 맞춤(선이 오른쪽 절반이면 선에서 왼쪽으로, 아니면 선에서 오른쪽으로)
+  const atLine = (pct, html) => `<span class="ll" style="${pct > 50 ? `right:${(100 - pct).toFixed(2)}%` : `left:${pct.toFixed(2)}%`}">${html}</span>`;
   function tile(pc, o) {
     const k = pc === 'G' ? 'dg' : 'cc', mx = Math.max(o.now, o.sr || 0) * 1.04 || 1;
     const rmx = Math.max(...o.rows.map((r) => Math.max(r.v, r.sr || 0)), 1) * 1.04;
-    const head = o.cols ? `<div class="hd"><span></span><span></span><span>${o.cols[0]}</span><span>${o.cols[1]}</span></div>` : '';
-    return `<div class="c"><div class="m"><div class="top1"><span class="nm" style="color:var(--${k})">${PN[pc]}</span><span class="v">${n0(o.now)}<small>톤</small></span>${o.df != null ? `<span class="d ${o.df < 0 ? 'dn' : o.df > 0 ? 'up' : ''}">${esc(o.dlab)} 대비 ${sgn(o.df)}</span>` : ''}</div>
-${V3.bar({ p: k, fill: o.act != null ? o.act / mx * 100 : o.now / mx * 100, ext: o.act != null ? o.now / mx * 100 : null, pl: o.sr ? o.sr / mx * 100 : null })}<div class="ft"><span>${esc(o.lab)}</span><span>${o.sr ? `판생 계획 ${n0(o.sr)}톤` : ''}</span></div></div>
-<div class="s">${head}${o.rows.map((r) => `<div title="${esc(r.tip || '')}"><span class="n">${esc(r.n)}</span>${V3.bar({ p: k, size: 'sm', fill: (r.a != null ? r.a : r.v) / rmx * 100, ext: r.a != null ? r.v / rmx * 100 : null, pl: r.sr ? r.sr / rmx * 100 : null })}<span class="x">${n0(r.v)}</span>${r.y != null ? `<span class="y">${r.y}</span>` : r.d == null ? '<span></span>' : `<span class="x ${r.d < 0 ? 'dn' : ''}" style="${r.d >= 0 ? 'color:var(--ink2)' : ''}">${sgn(r.d)}</span>`}</div>`).join('')}</div></div>`;
+    const hasS = o.rows.some((r) => r.sd != null), hasD = o.rows.some((r) => r.d != null), grp = !!o.cols;
+    const cols = grp ? '78px minmax(0, 1fr) 70px 82px' : `58px minmax(0, 1fr) 72px${hasS ? ' 66px' : ''}${hasD ? ' 66px' : ''}`;
+    const head = `<div class="hd"><span></span><span class="bl">${grp ? (o.act != null ? '진한 막대 = 실적' : '') : o.sr ? '선 = 판생 계획' : ''}</span>${grp ? `<span>${o.cols[0]}</span><span>${o.cols[1]}</span>` : `<span>현재 계획</span>${hasS ? '<span>판생비</span>' : ''}${hasD ? `<span>${esc(o.dlab)}비</span>` : ''}`}</div>`;
+    const dc = (v, red) => `<span class="x${red && v < 0 ? ' dn' : ''}" style="${red && v < 0 ? '' : 'color:var(--ink2)'}">${sgn(v)}</span>`;
+    const srP = o.sr ? o.sr / mx * 100 : null, sdf = o.sr ? Math.round(o.now - o.sr) : null;
+    const ftL = o.act != null ? `실적 ${esc(o.ad)} <b>${n0(o.act)}톤</b>(월 계획의 ${Math.round(o.act / o.now * 100)}%)` : esc(o.lab);
+    return `<div class="c"><div class="m"><div class="top1"><span class="nm" style="color:var(--${k})">${PN[pc]}</span><span class="vl">${esc(o.vl)}</span><span class="v">${n0(o.now)}<small>톤</small></span>${sdf != null ? `<span class="d" style="color:var(--ink)">판생비 ${sgn(sdf)}</span>` : ''}${o.df != null ? `<span class="d ${o.df < 0 ? 'dn' : o.df > 0 ? 'up' : ''}">${esc(o.dlab)}비 ${sgn(o.df)}</span>` : ''}</div>
+${V3.bar({ p: k, fill: o.act != null ? o.act / mx * 100 : o.now / mx * 100, ext: o.act != null ? o.now / mx * 100 : null, pl: srP })}<div class="ft">${ftL ? `<span>${ftL}</span>` : ''}${srP != null ? atLine(srP, `판생 계획 <b>${n0(o.sr)}톤</b>`) : atLine(100, `${grp || o.df != null ? '판생 계획' : '판생 계획 · 월차'} 없음`)}</div></div>
+<div class="s" style="--sc:${cols}">${head}${o.rows.map((r) => `<div title="${esc(r.tip || '')}"><span class="n">${esc(r.n)}</span>${V3.bar({ p: k, size: 'sm', fill: (r.a != null ? r.a : r.v) / rmx * 100, ext: r.a != null ? r.v / rmx * 100 : null, pl: r.sr ? r.sr / rmx * 100 : null })}<span class="x">${n0(r.v)}</span>${grp ? `<span class="y">${r.y}</span>` : `${hasS ? (r.sd != null ? dc(r.sd, false) : '<span></span>') : ''}${hasD ? (r.d != null ? dc(r.d, true) : '<span></span>') : ''}`}</div>`).join('')}</div></div>`;
   }
   function linesTiles(CH, ds) {
     const last = CH[CH.length - 1], first = CH[0], SRm = G.SR && G.SR.m === ds[0].slice(0, 7) && Object.keys(G.SR.v).length ? G.SR.v : null;
     const one = (pc) => { const ls = LINES[pc], now = ls.reduce((q, l) => q + lineSum(last, l, ds), 0), base = ls.reduce((q, l) => q + lineSum(first, l, ds), 0);
       const sr = SRm && ls.every((l) => SRm[l] != null) ? ls.reduce((q, l) => q + SRm[l], 0) : null;
-      return tile(pc, { now, df: CH.length > 1 ? Math.round(now - base) : null, dlab: first.kind === 'm0' ? '월차' : first.lab, sr, lab: last.at ? `현재 계획 ${mdA(last.at).split(' ')[0]}` : '현재 계획',
-        rows: ls.map((l) => { const v = lineSum(last, l, ds); return { n: l, v, sr: SRm ? SRm[l] : null, d: CH.length > 1 ? Math.round(v - lineSum(first, l, ds)) : null, tip: `${l} 현재 ${n0(v)}톤${SRm && SRm[l] != null ? ` · 판생 계획 ${n0(SRm[l])}톤` : ''}${CH.length > 1 ? ` · ${first.lab} ${n0(lineSum(first, l, ds))}톤` : ''}` }; }) }); };
+      return tile(pc, { now, df: CH.length > 1 ? Math.round(now - base) : null, dlab: first.kind === 'm0' ? '월차' : first.lab, sr, vl: '현재 계획', lab: '',
+        rows: ls.map((l) => { const v = lineSum(last, l, ds), s = SRm && SRm[l] != null ? SRm[l] : null; return { n: l, v, sr: s, sd: s != null ? Math.round(v - s) : null, d: CH.length > 1 ? Math.round(v - lineSum(first, l, ds)) : null, tip: `${l} 현재 ${n0(v)}톤${s != null ? ` · 판생 계획 ${n0(s)}톤` : ''}${CH.length > 1 ? ` · ${first.lab} ${n0(lineSum(first, l, ds))}톤` : ''}` }; }) }); };
     return `<div class="two">${['G', 'C'].filter((p) => UI.inScope(p)).map(one).join('')}</div>`;
   }
 
@@ -220,7 +228,7 @@ ${V3.bar({ p: k, fill: o.act != null ? o.act / mx * 100 : o.now / mx * 100, ext:
     const SRm = G.SR && G.SR.m === mon && Object.keys(G.SR.v).length ? G.SR.v : null;
     return `<div class="two">${Object.entries(D.out).map(([p, L]) => { const now = L.reduce((q, x) => q + x.t, 0), act = L.reduce((q, x) => q + x.a, 0), ad = L.reduce((q, x) => (x.ad > q ? x.ad : q), '');
       const sr = SRm && LINES[p].every((l) => SRm[l] != null) ? LINES[p].reduce((q, l) => q + SRm[l], 0) : null;
-      return tile(p, { now, act: act >= 0.5 ? act : null, sr, lab: '그룹 월 계획 합', cols: ['월 계획', ad ? `실적 ${md(ad)}` : '실적'],
+      return tile(p, { now, act: act >= 0.5 ? act : null, ad: ad ? `${md(ad)}까지` : '', sr, vl: '월 계획', lab: '', cols: ['월 계획', ad ? `실적 ${md(ad)}` : '실적'],
         rows: L.map((x) => ({ n: x.g, v: x.t, a: x.a, y: x.a >= 0.5 ? n0(x.a) : '–', tip: `${x.g} 월 계획 ${n0(x.t)}톤 · 실적 ${n0(x.a)}톤` })) }); }).join('')}</div>`;
   }
   function viewGrp(mon) {
@@ -302,7 +310,7 @@ ${V3.bar({ p: k, fill: o.act != null ? o.act / mx * 100 : o.now / mx * 100, ext:
       const part = (p) => { const R = M.R.filter((x) => LINES[p].includes(x.l)); if (!R.length) return null; const ok = R.filter((x) => !x.out && x.cap);
         if (!ok.length) return `<div><b>–</b><span>${R.every((x) => x.out) ? `${PN[p]} 계획 범위 밖` : `${PN[p]} 계획 없음`}</span></div>`;
         const nd = ok.reduce((q, x) => q + x.need, 0), cp = ok.reduce((q, x) => q + x.cap, 0), r = nd / cp;
-        return `<div><b style="color:var(--${p === 'G' ? 'dg' : 'cc'})"${ov(r) ? ' class="red"' : ''}>${Math.round(r * 100)}<small>%</small></b><span>${PN[p]} 여유 ${n0(Math.max(0, cp - nd))}톤</span></div>`; };
+        return `<div><span class="pn">${PN[p]} 부하율</span><b style="color:var(--${p === 'G' ? 'dg' : 'cc'})"${ov(r) ? ' class="red"' : ''}>${Math.round(r * 100)}<small>%</small></b>${nd - cp >= 0.5 ? `<span class="ov">초과 ${n0(nd - cp)}톤</span>` : `<span>여유 ${n0(Math.max(0, cp - nd))}톤</span>`}</div>`; };
       return `<div class="k"><div class="t">${+M.m.slice(5)}월<small>${md(M.from)}~${md(M.e)}</small></div><div class="r2">${[part('G'), part('C')].filter(Boolean).join('')}</div></div>`;
     }).join('');
     const nM = LD.months.length;
@@ -315,17 +323,21 @@ ${V3.bar({ p: k, fill: o.act != null ? o.act / mx * 100 : o.now / mx * 100, ext:
         if (x.out) { g += `<div class="lc${sep}"><div class="band out">계획 범위 밖 · ${isG ? '도금 재계획' : '컬러 계획'}은 ${md(X.hz[isG ? 'G' : 'C'])}까지</div></div>`; continue; }
         if (x.w.every((w) => w.idle || w.out)) { g += `<div class="lc${sep}"><div class="band dnx">정비 · 휴지</div></div>`; continue; }
         const col = isG ? 'var(--dg)' : 'var(--cc)', S = 1.15;
-        const tip = `${l} ${+M.m.slice(5)}월 필요 ${n0(x.need)}톤 · 가용 ${x.cap ? n0(x.cap) + '톤' : '–'} · 주별 초과 합 ${n0(x.over)}톤 · 해당 주문 ${x.aff}건`;
+        const tip = `${l} ${+M.m.slice(5)}월 계획 ${n0(x.need)}톤 · 생산가능량 ${x.cap ? n0(x.cap) + '톤' : '–'} · 주별 초과 합 ${n0(x.over)}톤 · 해당 주문 ${x.aff}건`;
         const wb = x.w.map((w) => { const nn = w.out || w.idle || w.r == null || w.r < 0.005;
-          return `<div class="w${nn ? ' nn' : ''}" title="${esc(`${md(w.a)}~${md(w.b)} 계획 ${n0(w.need)}톤${w.cap ? ` / 능력 ${n0(w.cap)}톤` : ''}`)}">${nn ? '<i></i>' : `<i style="height:${(Math.min(w.r, S) / S * 100).toFixed(1)}%;background:${ov(w.r) ? 'var(--bad)' : col};opacity:${ov(w.r) ? 1 : 0.55}"></i>`}</div>`; }).join('');
+          return `<div class="w${nn ? ' nn' : ''}" title="${esc(`${md(w.a)}~${md(w.b)} 계획 ${n0(w.need)}톤${w.cap ? ` / 생산가능량 ${n0(w.cap)}톤 · 부하율 ${Math.round(w.need / w.cap * 100)}%${w.need - w.cap >= 0.5 ? ` · 초과 ${n0(w.need - w.cap)}톤` : ''}` : ''}`)}">${nn ? '<i></i>' : `<i style="height:${(Math.min(w.r, S) / S * 100).toFixed(1)}%;background:${ov(w.r) ? 'var(--bad)' : col};opacity:${ov(w.r) ? 1 : 0.55}"></i>`}</div>`; }).join('');
         const wl = x.w.map((w) => { const nn = w.out || w.idle || w.r == null || w.r < 0.005; return `<span class="${!nn && ov(w.r) ? 'ov' : ''}">${nn ? '–' : Math.round(w.r * 100) + '%'}</span>`; }).join('');
-        g += `<div class="lc${sep}" title="${esc(tip)}"><div class="hd"><b style="color:${ov(r) ? 'var(--bad)' : col}">${r == null ? '–' : Math.round(r * 100)}<small>%</small></b><span>필요 ${n0(x.need)} / 가용 ${x.cap ? n0(x.cap) : '–'}톤</span></div>
+        // 12/15 '기준선이 뭐고 넘친 게 얼마인가': % 앞에 '부하율', 옆에 여유 · 초과 톤(월 · 주별), 선 밑에 '생산가능량 n톤', 막대 끝 쪽 '계획 n톤'
+        const st = x.cap ? (x.need - x.cap >= 0.5 ? `<span class="ov">초과 ${n0(x.need - x.cap)}톤</span>` : `<span>여유 ${n0(x.cap - x.need)}톤</span>`) : '';
+        const wo = x.over >= 0.5 ? `<span class="ov">주별 초과 ${n0(x.over)}톤</span>` : '';
+        g += `<div class="lc${sep}" title="${esc(tip)}"><div class="hd"><span class="pn">부하율</span><b style="color:${ov(r) ? 'var(--bad)' : col}">${r == null ? '–' : Math.round(r * 100)}<small>%</small></b>${st}${wo}</div>
 <div class="mb"><i style="width:${r == null ? 0 : (Math.min(r, S) / S * 100).toFixed(1)}%;background:${ov(r) ? 'var(--bad)' : col}"></i><span class="cap" style="left:${(100 / S).toFixed(1)}%"></span></div>
+<div class="ml2"><span>계획 <b>${n0(x.need)}</b></span><span class="cl">생산가능량 <b>${x.cap ? n0(x.cap) : '–'}</b></span></div>
 <div class="wb">${wb}<span class="line" style="bottom:${(100 / S).toFixed(1)}%"></span></div><div class="wl">${wl}</div></div>`;
       }
     });
-    const lg = V3.lgd([['sw', '도금', 'background:var(--dg)'], ['sw', '컬러', 'background:var(--cc)'], ['sw', '100% 초과', 'background:var(--bad)'], ['dsh', '능력 100%'], ['hz', '정비 · 휴지 · 물량 없음']]);
-    return `<div class="kp" style="grid-template-columns:repeat(${nM},minmax(0,1fr))">${kp}</div><section class="card ldc"><h2>라인별 부하율 <small>부하율 = 필요 생산량 ÷ 가용 능력 · 막대 = 월 · 작은 막대 = 주별(수~화)</small>${lg}</h2>
+    const lg = V3.lgd([['sw', '생산가능량 초과', 'background:var(--bad)'], ['dsh', '주별 생산가능량(100%)'], ['hz', '정비 · 휴지 · 물량 없음']]);
+    return `<div class="kp" style="grid-template-columns:repeat(${nM},minmax(0,1fr))">${kp}</div><section class="card ldc"><h2>라인별 부하율 <small>톤 · 부하율 = 계획 ÷ 생산가능량 · 위 막대 = 월 · 아래 작은 막대와 % = 주별(수~화)</small>${lg}</h2>
 <div class="lg2" style="grid-template-columns:84px repeat(${nM},minmax(0,1fr))">${g}</div></section>`;
   }
 

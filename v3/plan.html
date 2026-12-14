@@ -19,13 +19,14 @@
 .top .r a:hover, .top .r button.pr:hover { color: var(--ink); }
 /* 위 두 칸(도금 | 컬러) */
 .two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
-.c { background: var(--sf); border: 1px solid var(--line); border-radius: 12px; padding: 8px 18px; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); column-gap: 22px; align-items: center; min-width: 0; }
+.c { background: var(--sf); border: 1px solid var(--line); border-radius: 12px; padding: 8px 18px 10px; display: grid; grid-template-columns: minmax(0, 1fr); row-gap: 8px; align-content: start; min-width: 0; }
 .m .top1 { display: flex; align-items: baseline; justify-content: center; gap: 10px; line-height: 1.1; white-space: nowrap; }
-.m .nm { font-size: 17px; font-weight: 800; } .m .v { font-size: 29px; font-weight: 800; } .m .v small { font-size: 16px; font-weight: 700; } .m .d { font-size: 16px; font-weight: 800; }
-.m .ft { display: flex; justify-content: space-between; gap: 12px; font-size: 15px; color: var(--ink2); margin-top: 4px; white-space: nowrap; }
+.m .nm { font-size: 17px; font-weight: 800; } .m .vl { font-size: 15px; font-weight: 700; color: var(--ink2); margin-left: -4px; } .m .v { font-size: 29px; font-weight: 800; } .m .v small { font-size: 16px; font-weight: 700; } .m .d { font-size: 16px; font-weight: 800; }
+.m .ft { position: relative; height: 20px; font-size: 15px; color: var(--ink2); margin-top: 4px; white-space: nowrap; } .m .ft b { color: var(--ink); }
+.m .ft .ll { position: absolute; top: 0; }   /* 선(판생 계획)에 끝을 맞춘 이름 · 값 */
 .up { color: var(--good); } .dn { color: var(--bad); }
-.s { display: grid; row-gap: 3px; } .s > div { display: grid; grid-template-columns: 66px minmax(0, 1fr) 62px 74px; align-items: center; column-gap: 8px; font-size: 15px; }
-.s .hd { color: var(--ink3); font-size: 14px; } .s .hd span { text-align: center; white-space: nowrap; }
+.s { display: grid; row-gap: 3px; } .s > div { display: grid; grid-template-columns: var(--sc); align-items: center; column-gap: 8px; font-size: 15px; }
+.s .hd { color: var(--ink2); font-size: 14px; font-weight: 600; border-bottom: 1px solid var(--grid); padding-bottom: 2px; } .s .hd span { text-align: center; white-space: nowrap; } .s .hd .bl { text-align: right; }
 .s .n, .s .x { font-weight: 800; text-align: center; white-space: nowrap; } .s .y { text-align: center; color: var(--ink2); white-space: nowrap; }
 .s .bar { margin: 0; } .s .bar .e { background: var(--dg-m); }
 /* 일별 그림(라인 · 그룹 띠) */
@@ -98,6 +99,7 @@ table.gt { table-layout: fixed; width: 100%; min-width: 1180px; border-collapse:
 .k .r2 { display: grid; grid-template-columns: 1fr 1fr; margin-top: 3px; }
 .k .r2 div { display: flex; flex-direction: column; align-items: center; line-height: 1.15; }
 .k .r2 b { font-size: 28px; font-weight: 800; } .k .r2 b small { font-size: 16px; } .k .r2 span { font-size: 15px; color: var(--ink2); white-space: nowrap; }
+.k .r2 span.pn { font-size: 14px; font-weight: 700; } .k .r2 span.ov, .lc .hd span.ov { color: var(--bad); font-weight: 800; }
 .ldc { flex: 1 1 0; min-height: 560px; padding: 10px 16px 6px; }
 .lg2 { display: grid; column-gap: 14px; }
 .mh { text-align: center; font-weight: 800; font-size: 17px; padding: 0 0 4px; border-bottom: 2px solid var(--wsl); }
@@ -105,8 +107,12 @@ table.gt { table-layout: fixed; width: 100%; min-width: 1180px; border-collapse:
 .lr { display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 17px; border-bottom: 1px solid var(--grid); }
 .lr.sep, .lc.sep { border-top: 2px solid var(--wsl); }
 .lc { border-bottom: 1px solid var(--grid); padding: 5px 4px 4px; min-height: 100px; display: flex; flex-direction: column; justify-content: center; min-width: 0; }
-.lc .hd { display: flex; align-items: baseline; justify-content: center; gap: 10px; line-height: 1.1; white-space: nowrap; }
-.lc .hd b { font-size: 24px; font-weight: 800; } .lc .hd b small { font-size: 15px; } .lc .hd span { font-size: 15px; color: var(--ink2); overflow: hidden; text-overflow: ellipsis; }
+.lc .hd { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: center; gap: 0 8px; line-height: 1.15; white-space: nowrap; }
+.lc .hd span.pn { font-weight: 700; }
+.ml2 { display: flex; justify-content: space-between; gap: 6px; font-size: 14px; color: var(--ink2); white-space: nowrap; line-height: 18px; margin: -1px 0 3px;
+  padding-right: max(0px, min(13%, calc(100% - 216px))); }   /* 오른쪽 글 끝을 월 막대의 세로선(생산가능량 = 100%, 막대 폭의 87%)에 맞춤 — 칸이 좁으면 오른쪽 끝까지 */
+.ml2 b { color: var(--ink); font-weight: 800; }
+.lc .hd b { font-size: 24px; font-weight: 800; } .lc .hd b small { font-size: 15px; } .lc .hd span { font-size: 15px; color: var(--ink2); }
 .mb { position: relative; height: 10px; border-radius: 5px; background: var(--kbar); margin: 5px 0 4px; } .mb i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 5px; }
 .mb .cap { position: absolute; top: -4px; bottom: -4px; width: 2px; background: var(--ink); }
 .wb { display: flex; gap: 4px; position: relative; height: 30px; align-items: flex-end; }
@@ -114,15 +120,17 @@ table.gt { table-layout: fixed; width: 100%; min-width: 1180px; border-collapse:
 .wb .w i { display: block; border-radius: 3px 3px 0 0; }
 .wb .w.nn i { height: 100%; background: repeating-linear-gradient(45deg, var(--hatch) 0 3px, transparent 3px 6px); }
 .wb .line { position: absolute; left: 0; right: 0; border-top: 2px dashed var(--ink); pointer-events: none; }
-.wl { display: flex; gap: 4px; } .wl span { flex: 1; text-align: center; font-size: 14px; color: var(--ink3); line-height: 1.2; } .wl span.ov { color: var(--bad); font-weight: 800; }
+.wl { display: flex; gap: 4px; } .wl span { flex: 1; min-width: 0; text-align: center; font-size: 14px; color: var(--ink3); line-height: 1.2; white-space: nowrap; } .wl span.ov { color: var(--bad); font-weight: 800; }
 .band { height: 44px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 15px; text-align: center; padding: 0 8px; }
 .band.dnx { background: var(--stop); color: #fff; } .band.out { background: var(--kbar); color: var(--ink2); }
 .lgd i.k-hz { width: 14px; height: 14px; background: repeating-linear-gradient(45deg, var(--hatch) 0 3px, transparent 3px 6px); border: 1px solid var(--line); }
 .lgd i.k-dsh { width: 18px; height: 0; border-top: 2px dashed var(--ink); vertical-align: 4px; }
+html.emb .fig, html.emb .ldc { flex: none; }   /* 12/15 포털 칸 안: 높이 고정 없이 내용만큼(그룹별 맨 아래 줄 · 라인 부하 4CCL 이 상자 밖으로 잘리던 것) */
 @media (max-width: 1480px) {
-  .m .v { font-size: 25px; } .m .top1 { gap: 7px; } .c { padding: 8px 12px; column-gap: 12px; }
-  .s > div { grid-template-columns: 62px minmax(0, 1fr) 54px 70px; column-gap: 6px; }
-  .k .r2 b { font-size: 24px; } .lc .hd b { font-size: 21px; } .lc .hd { gap: 6px; } .lc .hd span { font-size: 14px; }
+  .m .v { font-size: 25px; } .m .top1 { gap: 7px; } .c { padding: 8px 12px 10px; }
+  .s > div { column-gap: 6px; }
+  .k .r2 b { font-size: 24px; } .lc .hd b { font-size: 21px; } .lc .hd { gap: 0 6px; } .lc .hd span { font-size: 14px; }
+  .wl span { font-size: 13.5px; letter-spacing: -.6px; } .ml2 { font-size: 13.5px; letter-spacing: -.3px; }
 }
 @media (max-width: 700px) {
   .two { grid-template-columns: minmax(0, 1fr); } .c { grid-template-columns: minmax(0, 1fr); row-gap: 8px; }

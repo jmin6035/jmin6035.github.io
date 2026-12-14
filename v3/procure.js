@@ -68,8 +68,7 @@ ${kc('조정 필요 · 확인 2~4주', n0(adj.reduce((a, j) => a + j.short, 0)),
       g += `<div class="nm">${esc(r.nm)}<small>${PN[r.pl]}</small></div><div class="lt">${r.late >= 0.5 ? `<b>${n0(r.late)}</b><small>마감 ${md(r.dl)}</small>` : '<span class="mut">–</span>'}</div>`;
       g += days.map((d, i) => { const v = r.d[d]; return `<div class="v ${PK[r.pl]}${i === 0 ? ' td' : ''}${i === 7 ? ' sep' : ''}">${v >= 0.5 ? `<b>${v >= 9.5 ? n0(v) : (+v).toFixed(1)}</b><i style="width:${Math.max(8, v / mx * 100).toFixed(1)}%"></i>` : ''}</div>`; }).join('');
     }
-    const lg = `<div class="lgd2"><span><i style="background:var(--bad-t);box-shadow:inset 0 0 0 1px var(--bad)"></i>마감 지남</span><span><i style="background:var(--dg)"></i>도금 발주량</span><span><i style="background:var(--cc)"></i>컬러 발주량</span><span><i style="background:var(--warn-t)"></i>오늘</span></div>`;
-    const cal = `<section class="card"><div class="hrow"><h2>2주 발주 마감<small>소재별 발주량(톤) · 마감 = 입고 필요일 − 업체 리드타임 이전 정해진 발주일</small></h2>${lg}</div><div class="cgw"><div class="cg" style="${gc}">${g}</div></div></section>`;
+    const cal = `<section class="card"><div class="hrow"><h2>2주 발주 마감<small>소재별 발주량(톤) · 마감 = 입고 필요일 − 업체 리드타임 이전 정해진 발주일</small></h2></div><div class="cgw"><div class="cg" style="${gc}">${g}</div></div></section>`;
     // 판단 목록: 필요 주차별 지금 조치 · 발주 완료분 확인 · 발주 예정
     const pr = PER.map(([nm, f]) => { const L = J.filter((j) => j.short >= 1 && f(wkOf(j))); const s = [0, 1, 2].map((k) => L.filter((j) => GI(j) === k).reduce((a, j) => a + j.short, 0)); return { nm, s, n: L.length, t: s[0] + s[1] + s[2] }; }).filter((x) => x.t >= 0.5);
     const allT = J.reduce((a, j) => a + (j.short >= 1 ? j.short : 0), 0), pmx = Math.max(1, ...pr.map((x) => x.t));
@@ -104,7 +103,7 @@ ${RQ.length > 4 ? `<div class="mut" style="text-align:center;margin-top:4px">외
     const kp = `<div class="kp">${kc('예정일 지남', n0(sumB('late')), '톤', `${nLate}건 · ${KI.staleDays || 30}일 안`, sumB('late') >= 0.5)}
 ${kc('장기 미입고', n0(stT), '톤', `${SL.length}건 · ${KI.staleDays || 30}일 이상 지남 · 계산 제외`)}
 ${kc('입고 예정 발주 완료 잔량', n0(allT), '톤', `${AA.length}건 · 지남 포함`)}
-${al ? kc(`${esc(al.kind)} 발주 → 입고`, V(al).m, '일', `TF ${al.tfDays}일 안 ${V(al).tf}% · 95% ${V(al).p95}일`) : kc('F/H 발주 → 입고', '–', '', '자료 없음')}</div>`;
+${al ? kc(`${esc(al.kind)} 발주 → 입고`, `<span class="pre">평균</span>${V(al).m}`, '일', `${al.tfDays}일 안 입고 ${V(al).tf}% · 95% ${V(al).p95}일`) : kc('F/H 발주 → 입고', '–', '', '자료 없음')}</div>`;
     // 소재별 입고 예정(왼쪽 = 늦음, 오른쪽 = 앞으로)
     const has0 = sumB('w0') >= 0.5, RK = has0 ? ['w0', 'w1', 'w2', 'w4'] : ['w1', 'w2', 'w4'], CL = has0 ? { w0: 'w0', w1: 'w1', w2: 'w2', w4: 'w4' } : { w1: 'w0', w2: 'w1', w4: 'w2' };
     const L = Object.values(G), lmx = Math.max(1, ...L.map((g) => g.st + (g.b.late || 0))), rmx = Math.max(1, ...L.map((g) => RK.reduce((a, k) => a + (g.b[k] || 0), 0)));
@@ -118,14 +117,13 @@ ${al ? kc(`${esc(al.kind)} 발주 → 입고`, V(al).m, '일', `TF ${al.tfDays}�
     let rows = '';
     for (const pl of ['G', 'C']) { const LL = L.filter((g) => g.pl === pl).sort((a, b) => b.t - a.t || b.st - a.st); if (!LL.length) continue; rows += `<div class="dv gp"><span>${PN[pl]} 소재</span><span></span><span></span><span></span></div>` + LL.map(rowH).join(''); }
     const lg = `<div class="lgd2"><span><i class="st"></i>장기 미입고</span><span><i class="ov"></i>예정일 지남</span>${RK.map((k) => `<span><i class="${CL[k]}"></i>${BK.find((x) => x[0] === k)[1]}</span>`).join('')}</div>`;
-    const main = `<section class="card"><div class="hrow"><h2>소재별 입고 예정<small>톤 · 세로선 = ${md(td)}</small></h2>${lg}</div><div class="dv hd"><span>소재</span><span class="red">늦음</span><span style="display:flex;justify-content:space-between;padding:0 10px"><span>← 늦음</span><span>앞으로 →</span></span><span>입고 예정</span></div>${rows}</section>`;
+    const main = `<section class="card"><div class="hrow"><h2>소재별 입고 예정<small>톤</small></h2>${lg}</div><div class="dv hd"><span>소재</span><span class="red">늦음</span><span class="dbh"><span>← 늦음</span><b style="left:${zp.toFixed(2)}%">기준일 ${md(td)}</b><span>앞으로 →</span></span><span>입고 예정</span></div>${rows}</section>`;
     // F/H 납기 비교
     const AX = 80, xp = (v) => (Math.max(0, Math.min(AX, v)) / AX * 100).toFixed(2);
     const fh = PK0.length ? `<section class="card"><h2>F/H 납기 비교<small>발주 → 입고 일수 · ${md(F.from)}~${md(F.to)} 발주 ${n0(F.nPo)}건</small></h2>
-<div class="lgd2" style="margin-bottom:4px"><span><i style="background:var(--dg);border-radius:50%"></i>평균</span><span><i style="background:var(--dg-m)"></i>평균~95%</span><span><i style="width:3px;background:var(--mark)"></i>95%</span><span><i style="width:0;border-left:2px dashed var(--mark);border-radius:0"></i>TF ${PK0[0].tfDays}일</span></div>
-<div class="fh">${PK0.map((r) => { const v = V(r); return `<span class="n">${esc(r.kind)}<small>${n0(r.n)}건 · 인도납기 ${r.dueMean}일</small></span><div class="fl"><div class="bg"></div><div class="rg" style="left:${xp(v.m)}%;width:${(xp(v.p95) - xp(v.m)).toFixed(2)}%"></div><div class="tf" style="left:${xp(r.tfDays)}%"></div><div class="mn" style="left:${xp(v.m)}%"></div><div class="p9" style="left:${xp(v.p95)}%"></div><span class="tx a" style="left:${xp(v.m)}%;transform:translateX(-110%)">${v.m}일</span><span class="tx b" style="left:${xp(v.p95)}%">${v.p95}일</span></div><span class="x"><b>${v.tf}%</b><small>${r.tfDays}일 안</small></span>`; }).join('')}
-<span></span><div class="fax">${[0, 20, 35, 60, 80].map((d) => `<span style="left:${xp(d)}%">${d}일</span>`).join('')}</div><span></span></div></section>` : '';
-    const tr = `<section class="card"><div class="hrow"><h2>분기별 입고 평균<small>일 · 점선 = TF ${al ? al.tfDays : 35}일</small></h2><div class="lgd2" id="pc-trl"></div></div><div class="ch" id="pc-tr"></div></section>`;
+<div class="fh">${PK0.map((r) => { const v = V(r); return `<span class="n">${esc(r.kind)}<small>${n0(r.n)}건 · 인도납기 ${r.dueMean}일</small></span><div class="fl"><div class="bg"></div><div class="rg" style="left:${xp(v.m)}%;width:${(xp(v.p95) - xp(v.m)).toFixed(2)}%"></div><div class="tf" style="left:${xp(r.tfDays)}%"></div><div class="mn" style="left:${xp(v.m)}%"></div><div class="p9" style="left:${xp(v.p95)}%"></div><span class="tx a" style="left:${xp(v.m)}%">평균 ${v.m}일</span><span class="tx b" style="left:${xp(v.p95)}%${+xp(v.p95) > 60 ? ';transform:translateX(calc(-100% + 2px))' : ''}">95% ${v.p95}일</span></div><span class="x"><b>${v.tf}%</b><small>${r.tfDays}일 안 입고</small></span>`; }).join('')}
+<span></span><div class="fax">${[0, PK0[0].tfDays, 80].map((d) => `<span style="left:${xp(d)}%"${d === PK0[0].tfDays ? ' class="tfa"' : ''}>${d === PK0[0].tfDays ? 'TF ' : ''}${d}일</span>`).join('')}</div><span></span></div></section>` : '';
+    const tr = `<section class="card"><div class="hrow"><h2>분기별 입고 평균<small>일</small></h2></div><div class="ch" id="pc-tr"></div></section>`;
     return kp + `<div class="ar2">${main}<div class="side">${fh}${tr}</div></div>`;
   }
   // 분기별 입고 평균(선 그림): 그린 뒤 칸 크기에 맞춰 SVG(글자 14px 그대로)
@@ -134,23 +132,23 @@ ${al ? kc(`${esc(al.kind)} 발주 → 입고`, V(al).m, '일', `TF ${al.tfDays}�
     const XL = X.P.fhExcel, T = (XL && XL.trend) || [];
     if (!T.length) { el.innerHTML = '<div class="err">분기별 자료 없음</div>'; return; }
     const COL = ['#2f6fb7', '#e08a2e', '#c2478f'];
-    const lg = document.getElementById('pc-trl'); if (lg) lg.innerHTML = T.map((t, k) => `<span><i style="background:${COL[k % 3]}"></i>${esc(String(t.kind).replace(/^F\/H\((.+)\)$/, '$1'))}</span>`).join('');
     el.innerHTML = '';
-    const W = el.clientWidth, H = Math.max(150, el.clientHeight), ml = 34, mr = 48, mt = 14, mb = 26;
+    const W = el.clientWidth, H = Math.max(150, el.clientHeight), ml = 34, mr = 118, mt = 14, mb = 26;
     const qs = T[0].q.map((q) => String(q.q).replace(/(\d+)년 (\d)분기/, '$1.$2Q'));
     const vs = T.flatMap((t) => t.q.map((q) => q.mean)).filter((v) => v != null), tf = 35;
     const lo = Math.floor(Math.min(...vs, tf) / 5) * 5 - 5, hi = Math.ceil(Math.max(...vs, tf) / 5) * 5;
     const x = (i) => ml + (W - ml - mr) * (qs.length > 1 ? i / (qs.length - 1) : 0.5), y = (v) => mt + (H - mt - mb) * (1 - (v - lo) / (hi - lo));
     let s = '';
     for (let v = lo; v <= hi; v += 5) s += `<line class="gl" x1="${ml}" x2="${W - mr}" y1="${y(v)}" y2="${y(v)}"/><text x="${ml - 6}" y="${y(v) + 5}" text-anchor="end">${v}</text>`;
-    s += `<line class="tf" x1="${ml}" x2="${W - mr}" y1="${y(tf)}" y2="${y(tf)}"/>`;
-    qs.forEach((q, i) => { s += `<text x="${x(i)}" y="${H - 6}" text-anchor="middle">${q}</text>`; });   // 마지막 값은 선 끝 오른쪽에
+    s += `<line class="tf" x1="${ml}" x2="${W - mr}" y1="${y(tf)}" y2="${y(tf)}"/><text x="${ml + 6}" y="${y(tf) - 6}" style="font-weight:700" paint-order="stroke" stroke="var(--sf)" stroke-width="4">TF ${tf}일</text>`;
+    const qe = x(1) - x(0) < 48 ? 2 : 1;   // 칸이 좁으면 한 분기 걸러 적음(마지막은 늘 적음)
+    qs.forEach((q, i) => { if (i % qe === 0 || i === qs.length - 1) s += `<text x="${x(i)}" y="${H - 6}" text-anchor="middle">${q}</text>`; });   // 마지막 값은 선 끝 오른쪽에
     const ends = [];
     T.forEach((t, k) => { const pts = t.q.map((q, i) => (q.mean == null ? null : [x(i), y(q.mean), q.mean])).filter(Boolean);
       s += `<polyline fill="none" stroke="${COL[k % 3]}" stroke-width="2.5" points="${pts.map((p) => p[0] + ',' + p[1]).join(' ')}"/>` + pts.map((p) => `<circle cx="${p[0]}" cy="${p[1]}" r="4" fill="${COL[k % 3]}"><title>${esc(t.kind)} ${p[2]}일</title></circle>`).join('');
       ends.push({ k, x: pts[pts.length - 1][0], y: pts[pts.length - 1][1], v: pts[pts.length - 1][2] }); });
     ends.sort((a, b) => a.y - b.y); for (let i = 1; i < ends.length; i++) if (ends[i].y - ends[i - 1].y < 17) ends[i].y = ends[i - 1].y + 17;
-    ends.forEach((e) => { s += `<text x="${e.x + 8}" y="${e.y + 5}" style="fill:${COL[e.k % 3]};font-weight:800">${e.v}</text>`; });
+    ends.forEach((e) => { s += `<text x="${e.x + 8}" y="${e.y + 5}" style="fill:${COL[e.k % 3]};font-weight:800">${esc(String(T[e.k].kind).replace(/^F\/H\((.+)\)$/, '$1'))} ${e.v}</text>`; });
     el.innerHTML = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="분기별 F/H 입고 평균 일수">${s}</svg>`;
   }
 
@@ -163,6 +161,7 @@ ${al ? kc(`${esc(al.kind)} 발주 → 입고`, V(al).m, '일', `TF ${al.tfDays}�
     document.title = PV ? '소재 입고 예정' : '소재 발주 판단';
     m.innerHTML = PV ? viewArr(X) : viewJudge(X);
     if (PV) requestAnimationFrame(() => drawTrend(X));
+    m.querySelectorAll('.db .s i, .sk i').forEach((i) => { if (i.textContent && i.scrollWidth > i.clientWidth + 1) i.textContent = ''; });   // 칸보다 긴 숫자는 지움(툴팁에 남음)
   }
   let rt = 0; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { if (PV && X) drawTrend(X); }, 150); });
   CT.boot(['procure.enc.json', 'mat_order.enc.json', 'fh_leadtime.enc.json'], (D) => { LD = D; X = null; render(); });
