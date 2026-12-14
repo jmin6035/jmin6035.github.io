@@ -1358,4 +1358,4 @@ input.xin { position: absolute; inset: 0; width: 100%; height: 100%; box-sizing:
 .rqv .rqd i { font-size: 13px; } .rqv table.rqt td small { font-size: 13.5px; }
 .rqv .rqd i { font-size: 13.5px; }
 /* 12/15 판생 관문 P14: 1920 폭에서 2CGL AL-STS 1,025 칸이 8px 넘침(네 자리 톤) — AL-STS 칸만 글자 간격 · 여백을 조금 줄임 */
-.cal0 .cd .cl.sts:has(> .ln0) { padding-left: 13px !important; padding-right: 1px !important; gap: 1px; } .cal0 .cd .cl.sts b { font-size: 13.5px; letter-spacing: -.06em; } .cal0 .cd .cl.sts em { letter-spacing: -.06em; }
+@media (min-width: 60.0625rem) { .cal0 .cd .cl.sts:has(> .ln0) { padding-left: 13px !important; padding-right: 1px !important; gap: 1px; } .cal0 .cd .cl.sts b { font-size: 13.5px; letter-spacing: -.06em; } .cal0 .cd .cl.sts em { letter-spacing: -.06em; } }   /* 좁은 폭(60rem 이하)은 원래 규칙(왼쪽 3px) 그대로 */
