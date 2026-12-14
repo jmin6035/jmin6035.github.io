@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>컬러 진도율</title>
+<meta name="description" content="컬러 그룹별 월차 계획 대비 생산 진도율과 소재 재고">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'><defs><clipPath id='c'><rect width='40' height='40' rx='11'/></clipPath></defs><g clip-path='url(%23c)'><rect width='40' height='40' fill='%231b3f5f'/><path d='M-6 30 30-6h9L3 30z' fill='%233774a1'/><path d='M4 40 40 4v9L13 40z' fill='%236cb1d8'/><path d='M17 40 40 17v8L25 40z' fill='%23fff'/></g></svg>">
+<link rel="stylesheet" href="ui/theme.css?v=7765420745">
+<style>
+.cp-k { grid-template-columns: repeat(4, minmax(0, 1fr)); } @media (max-width: 1100px) { .cp-k { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+table.cp-t { width: 100%; } table.cp-t :is(th, td) { text-align: center !important; white-space: nowrap; } table.cp-t th small { font-weight: 400; }
+table.cp-t td.b { font-weight: 700; } table.cp-t td.bad { color: var(--bad); font-weight: 700; } table.cp-t td.ok { color: var(--good, #1e8449); font-weight: 700; }
+table.cp-t tr.sub td { background: #eef3f9; font-weight: 700; } table.cp-t tr.sum td { background: var(--tint-2); font-weight: 800; }
+table.cp-t td.dom { font-weight: 800; background: #f6f8fb; } table.cp-t td.nm { font-weight: 700; }
+table.cp-t th.gap, table.cp-t td.gap { border-left: 2px solid #9aa7b8 !important; }
+.cp-bar { position: relative; height: 8px; background: #e7ebf1; border-radius: 4px; margin-top: 3px; min-width: 70px; } .cp-bar i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 4px; background: var(--brand, #1f5fae); } .cp-bar i.lo { background: var(--bad); } .cp-bar b { position: absolute; top: -3px; bottom: -3px; width: 2px; background: #333; }
+.cp-two { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 16px; } @media (max-width: 1300px) { .cp-two { grid-template-columns: 1fr; } }
+table.cp-d :is(th, td) { padding-left: 4px !important; padding-right: 4px !important; font-size: 13.5px !important; } table.cp-d td.z { color: #b8c0cc; }
+html body main #ca-main table.cp-t :is(thead, tbody) :is(th, td) { padding-left: 8px !important; padding-right: 8px !important; }
+@media (max-width: 1440px) { html body main #ca-main table.cp-t :is(thead, tbody) :is(th, td) { padding-left: 4px !important; padding-right: 4px !important; } html body main #ca-main table.cp-t tbody :is(th, td) { font-size: 14.5px !important; } .cp-bar { min-width: 48px; } }
+</style>
+</head>
+<body>
+<header id="shell" data-page="cprog" data-crumb="컬러" data-title="컬러 진도율" data-sub="컬러 그룹별 이번 달 월차 계획 대비 생산 진도율 — 컬러진도율 엑셀(그룹별 생산진도율)과 같은 식, 2시간마다 새로"></header>
+<main class="wrap">
+  <div class="docmeta" id="ca-meta"></div>
+  <div id="ca-main" style="margin-top:12px">
+    <section class="card lock" id="ca-lock">
+      <div id="ca-lockbox"><div class="ic" aria-hidden="true">🔒</div><h2>불러오는 중…</h2>
+        <form class="unlock" id="ca-form" hidden><input type="password" id="ca-pw" placeholder="분석 암호" autocomplete="current-password" aria-label="분석 암호"><button type="submit">열기</button></form>
+        <p class="hint" id="ca-msg"></p></div>
+      <div class="skel" id="ca-skel" hidden><i style="width:40%"></i><i></i><i style="width:80%"></i></div>
+    </section>
+  </div>
+</main>
+<footer class="foot"><div class="wrap"><span>원자료: MES 컬러 생산 실적 · 소재재고List(CC) · 월차 계획(컬러진도율 엑셀)</span><span>POSCO STEELEON 도금·컬러 가동계획</span></div></footer>
+<div class="tipbox" id="ca-tip" role="tooltip"></div>
+<script src="ui/shell.js?v=0059490973"></script>
+<script src="engine/crypto.js?v=9400621833"></script>
+<script src="cprog.js?v=1556059416"></script>
+</body>
+</html>
