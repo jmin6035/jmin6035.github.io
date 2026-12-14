@@ -33,7 +33,7 @@
   const HS = [['cb', 'cb-mon', 'cb-spec'], ['pd', 'pd-wk']];
   { const h = location.hash.slice(1); HS.forEach((a, t) => { const i = a.indexOf(h); if (i >= 0) { TAB = t; SUB[t] = i; } }); }
   const setHash = () => { try { history.replaceState(null, '', '#' + HS[TAB][SUB[TAB]]); } catch (e) { /* 무시 */ } };
-  V3.on('tab', (i) => { if (i === 0) { location.href = 'v3/mat.html'; return; } TAB = i - 1; setHash(); render(); });
+  V3.on('tab', (i) => { TAB = i; setHash(); render(); });   // 12/15 사용자 '04 소재 · 재고는 소재 빼고 컬러건재 재고 · 제품 재고 · 출하만'
   V3.on('sub', (i) => { SUB[TAB] = i; setHash(); render(); });
 
   /* ── 공통 부품 ── */
@@ -376,7 +376,7 @@ ${sl.map((x) => { const q = pc(x.a, x.due); return `<div class="rk" style="grid-
     if (!D) return;
     const subs = [['재고 수준', '월별 생산량', '사양'], ['재고 · 출하', '주별']][TAB];
     const asof = TAB === 0 ? `실적 ${md(D.planstock.asOf)}까지` : `실적 ${md((D.portal.stockRoll || {}).asOf || D.portal.asOf)}까지`;
-    V3.top(`<h1>소재 · 재고</h1>${V3.tabs(['소재', '컬러건재 재고', '제품 재고 · 출하'], TAB + 1, 'tab')}${V3.seg(subs, SUB[TAB], 'sub')}<span class="note">${asof}</span>`);
+    V3.top(`<h1>재고</h1>${V3.tabs(['컬러건재 재고', '제품 재고 · 출하'], TAB, 'tab')}${V3.seg(subs, SUB[TAB], 'sub')}<span class="note">${asof}</span>`);
     const body = document.getElementById('ct-main');
     try {
       const f = [[cbLevel, cbMonth, cbSpec], [pdMain, pdWeek]][TAB][SUB[TAB]];
