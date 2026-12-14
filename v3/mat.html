@@ -7,7 +7,7 @@
 <title>소재</title>
 <meta name="description" content="구매 소재 부족 · 발주 마감 · 입고 일정 · 해당 주문 · 월별 입고 계획">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'><defs><clipPath id='c'><rect width='40' height='40' rx='11'/></clipPath></defs><g clip-path='url(%23c)'><rect width='40' height='40' fill='%231b3f5f'/><path d='M-6 30 30-6h9L3 30z' fill='%233774a1'/><path d='M4 40 40 4v9L13 40z' fill='%236cb1d8'/><path d='M17 40 40 17v8L25 40z' fill='%23fff'/></g></svg>">
-<link rel="stylesheet" href="v3/v3.css?v=1214a">
+<link rel="stylesheet" href="v3/v3.css?v=1215c">
 <style>
 /* 단계 색(--st1~3): 어두운 화면에서는 밝은 쪽부터(v3.css 토큰은 그대로 두고 이 화면 안에서만) */
 :root { --s1: var(--st1); --s2: var(--st2); --s3: var(--st3); --s1-tx: #fff; --s3-tx: var(--ink); --s4: var(--etc); --s4-tx: var(--ink2); }
@@ -28,6 +28,7 @@
 .k.stk .h { grid-column: 1 / -1; font-weight: 800; font-size: 16px; } .k.stk .h small { font-weight: 500; color: var(--ink3); font-size: 14px; margin-left: 6px; }
 .k.stk .n { font-weight: 800; text-align: center; white-space: nowrap; } .k.stk .x { font-weight: 800; font-size: 18px; text-align: right; white-space: nowrap; }
 .k.stk .bar { margin: 0; }
+.k.stk .cp { grid-column: 2 / -1; margin-top: -4px; font-size: 14px; color: var(--ink2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .k.stk .cp b { font-weight: 800; }
 .card h2 small { font-weight: 500; color: var(--ink3); font-size: 15px; margin-left: 8px; }
 .hrow { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; } .hrow h2 { margin-bottom: 4px; }
 .lgd2 { display: flex; gap: 4px 16px; flex-wrap: wrap; color: var(--ink2); font-size: 15px; } .lgd2 span { white-space: nowrap; }
@@ -80,6 +81,7 @@
 .og .ps { background: color-mix(in srgb, var(--bad-t) 55%, transparent); } .og .h.ps { color: var(--bad); }
 .og .tt { background: var(--sf2); }
 .og .c b { font-size: 20px; font-weight: 800; } .og .c small { font-size: 14px; color: var(--ink3); margin-left: 3px; }
+.og .c > div:first-child { line-height: 1.15; } .og .c > div:first-child small { display: block; margin-left: 0; }
 .og .c .mb { height: 10px; border-radius: 4px; background: var(--grid); display: flex; overflow: hidden; margin-top: 4px; } .og .c .mb i { display: block; height: 100%; }
 .og .sum > * { font-weight: 800; }
 .og .z { color: var(--ink3); font-weight: 700; }
@@ -101,7 +103,10 @@
 .sk { position: relative; display: flex; height: 22px; border-radius: 4px; overflow: hidden; background: var(--grid); } .it.gp .sk { height: 26px; }
 .sk i { display: flex; align-items: center; justify-content: center; height: 100%; font-style: normal; font-weight: 750; font-size: 14px; color: #fff; overflow: hidden; white-space: nowrap; }
 .sk i.a { background: var(--s1); } .sk i.b { background: var(--s2); } .sk i.c { background: var(--bad-t); color: var(--bad); box-shadow: inset 0 0 0 1px var(--bad); } .sk i.d { background: var(--s4); color: var(--s4-tx); }
-.skw { position: relative; } .skw .tdl { position: absolute; top: -3px; bottom: -3px; border-left: 2px dashed var(--mark); pointer-events: none; }
+.skw { position: relative; } .it.hd .skw { height: 22px; } .it.hd small { display: block; font-size: 14px; font-weight: 500; color: var(--ink3); line-height: 1.1; }
+.tdh { position: absolute; top: 0; bottom: -6px; white-space: nowrap; font-size: 14px; font-weight: 750; color: var(--ink); padding: 0 0 0 5px; border-left: 2px dashed var(--mark); margin-left: -1px; }
+.tdh.r { transform: translateX(-100%); padding: 0 5px 0 0; border-left: 0; border-right: 2px dashed var(--mark); margin-left: 1px; }
+.k .v .pre { font-size: 16px; font-weight: 700; color: var(--ink2); margin-right: 6px; } .skw .tdl { position: absolute; top: -3px; bottom: -3px; border-left: 2px dashed var(--mark); pointer-events: none; }
 .sk i.a { color: var(--s1-tx); }
 .lgd2 i.a { background: var(--s1); } .lgd2 i.b { background: var(--s2); } .lgd2 i.c { background: var(--bad-t); box-shadow: inset 0 0 0 1px var(--bad); } .lgd2 i.d { background: var(--s4); }
 .gq { display: grid; column-gap: 10px; row-gap: 0; align-items: center; }
@@ -115,7 +120,7 @@
 .ldg { color: var(--ink2); padding: 40px; text-align: center; }
 #mt-sink { display: none !important; }
 @media (max-width: 1480px) {
-  .k .v { font-size: 26px; } .k .s { font-size: 14px; } .k { padding: 7px 10px 8px; }
+  .k .v { font-size: 26px; } .k .s { font-size: 14px; white-space: normal; line-height: 1.25; } .k { padding: 7px 10px 8px; }
   .tl { grid-template-columns: 150px 118px minmax(0, 1fr) 96px; column-gap: 8px; }
   .it { grid-template-columns: 92px minmax(0, 1fr) 66px 52px 84px 132px; column-gap: 8px; }
   .gd { grid-template-columns: 84px 0 60px minmax(0, 1fr) 84px; column-gap: 6px; } .gd .t0 { visibility: hidden; }
@@ -133,10 +138,10 @@
 </style>
 </head>
 <body>
-<script src="ui/shell.js?v=5290381580"></script>
+<script src="ui/shell.js?v=1215e"></script>
 <script src="engine/crypto.js?v=9400621833"></script>
 <script src="ui/ct.js?v=2004625199"></script>
-<script src="v3/v3.js?v=1214a"></script>
+<script src="v3/v3.js?v=1215e"></script>
 <script src="v3/mat.js?v=1214a"></script>
 </body>
 </html>

@@ -191,8 +191,10 @@
     const okT = (t) => !SHOWF || SHOWF.includes(t[1].split('#')[0]);
     const mOK = (m) => m[3].some(okT);
     const only = (t) => (ONLY[t[0]] ? ` data-only="${ONLY[t[0]]}"` : '');
+    // 12/15 사용자 '그건 사진대로 01 · 02 묶음을 눌렀을 때 나와야지 — 원래 일별 가동계획이 아니잖아': 묶음 머리는 새 대표 화면(?new, ui/v3emb.js), 세부 탭은 원래 화면 그대로
+    const NEWH = { 'hy.html': 1, 'matcal.html': 1, 'plating_actual.html': 1 };
     const mlink = (m, i) => { const t0 = m[3].find(okT);
-      return `<a href="${t0[1]}" class="nv-m"${m === curM ? ' aria-current="page"' : ''}>${icon(m[2])}<span>${i == null ? '' : `<small class="nv-no">${String(i + 1).padStart(2, '0')}</small>`}${m[1]}</span></a>`; };
+      return `<a href="${t0[1]}${NEWH[t0[1]] ? '?new' : ''}" class="nv-m"${m === curM ? ' aria-current="page"' : ''}>${icon(m[2])}<span>${i == null ? '' : `<small class="nv-no">${String(i + 1).padStart(2, '0')}</small>`}${m[1]}</span></a>`; };
     const link = (x) => `<a href="${x[1]}" data-tab="${tabKey(x)}"${only(x)}>${icon(x[0])}<span>${x[2]}</span></a>`;
     const adm = SHOWF ? [] : ADMIN, aOpen = inAdm || open0.includes(ADMN);
     // 메뉴 밑 세부 탭(11/4 사용자 '탭 밑에 세부탭이 뜨게') — 화면에 들어가지 않고 바로 이동
@@ -217,7 +219,7 @@
     /* 12/6 사용자 '판생 사이트 보고 본받아라 · 레이아웃 전체 조정 — 아예 새로': 새 양식은 판생처럼 위 띠 하나(사이트 이름 · 큰 메뉴 · 보기 · 자료 시각 · 판생) + 머리(제목 · 설명) + 번호 단계 단추. 왼쪽 메뉴판 없음 */
     const SCSEG = (c) => `<div class="scope-seg${c}" role="group" aria-label="공정 보기">${Object.entries(SCN).map(([k, n]) => `<button type="button" data-sc="${k}" aria-pressed="${k === scope}">${n}</button>`).join('')}</div>`;
     if (false && V2 && !PV) {   /* 12/6 사용자 '기존처럼 옆으로 빼라': 위 띠 메뉴 끔 → 왼쪽 메뉴판(아래) */
-      const top = MV2.map((m, i) => { const t0 = m[3].find(okT); return t0 ? `<a href="${t0[1]}" class="v3m"${m === curM ? ' aria-current="page"' : ''}><i>${i + 1}</i>${esc(m[1])}</a>` : ''; }).join('')
+      const top = MV2.map((m, i) => { const t0 = m[3].find(okT); return t0 ? `<a href="${t0[1]}${({ 'hy.html': 1, 'matcal.html': 1, 'plating_actual.html': 1 })[t0[1]] ? '?new' : ''}" class="v3m"${m === curM ? ' aria-current="page"' : ''}><i>${i + 1}</i>${esc(m[1])}</a>` : ''; }).join('')
         + (adm.length ? `<details class="v3adm"><summary class="v3m"${inAdm ? ' aria-current="page"' : ''}><i>${MV2.length + 1}</i>${ADMN}</summary><div class="v3adm-l">${adm.filter((x) => x[3] !== 't').map((x) => `<a href="${x[1]}" data-tab="${tabKey(x)}"${only(x)}>${esc(x[2])}</a>`).join('')}</div></details>` : '');
       h.innerHTML = `<header class="v3-top noprint"><a class="v3-brand" href="${HOME}">가동포털<small>도금 · 컬러</small></a><nav class="v3-menu" aria-label="메뉴">${top}</nav><div class="v3-r">${SCSEG('')}<a class="fresh" id="ui-fresh" href="health.html" hidden></a><button type="button" id="ui-theme" class="thm" aria-label="화면 모드">${TH[theme]}</button><a class="v3-pan" href="pan/plan.html">판생</a></div></header>
       <div class="wrap shell-head"><div class="sh-l"><div class="h1row"><h1>${esc(title)}</h1>${d.sub != null ? `<p class="sub" id="ui-sub">${esc(d.sub)}</p>` : ''}${HELP[d.page] ? '<button type="button" class="hbtn noprint" aria-expanded="false" aria-controls="ui-help" title="이 화면 사용법">?</button>' : ''}</div>${HELP[d.page] ? `<p class="help" id="ui-help" hidden><b>이 화면에서</b>${esc(HELP[d.page])}</p>` : ''}${tabs}</div></div>`;

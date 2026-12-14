@@ -7,7 +7,7 @@
 <title>소재 · 재고</title>
 <meta name="description" content="컬러건재 재고(계획재 재고 수준 · 월별 생산량 · 사양) · 제품 재고 · 출하(판매그룹별 · 주별)">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'><defs><clipPath id='c'><rect width='40' height='40' rx='11'/></clipPath></defs><g clip-path='url(%23c)'><rect width='40' height='40' fill='%231b3f5f'/><path d='M-6 30 30-6h9L3 30z' fill='%233774a1'/><path d='M4 40 40 4v9L13 40z' fill='%236cb1d8'/><path d='M17 40 40 17v8L25 40z' fill='%23fff'/></g></svg>">
-<link rel="stylesheet" href="v3/v3.css?v=1214a">
+<link rel="stylesheet" href="v3/v3.css?v=1215c">
 <style>
 /* 04 소재 · 재고 — 재고 쪽(시안 m13 · m27 · m28 · m10 · m29)
    컬러건재 재고 · 재고 수준: '컬러건재 재고(계획재 포함)가 적정 수준인가, 어느 사양이 과잉 · 부족인가'
@@ -53,6 +53,9 @@ svg text { font-family: inherit; }
 .rk span { text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .rk .n { font-weight: 750; } .rk .g { color: var(--ink2); font-size: 14.5px; } .rk .x { color: var(--ink2); font-size: 14.5px; } .rk .x b { color: var(--ink); font-weight: 800; font-size: 15.5px; }
 .rk.lo .x b { color: var(--bad); }
+.rk .x.x2 { display: flex; flex-direction: column; line-height: 1.2; } .rk .x.x2 > span { display: block; }
+.k .v .p small.pre { font-size: 16px; color: var(--ink2); margin: 0 5px 0 0; }
+.fl .pc2 { text-align: center; font-size: 14px; color: var(--ink2); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .fl .pc2 b { font-weight: 800; }
 .lst { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; }
 .tr { position: relative; height: 14px; border-radius: 7px; background: var(--grid); }
 .tr i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 7px; background: var(--cc); }
@@ -98,7 +101,7 @@ table.t9 { width: 100%; border-collapse: collapse; font-size: 15px; }
 .sm6 .hd b { font-size: 16.5px; font-weight: 800; color: var(--dg); } .sm6 .cc .hd b { color: var(--cc); } .sm6 .gy .hd b { color: var(--ink2); }
 .sm6 .hd span { font-size: 14px; color: var(--ink2); overflow: hidden; text-overflow: ellipsis; }
 .sm6 .wk { display: grid; text-align: center; font-size: 14px; color: var(--ink2); line-height: 1.2; }
-.sm6 .wk b { display: block; color: var(--ink); font-size: 15px; font-weight: 800; } .sm6 .wk b.red { color: var(--bad); }
+.sm6 .wk b { display: block; color: var(--ink); font-size: 13.5px; font-weight: 800; letter-spacing: -0.2px; } .sm6 .wk b.red { color: var(--bad); }
 .fl { display: flex; flex-direction: column; justify-content: space-around; flex: 1 1 auto; min-height: 0; }
 .fl > div { display: grid; grid-template-columns: 112px minmax(0, 1fr); column-gap: 10px; align-items: center; border-bottom: 1px solid var(--grid); padding: 4px 0; }
 .fl > div:last-child { border-bottom: 0; }
@@ -116,9 +119,10 @@ table.t9 { width: 100%; border-collapse: collapse; font-size: 15px; }
   .rk, .rk .g, .rk .x { font-size: 14px; } .rk .x b { font-size: 14.5px; } .rk.h { font-size: 14px; }
   .t9, .t9 th { font-size: 14px; } .t9 th, .t9 td { padding: 4px 3px; }
   .fl > div { grid-template-columns: 64px minmax(0, 1fr); column-gap: 6px; } .fl .nm { font-size: 14.5px; line-height: 1.15; } .fl .eq { font-size: 13.5px; } .fl .eq b { font-size: 16px; }
-  .pg { gap: 14px; } .pg > div { font-size: 14px; gap: 6px; }
-  .sm6 .hd span { font-size: 13.5px; }
-  .mid.w3 { grid-template-columns: minmax(0, 2.3fr) minmax(0, 1fr); } .sm6 .wk b { font-size: 14px; } .sm6 { column-gap: 10px; }
+  .pg { gap: 14px; } .pg > div { font-size: 14px; gap: 6px; grid-template-columns: auto minmax(24px, 1fr) auto; }
+  .sm6 .hd span { font-size: 13.5px; } .sm6 .hd { flex-wrap: wrap; row-gap: 0; } .sm6 .hd span { flex-basis: 100%; text-align: left; }
+  .sm6 .wk { column-gap: 3px; } .sm6 .wk b { letter-spacing: -0.5px; }
+  .mid.w3 { grid-template-columns: minmax(0, 2.75fr) minmax(0, 1fr); } .sm6 .wk b { font-size: 13.5px; } .sm6 { column-gap: 8px; } .fl .eq { white-space: normal; line-height: 1.2; } .fl .pc2 { white-space: normal; line-height: 1.2; }
 }
 @media (max-width: 700px) {
   .kp { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
@@ -131,10 +135,10 @@ table.t9 { width: 100%; border-collapse: collapse; font-size: 15px; }
 </style>
 </head>
 <body>
-<script src="ui/shell.js?v=5290381580"></script>
+<script src="ui/shell.js?v=1215e"></script>
 <script src="engine/crypto.js?v=9400621833"></script>
 <script src="ui/ct.js?v=2004625199"></script>
-<script src="v3/v3.js?v=1214a"></script>
-<script src="v3/stock.js?v=1214a"></script>
+<script src="v3/v3.js?v=1215e"></script>
+<script src="v3/stock.js?v=1215e"></script>
 </body>
 </html>

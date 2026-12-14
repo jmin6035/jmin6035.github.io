@@ -29,29 +29,30 @@
     CG.forEach((g) => addR('cg', g)); CC.forEach((g) => addR('cc', g));
     const R = Object.values(reg).filter((r) => (r.cg || []).concat(r.cc || []).some((v) => v >= 0.5)).sort((a, b) => ((b.cg || [0])[0] + (b.cc || [0])[0]) - ((a.cg || [0])[0] + (a.cc || [0])[0]));
     const MX = Math.max(1, ...R.flatMap((r) => (r.cg || []).concat(r.cc || []))) * 1.08;
-    const cell = (v, c) => `<div class="rc">${v && v.some((x) => x >= 0.5) ? v.map((x, i) => `<div class="b m${i}" title="${ML(M[i])} ${n0(x)}톤"><i style="width:calc((100% - 62px) * ${(x / MX).toFixed(4)});background:${c};opacity:${OP[i]}"></i><span>${n0(x)}</span></div>`).join('') : '<div class="b na"><span>–</span></div>'}</div>`;
-    const rg = `<span></span><div class="hd" style="background:var(--dg)">도금수출</div><div class="hd" style="background:var(--cc)">컬러수출</div>` + R.map((r) => `<div class="rn">${esc(r.n)}</div>${cell(r.cg, 'var(--dg)')}${cell(r.cc, 'var(--cc)')}`).join('');
-    const lgM = V3.lgd(M.map((m, i) => ['sw', ML(m), `background:var(--ink2);opacity:${OP[i]}`]));
+    // 12/15 '범례 안 보고 막대만 보고 뜻을 알게': 맨 윗줄(가장 큰 지역)의 세 막대에 달 이름을 붙임(진한 = 당월 · 연한 = 익월 · 익익월)
+    const cell = (v, c, top) => `<div class="rc">${v && v.some((x) => x >= 0.5) ? v.map((x, i) => `<div class="b m${i}" title="${ML(M[i])} ${n0(x)}톤"><i style="width:calc((100% - ${top ? 96 : 62}px) * ${(x / MX).toFixed(4)});background:${c};opacity:${OP[i]}"></i><span>${top ? `<em>${ML(M[i])}</em> ` : ''}${n0(x)}</span></div>`).join('') : '<div class="b na"><span>–</span></div>'}</div>`;
+    const rg = `<span></span><div class="hd" style="background:var(--dg)">도금수출</div><div class="hd" style="background:var(--cc)">컬러수출</div>` + R.map((r, ri) => `<div class="rn">${esc(r.n)}</div>${cell(r.cg, 'var(--dg)', !ri)}${cell(r.cc, 'var(--cc)', !ri)}`).join('');
     // ③ 달별: 도금수출(강종 쌓음) · 컬러수출
     const gm = (gk, m) => CG.filter((g) => g.grade === gk).reduce((a, g) => a + (g.plan[m] || 0), 0);
     const MM = Math.max(1, ...M.map((m) => Math.max(tot(CG, m), tot(CC, m)))) * 1.14;
     const mo = M.map((m) => {
       let acc = 0, seg = '', side = '', lastSide = -99;
-      for (const [gk, c] of GR) { const v = gm(gk, m); if (v < 0.5) continue; const h = v / MM * 100, big = h >= 9;
-        seg += `<i class="${gk}${big ? '' : ' sm'}" style="height:${h.toFixed(2)}%;background:${c}" title="${gk} ${n0(v)}톤">${big ? n0(v) : ''}</i>`;
-        if (!big) { let b = acc + h / 2; if (b - lastSide < 7) b = lastSide + 7; lastSide = b; side += `<span class="side" style="position:absolute;right:calc(100% + 6px);bottom:calc(${b.toFixed(2)}% - 8px);color:${c}">${n0(v)}</span>`; }
+      // 강종 이름을 칸 안(높으면 두 줄) · 옆 글에 같이 적음 — 범례를 안 봐도 AL · AZ · MAC 을 읽게
+      for (const [gk, c] of GR) { const v = gm(gk, m); if (v < 0.5) continue; const h = v / MM * 100, big = h >= 9, two = h >= 16;
+        seg += `<i class="${gk}${big ? '' : ' sm'}${two ? ' two' : ''}" style="height:${h.toFixed(2)}%;background:${c}" title="${gk} ${n0(v)}톤">${big ? (two ? `<small>${gk}</small>${n0(v)}` : `<b class="one">${gk} ${n0(v)}</b>`) : ''}</i>`;
+        if (!big) { let b = acc + h / 2; if (b - lastSide < 14) b = lastSide + 14; lastSide = b; side += `<span class="side" style="position:absolute;right:calc(100% + 6px);bottom:calc(${b.toFixed(2)}% - 15px);color:${c}">${gk}<br>${n0(v)}</span>`; }
         acc += h; }
       const t = tot(CG, m), c = tot(CC, m);
       return `<div class="mg"><div class="bs"><div class="st">${seg}${side}<span class="tt" style="position:absolute;left:50%;transform:translateX(-50%);bottom:calc(${acc.toFixed(2)}% + 2px)">${n0(t)}</span></div>
-<div class="cs" style="position:relative"><i style="height:${(c / MM * 100).toFixed(2)}%" title="컬러수출 ${n0(c)}톤"></i><span class="tt" style="position:absolute;left:50%;transform:translateX(-50%);bottom:calc(${(c / MM * 100).toFixed(2)}% + 2px)">${n0(c)}</span></div></div><div class="ml">${ML(m)}</div></div>`;
+<div class="cs" style="position:relative"><i style="height:${(c / MM * 100).toFixed(2)}%" title="컬러수출 ${n0(c)}톤"></i><span class="tt" style="position:absolute;left:50%;transform:translateX(-50%);bottom:calc(${(c / MM * 100).toFixed(2)}% + 2px)">${n0(c)}</span></div></div><div class="gl"><span style="color:var(--dg)">도금</span><span style="color:var(--cc)">컬러</span></div><div class="ml">${ML(m)}</div></div>`;
     }).join('');
     // ④ 이달 주요 포트
     const P = {}; for (const [side, G] of [['cg', CG], ['cc', CC]]) for (const g of G) for (const p of g.ports) { const v = p.t[cur] || 0; if (v < 0.5) continue; const x = (P[p.port] = P[p.port] || { n: p.port, r: g.reg, cg: 0, cc: 0 }); x[side] += v; }
     const PT = Object.values(P).sort((a, b) => (b.cg + b.cc) - (a.cg + a.cc)).slice(0, 8), pm = PT.length ? PT[0].cg + PT[0].cc : 1;
     const pt = PT.map((p) => `<div class="pt" title="${esc(`${p.n} 도금수출 ${n0(p.cg)}톤 · 컬러수출 ${n0(p.cc)}톤`)}"><span class="n">${esc(p.n)}<small>${esc(p.r)}</small></span><span class="g">${p.cg >= 0.5 ? `<i style="width:${(p.cg / pm * 100).toFixed(1)}%;background:var(--dg)"></i>` : ''}${p.cc >= 0.5 ? `<i style="width:${(p.cc / pm * 100).toFixed(1)}%;background:var(--cc)"></i>` : ''}</span><span class="x">${n0(p.cg + p.cc)}</span></div>`).join('');
     document.getElementById('ct-main').innerHTML = `<div class="kp">${kp}</div><div class="r2">
-<div class="card"><h2>지역별 판매계획 <small>톤 · ${ML(cur)} 큰 순</small>${lgM}</h2><div class="rg" style="grid-template-rows:32px repeat(${R.length},minmax(0,1fr))">${rg}</div></div>
-<div class="col"><div class="card" style="flex:1"><h2>달별 판매계획 <small>톤</small>${V3.lgd([...GR.map(([g, c]) => ['sw', g, `background:${c}`]), ['sw', '컬러수출', 'background:var(--cc)']])}</h2><div class="mo">${mo}</div></div>
+<div class="card"><h2>지역별 판매계획 <small>톤 · ${ML(cur)} 큰 순 · 막대 = ${M.map(ML).join(' · ')}</small></h2><div class="rg" style="grid-template-rows:32px repeat(${R.length},minmax(0,1fr))">${rg}</div></div>
+<div class="col"><div class="card" style="flex:1"><h2>달별 판매계획 <small>톤 · 도금수출은 강종별로 쌓음</small></h2><div class="mo">${mo}</div></div>
 <div class="card"><h2>${ML(cur)} 주요 포트 <small>톤 · 큰 순</small>${V3.lgd([['sw', '도금수출', 'background:var(--dg)'], ['sw', '컬러수출', 'background:var(--cc)']])}</h2>${pt || '<p class="err">포트 자료 없음</p>'}</div></div></div>`;
   }
   CT.boot(['pan_sale.enc.json'], (D) => { const S = D.pan_sale; if (!S) { document.getElementById('ct-main').innerHTML = '<div class="err">판매계획 자료가 아직 없습니다.</div>'; return; } draw(S); });

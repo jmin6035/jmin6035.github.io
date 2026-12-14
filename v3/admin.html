@@ -7,7 +7,7 @@
 <title>관리</title>
 <meta name="description" content="계획 기준 · 다시 계산 · 보고 · 마감 · 이슈 · 업무 · 자료 상태">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'><defs><clipPath id='c'><rect width='40' height='40' rx='11'/></clipPath></defs><g clip-path='url(%23c)'><rect width='40' height='40' fill='%231b3f5f'/><path d='M-6 30 30-6h9L3 30z' fill='%233774a1'/><path d='M4 40 40 4v9L13 40z' fill='%236cb1d8'/><path d='M17 40 40 17v8L25 40z' fill='%23fff'/></g></svg>">
-<link rel="stylesheet" href="v3/v3.css?v=1214a">
+<link rel="stylesheet" href="v3/v3.css?v=1215c">
 <style>
 /* 관리(시안 m32 계획 기준 · m33 다시 계산 · m34 보고 · 마감 · m35 이슈 · 업무 · m36 자료 상태)
    물음: ① 계획이 어떤 순서 · 어떤 값으로 만들어지나 ② 계획 조건이 최근 실적과 맞나 ③ 지난주 생산 · 출하 · 재고가 계획 대비 어땠나
@@ -49,11 +49,14 @@
 .lt .tr i { position: absolute; left: 0; top: 3px; height: 16px; border-radius: 5px; background: var(--st2); }
 .lt .tr em { position: absolute; top: 0; font-style: normal; font-weight: 800; font-size: 15px; transform: translateX(4px); white-space: nowrap; background: var(--sf); padding: 0 3px; z-index: 1; }
 .lt .tr .ref { position: absolute; top: -4px; bottom: -4px; border-left: 2.5px dashed var(--mark); }
+/* 12/15 '한눈에': 점선 이름 · 값을 점선 위에 */
+.lt .tr.hd { height: 22px; } .lt .tr em.rfl { transform: translateX(-50%); font-weight: 700; color: var(--ink2); top: 1px; }
 /* M/C 띠 */
 .tl { display: grid; grid-template-columns: 64px minmax(0, 1fr); column-gap: 10px; row-gap: 4px; align-items: center; }
 .tl .ln { font-weight: 800; font-size: 17px; text-align: center; }
 .tl .tk { position: relative; height: 74px; }
-.tl .tk .sg { position: absolute; top: 27px; height: 22px; }
+.tl .tk .sg { position: absolute; top: 27px; height: 22px; color: #fff; font-size: 14px; font-weight: 800; line-height: 22px; text-align: center; overflow: hidden; white-space: nowrap; }
+.tl .tk .sg.fd { background-image: linear-gradient(color-mix(in srgb, var(--sf) 58%, transparent), color-mix(in srgb, var(--sf) 58%, transparent)); color: var(--ink); }
 .tl .tk .sd { position: absolute; top: 24px; height: 28px; background: repeating-linear-gradient(45deg, var(--etc), var(--etc) 4px, var(--sf) 4px, var(--sf) 8px); border: 1px solid var(--ink3); }
 .tl .tk .mc { position: absolute; top: 22px; height: 32px; width: 0; border-left: 2px solid var(--ink2); }
 .tl .tk .mc.sel { border-left: 4px solid var(--mark); }
@@ -80,7 +83,7 @@
 .db .ln + span { grid-column: 2 / -1; }
 .db .n { text-align: center; font-weight: 700; font-size: 15px; }
 .db .v { text-align: center; font-size: 15px; color: var(--ink2); white-space: nowrap; } .db .v b { color: var(--ink); }
-.db .x { text-align: center; font-weight: 800; font-size: 15px; }
+.db .x { text-align: center; font-weight: 800; font-size: 15px; } .db .x small { display: block; font-size: 14px; font-weight: 700; line-height: 1.1; }
 .dt2 { position: relative; height: 22px; }
 .dt2 .bd { position: absolute; top: 0; bottom: 0; background: var(--grid); }
 .dt2 .z { position: absolute; top: -2px; bottom: -2px; border-left: 2px solid var(--mark); }
@@ -91,9 +94,10 @@
 .dt2.bad .ln2, .dt2.bad .p { background: var(--bad); }
 .dt2.cc .ln2, .dt2.cc .p { background: var(--cc); }
 .dbax { position: relative; height: 18px; } .dbax span { position: absolute; transform: translateX(-50%); color: var(--ink3); font-size: 15px; white-space: nowrap; }
-.ccl { display: grid; grid-template-columns: 86px minmax(0, 1fr) 96px; column-gap: 12px; row-gap: 2px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--grid); }
+.ccl { display: grid; grid-template-columns: 86px minmax(0, 1fr) 116px; column-gap: 12px; row-gap: 2px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--grid); }
 .ccl .nm { background: var(--cc); color: #fff; border-radius: 8px; text-align: center; font-weight: 800; padding: 3px 0; grid-row: span 2; }
 .ccl .x { text-align: center; font-weight: 800; font-size: 22px; grid-row: span 2; line-height: 1.1; } .ccl .x small { display: block; font-size: 14px; font-weight: 700; color: var(--ink2); }
+.ccl .x small:first-child { font-weight: 600; }
 .ccl .b { text-align: center; color: var(--ink2); font-size: 15px; }
 .mini { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 10px; }
 .mini > div { background: var(--sf2); border-radius: 10px; padding: 6px; text-align: center; }
@@ -105,11 +109,11 @@
 .tiles a .tg { padding: 1px 10px; }
 .tiles a .go { color: var(--dg); font-weight: 700; }
 /* 보고 · 마감 */
-.pg { display: grid; grid-template-columns: 116px 96px minmax(0, 1fr) 150px 74px; column-gap: 12px; row-gap: 6px; align-items: center; }
+.pg { display: grid; grid-template-columns: 116px 96px minmax(0, 1fr) 190px 84px; column-gap: 12px; row-gap: 6px; align-items: center; }
 .pg .sec { border-radius: 10px; color: #fff; font-weight: 800; font-size: 17px; display: flex; align-items: center; justify-content: center; text-align: center; align-self: stretch; }
 .pg .sec.S { background: var(--st2); }
 .pg .n { font-weight: 800; text-align: center; }
-.pg .v { text-align: center; white-space: nowrap; color: var(--ink2); } .pg .v b { color: var(--ink); }
+.pg .v { text-align: center; white-space: nowrap; color: var(--ink2); } .pg .v b { color: var(--ink); } .pg .v small { font-size: 15px; font-weight: 700; margin-left: 4px; color: var(--ink); } .pg .v small.red { color: var(--bad); }
 .pg .x { text-align: center; font-weight: 800; }
 .pg .hd { color: var(--ink3); font-size: 15px; text-align: center; }
 .pg .bar { margin: 0; }
@@ -117,7 +121,10 @@
 .sk { display: grid; grid-template-columns: 140px minmax(0, 1fr) 70px; column-gap: 12px; row-gap: 2px; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--grid); }
 .sk .n { font-weight: 800; text-align: center; grid-row: span 2; }
 .sk .x { font-weight: 800; text-align: center; font-size: 19px; grid-row: span 2; }
-.sk .s { text-align: center; color: var(--ink2); font-size: 15px; }
+.sk .s { text-align: center; color: var(--ink2); font-size: 15px; } .sk .s b.red { color: var(--bad); }
+.sk .x small { display: block; font-size: 14px; font-weight: 700; color: var(--ink2); line-height: 1.1; }
+.sk.sh { padding: 0 0 2px; border-bottom: 0; } .ax3 { position: relative; height: 20px; } .ax3 span { position: absolute; top: 0; white-space: nowrap; } .ax3 span:nth-child(1) { left: 0; } .ax3 span:nth-child(2) { left: 50%; transform: translateX(-50%); } .ax3 span:nth-child(3) { right: 0; } .sk .hd { color: var(--ink3); font-size: 15px; text-align: center; }
+.nw { white-space: nowrap; }
 .bar .w { background: var(--warn); }
 .lgd .k-w { width: 14px; height: 14px; border-radius: 3px; background: var(--warn); } .lgd .k-b { width: 14px; height: 14px; border-radius: 3px; background: var(--bad); }
 .dc { display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 4px 10px; align-items: start; }
@@ -160,7 +167,7 @@
 .agb i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 6px; background: var(--st2); }
 .agb i.r { background: var(--bad); }
 .agb .rf { position: absolute; top: -4px; bottom: -4px; border-left: 2.5px dashed var(--mark); }
-.agb em { position: absolute; top: -1px; font-style: normal; font-weight: 800; font-size: 15px; white-space: nowrap; transform: translateX(8px); }
+.agb em { position: absolute; top: -1px; font-style: normal; font-weight: 800; font-size: 15px; white-space: nowrap; transform: translateX(8px); } .agb em.in { transform: translateX(-8px); color: #fff !important; z-index: 1; }
 .ck { margin: 0; padding: 0; list-style: none; }
 .ck li { display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 10px; align-items: center; padding: 7px 0; border-bottom: 1px solid var(--grid); }
 .ck li i { width: 30px; height: 30px; border-radius: 50%; background: var(--navy); color: #fff; font-style: normal; font-weight: 800; display: flex; align-items: center; justify-content: center; }
@@ -168,12 +175,13 @@
 .docs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .docs a { background: var(--sf2); border: 1px solid var(--line); border-radius: 10px; padding: 10px; text-align: center; font-weight: 700; text-decoration: none; color: inherit; }
 .docs a:hover { border-color: var(--dg); }
-.docs a small { display: block; color: var(--warn); font-weight: 700; }
+.docs a small { display: block; color: var(--warn); font-weight: 700; font-size: 14px; }
 .hold { background: var(--bad-t); color: var(--bad); border-radius: 10px; padding: 8px 12px; font-weight: 700; text-align: center; }
 @media (max-width: 1480px) {
   .k .v { font-size: 28px; } .k .v.dt { font-size: 25px; } .k .s { font-size: 14px; } .k { padding: 8px 8px 9px; }
   .tiles a b { font-size: 15px; }
   .db { grid-template-columns: minmax(140px, 190px) minmax(0, 1fr) 140px 84px; }
+  .pg { grid-template-columns: 96px 84px minmax(0, 1fr) 168px 72px; column-gap: 10px; }
 }
 @media (max-width: 900px) {
   .kp, .stp, .sf { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -190,11 +198,11 @@
 </head>
 <body>
 <div hidden><div id="r-tabs"></div><div id="r-body"></div><span id="r-cnt"></span></div>
-<script src="ui/shell.js?v=5290381580"></script>
+<script src="ui/shell.js?v=1215e"></script>
 <script src="rules_logic.js?v=3639542617"></script>
 <script src="engine/crypto.js?v=9400621833"></script>
 <script src="ui/ct.js?v=2004625199"></script>
-<script src="v3/v3.js?v=1214a"></script>
+<script src="v3/v3.js?v=1215e"></script>
 <script src="v3/admin.js?v=1214a"></script>
 </body>
 </html>

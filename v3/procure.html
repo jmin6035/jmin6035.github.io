@@ -7,7 +7,7 @@
 <title>소재 발주</title>
 <meta name="description" content="구매 소재 발주 판단(2주 발주 마감 · 필요 주차별 발주 필요 · 구매 요청) · 입고 예정(발주 완료 잔량 · F/H 납기)">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'><defs><clipPath id='c'><rect width='40' height='40' rx='11'/></clipPath></defs><g clip-path='url(%23c)'><rect width='40' height='40' fill='%231b3f5f'/><path d='M-6 30 30-6h9L3 30z' fill='%233774a1'/><path d='M4 40 40 4v9L13 40z' fill='%236cb1d8'/><path d='M17 40 40 17v8L25 40z' fill='%23fff'/></g></svg>">
-<link rel="stylesheet" href="v3/v3.css?v=1214a">
+<link rel="stylesheet" href="v3/v3.css?v=1215c">
 <style>
 /* 단계 색(--st1~3): 어두운 화면에서는 밝은 쪽부터(v3.css 토큰은 그대로 두고 이 화면 안에서만) */
 :root { --s1: var(--st1); --s2: var(--st2); --s3: var(--st3); --s1-tx: #fff; --s3-tx: var(--ink); --s4: var(--etc); --s4-tx: var(--ink2); }
@@ -70,13 +70,15 @@ a.go { color: var(--dg); font-weight: 700; text-decoration: none; font-size: 15p
 .fl { position: relative; height: 40px; } .fl .bg { position: absolute; left: 0; right: 0; top: 17px; height: 6px; border-radius: 3px; background: var(--grid); }
 .fl .rg { position: absolute; top: 14px; height: 12px; border-radius: 6px; background: var(--dg-m); } .fl .mn { position: absolute; top: 12px; width: 16px; height: 16px; border-radius: 50%; background: var(--dg); transform: translateX(-50%); border: 2px solid var(--dot); }
 .fl .p9 { position: absolute; top: 9px; width: 3px; height: 22px; background: var(--mark); transform: translateX(-50%); } .fl .tf { position: absolute; top: 0; bottom: 0; border-left: 2px dashed var(--mark); }
-.fl .tx { position: absolute; font-size: 14px; font-weight: 750; white-space: nowrap; transform: translateX(-50%); line-height: 1; } .fl .tx.a { top: -4px; color: var(--dg); } .fl .tx.b { bottom: -6px; }
-.fax { position: relative; height: 22px; color: var(--ink2); font-size: 14px; } .fax span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
+.fl .tx { position: absolute; font-size: 14px; font-weight: 750; white-space: nowrap; transform: translateX(-50%); line-height: 1; background: var(--sf); padding: 0 2px; z-index: 1; }
+.dbh { position: relative; display: flex; justify-content: space-between; padding: 0 10px; } .dbh b { position: absolute; top: 0; transform: translateX(-50%); white-space: nowrap; color: var(--ink); background: var(--sf); padding: 0 4px; font-weight: 750; }
+.k .v .pre { font-size: 16px; font-weight: 700; color: var(--ink2); margin-right: 6px; } .fl .tx.a { top: -4px; color: var(--dg); } .fl .tx.b { bottom: -6px; }
+.fax { position: relative; height: 22px; color: var(--ink2); font-size: 14px; } .fax span { position: absolute; transform: translateX(-50%); white-space: nowrap; } .fax .tfa { font-weight: 800; color: var(--ink); }
 .ch { flex: 1 1 0; min-height: 180px; position: relative; overflow: hidden; } .ch svg { display: block; }
 .ch text { font-size: 14px; fill: var(--ink2); font-family: inherit; } .ch .gl { stroke: var(--grid); } .ch .tf { stroke: var(--mark); stroke-dasharray: 5 4; stroke-width: 1.5; }
 .ar2 .side > .card:last-child { flex: 1 1 auto; display: flex; flex-direction: column; }
 @media (max-width: 1480px) {
-  .k .v { font-size: 26px; } .k .s { font-size: 14px; } .k { padding: 7px 10px 8px; }
+  .k .v { font-size: 26px; } .k .s { font-size: 14px; white-space: normal; line-height: 1.25; } .k { padding: 7px 10px 8px; }
   .pd { grid-template-columns: 80px minmax(0, 1fr) 236px; } .dv { grid-template-columns: 150px 66px minmax(0, 1fr) 76px; }
   .fh { grid-template-columns: 128px minmax(0, 1fr) 74px; }
   .cg .v b { font-size: 15px; } .cg .dh { font-size: 14px; }
@@ -90,11 +92,11 @@ a.go { color: var(--dg); font-weight: 700; text-decoration: none; font-size: 15p
 </style>
 </head>
 <body>
-<script src="ui/shell.js?v=5290381580"></script>
+<script src="ui/shell.js?v=1215e"></script>
 <script src="engine/crypto.js?v=9400621833"></script>
 <script src="ui/ct.js?v=2004625199"></script>
 <script src="ui/proccalc.js?v=7222817409"></script>
-<script src="v3/v3.js?v=1214a"></script>
+<script src="v3/v3.js?v=1215e"></script>
 <script src="v3/procure.js?v=1214a"></script>
 </body>
 </html>

@@ -134,3 +134,10 @@ button { font: inherit; }
   .top h1 { font-size: 19px; width: 100%; white-space: normal; }
   .body { padding: 10px 16px 12px; }
 }
+
+/* 12/15 포털 대표 탭 안(ui/v3emb.js): 왼쪽 메뉴 · 화면 높이 고정 없이 내용만 */
+html.emb .rail { display: none; }
+html.emb .app { grid-template-columns: minmax(0, 1fr); min-height: 0; }
+html.emb .main { min-height: 0; }
+html.emb body { background: transparent; }
+html.emb .top h1, html.emb #lbl-bar { display: none !important; }   /* 제목 · 글자 수정 단추는 포털 머리에 이미 있음 */

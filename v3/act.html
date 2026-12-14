@@ -7,7 +7,7 @@
 <title>생산 실적</title>
 <meta name="description" content="도금 1·2CGL · 컬러 1~4CCL 생산 실적(월 계획 · 월차 대비, 일별 · 주별, 휴지)과 라인 가동 · 휴지 유형별 손실">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'><defs><clipPath id='c'><rect width='40' height='40' rx='11'/></clipPath></defs><g clip-path='url(%23c)'><rect width='40' height='40' fill='%231b3f5f'/><path d='M-6 30 30-6h9L3 30z' fill='%233774a1'/><path d='M4 40 40 4v9L13 40z' fill='%236cb1d8'/><path d='M17 40 40 17v8L25 40z' fill='%23fff'/></g></svg>">
-<link rel="stylesheet" href="v3/v3.css?v=1214a">
+<link rel="stylesheet" href="v3/v3.css?v=1215c">
 <style>
 /* 05 실적 — 생산(시안 m7 컬러 · m30 도금): '이달 계획만큼 나왔나, 어느 라인이 뒤처졌나' · 가동 · 휴지(시안 m31): '지금 라인이 돌고 있나, 최근 7일 어디서 시간을 잃었나' */
 .body { gap: 10px; }
@@ -24,7 +24,10 @@
 .k .v small { font-size: 17px; font-weight: 700; }
 .k .s { color: var(--ink2); font-size: 15px; margin-top: 2px; text-wrap: balance; }
 .nw { white-space: nowrap; }
-.dots { display: flex; gap: 6px; justify-content: center; margin: 7px 0 5px; } .dots span { width: 40px; height: 12px; border-radius: 6px; }
+.dots { display: flex; gap: 4px; justify-content: center; margin: 7px 0 3px; } .dots > span { display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 14px; font-weight: 700; color: var(--ink2); } .dots > span { min-width: 36px; } .dots i { width: 36px; height: 12px; border-radius: 6px; }
+/* 12/15 '한눈에': 막대 안 넘침 글(24시간 · 168시간 넘음) */
+.sg em.ov, .bw2 .hb em.ov { position: absolute; right: 34px; top: 50%; transform: translateY(-50%); font-style: normal; font-size: 14px; font-weight: 800; line-height: 16px; color: var(--bad); background: var(--sf); padding: 0 5px; border-radius: 4px; white-space: nowrap; }
+.bw2 .hb em.ov { right: auto; left: 4px; }
 .d-ok { background: var(--good); } .d-wn { background: var(--warn); } .d-bad { background: var(--bad); } .d-off { background: var(--ink3); opacity: .45; }
 .k .s b { color: var(--ink); }
 .k .bar { margin: 5px 0 3px; height: 12px; }
@@ -74,7 +77,7 @@ table.t td.bw { width: 34%; }
 .pc h3 { margin: 0 0 4px; text-align: center; font-size: 17px; font-weight: 800; }
 /* 가동 · 휴지 */
 .ln { display: grid; grid-template-columns: 96px 190px 150px minmax(0, 1fr) 120px 90px 230px; column-gap: 14px; align-items: center; }
-.ln.h { color: var(--ink2); font-size: 15px; font-weight: 700; text-align: center; border-bottom: 1px solid var(--line); padding-bottom: 6px; }
+.ln.h small { font-size: 14px; font-weight: 600; } .ln.h { color: var(--ink2); font-size: 15px; font-weight: 700; text-align: center; border-bottom: 1px solid var(--line); padding-bottom: 6px; }
 .ln.r { min-height: 58px; border-bottom: 1px solid var(--grid); text-align: center; cursor: pointer; }
 .ln.r:hover { background: var(--sf2); }
 .ln.r[aria-expanded="true"] { background: var(--sf2); }
@@ -102,7 +105,9 @@ table.t td.bw { width: 34%; }
 @media (max-width: 1480px) {
   .k { padding: 8px 8px 9px; } .k .v { font-size: 26px; } .k .v small { font-size: 15px; }
   .k .s { font-size: 14px; }
-  .ln, .lx { grid-template-columns: 84px 176px 130px minmax(0, 1fr) 104px 76px 200px; column-gap: 10px; }
+  .ln, .lx { grid-template-columns: 84px 152px 112px minmax(0, 1fr) 92px 72px 170px; column-gap: 10px; }
+  .ln .sub.q { font-size: 14px; }
+  .bw2, .lx .sc { grid-template-columns: minmax(0, 1fr) 92px; } .bw2 .tp { white-space: normal; line-height: 1.2; }
   .ty .tc > div { grid-template-columns: 170px minmax(0, 1fr) 190px; } .ty { column-gap: 24px; }
 }
 @media (max-width: 700px) {
@@ -119,13 +124,33 @@ table.t td.bw { width: 34%; }
   .sm { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
   .dt table.t td { white-space: normal; }
 }
+/* 12/15 일별 생산 달력(사용자 '달력 칸') */
+.dwrap { display: grid; grid-template-columns: minmax(0, 1fr) 230px; gap: 18px; align-items: start; }
+.dcal { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; }
+.dcal .dh { text-align: center; font-size: 14px; font-weight: 700; color: var(--ink2); padding-bottom: 2px; } .dcal .dh.we { color: var(--bad); }
+.dc { border-radius: 8px; padding: 5px 8px 6px; min-height: 64px; display: flex; flex-direction: column; justify-content: space-between; text-align: center; border: 1px solid var(--line); }
+.dc i { font-style: normal; font-size: 13.5px; font-weight: 700; text-align: left; opacity: .85; }
+.dc b { font-size: 19px; font-weight: 800; line-height: 1.15; }
+.dc span { font-size: 13.5px; font-weight: 700; }
+.dc-g { background: #dff2e5; border-color: #9fd4b0; color: #14532d; }
+.dc-y { background: #fdf3d2; border-color: #ead48a; color: #713f12; }
+.dc-r { background: #fbdcdc; border-color: #ee9a9a; color: #8a1c1c; }
+.dc-n { background: var(--sf); }
+.dc-f { background: transparent; border-style: dashed; color: var(--ink3); } .dc-f b { font-weight: 700; }
+.dc-x { border: 0; background: transparent; }
+:root[data-theme="dark"] .dc-g { background: #173a24; border-color: #2c6b43; color: #bfe8cc; } :root[data-theme="dark"] .dc-y { background: #3d3214; border-color: #7a6424; color: #f5e2a8; } :root[data-theme="dark"] .dc-r { background: #4a1d1f; border-color: #8a3a3c; color: #f6c2c2; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .dc-g { background: #173a24; border-color: #2c6b43; color: #bfe8cc; } :root:not([data-theme="light"]) .dc-y { background: #3d3214; border-color: #7a6424; color: #f5e2a8; } :root:not([data-theme="light"]) .dc-r { background: #4a1d1f; border-color: #8a3a3c; color: #f6c2c2; } }
+.dsum { display: flex; flex-direction: column; gap: 16px; } .dsum > div { display: flex; flex-direction: column; gap: 2px; }
+.dsum small { font-size: 14px; color: var(--ink2); } .dsum b { font-size: 21px; font-weight: 800; } .dsum em { font-style: normal; font-size: 15px; font-weight: 700; }
+.dlg span { display: flex; align-items: center; gap: 7px; font-size: 14px; } .dlg i { width: 14px; height: 14px; border-radius: 3px; border: 1px solid var(--line); display: inline-block; }
+@media (max-width: 700px) { .dwrap { grid-template-columns: minmax(0, 1fr); } .dc { min-height: 54px; padding: 4px; } .dc b { font-size: 15px; } .dc span { font-size: 13.5px; } }
 </style>
 </head>
 <body>
-<script src="ui/shell.js?v=5290381580"></script>
+<script src="ui/shell.js?v=1215e"></script>
 <script src="engine/crypto.js?v=9400621833"></script>
 <script src="ui/ct.js?v=2004625199"></script>
-<script src="v3/v3.js?v=1214a"></script>
-<script src="v3/act.js?v=1214a"></script>
+<script src="v3/v3.js?v=1215e"></script>
+<script src="v3/act.js?v=1215j"></script>
 </body>
 </html>

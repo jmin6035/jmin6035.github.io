@@ -7,7 +7,7 @@
 <title>판매계획</title>
 <meta name="description" content="도금수출 · 컬러수출 판매계획: 달별 · 지역별 · 포트별">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'><defs><clipPath id='c'><rect width='40' height='40' rx='11'/></clipPath></defs><g clip-path='url(%23c)'><rect width='40' height='40' fill='%231b3f5f'/><path d='M-6 30 30-6h9L3 30z' fill='%233774a1'/><path d='M4 40 40 4v9L13 40z' fill='%236cb1d8'/><path d='M17 40 40 17v8L25 40z' fill='%23fff'/></g></svg>">
-<link rel="stylesheet" href="v3/v3.css?v=1214a">
+<link rel="stylesheet" href="v3/v3.css?v=1215c">
 <style>
 /* 01 계획 › 판매계획 — 물음: '달마다 그룹별로 얼마를 팔 계획인가, 어디로 가는가'(시안 m9). 자료 = 옛 sale.html 과 같은 pan_sale.enc.json(세부판매계획) */
 :root { --kAZ: #e08a2e; --kAL: #2f6fb7; --kMAC: #c2478f; }
@@ -36,19 +36,22 @@
 .b i { display: block; height: 12px; border-radius: 0 4px 4px 0; min-width: 2px; }
 .b span { font-size: 15px; font-weight: 650; color: var(--ink2); line-height: 17px; white-space: nowrap; } .b.m0 span { font-weight: 800; color: var(--ink); }
 .b.na { justify-content: center; }
+.b span em { font-style: normal; font-weight: 700; color: var(--ink2); }
 /* 달별 */
 .mo { flex: 1; min-height: 240px; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); column-gap: 8px; border-bottom: 1px solid var(--line); padding-top: 4px; }
-.mg { display: grid; grid-template-rows: minmax(0, 1fr) auto; }
+.mg { display: grid; grid-template-rows: minmax(0, 1fr) auto auto; }
+.mg .gl { display: flex; justify-content: center; gap: 6px; font-size: 14px; font-weight: 800; padding-top: 3px; } .mg .gl span:first-child { width: 58px; text-align: center; } .mg .gl span:last-child { width: 46px; text-align: center; }
 .mg .bs { display: flex; align-items: flex-end; justify-content: center; gap: 6px; min-height: 0; }
 .mg .st { width: 58px; display: flex; flex-direction: column-reverse; height: 100%; justify-content: flex-start; position: relative; }
 .mg .st i { display: flex; align-items: center; justify-content: center; font-style: normal; font-size: 15px; font-weight: 700; color: #fff; min-height: 1px; overflow: visible; white-space: nowrap; }
 .mg .st i.AZ { color: #3a2400; }
 .mg .st i.sm { font-size: 0; }
+.mg .st i.two { flex-direction: column; line-height: 1.1; } .mg .st i b.one { font-size: 13.5px; letter-spacing: -.4px; font-weight: 700; } .mg .st i small { font-size: 13.5px; font-weight: 700; opacity: .9; }
 .mg .tt { font-size: 16px; font-weight: 800; text-align: center; white-space: nowrap; line-height: 20px; }
 .mg .cs { width: 46px; display: flex; flex-direction: column; justify-content: flex-end; height: 100%; }
 .mg .cs i { display: block; background: var(--cc); }
 .mg .ml { text-align: center; font-weight: 800; font-size: 16px; padding: 4px 0 0; }
-.mg .side { font-size: 15px; font-weight: 700; text-align: right; line-height: 17px; }
+.mg .side { font-size: 14px; font-weight: 700; text-align: right; line-height: 15px; }
 /* 포트 */
 .pt { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) 58px; align-items: center; column-gap: 8px; height: 30px; }
 .pt .n { font-weight: 750; font-size: 15px; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .pt .n small { font-weight: 500; color: var(--ink2); font-size: 15px; margin-left: 5px; }
@@ -59,10 +62,10 @@
 </style>
 </head>
 <body>
-<script src="ui/shell.js?v=5290381580"></script>
+<script src="ui/shell.js?v=1215e"></script>
 <script src="engine/crypto.js?v=9400621833"></script>
 <script src="ui/ct.js?v=2004625199"></script>
-<script src="v3/v3.js?v=1214a"></script>
+<script src="v3/v3.js?v=1215e"></script>
 <script src="v3/sales.js?v=1214a"></script>
 </body>
 </html>

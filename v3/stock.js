@@ -24,20 +24,22 @@
   const dd = (a, b) => (new Date(a + 'T00:00:00') - new Date(b + 'T00:00:00')) / 864e5;
   const spec = (s) => { const a = String(s || '').split(' '); return `${a[0]}×${a[1]} ${a[2] || ''}`.trim(); };
   const TIDY = ['전환 검토', '출하 중단', '출하 없음'];
-  const tn = (r) => r > 1.5;   // 옛 planstock trend: 적정 재고의 150% 넘으면 빨강
+  const tn = (r) => r > 1.5;
+  const dR = (a, b) => Math.round(a) - Math.round(b);   // 차이 = 화면에 적힌 두 값(반올림)의 뺄셈
+   // 옛 planstock trend: 적정 재고의 150% 넘으면 빨강
 
   V3.frame({ page: 'mat', title: '소재 · 재고' });
   let D = null, TAB = 0, SUB = [0, 0];
   const HS = [['cb', 'cb-mon', 'cb-spec'], ['pd', 'pd-wk']];
   { const h = location.hash.slice(1); HS.forEach((a, t) => { const i = a.indexOf(h); if (i >= 0) { TAB = t; SUB[t] = i; } }); }
   const setHash = () => { try { history.replaceState(null, '', '#' + HS[TAB][SUB[TAB]]); } catch (e) { /* 무시 */ } };
-  V3.on('tab', (i) => { if (i === 0) { location.href = 'v3/mat.html'; return; } TAB = i - 1; setHash(); render(); });
+  V3.on('tab', (i) => { TAB = i; setHash(); render(); });   // 12/15 사용자 '04 소재 · 재고는 소재 빼고 컬러건재 재고 · 제품 재고 · 출하만'
   V3.on('sub', (i) => { SUB[TAB] = i; setHash(); render(); });
 
   /* ── 공통 부품 ── */
   const kpi = (t, sub, v, s, cls = '') => `<div class="k ${cls}"><div class="t">${t}${sub ? `<small>${sub}</small>` : ''}</div><div class="v">${v}</div><div class="s">${s}</div></div>`;
   const big = (v, u, red) => `<span${red ? ' class="red"' : ''}>${v}<small>${u}</small></span>`;
-  const pv = (p, red) => `<span class="p${red ? ' red' : ''}">${p == null ? '–' : p}<small>%</small></span>`;
+  const pv = (p, red, pre) => `<span class="p${red ? ' red' : ''}">${pre ? `<small class="pre">${pre}</small>` : ''}${p == null ? '–' : p}<small>%</small></span>`;
   const trk = (o) => `<div class="tr ${o.c || ''}">${o.f != null ? `<i style="width:${W0(o.f)}"></i>` : ''}${o.x ? `<i class="x" style="left:${W0(o.x[0])};width:${W0(o.x[1] - o.x[0])};border-radius:0 7px 7px 0"></i>` : ''}${(o.t || []).map((t) => `<span class="tk${t[1] ? ' ' + t[1] : ''}" style="left:${W0(t[0])}"></span>`).join('')}${o.dm != null ? `<span class="dm" style="left:${W0(o.dm)}"></span>` : ''}</div>`;
   const lg = (items) => `<span class="lgd">${items.map(([k, t, st]) => `<span><i class="k-${k}"${st ? ` style="${st}"` : ''}></i>${t}</span>`).join('')}</span>`;
   const T = (x, y, s, o = {}) => `<text x="${(+x).toFixed(1)}" y="${(+y).toFixed(1)}" text-anchor="${o.a || 'middle'}" font-size="${o.fs || 15}" font-weight="${o.w || 500}" fill="${o.c || 'var(--ink2)'}"${o.halo ? ' stroke="var(--sf)" stroke-width="4" paint-order="stroke"' : ''}>${s}</text>`;
@@ -61,11 +63,11 @@
     const O = P(), C = CB(), K = C.kpi, Tt = O.tot, tg = tgtOf(O), L = pat(O), e0 = E0(O), M0 = mon(O.month);
     const ovn = sum(C.grp, (g) => g.ovn), need = L.filter((x) => x.act === '생산 필요');
     const kp = kpi('컬러건재 재고', `${md(C.asof)} 아침 MES`, big(n0(K.stock), '톤') + `<span class="p">${K.mon.toFixed(1)}<small>개월</small></span>`, `월 판매 <b>${n0(K.m3)}톤</b> · 90일 넘은 재고 <b>${n0(K.o90)}톤</b>(${pc(K.o90, K.stock)}%)`)
-      + kpi('계획재 재고', `${O.n}개 사양 · ${md(O.asOf)}`, big(n0(Tt.stock), '톤', tn(Tt.stock / tg)) + pv(pc(Tt.stock, tg), tn(Tt.stock / tg)), `적정 재고 <b>${n0(tg)}톤</b> · ${M0} 말 예상 <b>${n0(e0)}톤</b>`)
-      + kpi('과잉 · 정체 재고', `${ovn}개 사양`, big(n0(K.ov), '톤', true) + pv(pc(K.ov, K.stock), true), `과잉 ${C.overM}개월치 이상 · 정체 6개월 판매 없음`)
+      + kpi('계획재 재고', `${O.n}개 사양 · ${md(O.asOf)}`, big(n0(Tt.stock), '톤', tn(Tt.stock / tg)) + pv(pc(Tt.stock, tg), tn(Tt.stock / tg), '적정의'), `적정 재고 <b>${n0(tg)}톤</b> · ${M0} 말 예상 <b>${n0(e0)}톤</b>`)
+      + kpi('과잉 · 정체 재고', `${ovn}개 사양`, big(n0(K.ov), '톤', true) + pv(pc(K.ov, K.stock), true, '전체의'), `과잉 ${C.overM}개월치 이상 · 정체 6개월 판매 없음`)
       + kpi('생산 필요 사양', `계획재 ${O.n}개 사양 중`, big(need.length, '개'), `${M0} 생산 필요량 <b>${n0(sum(L, (x) => (x.prodP || [])[0]))}톤</b>`);
     const fN = (Tt.fcN || Tt.fc)[0], pN = (Tt.prodN || Tt.prod)[0];
-    const main = `<div class="card"><h2>계획재 재고 추이 <small>${O.n}개 사양 · 톤</small>${lg([['ln', '실적', 'border-color:var(--cc)'], ['dt', '예상', 'border-color:var(--cc)'], ['da', '적정 재고'], ['dt', '안전재고 합', 'border-top-width:2px']])}</h2>
+    const main = `<div class="card"><h2>계획재 재고 추이 <small>${O.n}개 사양 · 톤 · 실선 = 실적 · 점선 = 예상</small></h2>
 ${chart('trend', chTrend)}
 <div class="pg"><div><span class="n">${M0} 생산</span>${trk({ c: 'cc', f: pc(Tt.prodM, pN) })}<span class="x">실적 <b>${n0(Tt.prodM)}</b> / 예상 ${n0(pN)}톤</span></div>
 <div><span class="n">${M0} 출하</span>${trk({ c: 'gy', f: pc(Tt.shipM, fN) })}<span class="x">실적 <b>${n0(Tt.shipM)}</b> / 예상 ${n0(fN)}톤</span></div></div></div>`;
@@ -75,8 +77,8 @@ ${chart('trend', chTrend)}
 ${top.map((x) => `<div class="rk"><span class="n">${x[0]}×${x[1]} ${esc(x[2])}</span><span class="g">${esc(x[3])}</span>${trk({ c: 'gy', f: x[5] / mxT * 100, t: x[6] ? [[x[6] * C.overM / mxT * 100]] : [] }).replace('class="tr gy"', 'class="tr"')}<span class="x"><b>${n0(x[5])}톤</b> · ${x[8] != null ? x[8].toFixed(1) + '개월' : '판매 없음'}</span></div>`).join('')}</div></div>`;
     const nd = need.slice().sort((a, b) => b.day - a.day).slice(0, 8), mxN = Math.max(1, ...nd.map((x) => Math.max(x.stock, x.ss))) * 1.04;
     const nl = `<div class="card"><h2>생산 필요 사양 <small>${need.length}개 중 월평균 출하 큰 순 ${nd.length}개 · 세로선 = 안전재고</small></h2><div class="lst">
-<div class="rk h"><span>두께×폭 · 색상</span><span>소재</span><span></span><span>현재 재고 / 안전재고</span></div>
-${nd.map((x) => { const lo = x.stock < x.ss; return `<div class="rk${lo ? ' lo' : ''}"><span class="n">${esc(spec(x.sp))}</span><span class="g">${esc(x.mat || '')}</span>${trk({ f: x.stock / mxN * 100, t: [[x.ss / mxN * 100]] }).replace('<i ', lo ? '<i class="x" ' : '<i ')}<span class="x"><b>${n0(x.stock)}</b> / ${n0(x.ss)}톤</span></div>`; }).join('')}</div></div>`;
+<div class="rk h"><span>두께×폭 · 색상</span><span>소재</span><span></span><span>재고 / 안전재고</span></div>
+${nd.map((x) => { const lo = x.stock < x.ss; return `<div class="rk${lo ? ' lo' : ''}"><span class="n">${esc(spec(x.sp))}</span><span class="g">${esc(x.mat || '')}</span>${trk({ f: x.stock / mxN * 100, t: [[x.ss / mxN * 100]] }).replace('<i ', lo ? '<i class="x" ' : '<i ')}<span class="x"><b>${n0(x.stock)}</b> / ${n0(x.ss)}${lo ? ` <b>−${n0(dR(x.ss, x.stock))}</b>` : '톤'}</span></div>`; }).join('')}</div></div>`;
     return `<div class="kp">${kp}</div><div class="mid">${main}<div class="side">${ov}${nl}</div></div>`;
   }
   function chTrend(w, h) {
@@ -84,7 +86,7 @@ ${nd.map((x) => { const lo = x.stock < x.ss; return `<div class="rk${lo ? ' lo' 
     const d00 = addD(D0.days[0], -1), days = [d00, ...D0.days], st = [Math.round((D0.stock[0] - D0.prod[0] + D0.ship[0]) * 10) / 10, ...D0.stock];
     const fut = D0.future || [], all = [...days, ...fut.map((x) => x[0])], na = days.length;
     const i0 = O.months.indexOf(O.month), ME = (Tt.endN || []).slice(1).map((v, k) => [mon(O.months[i0 + k + 1]) + ' 말', v]), e0 = E0(O);
-    const L0 = 62, R = 14, T0 = 46, B = 30, xa = L0 + (w - L0 - R) * (ME.length ? 0.63 : 1);
+    const L0 = 62, R = 14, T0 = 46, B = 30, xa = L0 + (w - L0 - R) * (ME.length ? (w < 640 ? 0.5 : 0.63) : 1);
     const X = (i) => L0 + 8 + (xa - L0 - 8) * i / Math.max(1, all.length - 1), XM = (k) => xa + (w - R - 34 - xa) * (k + 1) / Math.max(1, ME.length);
     const vals = [...st, ...fut.map((x) => x[1]), ...ME.map((x) => x[1]), tg, e0], sc = UI.scale(Math.max(...vals) * 1.1, 0, 4), Y = (v) => T0 + (h - T0 - B) * (1 - v / sc.hi);
     let g = '';
@@ -110,11 +112,11 @@ ${nd.map((x) => { const lo = x.stock < x.ss; return `<div class="rk${lo ? ' lo' 
       [[`${mon(O.month)} 말`, e0], ...ME].forEach(([lab, v], k) => { const x = k ? XM(k - 1) : xa, y = Y(v);
         g += ln(x, Y(tg), x, y, 'var(--ink2)', 1.5) + `<circle cx="${x}" cy="${y}" r="6" fill="var(--dot)" stroke="var(--cc)" stroke-width="3"/>`
           + T(x + (k ? 0 : 10), y - 13, n0(v), { a: k ? 'middle' : 'start', fs: 17, w: 800, c: tn(v / tg) ? 'var(--bad)' : 'var(--ink)', halo: 1 })
-          + T(x - 6, (y + Y(tg)) / 2 + 5, sg(v - tg), { a: 'end', fs: 14.5, w: 700, c: 'var(--ink2)', halo: 1 })
+          + T(x - 6, (y + Y(tg)) / 2 + 5, `${k ? '' : '적정 '}${sg(v - tg)}`, { a: 'end', fs: 14.5, w: 700, c: 'var(--ink2)', halo: 1 })
           + T(x, h - 8, lab, { w: 700, c: 'var(--ink)' }); });
     }
-    const lab = []; for (let i = 0; i < na + fut.length; i += 6) lab.push(i);
-    lab.forEach((i) => { if (Math.abs(X(i) - xn) > 34 && X(i) < xa - 40) g += T(X(i), h - 8, md(all[i]), { c: 'var(--ink3)' }); });
+    const lab = [], stp = Math.max(6, Math.ceil(48 / Math.max(1, X(1) - X(0)))); for (let i = 0; i < na + fut.length; i += stp) lab.push(i);   // 날짜 글끼리 48px 넘게
+    lab.forEach((i) => { if (Math.abs(X(i) - xn) > 46 && X(i) < xa - 40) g += T(X(i), h - 8, md(all[i]), { c: 'var(--ink3)' }); });
     g += T(xn, h - 8, md(days[na - 1]), { w: 800, c: 'var(--ink)' });
     return svg(w, h, g, '계획재 재고 추이');
   }
@@ -123,11 +125,11 @@ ${nd.map((x) => { const lo = x.stock < x.ss; return `<div class="rk${lo ? ' lo' 
   function cbMonth() {
     const O = P(), Tt = O.tot, tg = tgtOf(O), M0 = mon(O.month), i0 = O.months.indexOf(O.month);
     const pN = (Tt.prodN || [])[0], fN = (Tt.fcN || [])[0], e0 = E0(O), EN = Tt.endN || [], kL = EN.length - 1, eL = EN[kL];
-    const kp = kpi(`${M0} 생산`, `계획재 ${O.n}개 사양`, big(n0(pN), '톤') + pv(pc(Tt.prodM, pN)), `실적 <b>${n0(Tt.prodM)}톤</b>(${md(O.asOf)}까지) · 남은 생산 <b>${n0(pN - Tt.prodM)}톤</b>`)
-      + kpi(`${M0} 출하 예상`, '최근 3달 출하 속도', big(n0(fN), '톤') + pv(pc(Tt.shipM, fN)), `실적 <b>${n0(Tt.shipM)}톤</b> · 남은 예상 <b>${n0(fN - Tt.shipM)}톤</b>`)
-      + kpi(`${M0} 말 재고 예상`, `지금 ${n0(Tt.stock)}톤`, big(n0(e0), '톤', tn(e0 / tg)) + pv(pc(e0, tg), tn(e0 / tg)), `적정 재고 <b>${n0(tg)}톤</b> · 적정 대비 <b>${sg(e0 - tg)}톤</b>`)
-      + kpi(`${mon(O.months[i0 + kL])} 말 재고 예상`, `${M0}~${mon(O.months[i0 + kL])} 생산 · 출하 반영`, big(n0(eL), '톤', tn(eL / tg)) + pv(pc(eL, tg), tn(eL / tg)), `적정 대비 <b>${sg(eL - tg)}톤</b> · ${M0} 말보다 <b>${sg(eL - e0)}톤</b>`);
-    const main = `<div class="card"><h2>월별 생산 · 출하와 월말 재고 <small>계획재 ${O.n}개 사양 · 톤</small>${lg([['sq', '생산', 'background:var(--cc)'], ['sq', '출하', 'background:var(--ink3)'], ['sq', `${M0} 남은 양`, 'background:var(--cc-t)'], ['da', '적정 재고']])}</h2>${chart('months', chMonths)}</div>`;
+    const kp = kpi(`${M0} 생산`, `계획재 ${O.n}개 사양`, big(n0(pN), '톤') + pv(pc(Tt.prodM, pN), false, '실적'), `실적 <b>${n0(Tt.prodM)}톤</b>(${md(O.asOf)}까지) · 남은 생산 <b>${n0(pN - Tt.prodM)}톤</b>`)
+      + kpi(`${M0} 출하 예상`, '최근 3달 출하 속도', big(n0(fN), '톤') + pv(pc(Tt.shipM, fN), false, '실적'), `실적 <b>${n0(Tt.shipM)}톤</b> · 남은 예상 <b>${n0(fN - Tt.shipM)}톤</b>`)
+      + kpi(`${M0} 말 재고 예상`, `지금 ${n0(Tt.stock)}톤`, big(n0(e0), '톤', tn(e0 / tg)) + pv(pc(e0, tg), tn(e0 / tg), '적정의'), `적정 재고 <b>${n0(tg)}톤</b> · 적정 대비 <b>${sg(e0 - tg)}톤</b>`)
+      + kpi(`${mon(O.months[i0 + kL])} 말 재고 예상`, '생산 · 출하 반영', big(n0(eL), '톤', tn(eL / tg)) + pv(pc(eL, tg), tn(eL / tg), '적정의'), `적정 대비 <b>${sg(eL - tg)}톤</b> · ${M0} 말보다 <b>${sg(eL - e0)}톤</b>`);
+    const main = `<div class="card"><h2>월별 생산 · 출하와 월말 재고 <small>계획재 ${O.n}개 사양 · 톤</small></h2>${chart('months', chMonths)}</div>`;
     const cal = `<div class="card"><h2>${M0} 계획재 캘린더 <small>날짜별 생산 톤 · 소재 입고 필요 · 발주 마감</small>${lg([['sq', '생산 실적', 'background:var(--cc)'], ['sq', '생산 계획', 'background:var(--cc-t)']])}</h2>${calendar(O)}</div>`;
     const B = O.byMat.slice().sort((a, b) => b.stock - a.stock), S = (k) => sum(B, (b) => b[k]);
     const one = (lab, n, pa, pp, sa, sp, e, t, cls) => { const mx = Math.max(e, t) * 1.05 || 1;
@@ -165,6 +167,8 @@ ${nd.map((x) => { const lo = x.stock < x.ss; return `<div class="rk${lo ? ' lo' 
       const bar = (x0, v, c) => `<rect x="${x0}" y="${Y(v)}" width="${bw}" height="${y0 - Y(v)}" fill="${c}" rx="2"/>`;
       if (k === 0) {
         g += bar(xp, x.pr, 'var(--cc-t)') + bar(xp, Tt.prodM, 'var(--cc)') + bar(xs, x.sh, 'var(--grid)') + bar(xs, Tt.shipM, 'var(--ink3)');
+        const rest = (x0, a, b) => (Y(b) - Y(a) > 46 && bw >= 38 ? T(x0 + bw / 2, (Y(a) + Y(b)) / 2 - 2, '남은', { fs: 13.5, w: 700, c: 'var(--ink)' }) + T(x0 + bw / 2, (Y(a) + Y(b)) / 2 + 15, n0(a - b), { fs: 13.5, w: 800, c: 'var(--ink)' }) : '');
+        g += rest(xp, x.pr, Tt.prodM) + rest(xs, x.sh, Tt.shipM);
         g += T(xp + bw / 2, Y(Tt.prodM) + 22, n0(Tt.prodM), { fs: 14.5, w: 800, c: '#fff' }).replace('fill="#fff"', `fill="${Y(Tt.prodM) + 26 < y0 ? '#fff' : 'var(--ink)'}"`)
           + T(xs + bw / 2, Y(Tt.shipM) + 22, n0(Tt.shipM), { fs: 14.5, w: 800, c: '#fff' }).replace('fill="#fff"', `fill="${Y(Tt.shipM) + 26 < y0 ? '#fff' : 'var(--ink)'}"`);
       } else g += bar(xp, x.pr, 'var(--cc)') + bar(xs, x.sh, 'var(--ink3)');
@@ -179,7 +183,7 @@ ${nd.map((x) => { const lo = x.stock < x.ss; return `<div class="rk${lo ? ' lo' 
     g += `<polyline points="${pts(pp)}" fill="none" stroke="var(--cc)" stroke-width="3"/>`;
     M.forEach((x, k) => { const [cx, cy] = pp[k];
       g += ln(cx, Y2(tg), cx, cy, 'var(--ink2)', 1.5) + `<circle cx="${cx}" cy="${cy}" r="6.5" fill="var(--dot)" stroke="var(--cc)" stroke-width="3"/>`
-        + T(cx, cy - 13, n0(x.e), { fs: 17, w: 800, c: tn(x.e / tg) ? 'var(--bad)' : 'var(--ink)', halo: 1 }) + T(cx + 10, (cy + Y2(tg)) / 2 + 5, sg(x.e - tg), { a: 'start', w: 700, halo: 1 })
+        + T(cx, cy - 13, n0(x.e), { fs: 17, w: 800, c: tn(x.e / tg) ? 'var(--bad)' : 'var(--ink)', halo: 1 }) + T(cx + 10, (cy + Y2(tg)) / 2 + 5, `${k ? '' : '적정 '}${sg(x.e - tg)}`, { a: 'start', w: 700, halo: 1 })
         + T(cx, h - 8, `${x.lab} 말`, { w: 800, c: 'var(--ink)' }); });
     return svg(w, h, g, '월별 생산 · 출하와 월말 재고');
   }
@@ -200,7 +204,7 @@ ${nd.map((x) => { const lo = x.stock < x.ss; return `<div class="rk${lo ? ' lo' 
     const O = P(), C = CB(), L = pat(O), tg = tgtOf(O), stock = sum(L, (x) => x.stock), ssT = sum(L, (x) => x.ss);
     const live = L.filter((x) => !TIDY.includes(x.act)), over = live.filter((x) => x.tgt > 0 && x.stock > x.tgt), lo = live.filter((x) => x.stock < x.ss), z = live.filter((x) => x.stock <= 0.05), ex = L.filter((x) => x.act === '재고 과다'), td = L.filter((x) => TIDY.includes(x.act));
     const nTd = (k) => L.filter((x) => x.act === k).length;
-    const kp = kpi('계획재 재고', `${O.n}개 사양 · ${md(O.asOf)}`, big(n0(stock), '톤', tn(stock / tg)) + pv(pc(stock, tg), tn(stock / tg)), `적정 재고 <b>${n0(tg)}톤</b> · 안전재고 합 <b>${n0(ssT)}톤</b>`)
+    const kp = kpi('계획재 재고', `${O.n}개 사양 · ${md(O.asOf)}`, big(n0(stock), '톤', tn(stock / tg)) + pv(pc(stock, tg), tn(stock / tg), '적정의'), `적정 재고 <b>${n0(tg)}톤</b> · 안전재고 합 <b>${n0(ssT)}톤</b>`)
       + kpi('적정 넘는 사양', '재고 > 적정 재고', big(over.length, '개'), `재고 과다 판정 <b>${ex.length}개 · ${n0(sum(ex, (x) => x.stock))}톤</b>`)
       + kpi('안전재고 미만 사양', '재고 < 안전재고', big(lo.length, '개', lo.length > 0), `재고 0 <b>${z.length}개</b> · 생산 필요 판정 <b>${nTd('생산 필요')}개</b>`)
       + kpi('전환 검토 · 출하 중단', `${nTd('전환 검토')} + ${td.length - nTd('전환 검토')}개`, big(td.length, '개'), `재고 <b>${n0(sum(td, (x) => x.stock))}톤</b>`);
@@ -270,9 +274,9 @@ ${top.map((x) => `<div class="rk c5"><span class="n">${esc(spec(x.sp))}</span><s
     const pl = (p) => { const c = X.cat(p === 'G' ? /판매재/ : /^컬러 제품/), e = sum(GK[p], (k) => (X.ME[k] || {}).end); return { c, e }; };
     const shp = (p) => { const a = X.SR.filter((x) => x.pl === p); return { a: sum(a, (x) => x.a), due: sum(a, (x) => x.due), m: sum(a, (x) => x.m) }; };
     const stk = (p, nm) => { const { c, e } = pl(p); if (!c) return kpi(nm, '', '–', '자료 없음', p === 'G' ? 'dg' : 'cc'); const ov = c.current > c.target;
-      return kpi(`<b>${nm} 제품 재고</b>`, `상한 ${n0(c.target)}톤`, big(n0(c.current), '톤', ov) + pv(pc(c.current, c.target), ov), `월말 예상 <b>${n0(e)}톤</b> ${pc(e, c.target)}% · 판매그룹 합`, p === 'G' ? 'dg' : 'cc'); };
+      return kpi(`<b>${nm} 제품 재고</b>`, `상한 ${n0(c.target)}톤`, big(n0(c.current), '톤', ov) + pv(pc(c.current, c.target), ov, '상한의'), `월말 예상 <b>${n0(e)}톤</b> 상한의 ${pc(e, c.target)}% · 판매그룹 합`, p === 'G' ? 'dg' : 'cc'); };
     const sh = (p, nm) => { const s = shp(p), q = pc(s.a, s.due);
-      return kpi(`<b>${nm} 출하</b>`, `판매계획 ${n0(s.m)}톤`, big(n0(s.a), '톤') + pv(pc(s.a, s.m)), `오늘까지 기준 <b>${n0(s.due)}톤</b>의 <b class="${q != null && q < 90 ? 'red' : ''}">${q == null ? '–' : q}%</b>`, p === 'G' ? 'dg' : 'cc'); };
+      return kpi(`<b>${nm} 출하</b>`, `판매계획 ${n0(s.m)}톤`, big(n0(s.a), '톤') + pv(pc(s.a, s.m), false, '판매계획의'), `오늘까지 기준 <b>${n0(s.due)}톤</b>의 <b class="${q != null && q < 90 ? 'red' : ''}">${q == null ? '–' : q}%</b>`, p === 'G' ? 'dg' : 'cc'); };
     return { stk, sh };
   }
   // ── 재고 · 출하(시안 m10) ──
@@ -280,16 +284,16 @@ ${top.map((x) => `<div class="rk c5"><span class="n">${esc(spec(x.sp))}</span><s
     const X = pdPrep(), K = pdKpi(X);
     const kp = K.stk('G', '도금') + K.stk('C', '컬러') + K.sh('G', '도금') + K.sh('C', '컬러');
     const la = (X.SRL && X.SRL.asOf) || '';
-    const main = `<div class="card" style="flex:1 1 auto"><h2>제품 재고 추이 <small>판매그룹 합 · 톤 · 실적 ${md(la)}까지</small>${lg([['ln', '실적'], ['dt', '예상(주말 재고)'], ['ln', '상한', 'border-top-width:2.5px'], ['dm', '월말 예상'], ['sq', '상한 넘는 재고', 'background:var(--bad-t)']])}</h2>
+    const main = `<div class="card" style="flex:1 1 auto"><h2>제품 재고 추이 <small>판매그룹 합 · 톤 · 실선 = 실적(${md(la)}까지) · 점선 = 주말 재고 예상 · 빨간 면 = 상한 초과</small></h2>
 <div style="display:grid;grid-template-columns:1fr 1fr;gap:18px;flex:1 1 auto;min-height:0">${chart('plG', (w, h) => chPlant('G', w, h))}${chart('plC', (w, h) => chPlant('C', w, h))}</div></div>`;
     const keys = ['G', 'C'].flatMap((p) => GK[p].map((k) => ({ k, p, a: ((X.ACT[k] || []).slice(-1)[0] || [])[1], r: X.R(k) })).sort((a, b) => (b.a || 0) - (a.a || 0)));
     const mx = Math.max(...keys.map((o) => Math.max(o.a || 0, o.r && o.r.tgt ? X.cap(o.r, X.wi) : 0, (X.ME[o.k] || {}).end || 0))) * 1.04;
-    const gs = `<div class="card"><h2>판매그룹별 재고 <small>목표 재고 대비</small>${lg([['ck', '목표 재고'], ['dm', '월말 예상'], ['sq', '상한 넘는 재고', 'background:var(--bad)']])}</h2><div class="lst">
+    const gs = `<div class="card"><h2>판매그룹별 재고 <small>목표 재고 대비</small>${lg([['ck', '목표 재고'], ['dm', '월말 예상'], ['sq', '상한 초과', 'background:var(--bad)']])}</h2><div class="lst">
 ${keys.map((o) => { const tg = o.r && o.r.tgt ? o.r.tgt[X.wi] : null, cp = o.r ? X.cap(o.r, X.wi) : null, a = o.a, e = (X.ME[o.k] || {}).end, ov = cp != null && a > cp;
-      return `<div class="rk" style="grid-template-columns:minmax(0,.8fr) minmax(0,1.3fr) minmax(0,1.55fr)"><span class="n">${GNM[o.k]}</span>${trk({ c: o.p === 'G' ? 'dg' : 'cc', f: Math.min(a, cp == null ? a : cp) / mx * 100, x: ov ? [cp / mx * 100, a / mx * 100] : null, t: tg ? [[tg / mx * 100]] : [], dm: e != null ? e / mx * 100 : null })}<span class="x"><b class="${ov ? 'red' : ''}">${n0(a)}톤 ${tg ? pc(a, tg) + '%' : ''}</b> → 월말 ${n0(e)}톤</span></div>`; }).join('')}</div></div>`;
+      return `<div class="rk" style="grid-template-columns:minmax(0,.8fr) minmax(0,1.3fr) minmax(0,1.55fr)"><span class="n">${GNM[o.k]}</span>${trk({ c: o.p === 'G' ? 'dg' : 'cc', f: Math.min(a, cp == null ? a : cp) / mx * 100, x: ov ? [cp / mx * 100, a / mx * 100] : null, t: tg ? [[tg / mx * 100]] : [], dm: e != null ? e / mx * 100 : null })}<span class="x x2"><span><b class="${ov ? 'red' : ''}">${n0(a)}톤</b>${tg ? ` 목표의 ${pc(a, tg)}%` : ''}</span><span>${ov ? `<b class="red">상한 초과 ${n0(dR(a, cp))}톤</b> · ` : ''}월말 ${n0(e)}톤</span></span></div>`; }).join('')}</div></div>`;
     const sl = ['G', 'C'].flatMap((p) => X.SR.filter((x) => x.pl === p).sort((a, b) => b.m - a.m));
-    const sh = `<div class="card"><h2>판매그룹별 출하 <small>판매계획 대비</small>${lg([['da', '오늘까지 기준', 'width:0;height:14px;border-top:0;border-left:2.5px dashed var(--mark);vertical-align:-2px']])}</h2><div class="lst">
-${sl.map((x) => { const q = pc(x.a, x.due); return `<div class="rk" style="grid-template-columns:minmax(0,.7fr) minmax(0,1.3fr) minmax(0,1.6fr)"><span class="n">${esc(x.nm)}</span>${trk({ c: x.pl === 'G' ? 'dg' : 'cc', f: pc(x.a, x.m), t: x.m ? [[x.due / x.m * 100, 'da']] : [] })}<span class="x"><b>${n0(x.a)}톤 ${pc(x.a, x.m)}%</b> 기준 대비 <b class="${q != null && q < 90 ? 'red' : ''}">${q == null ? '–' : q}%</b></span></div>`; }).join('')}</div></div>`;
+    const sh = `<div class="card"><h2>판매그룹별 출하 <small>막대 끝 = 판매계획 · 빨강 = 기준의 90% 미만</small>${lg([['da', '오늘까지 기준', 'width:0;height:14px;border-top:0;border-left:2.5px dashed var(--mark);vertical-align:-2px']])}</h2><div class="lst">
+${sl.map((x) => { const q = pc(x.a, x.due); return `<div class="rk" style="grid-template-columns:minmax(0,.7fr) minmax(0,1.3fr) minmax(0,1.6fr)"><span class="n">${esc(x.nm)}</span>${trk({ c: x.pl === 'G' ? 'dg' : 'cc', f: pc(x.a, x.m), t: x.m ? [[x.due / x.m * 100, 'da']] : [] })}<span class="x x2"><span><b>${n0(x.a)}톤</b> 판매계획의 ${pc(x.a, x.m)}%</span><span>오늘까지 기준 ${n0(x.due)}톤의 <b class="${q != null && q < 90 ? 'red' : ''}">${q == null ? '–' : q}%</b></span></span></div>`; }).join('')}</div></div>`;
     return `<div class="kp">${kp}</div><div class="mid" style="grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1.45fr) minmax(0,1fr)">${main}<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;min-height:0">${gs}${sh}</div></div>`;
   }
   function plantSeries(X, keys) {
@@ -304,7 +308,7 @@ ${sl.map((x) => { const q = pc(x.a, x.due); return `<div class="rk" style="grid-
     const e = sum(keys, (k) => (X.ME[k] || {}).end), L0 = 58, R = 92, T0 = 66, B = 30, span = dd(X.M1, X.M0) || 1;
     const XD = (d) => L0 + 8 + (w - L0 - R - 8) * dd(d, X.M0) / span, vs = [...ad.map((x) => x[1]), ...fc.map((x) => x[1]), cap || 0, e];
     const sc = UI.scale(Math.max(...vs) * 1.1, 0, 4), Y = (v) => T0 + (h - T0 - B) * (1 - v / sc.hi), yb = Y(0);
-    let g = `<rect x="0" y="0" width="${w}" height="34" rx="9" fill="${col}"/>` + T(w / 2, 23, p === 'G' ? '도금' : '컬러', { fs: 17, w: 800, c: 'var(--sf)' }) + yAxis(sc, L0, w - R, Y);
+    let g = `<rect x="0" y="0" width="${w}" height="34" rx="9" fill="${col}"/>` + T(w / 2, 23, `${p === 'G' ? '도금' : '컬러'}${cap && ad[ad.length - 1][1] > cap ? ` · ${md(ad[ad.length - 1][0])} 상한 초과 ${n0(dR(ad[ad.length - 1][1], cap))}톤` : ''}`, { fs: 17, w: 800, c: 'var(--sf)' }) + yAxis(sc, L0, w - R, Y);
     const la = ad[ad.length - 1], line = [...ad.map(([d, v]) => [XD(d), Y(v)])], fl = [[XD(la[0]), Y(la[1])], ...fc.map(([d, v]) => [XD(d), Y(v)])];
     const area = [[line[0][0], yb], ...line, ...fl.slice(1), [fl[fl.length - 1][0], yb]], cid = 'cl' + p;
     g += `<polygon points="${pts(area)}" fill="${colT}"/>`;
@@ -338,17 +342,17 @@ ${sl.map((x) => { const q = pc(x.a, x.due); return `<div class="rk" style="grid-
       const tg = r.tgt ? r.tgt[X.wi] : null, cp = r.tgt ? X.cap(r, X.wi) : null;
       const wk2 = X.WI.map((i) => `<span>${md(X.Wk[i])}<b class="${X.st(r, i) === 'bad' ? 'red' : ''}">${n0(r.v[i])}</b></span>`).join('');
       return `<div class="${cl}"><div class="hd"><b>${GNM[k]}</b><span>${tg ? `목표 ${n0(tg)} · 상한 ${n0(cp)}` : '목표 없음'}</span></div>${chart('sm' + k, (w, h) => chSmall(k, SC, w, h))}<div class="wk" style="grid-template-columns:repeat(${X.WI.length},minmax(0,1fr))">${wk2}</div></div>`; }).join('');
-    const main = `<div class="card"><h2>판매그룹별 ${mon(X.M1)} 재고 <small>같은 눈금 · 아래 = 주말 재고(톤)</small>${lg([['ln', '실적'], ['dt', '예상'], ['da', '목표'], ['ln', '상한', 'border-top-width:2px'], ['dt', '안전재고', 'border-top-width:2px;border-color:var(--ink2)'], ['sq', '상한 넘음', 'background:var(--bad-t)']])}</h2><div class="sm6">${sm}</div></div>`;
+    const main = `<div class="card"><h2>판매그룹별 ${mon(X.M1)} 재고 <small>같은 눈금 · 아래 = 주말 재고(톤) · 점선 = 예상 · 빨간 면 = 상한 초과</small></h2><div class="sm6">${sm}</div></div>`;
     const la = (X.SRL && X.SRL.asOf) || '', mxF = Math.max(...ks.map((k) => { const m = X.ME[k === '자가재' ? 'G자가재' : k] || {}, r = X.R(k); return Math.max(m.end || 0, r && r.tgt ? X.cap(r, X.wi) : 0); })) * 1.05;
     const fl = ks.map((k) => { const m = X.ME[k === '자가재' ? 'G자가재' : k], r = X.R(k); if (!m) return ''; const tg = r && r.tgt ? r.tgt[r.tgt.length - 1] : null, cp = r && r.tgt ? X.cap(r, r.tgt.length - 1) : null, ss = r && r.ss ? r.ss[r.ss.length - 1] : null;
       const red = (cp != null && m.end > cp) || (ss != null && m.end < ss), cl = /^C/.test(k) ? 'cc' : k === '자가재' ? 'gy' : '';
-      return `<div><span class="nm ${cl}">${GNM[k]}</span><div><div class="eq">${n0(m.begin)} + ${n0(m.prod)} − ${n0(m.out)} = <b class="${red ? 'red' : ''}">${n0(m.end)}</b>${tg ? ` · ${pc(m.end, tg)}%` : ''}</div>${trk({ c: cl === 'gy' ? 'gy' : cl || 'dg', f: Math.min(m.end, cp || m.end) / mxF * 100, x: cp != null && m.end > cp ? [cp / mxF * 100, m.end / mxF * 100] : null, t: [...(tg ? [[tg / mxF * 100]] : []), ...(cp ? [[cp / mxF * 100, 'da']] : [])] })}</div></div>`; }).join('');
-    const side = `<div class="card"><h2>${md(la)} → ${md(X.M1)} <small>재고 + 남은 생산 − 남은 출하 = 월말</small></h2><div class="fl">${fl}</div><div class="lgd" style="flex:none">${'<span><i class="k-ck"></i>목표</span><span><i class="k-ck" style="width:0;border-left:2.5px dashed var(--mark);background:none"></i>상한</span><span>막대 = 월말 예상</span>'}</div></div>`;
+      return `<div><span class="nm ${cl}">${GNM[k]}</span><div><div class="eq">${n0(m.begin)} + ${n0(m.prod)} − ${n0(m.out)} = <b class="${red ? 'red' : ''}">${n0(m.end)}</b></div>${trk({ c: cl === 'gy' ? 'gy' : cl || 'dg', f: Math.min(m.end, cp || m.end) / mxF * 100, x: cp != null && m.end > cp ? [cp / mxF * 100, m.end / mxF * 100] : null, t: [...(tg ? [[tg / mxF * 100]] : []), ...(cp ? [[cp / mxF * 100, 'da']] : [])] })}<div class="pc2">${tg ? `목표의 ${pc(m.end, tg)}%` : '목표 없음'}${cp != null && m.end > cp ? ` · <b class="red">상한 초과 ${n0(dR(m.end, cp))}톤</b>` : ''}${ss != null && m.end < ss ? ` · <b class="red">안전재고 미만 ${n0(dR(ss, m.end))}톤</b>` : ''}</div></div></div>`; }).join('');
+    const side = `<div class="card"><h2>${md(la)} → ${md(X.M1)} <small>재고 + 남은 생산 − 남은 출하 = 월말</small></h2><div class="lgd" style="flex:none;margin:-2px 0 2px"><span>막대 = 월말 예상</span><span><i class="k-ck"></i>목표</span><span><i class="k-ck" style="width:0;border-left:2.5px dashed var(--mark);background:none"></i>상한</span></div><div class="fl">${fl}</div></div>`;
     return `<div class="kp">${kp}</div><div class="mid w3">${main}${side}</div>`;
   }
   function chSmall(k, sc, w, h) {
     const X = pdPrep(), r = X.R(k), col = /^C/.test(k) ? 'var(--cc)' : k === '자가재' ? 'var(--ink2)' : 'var(--dg)';
-    const L0 = 44, R = 10, T0 = 8, B = 22, span = dd(X.M1, X.M0) || 1, XD = (d) => L0 + 6 + (w - L0 - R - 6) * dd(d, X.M0) / span, Y = (v) => T0 + (h - T0 - B) * (1 - v / sc.hi), yb = Y(0);
+    const L0 = 44, R = 62, T0 = 8, B = 22, span = dd(X.M1, X.M0) || 1, XD = (d) => L0 + 6 + (w - L0 - R - 6) * dd(d, X.M0) / span, Y = (v) => T0 + (h - T0 - B) * (1 - v / sc.hi), yb = Y(0);
     let g = sc.ticks.map((v) => ln(L0, Y(v), w - R, Y(v), 'var(--grid)') + T(L0 - 6, Y(v) + 5, v >= 1000 ? `${n0(v / 1000)}천` : n0(v), { a: 'end', fs: 14, c: 'var(--ink3)' })).join('');
     const ac = (X.ACT[k] || []).filter(([d]) => d >= X.M0 && d <= X.M1), la = ac[ac.length - 1];
     const fc = X.WI.filter((i) => !la || X.Wk[i] > la[0]).map((i) => [X.Wk[i], r.v[i]]), tg = r.tgt ? r.tgt[X.wi] : null, cp = r.tgt ? X.cap(r, X.wi) : null, ss = r.ss ? r.ss[X.wi] : null;
@@ -359,6 +363,8 @@ ${sl.map((x) => { const q = pc(x.a, x.due); return `<div class="rk" style="grid-
     if (cp) g += ln(L0, Y(cp), w - R, Y(cp), 'var(--mark)', 2);
     if (tg) g += ln(L0, Y(tg), w - R, Y(tg), 'var(--mark)', 2, '7 5');
     if (ss) g += ln(L0, Y(ss), w - R, Y(ss), 'var(--ink2)', 2, '2 4');
+    { const nm = []; if (cp) nm.push([Y(cp), tg && Math.abs(cp - tg) < 0.5 ? '목표=상한' : '상한']); if (tg && !(cp && Math.abs(cp - tg) < 0.5)) nm.push([Y(tg), '목표']); if (ss) nm.push([Y(ss), '안전재고']);
+      nm.sort((a, b) => a[0] - b[0]); let py = -99; nm.forEach(([y, t]) => { const ty = Math.max(y + 5, py + 16); if (ty > yb + 6) return; g += T(w - R + 5, ty, t, { a: 'start', fs: 13.5, w: 700, c: 'var(--ink2)' }); py = ty; }); }
     if (L.length > 1) g += `<polyline points="${pts(L)}" fill="none" stroke="${col}" stroke-width="2.6" stroke-linejoin="round"/>`;
     if (F.length > 1) g += `<polyline points="${pts(F)}" fill="none" stroke="${col}" stroke-width="2.6" stroke-dasharray="3 4" stroke-linecap="round"/>`;
     X.WI.forEach((i) => { const d = X.Wk[i]; if (la && d <= la[0]) { const a = ac.find((x) => x[0] === d); if (!a) return; } const v = r.v[i]; g += `<circle cx="${XD(d)}" cy="${Y(Math.max(0, v))}" r="4.5" fill="var(--dot)" stroke="${X.st(r, i) === 'bad' ? 'var(--bad)' : col}" stroke-width="2.5"><title>${md(d)} 주말 ${n0(v)}톤</title></circle>`; });
@@ -370,7 +376,7 @@ ${sl.map((x) => { const q = pc(x.a, x.due); return `<div class="rk" style="grid-
     if (!D) return;
     const subs = [['재고 수준', '월별 생산량', '사양'], ['재고 · 출하', '주별']][TAB];
     const asof = TAB === 0 ? `실적 ${md(D.planstock.asOf)}까지` : `실적 ${md((D.portal.stockRoll || {}).asOf || D.portal.asOf)}까지`;
-    V3.top(`<h1>소재 · 재고</h1>${V3.tabs(['소재', '컬러건재 재고', '제품 재고 · 출하'], TAB + 1, 'tab')}${V3.seg(subs, SUB[TAB], 'sub')}<span class="note">${asof}</span>`);
+    V3.top(`<h1>재고</h1>${V3.tabs(['컬러건재 재고', '제품 재고 · 출하'], TAB, 'tab')}${V3.seg(subs, SUB[TAB], 'sub')}<span class="note">${asof}</span>`);
     const body = document.getElementById('ct-main');
     try {
       const f = [[cbLevel, cbMonth, cbSpec], [pdMain, pdWeek]][TAB][SUB[TAB]];
