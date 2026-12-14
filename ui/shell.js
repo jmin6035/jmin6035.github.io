@@ -33,7 +33,7 @@
       ['plan7', 'ct_plan.html#load', '라인 부하', 'd'], ['plan7', 'ct_plan.html#cmp', '계획 변경', 'd']]],
     ['ct4', '소재·재고', 'matcal', [['matcal', 'matcal.html', '소재 관제'], ['procure', 'procure.html', '발주'], ['integrated', 'integrated.html', '제품 재고'],
       ['planstock', 'planstock.html', '계획재', 'd'], ['cbstock', 'cbstock.html', '컬러건재 재고', 'd'], ['prodsum', 'ct_prod.html#ship', '출하', 'd']]],
-    ['ct5', '실적·보고', 'platact', [['platact', 'plating_actual.html', '도금 실적'], ['coloract', 'color_actual.html', '컬러 실적'],
+    ['ct5', '실적·보고', 'platact', [['platact', 'plating_actual.html', '도금 실적'], ['coloract', 'color_actual.html', '컬러 실적'], ['cprog', 'cprog.html', '컬러 진도율'],
       ['status', 'status.html', '도금 가동 현황', 'd'], ['prodsum', 'ct_prod.html#run', '가동·휴지', 'd'], ['perf', 'ct_perf.html#cause', '미달 원인', 'd']]],
     ['ct6', '계획 기준', 'rules', [['rules', 'rules.html', '계획 규칙']]],
   ];
@@ -67,7 +67,7 @@
     /* 11/23 04 기타 통합 2단계(docs/34 §3, 예시 사이트 preview/pv.js 와 같은 묶음): 기타 42개 → 주문·납기 4 · 소재·재고 6 · 생산 실적 5 */
     /* 12/6 사용자 '도금 · 컬러 주문진도 탭, 납기 위험, 납기 캘린더 삭제 · 주문진도(전체)는 생산 대상재 편성의 라인별 진행 단계로 대체하고 삭제': 4 주문·납기 메뉴 통째로 뺌(아래 HIDE) */
     ['v5', '소재·재고', 'matcal', [['matcal', 'matcal.html', '부족·발주'], ['procure', 'procure.html', '발주'], ['planstock', 'planstock.html', '계획재'], ['cbstock', 'cbstock.html', '컬러건재 재고']]]   /* 12/6 사용자: 포스코 룸·장납기 입력 삭제 · 제품 재고 + 출하 → 02 현황 '제품 재고/출하' */,
-    ['v6', '생산 실적', 'platact', [['platact', 'plating_actual.html', '도금 실적'], ['coloract', 'color_actual.html', '컬러 실적'], ['prodsum', 'ct_prod.html#run', '가동·휴지'], ['plan7', 'ct_plan.html#load', '라인 부하']]]] : [];
+    ['v6', '생산 실적', 'platact', [['platact', 'plating_actual.html', '도금 실적'], ['coloract', 'color_actual.html', '컬러 실적'], ['cprog', 'cprog.html', '컬러 진도율'], ['prodsum', 'ct_prod.html#run', '가동·휴지'], ['plan7', 'ct_plan.html#load', '라인 부하']]]] : [];
   /* 12/4 사용자 '사장님 보신다 — 미완성 전부 숨겨라 · 주간편성 무조건 숨겨라': 숨길 화면(메뉴에서 빼고, 주소로 열면 홈으로) */
   const HIDE = ['pan/dg.html', 'risk.html', 'cg_order.html', 'cc_order.html', 'ct_orders.html', 'status.html', 'board.html', 'ct_perf.html'];   /* 12/6 사용자: 도금 가동 현황 · 4분기 전망 · 미달 원인 삭제 */   /* 12/6 사용자: 주문·납기 다섯 탭 삭제(주소로 열면 현황으로) */   /* 12/6 사용자 '숨긴 탭도 전부 다시 꺼내라': 주간 편성 · 생산 대상재 편성 다시 보임 */   /* 12/4 사용자: 주간 편성 · 생산 대상재 편성만 없애고 작업 순서 · 주간 관제 · 작업 순서 조회는 살림 */
   if (!PV) { for (let i = MV2.length - 1; i >= 0; i--) { MV2[i][3] = MV2[i][3].filter((t) => !HIDE.includes(t[1].split(/[?#]/)[0])); if (!MV2[i][3].length) MV2.splice(i, 1); }
@@ -94,7 +94,7 @@
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', stripGo); else stripGo();
   }
   const TKEY = 'cgl-theme', SKEY = 'cgl-scope', NKEY = 'cgl-nav-open';
-  const ONLY = { status: 'G', rolling: 'G', platact: 'G', coloract: 'C', planstock: 'C', cbstock: 'C', wo: 'C', colorstat: 'C', colorcalc: 'C' };     // 도금 자료만 있는 화면
+  const ONLY = { status: 'G', rolling: 'G', platact: 'G', coloract: 'C', cprog: 'C', planstock: 'C', cbstock: 'C', wo: 'C', colorstat: 'C', colorcalc: 'C' };     // 도금 자료만 있는 화면
   const SCN = { all: '전체', G: '도금', C: '컬러' };
   const DOCS = ['conditions', 'guide', 'requests', 'glossary', 'doc'];
   const UI = window.UI = window.UI || {};
@@ -143,6 +143,7 @@
     coloranal: 'M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13zM15.5 15.5 20 20M8 12.5v-2M10.5 12.5V8M13 12.5v-3',
     platact: 'M4 20h16M6 20v-6M10 20V9M14 20v-8M18 20V5',
     coloract: 'M4 20h16M6 20v-6M10 20V9M14 20v-8M18 20V5',
+    cprog: 'M4 20h16M4 16l5-5 4 3 7-8M16 6h4v4',
     planstock: 'M12 3 20 7.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9',
     cbstock: 'M4 20V9l8-5 8 5v11M8 20v-6h8v6M8 17h8',
     wo: 'M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01',
@@ -402,6 +403,7 @@
     plan7: '이번 주 라인별 편성·부하 → 생산 캘린더(도금·컬러). 라인 부하·계획 변경은 세부 탭',
     weekseq: '라인별 주간 작업 순서 편집·점검·확정, 작업지시 제안 보기',
     platact: '도금 2라인 이번 달 진도, 일별·주별 생산, 속도, 제품·강종, 휴지, 강종 전환. 컬러 실적과 같은 양식',
+    cprog: '컬러 그룹별(컬러건재 · 수출 건재 · 가전) 이번 달 월차 계획 대비 생산 진도율과 소재 재고(컬러진도율 엑셀과 같은 식)',
     coloract: '컬러 4라인 이번 달 진도, 일별·주별 생산, 속도, 품명, 휴지. 지난주가 12주 평균과 얼마나 다른지',
     colorstat: '컬러 1~4CCL 4분기 계획의 월별 간트(지난 날 = 실적), 라인 한도 대비 편성, 그룹별 물량, 미편성 물량. 도금 가동 현황과 같은 역할',
     colorcalc: '(계획 담당자용) 판매계획·계획재 운영안·휴지계획 엑셀을 올려 컬러 4분기 일별 계획을 다시 계산하고, 현재 게시 계획과 비교한 뒤 게시. 서버와 같은 계산식(브라우저 안에서 실행), 도금은 기준 계획 유지',
