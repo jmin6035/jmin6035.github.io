@@ -77,7 +77,7 @@
     if (sl && b.alloy === sl.alloy && l === sl.line && d >= sl.from && !(d in sl.day)) return false;
     const sb = O && O.stsBan;                                // 11/18 MAC→AL 복귀 뒤 2일 AL-STS 금지(cglplan/model.py 와 같게)
     if (sb && b.alloy === sb.alloy && l === sb.line && sb.days.includes(d)) return false;
-    if (b.rel && d < b.rel) return false;                    // 주문 소재 입고 + 투입 전에는 못 만듦(tools/order_demand, 10/30)
+    if (b.rel && d < b.rel && !(O && O.fillTo && b.cls === '자가재' && d <= O.fillTo && GP.diffDays(b.rel, d) <= (O.selfEarly || 0))) return false;   // 주문 소재 입고 + 투입 전에는 못 만듦(10/30) — 12/15 채움 기간엔 자가재를 selfEarly 일 앞서(서버 model.py 와 같게)
     if (d > b.due) return !!(O && O.allowLate) && GP.diffDays(d, b.due) <= (b.maxLate || O.maxLate || 14);
     if (P.releaseExempt.includes(b.cls) || (O && O.freezeUntil && d <= O.freezeUntil)) return true;   // 동결 기간(기준 계획 그대로)은 상한 창 검사 안 함
     const ext = (P.shutdowns || []).filter((s) => d < s.start && s.start <= b.due).reduce((a, s) => a + GP.diffDays(s.end, s.start) + 1, 0);   // 11/9 회의: 상한 15일, 단 대수리 등 정지 직전은 정지 일수만큼 더 앞서 생산 허용
@@ -159,6 +159,17 @@
       }
     }
     slotCons(lp, x, O);
+    // 12/15 사용자 '1CGL 12/17~20 100톤대 — 자가재로 채움': fillTo(재계획 = 판생 확정 달 n+1 말)까지 빈 능력(분) u — 2단계에서 u 에 fillW, 자가재 앞당김엔 selfInvK(서버 cglplan/model.py 와 같게)
+    const FILL = [], ft = O.fillTo;
+    if (ft) {
+      for (const l of L) for (const d of prodDays) {
+        const k = `${l}|${d}`;
+        if (d > ft || d === D0 || blk(l, d) || sr[k]) continue;
+        const xd = Math.min(XD[k] || 0, 1440 - EQ[l] - ND[l]), u = lp.v('u');
+        lp.con((byLD.get(k) || []).map((e) => [1 / rate(e), e.v]).concat([[FS[l] - ND[l], s[k]], [1, u]]), '>=', 1440 - EQ[l] - ND[l] - xd);
+        FILL.push(u);
+      }
+    }
     if (O.t0) { for (const l of L) lp.fix(z[`${l}|${O.init[l]}|${O.t0}`], 1, 1); }
     else for (const l of L) if (P.initFamily[l]) lp.con([[1, z[`${l}|${P.initFamily[l]}|${D0}`]]], '=', 1);
     // 최소 캠페인 길이(선택): 전환한 강종은 m일 이상 유지. 정기수리를 걸치는 구간은 제외
@@ -190,7 +201,8 @@
     for (const l of L) for (const d of prodDays) if (base[`${l}|${d}`] && !(O.freezeUntil && d <= O.freezeUntil)) STAB.push(z[`${l}|${base[`${l}|${d}`]}|${d}`]);
 
     const MC = Object.values(s).map((v) => [1, v]);
-    const INV = x.map((e) => [Math.max(0, GP.diffDays(e.b.due, e.d)), e.v]);
+    const SK = ft ? O.selfInvK : null;
+    const INV = x.map((e) => [Math.max(0, GP.diffDays(e.b.due, e.d)) * (SK != null && e.b.cls === '자가재' ? SK : 1), e.v]);
     const LATE = x.filter((e) => e.d > e.b.due).map((e) => [GP.diffDays(e.d, e.b.due) * (e.b.lateK || 1), e.v]);
     const BK = new Map(buckets.map((b) => [b.id, b]));
     const SHORT = Object.entries(short).map(([id, v]) => [BK.get(+id).shortK || 1, v]);   // shortK: 주문 없는 판매계획 보충(tools/order_demand)은 주문보다 먼저 결품
@@ -213,7 +225,7 @@
     if (SHORT.length) extra.push([SHORT, '<=', short1 * (1 + 1e-6) + 0.5]);
     // 허용오차(0.5)를 선생산 절감에 쓰지 못하도록 지연·결품에 큰 벌점(톤·일당 1,000 / 톤당 100만)
     const obj2 = INV.concat(Object.values(sr).map((v) => [P.restartPenalty, v])).concat(STAB.map((v) => [-(O.stabW2 || 0), v]))
-      .concat(LATE.map(([c, v]) => [1000 * c, v])).concat(SHORT.map(([c, v]) => [1e6 * c, v]));
+      .concat(LATE.map(([c, v]) => [1000 * c, v])).concat(SHORT.map(([c, v]) => [1e6 * c, v])).concat(FILL.map((u) => [O.fillW || 0, u]));
     let r2;
     const stateOf = (r) => { const st = {}; for (const l of L) for (const d of days) st[`${l}|${d}`] = LF[l].find((f) => r.val(z[`${l}|${f}|${d}`]) > 0.5); return st; };
     if ((P.phase2Mode || 'fast') === 'fast') {
@@ -294,22 +306,25 @@
     const used = new Map();
     for (const e of x) { const k = `${e.l}|${e.d}`; if (!used.has(k)) used.set(k, []); used.get(k).push([1 / GP.rateFor(P, e.l, e.b.alloy, e.b.cls, e.b), e.v]); }
     const U = Object.fromEntries(L.map((l) => [l, lp.v('U')]));
+    const ft = O.fillTo, FILL = [], Vf = Object.fromEntries(L.map((l) => [l, lp.v('V')]));                                 // 12/15 '자가재로 채움'(runMILP FILL 과 같은 뜻, 서버 cglplan/model.py run_level 과 같게)
     for (const l of L) for (const d of prodDays) {
       if (GP.isBlackout(P, l, d)) continue;
       const u = used.get(`${l}|${d}`) || [];
       const c = cap[`${l}|${d}`];
       if (u.length) lp.con(u, '<=', c);
       lp.con(u.concat([[1, U[l]]]), '>=', c);
+      if (ft && d <= ft) { const fv = lp.v('u'); lp.con(u.concat([[1, fv]]), '>=', c); FILL.push(fv); lp.con([[1, fv], [-1, Vf[l]]], '<=', 0); }   // 12/15 '주문 당겨 고르게': 라인별 하루 빈 능력 최대를 줄임
     }
     slotCons(lp, x, O);
-    const INV = x.map((e) => [Math.max(0, GP.diffDays(e.b.due, e.d)), e.v]);
+    const SK = ft ? O.selfInvK : null;
+    const INV = x.map((e) => [Math.max(0, GP.diffDays(e.b.due, e.d)) * (SK != null && e.b.cls === '자가재' ? SK : 1), e.v]);
     const LATE = x.filter((e) => e.d > e.b.due).map((e) => [GP.diffDays(e.d, e.b.due) * (e.b.lateK || 1), e.v]);
     const BK = new Map(buckets.map((b) => [b.id, b]));
     const SHORT = Object.entries(short).map(([id, v]) => [BK.get(+id).shortK || 1, v]);   // shortK: 주문 없는 판매계획 보충(tools/order_demand)은 주문보다 먼저 결품
     const pen = LATE.map(([c, v]) => [1e4 * c, v]).concat(SHORT.map(([c, v]) => [1e7 * c, v]));
     const a = solve(highs, lp.text(L.map((l) => [1, U[l]]).concat(pen)), {}, log, '평준화 1(최대 여유 최소)');
     const extra = L.map((l) => [[[1, U[l]]], '<=', a.val(U[l]) + 1.0]);
-    const b2 = solve(highs, lp.text(INV.concat(pen), extra), {}, log, '평준화 2(앞당김 생산 최소)');
+    const b2 = solve(highs, lp.text(INV.concat(pen).concat(FILL.map((v) => [O.fillW || 0, v])).concat(FILL.length ? L.map((l) => [O.fillMaxW || 0, Vf[l]]) : []), extra), {}, log, FILL.length ? '평준화 2(앞당김 생산 최소 · 빈 능력 자가재 채움)' : '평준화 2(앞당김 생산 최소)');
     const rows = [];
     for (const e of x) { const v = b2.val(e.v); if (v > 0.05) rows.push([e.d, e.l, e.b.alloy, e.b.cls, GP.round(v, 2), e.b.due0 || e.b.due]); }   // due0 = 원래 납기(AL-STS 칸 끝으로 바꾼 버킷)
     rows.sort((p, q) => (p.join('\u0001') < q.join('\u0001') ? -1 : 1));

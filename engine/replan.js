@@ -66,7 +66,7 @@
      ② AL-STS: from 부터 칸 날짜(MAC→AL 복귀 뒤 gap일·정지 날 뺌)에만, 칸당 cap t 이하 ③ AL-STS 지연 기준 = 칸 끝(행에는 원래 납기) */
   const MR = (GP.macRule = {});
   MR.months = (a, b) => { const out = []; let y = +a.slice(0, 4), m = +a.slice(5, 7); while (`${y}-${String(m).padStart(2, '0')}` <= b.slice(0, 7)) { out.push(`${y}-${String(m).padStart(2, '0')}`); if (m === 12) { y++; m = 1; } else m++; } return out; };
-  MR.windows = (rule, D1, P) => MR.months(rule.from, D1).map((m) => { let s = `${m}-${String(+((rule.dayOf || {})[m] || rule.day || 11)).padStart(2, '0')}`; if (P) s = GP.mcOk(P, s); return [s, P ? GP.mcOk(P, GP.addDays(s, rule.len)) : GP.addDays(s, rule.len)]; });   // 12/2: 시작 · 복귀일이 금지 날이면 다음 가능 날
+  MR.windows = (rule, D1, P) => MR.months(rule.from, D1).map((m) => { let s = `${m}-${String(+((rule.dayOf || {})[m] || rule.day || 11)).padStart(2, '0')}`; if (P) s = GP.mcOk(P, s); return [s, P ? GP.mcOk(P, GP.addDays(s, (rule.lenOf || {})[m] || rule.len)) : GP.addDays(s, (rule.lenOf || {})[m] || rule.len)]; });   // 12/2: 시작 · 복귀일이 금지 날이면 다음 가능 날
   MR.setup = function (P, H, act, rule, MO, notes) {
     const l = rule.line, t0 = act.t0, D1 = H.D1, fam = rule.fam, base = rule.base, mac = rule.mac !== false;
     const lock = mac ? (MO.lock = MO.lock || {}) : (MO.lock || {});
@@ -173,7 +173,7 @@
         }
       }
     }
-    const MO = { t0: act.t0, init: act.state, freezeUntil: fu, baseState, allowLate: O.allowLate, maxLate: O.maxLate, lateW: O.lateW, shortW: O.shortW, stabW: O.stabW, stabW2: O.stabW2, extraDown: XD };
+    const MO = { t0: act.t0, init: act.state, freezeUntil: fu, baseState, allowLate: O.allowLate, maxLate: O.maxLate, lateW: O.lateW, shortW: O.shortW, stabW: O.stabW, stabW2: O.stabW2, extraDown: XD, fillTo: O.fillTo, fillW: O.fillW == null ? 0.3 : O.fillW, selfInvK: O.selfInvK == null ? 0.02 : O.selfInvK, selfEarly: O.selfEarly == null ? 30 : O.selfEarly, fillMaxW: O.fillMaxW == null ? 200 : O.fillMaxW };
     if (O.lockMC) MO.lock = GP.mcLock(P, H, R, act, lockNotes);
     let rule = O.macRule, slots = [], stsRef = {};
     if (rule === true) rule = O.macRule = P.macRule || GP.DEFAULT_PARAMS.macRule;
