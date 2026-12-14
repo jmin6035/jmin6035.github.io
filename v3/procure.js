@@ -21,7 +21,7 @@
   const WD = '일월화수목금토', wd = (d) => WD[new Date(d + 'T00:00:00Z').getUTCDay()];
   V3.frame({ page: 'mat', title: '소재 · 재고' });
   let LD = null, PV = /^#arr/.test(location.hash) ? 1 : 0;
-  V3.on('mt', (i) => { if (i === 1) location.href = 'v3/stock.html'; else if (i === 2) location.href = 'v3/stock.html#pdt'; });
+  V3.on('mt', (i) => { if (i === 1) location.href = 'v3/stock.html'; else if (i === 2) location.href = 'v3/stock.html#pd'; });
   V3.on('sv', (i) => { if (i === 0) location.href = 'v3/mat.html#sh'; else if (i === 2) location.href = 'v3/mat.html#in'; });
   V3.on('pv', (i) => { PV = i; try { history.replaceState(null, '', i ? '#arr' : '#judge'); } catch (e) { /* 무시 */ } render(); });
   addEventListener('hashchange', () => { PV = /^#arr/.test(location.hash) ? 1 : 0; render(); });

@@ -30,7 +30,7 @@
   const setHash = (h) => { if (location.hash !== h) history.pushState(null, '', h); readHash(); render(); };
   addEventListener('hashchange', () => { readHash(); render(); });
   addEventListener('popstate', () => { readHash(); render(); });
-  V3.on('mt', (i) => { if (i === 1) location.href = 'v3/stock.html'; else if (i === 2) location.href = 'v3/stock.html#pdt'; });
+  V3.on('mt', (i) => { if (i === 1) location.href = 'v3/stock.html'; else if (i === 2) location.href = 'v3/stock.html#pd'; });
   V3.on('sv', (i) => { if (i === 1) location.href = 'v3/procure.html'; else setHash(i === 2 ? '#in' : '#sh'); });
   V3.on('mi', (i) => setHash(`#in${i ? '-m' + i : ''}`));
 
