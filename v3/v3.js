@@ -11,7 +11,7 @@
   /* 12/15 사용자 '대표 탭에 마우스 올리면 옆에 세부 탭이 눌러져야 하는데 사라진다': 새 화면 주소(v3/…)를 바로 열면 따로 만든 틀(왼쪽 메뉴 · 마우스 올림 목록)이 떴음
      → 바로 열면 포털 대표 탭으로 보냄(포털 왼쪽 메뉴 · 세부 탭이 그대로 눌리는 곳) */
   if (!EMB) {
-    const TO = { 'hy.html': 'hy.html', 'plan.html': 'gyehoek.html', 'sales.html': 'gyehoek.html', 'mat.html': 'matcal.html', 'procure.html': 'matcal.html', 'stock.html': 'matcal.html', 'act.html': 'plating_actual.html', 'admin.html': 'rules.html' };
+    const TO = { 'hy.html': 'hy.html', 'plan.html': 'gyehoek.html', 'sales.html': 'gyehoek.html', 'mat.html': 'cbstock.html', 'procure.html': 'cbstock.html', 'stock.html': 'cbstock.html', 'act.html': 'plating_actual.html', 'admin.html': 'rules.html' };
     const f = location.pathname.split('/').pop();
     if (TO[f]) { location.replace('../' + TO[f] + (TO[f] === 'gyehoek.html' ? '' : '?new')); return; }
   }
