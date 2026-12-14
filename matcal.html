@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<script>/* 12/15 사용자 '사이트 바뀐 거 맞아? 안 바뀐 것 같은데': 즐겨찾기 · 바깥에서 옛 대표 화면을 바로 열면 3판 대표 화면으로(v3 대표 화면으로). 새 메뉴의 세부 화면 목록 · 다른 화면에서 누른 것(같은 사이트에서 온 것)과 ?old 는 옛 화면 그대로 */(function(){try{var r=document.referrer,o=location.origin;if(!/[?&]old\b/.test(location.search)&&!(r&&r.indexOf(o)===0))location.replace('v3/mat.html');}catch(e){}})();</script>
+<script>/* 12/15 사용자 '01 02 03 각 대표 탭에 니가 만든 거 넣어라 — 새로 만들라 했냐': 포털 틀(왼쪽 메뉴 · 세부 탭)은 그대로, 이 대표 탭 내용만 3판 화면(v3/mat.html). ?old = 옛 내용 */(function(){if(!/[?&]old\b/.test(location.search)){window.V3EMB='v3/mat.html';document.documentElement.classList.add('v3emb');}})();</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>소재 관제</title>
 <meta name="description" content="일별 가동 · 자가재 · 구매 소재(발주·입고·재고) · 제품 재고를 한 달력에서">
@@ -287,5 +287,6 @@ html body main table :is(td, th, #al-c) { text-align: center !important; }   /* 
   })();
 })();
 </script>
+<script src="ui/v3emb.js?v=1215a"></script>
 </body>
 </html>

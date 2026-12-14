@@ -6,6 +6,9 @@
   'use strict';
   /* ui/shell.js 는 기준일(UI.today · UI.basis) · 진도 계산(UI.prodMon · UI.grpMon)을 위해 싣는다. 옛 양식(ui/v2.css · ui/v3.css)은 이 틀과 겹치므로 뗀다 */
   document.documentElement.classList.remove('v2', 'v2-one');
+  /* 12/15 사용자 '각 대표 탭에 니가 만든 거 넣어라': 포털 대표 탭(ui/v3emb.js) 안에 들어가면 왼쪽 메뉴 없이 내용만, 링크는 포털 창에서 열림 */
+  const EMB = window.self !== window.top || /[?&]embed=1\b/.test(location.search);
+  if (EMB) { document.documentElement.classList.add('emb'); const bs = document.querySelector('base'); if (bs) bs.target = '_top'; }
   document.querySelectorAll('link[href*="ui/v2.css"], link[href*="ui/v3.css"]').forEach((l) => l.remove());
 
   const MENU = [
