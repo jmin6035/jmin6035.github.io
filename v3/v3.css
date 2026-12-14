@@ -57,6 +57,15 @@ button { font: inherit; }
 .rail a.mn.on b { color: #1f5fae; }
 .rail a.mn:focus-visible, .seg button:focus-visible, .tabs button:focus-visible { outline: 2px solid var(--dg); outline-offset: 2px; }
 .rail .sp { flex: 1; }
+/* 메뉴에 올리면 그 탭의 세부 화면(옛 화면 전부) — 대표 화면만 새로, 나머지는 그대로 */
+.rail { overflow: visible; }
+.rail .grp { position: relative; }
+.rail .fly { display: none; position: fixed; left: 84px; z-index: 50; min-width: 190px; background: var(--sf); color: var(--ink); border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 8px 24px rgba(15, 30, 50, .18); padding: 8px; }
+.rail .grp:hover .fly, .rail .grp:focus-within .fly { display: block; }
+.rail .fly b { display: block; font-size: 13.5px; color: var(--ink2); padding: 2px 8px 6px; }
+.rail .fly a { display: block; padding: 7px 8px; border-radius: 6px; text-decoration: none; font-size: 15px; font-weight: 600; white-space: nowrap; }
+.rail .fly a:hover { background: var(--bg); }
+.rail .ad .fly { bottom: 12px; max-height: calc(100vh - 24px); overflow-y: auto; }
 .rail .ad { border-top: 1px solid rgba(255, 255, 255, .14); padding-top: 10px; }
 .rail .at { font-size: 13.5px; color: #a9bdd3; text-align: center; line-height: 1.3; margin-top: 8px; min-height: 36px; }
 .main { display: flex; flex-direction: column; min-width: 0; height: 100vh; }

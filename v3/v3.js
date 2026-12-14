@@ -16,6 +16,17 @@
     ['act', '05', '실적', 'v3/act.html'],
   ];
   const ADMIN = ['admin', '관리', 'v3/admin.html'];
+  /* 12/15 사용자 '새 화면은 각 탭의 대표 화면 — 다른 화면 다 지우면 안 된다': 메뉴에 올리면(누르면 대표 화면) 그 탭의 세부 화면 전체(ui/shell.js 메뉴와 같은 목록)가 펼쳐짐 */
+  const SUB = {
+    plan: [['일별 가동계획', 'gyehoek.html'], ['그룹별 가동계획', 'grp_plan.html'], ['세부판매계획', 'sale.html'], ['소재', 'gyehoek.html#mat'], ['라인 부하', 'ct_plan.html#load']],
+    hy: [['현황(옛 화면)', 'hy.html'], ['그룹별', 'suju.html#dash'], ['제품 재고/출하', 'integrated.html']],
+    wk: [['주간 관제', 'wk.html'], ['주간 편성', 'pyeonseong.html'], ['생산 대상재 편성', 'seq_chg.html'], ['작업 순서', 'week_seq.html'], ['작업 순서 조회', 'seq_view.html'], ['미편성 넣기', 'ct_plan.html?ins#cg']],
+    mat: [['부족·발주', 'matcal.html'], ['발주', 'procure.html'], ['계획재', 'planstock.html'], ['컬러건재 재고', 'cbstock.html'], ['제품 재고/출하', 'integrated.html']],
+    act: [['도금 실적', 'plating_actual.html'], ['컬러 실적', 'color_actual.html'], ['가동·휴지', 'ct_prod.html#run']],
+    admin: [['계획 규칙', 'rules.html'], ['계획 계산', 'plan_calc.html'], ['조건 분석', 'analysis.html'], ['도금 다시 계산', 'rolling.html'], ['컬러 다시 계산', 'color_calc.html'], ['컬러 가동 현황', 'color_status.html'],
+      ['리드타임 기준', 'leadtime.html'], ['자료 상태', 'health.html'], ['결정 기록', 'decisions.html'], ['업무 캘린더', 'cg_tasks.html'], ['문서', 'docs.html'], ['주간 보고', 'report.html'], ['월 실적 마감', 'suju.html#close'], ['이슈 현황', 'ct_issue.html#now']],
+  };
+  const fly = (k, nm) => (SUB[k] ? `<div class="fly" role="menu"><b>${nm} 세부 화면</b>${SUB[k].map(([t, u]) => `<a role="menuitem" href="${u}">${t}</a>`).join('')}</div>` : '');
   const NF = new Intl.NumberFormat('ko-KR');
   const n0 = (v) => (v == null || isNaN(v) ? '–' : NF.format(Math.round(v)).replace(/^-/, '−'));
   const sg = (x) => (x > 0 ? '+' : x < 0 ? '−' : '±') + NF.format(Math.abs(Math.round(x)));
@@ -24,9 +35,9 @@
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
   function frame(o) {
-    const nav = MENU.map(([k, no, nm, u]) => `<a class="mn${k === o.page ? ' on' : ''}" href="${u}"${k === o.page ? ' aria-current="page"' : ''}><b>${no}</b>${nm}</a>`).join('');
+    const nav = MENU.map(([k, no, nm, u]) => `<div class="grp"><a class="mn${k === o.page ? ' on' : ''}" href="${u}"${k === o.page ? ' aria-current="page"' : ''}><b>${no}</b>${nm}</a>${fly(k, nm)}</div>`).join('');
     document.body.insertAdjacentHTML('afterbegin', `<div class="app"><nav class="rail" aria-label="메뉴"><a class="br" href="index.html">가동포털<small>도금 · 컬러</small></a>${nav}
-<div class="sp"></div><div class="ad"><a class="mn${o.page === ADMIN[0] ? ' on' : ''}" href="${ADMIN[2]}">${ADMIN[1]}</a></div><div class="at" id="v3-at"></div></nav>
+<div class="sp"></div><div class="ad grp"><a class="mn${o.page === ADMIN[0] ? ' on' : ''}" href="${ADMIN[2]}">${ADMIN[1]}</a>${fly('admin', ADMIN[1])}</div><div class="at" id="v3-at"></div></nav>
 <div class="main"><header class="top" id="v3-top"><h1>${esc(o.title || '')}</h1></header><div class="body" id="ct-main"></div></div></div>`);
     stamp();
     return { top: document.getElementById('v3-top'), body: document.getElementById('ct-main') };
