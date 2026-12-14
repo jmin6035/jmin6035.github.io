@@ -17,4 +17,8 @@
   const fit = () => { try { const d = f.contentDocument; if (d && d.body) { const h = Math.max(d.documentElement.scrollHeight, d.body.scrollHeight); if (h && Math.abs(f.offsetHeight - h) > 2) f.style.height = h + 'px'; } } catch (e) { /* 무시 */ } };
   f.addEventListener('load', fit);
   setInterval(fit, 700);
+  // 12/15 사용자 '대표 화면만 띄워 놓고 세부 탭을 못 들어가게 하면': 같은 파일의 세부 탭(예 일별 가동계획 → '4 소재' = gyehoek.html#mat)은 옛 내용 그대로 — 주소에 # 이 있으면 새 화면을 내림
+  const sync = () => { const on = !location.hash || location.hash === '#'; document.documentElement.classList.toggle('v3emb', on); f.style.display = on ? '' : 'none'; };
+  window.addEventListener('hashchange', sync);
+  sync();
 })();
