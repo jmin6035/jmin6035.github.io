@@ -8,6 +8,13 @@
   document.documentElement.classList.remove('v2', 'v2-one');
   /* 12/15 사용자 '각 대표 탭에 니가 만든 거 넣어라': 포털 대표 탭(ui/v3emb.js) 안에 들어가면 왼쪽 메뉴 없이 내용만, 링크는 포털 창에서 열림 */
   const EMB = window.self !== window.top || /[?&]embed=1\b/.test(location.search);
+  /* 12/15 사용자 '대표 탭에 마우스 올리면 옆에 세부 탭이 눌러져야 하는데 사라진다': 새 화면 주소(v3/…)를 바로 열면 따로 만든 틀(왼쪽 메뉴 · 마우스 올림 목록)이 떴음
+     → 바로 열면 포털 대표 탭으로 보냄(포털 왼쪽 메뉴 · 세부 탭이 그대로 눌리는 곳) */
+  if (!EMB) {
+    const TO = { 'hy.html': 'hy.html', 'plan.html': 'gyehoek.html', 'sales.html': 'gyehoek.html', 'mat.html': 'matcal.html', 'procure.html': 'matcal.html', 'stock.html': 'matcal.html', 'act.html': 'plating_actual.html', 'admin.html': 'rules.html' };
+    const f = location.pathname.split('/').pop();
+    if (TO[f]) { location.replace('../' + TO[f]); return; }
+  }
   if (EMB) { document.documentElement.classList.add('emb'); const bs = document.querySelector('base'); if (bs) bs.target = '_top'; }
   document.querySelectorAll('link[href*="ui/v2.css"], link[href*="ui/v3.css"]').forEach((l) => l.remove());
 
