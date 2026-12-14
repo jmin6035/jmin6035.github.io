@@ -22,7 +22,8 @@
   // ---------- 자료 정리: 날짜(YYYY-MM-DD) 기준 표 ----------
   function prep(W) {
     const V = W.variants[W.rec] || W.variants.V1, Y = (W.asOf || '2026').slice(0, 4);
-    const full = (mmdd) => `${Y}-${mmdd}`;
+    // 12/15 사용자 '숫자들이 왜 이래(컬러 투입 9/9)': 자가재 표 날짜(MM-DD)에 기준 연도만 붙여 1월이 2026-01 로 앞에 섞였음 → 표 첫 달보다 앞 달이면 다음 해
+    const M0 = +((V.self.AZ[0] || ['01'])[0].slice(0, 2)), full = (mmdd) => `${+mmdd.slice(0, 2) < M0 ? +Y + 1 : Y}-${mmdd}`;
     const days = V.self.AZ.map((r) => full(r[0]));
     const pl = {}, co = {}, self = {}, mat = {}, ord = { FH: {}, CMAT: {} }, sw = {};
     for (const x of V.plating) {
@@ -555,7 +556,7 @@
   function selfLots(a) {
     if (LOTS[a]) return LOTS[a];
     const rows = (D.V.self || {})[a]; if (!rows || !rows.length) return (LOTS[a] = null);
-    const Y = (D.W.asOf || '2026').slice(0, 4), full = (x) => `${Y}-${x}`;
+    const Y = (D.W.asOf || '2026').slice(0, 4), M0 = +rows[0][0].slice(0, 2), full = (x) => `${+x.slice(0, 2) < M0 ? +Y + 1 : Y}-${x}`;   // 12/15: 해 넘김(위 prep 과 같게)
     const r0_ = rows[0], lots = [{ d: null, t: Math.max(0, r0_[3] - r0_[2] + r0_[1]) }], useCum = {};
     let cu = 0;
     for (const r of rows) { if (r[2] > 0.5) lots.push({ d: full(r[0]), t: r[2] }); cu += r[1]; useCum[full(r[0])] = cu; }
@@ -635,6 +636,17 @@
     const x = lotOf(k, d); if (!x) return null;
     const out = [];
     const md0 = (v) => (v ? md(v) : null);
+    // 12/15 사용자 '숫자들이 왜 이래': 재고분(발주 11/23 · 입고 12/14)과 들어올 몫(발주 10/13 · 입고 예정 12/15)을 따로 이어 붙여 날짜가 거꾸로 섞였음
+    //   → 그날 쓰는 소재 전부를 한 줄로: 소재 발주 = 마지막 발주일, 소재 입고 = 마지막 입고일(오늘 지났으면 완료, 아니면 예정)
+    if (x.stock && x.S && x.S.length && x.L.length && !x.short) {
+      const os = [...x.S.map((z) => z.ord).filter(Boolean).map(md0), ...x.L.map(ordDay).filter(Boolean)];
+      const toKey = (m_) => { const [a_, b_] = m_.split('/').map(Number); return a_ * 100 + b_ + (a_ < 6 ? 1200 : 0); };   // 12월 → 1월 넘어감
+      const o = os.length ? os.sort((a_, b_) => toKey(a_) - toKey(b_)).pop() : null;
+      const ins = [...x.S.map((z) => z.in).filter(Boolean), ...x.L.map((r) => r.date)].sort(), last = ins[ins.length - 1];
+      if (o) out.push(['소재 발주', o, null, 'due']);
+      out.push([last <= today ? '소재 입고 완료' : '소재 입고 예정', md(last), last, 'due']);
+      return out;
+    }
     if (x.stock) {
       if (x.S && x.S.length) { const sd = (f) => rng(x.S.map((z) => z[f]).filter(Boolean).sort().map(md0)), o = sd('ord'); if (o) out.push(['소재 발주', o, null, 'due']); out.push(['소재 입고 완료', sd('in'), null, 'due']); }   // 발주일이 MES 에 없으면 입고일 − 리드타임(11/18 사용자)
       else out.push(['소재 입고', '완료', null, 'due']);
@@ -732,7 +744,9 @@
       return [...M.values()]; };
     const pcard = (l) => { const x = D.pl[`${l}|${d}`]; if (!x) return ''; return `<section class="card rv wide" data-noexport data-dom="G"><h3>${l} · ${x.t > 0.5 ? `${x.fam} ${n0(x.t)}t` : '생산 없음'} ${x.act ? '<small>(실적)</small>' : ''} ${x.ev ? `<small style="color:#8a5a00">${esc(x.ev)}</small>` : ''}</h3>
       <div class="scroll"><table class="dt mt fl"><thead><tr><th>품목 · 그룹</th><th>목적지 · 고객</th><th class="r">톤</th><th>소재</th><th>일정 (소재 → 생산 → 납기)</th></tr></thead><tbody>${(x.lineOnly ? [] : mergeRows(x.items, [0, 1, 2, 3, 6], 5)).map((r) => { const f = r[1] === '자가재' ? flowOf(r[6], r[2], r[0]) : null, m = matG(r, d);
-        const steps = [...m.steps, ['도금 생산', md(d), d, 'now'], ...(f ? [['컬러 투입', f.use.length ? md(f.use.map((u) => u[0]).sort()[0]) : useOf(r[0], d), null]] : [dueChip(r[6], md(r[6]), d)])];
+        const steps = [...m.steps, ['도금 생산', md(d), d, 'now'], ...(f ? (() => { const U = f.use.map((u) => u[0]).filter((x) => x >= d).sort();   // 12/15: 컬러가 쓸 날(필요일)이 도금 생산보다 앞이면 '필요일 지남 · n일 지연'(예전엔 엉뚱한 옛 날짜 9/9 를 찾아 보였음)
+          if (U.length) return [['컬러 투입', md(U[0]), null]];
+          return f.due < d ? [['컬러 투입 필요', `${md(f.due)} · ${Math.round((new Date(d) - new Date(f.due)) / 864e5)}일 지연`, null, 'late']] : [['컬러 투입 필요', md(f.due), null, 'due']]; })() : [dueChip(r[6], md(r[6]), d)])];
         return `<tr><td><b>${esc(r[0])}</b> <small>${esc(r[1])}</small></td><td>${esc([String(r[2] || '').replace(/^주문 /, ''), r[3]].filter(Boolean).join(' · '))}</td><td class="r">${n0(r[5])}</td><td>${esc(m.what)}</td><td>${flowHtml(steps)}</td></tr>`; }).join('') || `<tr><td colspan="5" class="small">${x.lineOnly && x.t > 0.5 ? '라인 합계 실적 · 품목 내역 차기 재계획 반영' : '생산 없음'}</td></tr>`}</tbody></table></div>
       ${x.why.length ? `<div class="why">${x.why.map(esc).join('<br>')}</div>` : ''}</section>`; };
     const ccard = (l) => { const x0 = D.co[`${l}|${d}`]; if (!x0 || x0.t < 0.5) return ''; const x = { ...x0, rows: mergeRows(x0.rows || [], [0, 1, 2, 3, 4, 9, 13], 5) }; const fu = D.fUse[`${l}|${d}`] || []; return `<section class="card rv wide" data-noexport data-dom="C"><h3>${l} · ${n0(x.t)}t ${x.act ? '<small>(실적)</small>' : ''}</h3>
