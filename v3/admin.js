@@ -309,7 +309,10 @@ ${V3.lgd([['b', '목표의 130% 넘음'], ['w', '110% 넘음 · 80% 미만'], ['
     const byTime = (a, b) => (a.cat === '확정' ? -1 : 0) - (b.cat === '확정' ? -1 : 0) || (tOf(a) || '99').localeCompare(tOf(b) || '99');
     const col = (h) => [...(mon[`${d.getDate()}|${h}`] || []), ...O.tasks.filter((t) => t.when[0] === 'W' && t.when[1] === wdN(d) && t.when[2] === h), ...O.tasks.filter((t) => t.when[0] === 'D' && t.when[1] === h)].sort(byTime);
     const lab = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}` === (() => { const n = new Date(); return `${n.getFullYear()}-${pad(n.getMonth() + 1)}-${pad(n.getDate())}`; })() ? '오늘' : '다음 영업일';
-    return { d, lab, am: col('am'), pm: col('pm'), tOf };
+    // 12/15: 시각이 적힌 일은 시각으로 오전 · 오후를 가름(업무 자료에 '오후'로 적힌 10:00 일이 오후 칸에 들어가던 것)
+    const all = [...col('am'), ...col('pm')], hr = (t) => { const m = tOf(t).match(/^(\d{1,2}):/); return m ? +m[1] : null; };
+    const am = all.filter((t) => (hr(t) == null ? t.when[t.when[0] === 'D' ? 1 : 2] === 'am' : hr(t) < 12)).sort(byTime), pm = all.filter((t) => !am.includes(t)).sort(byTime);
+    return { d, lab, am, pm, tOf };
   }
   function vIss(m, t) {
     if (!evGo) { evGo = true; loadEV(t); }
@@ -369,10 +372,10 @@ ${kt('원천 자료 마지막 게시', st ? kst(st.runAt) : '–', 'MES 자동 �
 ${kt('마지막 재계획', reTxt[0], reTxt[1], { dt: true })}</div>`;
     // 경과 막대: 0~14일 · 점선 = 기준(일일 1일 · 주간 7일)
     const MX = 14, X = (v) => Math.min(v, MX) / MX * 100;
-    const ab = (a, ref, how) => { if (how) return `<div class="at"><em style="left:0">${how}</em></div>`;
+    const ab = (a, ref, how) => { if (how) return `<div class="agb"><em style="left:0">${how}</em></div>`;
       const rf = ref == null ? '' : `<span class="rf" style="left:${X(ref)}%"></span>`, x0 = ref == null ? 0 : X(ref) + 0.4;
-      if (a == null) return `<div class="at">${rf}<em class="red" style="left:${x0}%">자료 없음</em></div>`;
-      const r = ref != null && a > ref; return `<div class="at"><i class="${r ? 'r' : ''}" style="width:${Math.max(1.2, X(a)).toFixed(1)}%"></i>${rf}<em class="${r ? 'red' : ''}" style="left:${Math.max(1.2, X(a), x0).toFixed(1)}%">${a <= 0 ? '오늘' : a + '일 전'}</em></div>`; };
+      if (a == null) return `<div class="agb">${rf}<em class="red" style="left:${x0}%">자료 없음</em></div>`;
+      const r = ref != null && a > ref; return `<div class="agb"><i class="${r ? 'r' : ''}" style="width:${Math.max(1.2, X(a)).toFixed(1)}%"></i>${rf}<em class="${r ? 'red' : ''}" style="left:${Math.max(1.2, X(a), x0).toFixed(1)}%">${a <= 0 ? '오늘' : a + '일 전'}</em></div>`; };
     const fRows = fs.map((f) => { const mo = /월말/.test(f.name);
       return `<span class="n">${esc(f.name)}</span>${ab(mo ? 0 : age(f.last), 1, mo ? '월 1회 · 기준 안' : null)}<span class="d">${f.last ? (mo ? `${+String(f.last).slice(5, 7)}월분` : md(f.last)) : '–'}${f.n != null ? ` <small>· ${n0(f.n)}건</small>` : ''}</span>`; }).join('');
     const pRows = PAGES.map(([, nm, ref], i) => { const e = envs[i], a = e ? age(new Date(e.at).toLocaleDateString('sv-SE', { timeZone: 'Asia/Seoul' })) : null;

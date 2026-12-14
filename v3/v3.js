@@ -9,13 +9,13 @@
   document.querySelectorAll('link[href*="ui/v2.css"], link[href*="ui/v3.css"]').forEach((l) => l.remove());
 
   const MENU = [
-    ['plan', '01', '계획', 'gyehoek.html'],
+    ['plan', '01', '계획', 'v3/plan.html'],
     ['hy', '02', '현황', 'v3/hy.html'],
     ['wk', '03', '편성', 'wk.html'],
-    ['mat', '04', '소재·재고', 'matcal.html'],
-    ['act', '05', '실적', 'plating_actual.html'],
+    ['mat', '04', '소재·재고', 'v3/mat.html'],
+    ['act', '05', '실적', 'v3/act.html'],
   ];
-  const ADMIN = ['admin', '관리', 'rules.html'];
+  const ADMIN = ['admin', '관리', 'v3/admin.html'];
   const NF = new Intl.NumberFormat('ko-KR');
   const n0 = (v) => (v == null || isNaN(v) ? '–' : NF.format(Math.round(v)).replace(/^-/, '−'));
   const sg = (x) => (x > 0 ? '+' : x < 0 ? '−' : '±') + NF.format(Math.abs(Math.round(x)));
