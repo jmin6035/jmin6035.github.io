@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<base href="../">
+<title>판매계획</title>
+<meta name="description" content="도금수출 · 컬러수출 판매계획: 달별 · 지역별 · 포트별">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'><defs><clipPath id='c'><rect width='40' height='40' rx='11'/></clipPath></defs><g clip-path='url(%23c)'><rect width='40' height='40' fill='%231b3f5f'/><path d='M-6 30 30-6h9L3 30z' fill='%233774a1'/><path d='M4 40 40 4v9L13 40z' fill='%236cb1d8'/><path d='M17 40 40 17v8L25 40z' fill='%23fff'/></g></svg>">
+<link rel="stylesheet" href="v3/v3.css?v=1214a">
+<style>
+/* 01 계획 › 판매계획 — 물음: '달마다 그룹별로 얼마를 팔 계획인가, 어디로 가는가'(시안 m9). 자료 = 옛 sale.html 과 같은 pan_sale.enc.json(세부판매계획) */
+:root { --kAZ: #e08a2e; --kAL: #2f6fb7; --kMAC: #c2478f; }
+.body { gap: 10px; padding-bottom: 12px; }
+.err { color: var(--ink2); text-align: center; padding: 30px; }
+.top .r a { color: var(--ink2); font-weight: 650; padding: 6px 12px; border: 1px solid var(--line); border-radius: 9px; background: var(--sf); text-decoration: none; white-space: nowrap; }
+.kp { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.k { background: var(--sf); border: 1px solid var(--line); border-radius: 12px; padding: 7px 12px 8px; text-align: center; border-top: 5px solid var(--c); min-width: 0; }
+.k .t { font-weight: 800; font-size: 16px; color: var(--c); } .k .t span { color: var(--ink2); font-weight: 700; }
+.k .v { font-size: 32px; font-weight: 800; line-height: 1.12; } .k .v small { font-size: 17px; font-weight: 700; margin-left: 2px; }
+.k .s { font-size: 15px; color: var(--ink2); font-weight: 600; white-space: nowrap; } .k .s b { color: var(--ink); } .k .s b.red { color: var(--bad); }
+.r2 { display: grid; grid-template-columns: minmax(0, 1.62fr) minmax(0, 1fr); gap: 10px; flex: 1 1 0; min-height: 600px; }
+.card { padding: 10px 16px 8px; display: flex; flex-direction: column; min-height: 0; min-width: 0; }
+.card h2 { font-size: 18px; margin: 0 0 6px; display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; } .card h2 small { font-size: 15px; font-weight: 500; color: var(--ink2); }
+.card h2 .lgd { margin-left: auto; }
+.lgd i.k-sw { width: 14px; height: 12px; border-radius: 3px; }
+.col { display: flex; flex-direction: column; gap: 10px; min-height: 0; min-width: 0; }
+/* 지역 × 달 */
+.rg { display: grid; grid-template-columns: 78px minmax(0, 1fr) minmax(0, 1fr); column-gap: 16px; flex: 1; min-height: 0; }
+.hd { border-radius: 9px; color: #fff; font-weight: 800; font-size: 17px; display: flex; align-items: center; justify-content: center; height: 30px; }
+:root[data-theme="dark"] .hd { color: #0e141b; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .hd { color: #0e141b; } }
+.rn { font-weight: 800; font-size: 17px; display: flex; align-items: center; justify-content: center; border-top: 1px solid var(--grid); }
+.rc { display: flex; flex-direction: column; justify-content: center; gap: 1px; border-top: 1px solid var(--grid); padding: 2px 0; min-width: 0; }
+.b { display: flex; align-items: center; height: 17px; gap: 7px; }
+.b i { display: block; height: 12px; border-radius: 0 4px 4px 0; min-width: 2px; }
+.b span { font-size: 15px; font-weight: 650; color: var(--ink2); line-height: 17px; white-space: nowrap; } .b.m0 span { font-weight: 800; color: var(--ink); }
+.b.na { justify-content: center; }
+/* 달별 */
+.mo { flex: 1; min-height: 240px; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); column-gap: 8px; border-bottom: 1px solid var(--line); padding-top: 4px; }
+.mg { display: grid; grid-template-rows: minmax(0, 1fr) auto; }
+.mg .bs { display: flex; align-items: flex-end; justify-content: center; gap: 6px; min-height: 0; }
+.mg .st { width: 58px; display: flex; flex-direction: column-reverse; height: 100%; justify-content: flex-start; position: relative; }
+.mg .st i { display: flex; align-items: center; justify-content: center; font-style: normal; font-size: 15px; font-weight: 700; color: #fff; min-height: 1px; overflow: visible; white-space: nowrap; }
+.mg .st i.AZ { color: #3a2400; }
+.mg .st i.sm { font-size: 0; }
+.mg .tt { font-size: 16px; font-weight: 800; text-align: center; white-space: nowrap; line-height: 20px; }
+.mg .cs { width: 46px; display: flex; flex-direction: column; justify-content: flex-end; height: 100%; }
+.mg .cs i { display: block; background: var(--cc); }
+.mg .ml { text-align: center; font-weight: 800; font-size: 16px; padding: 4px 0 0; }
+.mg .side { font-size: 15px; font-weight: 700; text-align: right; line-height: 17px; }
+/* 포트 */
+.pt { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) 58px; align-items: center; column-gap: 8px; height: 30px; }
+.pt .n { font-weight: 750; font-size: 15px; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .pt .n small { font-weight: 500; color: var(--ink2); font-size: 15px; margin-left: 5px; }
+.pt .x { font-weight: 800; text-align: center; }
+.pt .g { display: flex; height: 15px; } .pt .g i { display: block; } .pt .g i:last-child { border-radius: 0 4px 4px 0; }
+@media (max-width: 1480px) { .k .v { font-size: 28px; } .k .s { font-size: 14px; } .rg { grid-template-columns: 70px minmax(0, 1fr) minmax(0, 1fr); column-gap: 12px; } }
+@media (max-width: 700px) { .kp { grid-template-columns: repeat(2, minmax(0, 1fr)); } .r2 { grid-template-columns: minmax(0, 1fr); flex: none; } .k .s { white-space: normal; } }
+</style>
+</head>
+<body>
+<script src="ui/shell.js?v=5290381580"></script>
+<script src="engine/crypto.js?v=9400621833"></script>
+<script src="ui/ct.js?v=2004625199"></script>
+<script src="v3/v3.js?v=1214a"></script>
+<script src="v3/sales.js?v=1214a"></script>
+</body>
+</html>
