@@ -160,7 +160,7 @@ ${V3.bar({ p: k, fill: o.act != null ? o.act / mx * 100 : o.now / mx * 100, ext:
     return h + '</div>';
   }
   const runs = (n, key) => { const out = []; for (let i = 0; i < n; i++) { const k = key(i); if (!k) continue; let j = i; while (j + 1 < n && key(j + 1) === k) j++; out.push([i, j, k]); i = j; } return out; };
-  const stopLab = (k, a, b, ds) => { const n = b - a + 1; return n >= 4 ? `${k} ${md(ds[b])}까지` : n >= 2 ? `${k} ${n}일` : k; };
+  const stopLab = (k, a, b, ds) => { const n = b - a + 1; return n >= 4 ? (ds[b] < today ? `${k} ${n}일` : `${k} ${md(ds[b])}까지`) : n >= 2 ? `${k} ${n}일` : k; };
 
   /* ── 라인별 그림(시안 m6) ── */
   function viewFig(mon) {

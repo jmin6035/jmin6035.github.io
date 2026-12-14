@@ -101,7 +101,7 @@
     const { ym } = curIdx(), mon = +String(ym).slice(5);
     const tot = GG.map(([g]) => f3(g) || { s: 0, tg: 0, b: 0, p: 0 }).reduce((a, x) => ({ s: a.s + x.s, tg: a.tg + x.tg, b: a.b + x.b, p: a.p + x.p }), { s: 0, tg: 0, b: 0, p: 0 });
     const T = (k) => Math.min(A.target[k] ?? A.days[k], A.days[k]), tph = (k) => (rb[k] ? (rb[k] * 60).toFixed(1) : '–'), gr = A.grade || {};
-    head(`재계획 <b>${kst(LP.savedAt)}</b>`, [['계획 규칙 전체', 'rules.html'], ['규칙 수치 바꾸기', 'rules.html#edit'], ['리드타임 고치기', 'leadtime.html'], ['계획 계산 · 왜 그날', 'plan_calc.html']]);
+    head(`재계획 <b>${kst(LP.savedAt)}</b>`, [['계획 규칙 전체', 'rules.html'], ['규칙 수치 바꾸기', 'rules.html#edit'], ['리드타임 입력', 'leadtime.html'], ['계획 계산 · 왜 그날', 'plan_calc.html']]);
     const kp = `<div class="kp">${kt('계획 규칙', `${RCn ? n0(RCn.total) : '–'}<small>개</small>`, RCn ? `${RCn.T.length}개 묶음 · 도금 ${c('도금')} · 컬러 ${c('컬러')} · 소재 ${c('소재')}` : '규칙 자료 없음')}
 ${kt('남은 M/C', `${n0(nmc)}<small>회</small>`, `${md(lt)}까지 판생 확정 ${nfx} · 그 뒤 엔진 ${nmc - nfx}`)}
 ${kt(`${mon}월 도금 그룹 월 계획`, `${n0(tot.p)}<small>톤</small>`, `판매 ${n0(tot.s)} + 목표 ${n0(tot.tg)} − 기초 ${n0(tot.b)}`)}
@@ -130,7 +130,7 @@ ${bx('하루 1,440분 − 계획정지', ['수입 FH = 입고월 13일 이후', 
     const S = L.slice().sort((a, b) => b[1] - a[1]), G = [];   // 같은 일수가 이어지면 한 줄
     for (const t of S) { const g = G[G.length - 1]; if (g && g.d === t[1]) g.n.push(t[0]); else G.push({ d: t[1], n: [t[0]] }); }
     const mx = S[0][1] * 1.15, x = (d) => d / mx * 100;
-    return `<section class="card"><h2>소재 유형별 리드타임<small>발주 → 입고 · 점선 = 발주 후 투입 최소 ${LT.newOrderLT}일</small><a href="leadtime.html">고치기</a></h2>
+    return `<section class="card"><h2>소재 유형별 리드타임<small>발주 → 입고 · 점선 = 발주 후 투입 최소 ${LT.newOrderLT}일</small><a href="leadtime.html">입력</a></h2>
 <div class="lt">${G.map((g) => `<span class="n">${esc(g.n.join(' · '))}</span><div class="tr"><i style="width:${x(g.d).toFixed(1)}%"></i><em style="left:${x(g.d).toFixed(1)}%">${g.d}일</em><span class="ref" style="left:${x(LT.newOrderLT).toFixed(1)}%"></span></div>`).join('')}</div></section>`;
   }
   function mcCard(LP, MC, lt) {

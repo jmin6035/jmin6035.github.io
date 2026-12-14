@@ -56,7 +56,7 @@
     if (late) h += tx(X(m.deadline), 't', `${md(m.deadline)} 지남`, o.redDl);
     if (od && (!late || (m.next && m.next !== td))) h += tx(X(od), o.big ? 't2' : 't', `${late ? '다음 ' : ''}${md(od)}${m.nextT >= 1 ? ` · ${n0(m.nextT)}톤` : ''}`);
     if (need && m.first) { const x = X(m.first); h += `<span class="tx t sht" data-x="${x}" style="left:${x.toFixed(2)}%;transform:${x > 80 ? 'translateX(-100%)' : 'none'}">${md(m.first)}부터 부족</span>`; }
-    if (ar) { const lt = m.first && ar > m.first ? diff(ar, m.first) : 0; h += tx(X(ar), 'b', `입고 ${md(ar)}${lt ? ` · ${lt}일 늦음` : ''}`, lt > 0).replace('class="tx b"', `class="tx b${lt > 0 ? '' : ' grn'}"`); }
+    if (ar) { const lt = m.first && ar > m.first ? diff(ar, m.first) : 0; h += tx(X(ar), 'b', `입고 ${md(ar)}${lt ? ` · ${lt}일 지연` : ''}`, lt > 0).replace('class="tx b"', `class="tx b${lt > 0 ? '' : ' grn'}"`); }
     return `<div class="ax${o.big ? ' big' : ''}">${h}</div>`;
   }
   // 위 글자끼리 겹치면 뒤 글자를 오른쪽으로 민다(창 폭마다 다름)
