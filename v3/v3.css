@@ -46,8 +46,8 @@ a { color: inherit; }
 button { font: inherit; }
 
 /* ── 틀: 왼쪽 메뉴 + 오른쪽(위 띠 + 본문) ── */
-.app { display: grid; grid-template-columns: 92px minmax(0, 1fr); height: 100vh; }
-.rail { background: var(--navy); color: #dfe8f2; display: flex; flex-direction: column; align-items: stretch; padding: 14px 8px 12px; height: 100vh; overflow-y: auto; }
+.app { display: grid; grid-template-columns: 92px minmax(0, 1fr); min-height: 100vh; }   /* 12/15 관문 '상자 안에 갇혀 잘림': 본문 안쪽 스크롤 대신 화면 전체가 내려감(메뉴는 붙어 있음) */
+.rail { background: var(--navy); color: #dfe8f2; display: flex; flex-direction: column; align-items: stretch; padding: 14px 8px 12px; height: 100vh; overflow-y: auto; position: sticky; top: 0; }
 .rail .br { font-weight: 800; font-size: 15px; text-align: center; color: #fff; padding: 4px 0 14px; border-bottom: 1px solid rgba(255, 255, 255, .14); margin-bottom: 10px; text-decoration: none; display: block; }
 .rail .br small { display: block; font-weight: 500; font-size: 13.5px; color: #a9bdd3; margin-top: 2px; }
 .rail a.mn { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 10px 0 9px; border-radius: 10px; color: #cfdcea; text-decoration: none; font-weight: 650; font-size: 14px; margin-bottom: 4px; text-align: center; }
@@ -68,7 +68,7 @@ button { font: inherit; }
 .rail .ad .fly { bottom: 12px; max-height: calc(100vh - 24px); overflow-y: auto; }
 .rail .ad { border-top: 1px solid rgba(255, 255, 255, .14); padding-top: 10px; }
 .rail .at { font-size: 13.5px; color: #a9bdd3; text-align: center; line-height: 1.3; margin-top: 8px; min-height: 36px; }
-.main { display: flex; flex-direction: column; min-width: 0; height: 100vh; }
+.main { display: flex; flex-direction: column; min-width: 0; min-height: 100vh; }
 .top { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 14px; padding: 12px 22px 10px; background: var(--sf); border-bottom: 1px solid var(--line); min-height: 66px; }
 .top h1 { font-size: 21px; margin: 0; font-weight: 800; white-space: nowrap; }
 .top .note { color: var(--ink2); white-space: nowrap; }
@@ -80,7 +80,7 @@ button { font: inherit; }
 .seg { display: flex; border: 1px solid var(--line); border-radius: 9px; overflow: hidden; }
 .seg button { padding: 6px 12px; font-weight: 650; color: var(--ink2); background: var(--sf); border: 0; cursor: pointer; white-space: nowrap; }
 .seg button.on { background: var(--navy); color: #fff; }
-.body { padding: 10px 22px 6px; display: flex; flex-direction: column; gap: 6px; min-height: 0; flex: 1; overflow: auto; }
+.body { padding: 10px 22px 6px; display: flex; flex-direction: column; gap: 6px; min-height: 0; flex: 1; }
 /* 화면 공통 '글자 수정' 단추(ui/label_edit.js, 오른쪽 아래 떠 있음)는 본문 칸을 가리므로 왼쪽 메뉴 안으로 */
 @media (min-width: 701px) { #lbl-bar { right: auto !important; left: 28px !important; bottom: 150px !important; } }
 
