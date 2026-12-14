@@ -106,7 +106,7 @@
         if (x.p > 0) s += `<line x1="${bx - 2}" x2="${bx + bw + 2}" y1="${Y(x.p)}" y2="${Y(x.p)}" style="stroke:var(--ink);stroke-width:3.5;stroke-linecap:round"/>`;
         const top = Math.min(Y(x.a), x.p > 0 ? Y(x.p) : Y(x.a)) - 6;
         lab += `<text class="lv" x="${cx}" y="${top}" text-anchor="middle"${lo ? ' style="fill:var(--bad)"' : ''}>${n0(x.a)}</text>`;
-        if (lo) { if (Y(0) - Y(x.a) >= 24 && bw >= 34) lab += `<text x="${cx}" y="${Y(x.a) + 17}" text-anchor="middle" style="fill:#fff;font-size:13.5px;font-weight:800">−${n0(x.p - x.a)}</text>`; nLo++; sLo += x.p - x.a; }
+        if (lo) { if (Y(0) - Y(x.a) >= 24 && bw >= (n0(x.p - x.a).length + 1) * 10 + 4) lab += `<text x="${cx}" y="${Y(x.a) + 17}" text-anchor="middle" style="fill:#fff;font-size:13.5px;font-weight:800">−${n0(x.p - x.a)}</text>`; nLo++; sLo += x.p - x.a; }
       } else {
         if (x.q > 0) s += `<rect class="f-${k}m" fill-opacity=".6" x="${bx}" y="${Y(x.q)}" width="${bw}" height="${Math.max(0, Y(0) - Y(x.q))}" rx="3"/>`;
         if (x.p > 0) s += `<line x1="${bx - 2}" x2="${bx + bw + 2}" y1="${Y(x.p)}" y2="${Y(x.p)}" style="stroke:var(--ink3);stroke-width:3;stroke-linecap:round"/>`;
