@@ -17,7 +17,7 @@
   const dnm = (d) => `${+d.slice(5, 7)}/${+d.slice(8, 10)}(${WD[new Date(d + 'T00:00:00Z').getUTCDay()]})`;
   const TODAY = new Date(Date.now() + 2 * 3600e3).toISOString().slice(0, 10);          // MES 일자(07시 기준, KST)
   const hm = (m0) => { const m = Math.round(m0); return m >= 60 ? `${Math.floor(m / 60)}시간${m % 60 ? ' ' + (m % 60) + '분' : ''}` : `${m}분`; };
-  let B = null, ROWS = [], OVR = {};
+  let B = null, ROWS = [], OVR = {}, CLIP = '';
   const SHORT = { '새 주문(계약행번)': '새 주문', '프린트 새 주문': '새 주문', '상도만 바뀜': '상도 색', '이면만 바뀜': '이면 색', '상도+이면 바뀜': '상도 · 이면 색', '하도+상도 바뀜': '하도 · 상도', '하도+상도+이면 바뀜': '하도 · 상도 · 이면', '도료 종류 바뀜': '도료 종류', '프린트로 들어감': '프린트 준비', '프린트에서 나옴': '프린트 정리', '프린트끼리 색 바뀜': 'Ink 색', '폭 넓어짐 ~50mm': 'Roll(폭↑)', '폭 넓어짐 50~100mm': 'Roll(폭↑)', '폭 넓어짐 100mm 초과': 'Roll(폭↑)', '폭 좁아짐 100mm 초과': '폭↓', '두께 1.1~1.3배': '두께 Dummy', '두께 1.3~1.5배': '두께 Dummy', '두께 1.5배 초과': '두께 Dummy', 'Lami 들어가고 나옴': 'Lami', '블록 바뀜': '블록 전환' };   // 표 칸 짧은 이름(분 단위) — 전체 이름은 휴지 칸 머리 설명
 
   /* ── 붙여 넣은 표 읽기 */
@@ -44,7 +44,20 @@
     return rows.map((r) => (sep === '|' ? r.filter((x, i) => !(x === '' && (i === 0 || i === r.length - 1))) : r)).filter((r) => r.some((x) => x));
   }
   const COLS = [['con', /계약|CON_NO/i], ['ln', /행번|SEQ/i], ['thk', /두께|THK/i], ['wdt', /^폭|폭$|WDT/i], ['top', /TOP|상도|앞면/i], ['back', /BACK|이면|뒷면/i], ['zn', /^Zn|도금량/i],
-    ['req', /요청량/], ['rem', /잔량/], ['ord', /주문량/], ['wgt', /중량|WGT|톤/i], ['man', /담당/], ['grp', /그룹|부서/], ['pf', /필름|PF/i], ['sl', /SLEEVE|슬리브/i], ['spec', /규격/]];
+    ['req', /요청량/], ['rem', /잔량/], ['ord', /주문량/], ['wgt', /중량|WGT|톤/i], ['man', /담당/], ['grp', /그룹|부서/], ['pf', /필름|PF|P\/F/i], ['sl', /SLEEVE|슬리브/i], ['spec', /규격/]];
+  function fill(o) {   // 빈 칸은 MES 주문(계약 · 행번)에서: 두께 · 폭 · 도료 · 수량(요청량 없으면 잔량 → 주문량) · 슬리브 · 품명 · 예정 라인
+    const M = (B.ord || {}), m = M[`${o.con}|${o.ln || ''}`] || Object.entries(M).find(([k]) => k.startsWith(o.con + '|'))?.[1];
+    o.mes = !!m; if (!m) return;
+    const used = [];
+    if (!(o.thk > 0)) { o.thk = m[0]; used.push('두께'); }
+    if (!(o.wdt > 0)) { o.wdt = m[1]; used.push('폭'); }
+    if (!o.top) { o.top = m[2]; used.push('도료'); }
+    if (!o.back) o.back = m[3];
+    if (!(o.qv > 0)) { o.qv = m[4] > 0 ? m[4] : m[5]; o.qvKg = true; used.push(m[4] > 0 ? '잔량' : '주문량'); }
+    if (o.slRaw == null && m[7] != null) { o.slRaw = m[7]; o.sl = hasSL(m[7]); }
+    o.mesItem = m[8]; o.mesLine = m[6]; o.filled = used;
+  }
+  const titleLine = (txt) => { const m = txt.match(/(^|[^\d])([1-4])\s*라인\s*생산\s*대상/); return m ? `${m[2]}CCL` : ''; };   // 엑셀 시트 제목 '3라인 생산대상재'
   function byHeader(txt) {
     const R = cells(txt), hi = R.findIndex((r) => r.some((x) => /계약|CON_NO/i.test(x)) && r.some((x) => /두께|폭|THK|WDT/i.test(x)));
     if (hi < 0) return null;
@@ -58,10 +71,11 @@
       const m = con.match(/^([A-Z0-9]{12,})-(\d{2,4})$/); if (m) { con = m[1]; ln = ln || m[2]; }
       if (!RX_CON.test(con)) continue;
       const o = { con, ln, thk: nv(g('thk')), wdt: nv(g('wdt')), top: g('top').toUpperCase(), back: g('back').toUpperCase(), zn: g('zn'), spec: g('spec'),
-        pf: hasPF(g('pf')), sl: hasSL(g('sl')), pfRaw: g('pf'), slRaw: g('sl'), pre: [g('man')].filter(Boolean), grpIn: g('grp') };
+        pf: hasPF(g('pf')), sl: hasSL(g('sl')), pfRaw: g('pf'), slRaw: idx.sl == null ? undefined : g('sl'), pre: [g('man')].filter(Boolean), grpIn: g('grp') };
       o.q = ['ord', 'rem', 'req'].map((k) => nv(g(k)));
       const w = nv(g('wgt'));
       o.qv = isFinite(o.q[2]) && o.q[2] > 0 ? o.q[2] : isFinite(o.q[1]) && o.q[1] > 0 ? o.q[1] : isFinite(o.q[0]) && o.q[0] > 0 ? o.q[0] : w;
+      fill(o);
       if (!(o.thk > 0 && o.thk < 5) || !(o.wdt >= 300 && o.wdt <= 2000) || !(o.qv > 0)) { bad.push(con); continue; }
       out.push(o);
     }
@@ -77,6 +91,7 @@
       const pre = []; for (let b = i0 - 1; b >= 0 && b >= i0 - 6; b--) { const t = tk[b]; if (!/[가-힣]/.test(t) || /\d/.test(t) || HEADW.has(t)) break; pre.unshift(t); }
       o.pre = pre;
       if (/^\d{2,4}$/.test(seg[j] || '')) o.ln = seg[j++];
+      if (seg.length - j <= 2 && seg.slice(j).every((t) => isQty(t) || !t)) { o.qv = seg[j] ? nv(seg[j]) : NaN; fill(o); if (o.thk > 0 && o.wdt > 0 && o.qv > 0) out.push(o); else bad.push(o.con); return; }   // 계약번호 [행번] [요청량] 만 적은 줄 → MES 로 채움
       while (j < seg.length && !(/^\d*\.?\d+$/.test(seg[j]) && nv(seg[j]) > 0.1 && nv(seg[j]) < 4)) j++;
       o.thk = nv(seg[j++]);
       while (j < seg.length && !(/^[\d,]+(\.\d+)?$/.test(seg[j]) && nv(seg[j]) >= 500 && nv(seg[j]) <= 2000)) j++;
@@ -91,7 +106,8 @@
       if (/^[A-Z0-9]{2}$/.test(seg[j] || '')) { o.pfRaw = seg[j++]; }                         // 보호필름(00 · Y1 · N1 · Z7)
       if (/^([A-Z]|0)$/.test(seg[j] || '')) { o.slRaw = seg[j++]; }                            // SLEEVE(T · 0)
       o.pf = hasPF(o.pfRaw); o.sl = hasSL(o.slRaw);
-      if (!(o.thk > 0 && o.thk < 5) || !(o.wdt >= 500 && o.wdt <= 2000) || !(o.qv > 0)) { bad.push(o.con); return; }
+      fill(o);
+      if (!(o.thk > 0 && o.thk < 5) || !(o.wdt >= 300 && o.wdt <= 2000) || !(o.qv > 0)) { bad.push(o.con); return; }
       out.push(o);
     });
     return { out, bad, n: at.length };
@@ -100,22 +116,24 @@
     const c = cleanTxt(txt);
     const h = byHeader(c), t = byToken(c);
     const pick = h && h.out.length >= t.out.length ? h : t;
-    if (!pick.out.length) return { err: t.n ? `계약번호 ${t.n}건을 찾았지만 두께 · 폭 · 수량을 읽지 못했습니다.` : '계약번호(예: PXCXMC26A002)가 있는 줄을 찾지 못했습니다.' };
+    if (!pick.out.length) return { err: t.n ? `계약번호 ${t.n}건을 찾았지만 두께 · 폭 · 수량을 읽지 못했습니다.` : '계약번호(예: PXCXMC26A002)가 있는 줄을 찾지 못했습니다. 계약번호만 한 줄에 하나씩 적어도 됩니다(뒤에 행번 · 요청량 kg 은 있으면)' };
     const out = pick.out;
-    const kg = out.some((o) => o.qv > 300);   // 메일 · 엑셀 표 = kg(22,180 = 22.2t)
-    out.forEach((o, i) => { o.t = o.qv / (kg ? 1000 : 1); o.id = i; o.key = `${o.con}-${o.ln || ''}`; });
+    const kg = out.some((o) => !o.qvKg && o.qv > 300);   // 메일 · 엑셀 표 = kg(22,180 = 22.2t)
+    const tl = titleLine(c);
+    out.forEach((o, i) => { o.t = o.qv / (kg || o.qvKg ? 1000 : 1); o.id = i; o.ln = o.ln || ''; o.key = `${o.con}-${o.ln}`; o.tline = tl; });
     return { rows: out, kg, bad: pick.bad, how: pick === h ? '머리 줄' : '계약번호 순서' };
   }
 
   /* ── 품명 · 라인 · 속도 */
   const ck = (code) => (code && code.length >= 7 ? `${code[0]}·${code.slice(3, 7)}` : null);       // GT5L020S → G·L020
   const sk = (code) => { const c = String(code || ''); return c.includes('·') ? c.split('·')[1] : c.length >= 7 ? c.slice(3, 7) : c; };
-  function itemOf(o) {
+  function itemOf(o) {   // 품명 = ① 그 도료로 1년 동안 가장 많이 만든 품명(코일 실적) ② MES 주문 품명 ③ 도료 앞 두 글자 표
     const top = String(o.top || ''), mac = /^M/i.test(o.zn || ''), al = /^AL/i.test(o.zn || '');
-    const kind = /^[01]$/.test(top[2] || '') ? 'base' : 'print';   // 도료 3번째 글자 0·1 = 일반, 그 외 = 프린트(실적: GT5 613건 전부 PPG · 4CCL, KT5 448건 전부 PPK · 4CCL)
-    let it = B.paint[`${top.slice(0, 2)}|${kind}`] || B.paint[`${top.slice(0, 2)}|base`] || '';
+    const pt = (B.ptop || {})[top];
+    let it = pt ? pt[0] : o.mesItem || '';
+    if (!it) { const kind = /^[01]$/.test(top[2] || '') ? 'base' : 'print'; it = B.paint[`${top.slice(0, 2)}|${kind}`] || B.paint[`${top.slice(0, 2)}|base`] || ''; }
     const base = it.replace('(MAC)', '');
-    return { item: base, label: mac ? base + '(MAC)' : base, al, print: /^PP/.test(base) };
+    return { item: base, label: mac ? base + '(MAC)' : base, al, print: /^PP/.test(base), ptLine: pt && pt[2] / pt[3] >= 0.6 ? pt[1] : '', ptSrc: pt ? `${top} 실적 ${pt[3]}코일 중 ${pt[2]}코일 ${pt[0]} · ${LNO[pt[1]] || ''}` : '' };
   }
   function linesOf(o) {
     const r = (o.al && B.rules[o.item + '-AL']) || B.rules[o.label] || B.rules[o.item];
@@ -207,7 +225,9 @@
       o.gsrc = mes ? 'MES 주문' : (B.mgrp || {})[o.man] ? '담당자 소속' : '계약번호';
       o.block = o.print ? 'print' : (o.item === 'PVS2' ? 'pvs2' : 'general');
       const lc = linesOf(o); o.cands = lc.cands; o.lsrc = lc.src;
-      o.line = OVR[o.id] && LINES.includes(OVR[o.id]) ? OVR[o.id] : o.cands[0];
+      const auto = o.tline || o.ptLine || (o.cands.includes(o.mesLine) ? o.mesLine : '') || o.cands[0];   // 라인 = 시트 제목('3라인 생산대상재') → 그 도료 실적 라인 → MES 예정 라인 → 라인 규칙
+      o.lwhy = o.tline ? `붙여 넣은 표 제목 ${LNO[o.tline]}` : o.ptLine ? o.ptSrc : o.cands.includes(o.mesLine) ? `MES 예정 ${LNO[o.mesLine]}` : o.lsrc;
+      o.line = OVR[o.id] && LINES.includes(OVR[o.id]) ? OVR[o.id] : auto;
     });
     const res = {};
     for (const l of LINES) {
@@ -236,20 +256,22 @@
     $('cc-ans').hidden = false; $('cc-wait').hidden = true;
     $('cc-lines').innerHTML = Ls.map((l) => { const r = res[l]; return `<section class="card cc-line"><h3>${LNO[l]} 작업 순서 <small>${r.tl.length}건 · ${n0(r.t)}t · 평균 ${n1(r.tph)} t/hr · 생산 ${hm(r.run)} + 전환 휴지 ${hm(r.dm)} = <b>${dd(r.run + r.dm)}일(${hm(r.run + r.dm)})</b></small></h3>
       <div class="scroll"><table class="dt-t v2-grid"><thead><tr><th>순서</th><th>그룹</th><th>담당자</th><th>계약번호 · 행번</th><th>품명</th><th>두께 × 폭</th><th>색<small style="display:block;font-weight:500;color:#cfd8ea">앞면 / 뒷면</small></th><th>필름 · 슬리브</th><th>요청량(t)</th><th>t/hr<small style="display:block;font-weight:500;color:#cfd8ea">L/S m/분</small></th><th>생산 시간</th><th>전환 휴지</th><th>누계(일)</th><th>라인</th></tr></thead><tbody>
-      ${r.tl.map((z, i) => { const o = z.x; return `<tr class="${i % 2 ? 'z' : ''}"><td><b>${i + 1}</b></td><td title="그룹 근거: ${esc(o.gsrc)}"><b>${esc(o.grp)}</b></td><td>${esc(o.man)}</td><td class="cn">${esc(o.con)}-${esc(o.ln)}</td><td><b>${esc(o.label || '?')}</b></td><td><b>${o.thk.toFixed(2)} × ${n0(o.wdt)}</b></td><td>${esc(o.top)}<small>${esc(o.back)}</small></td><td>${o.pf ? '<b>필름</b>' : '-'}${o.sl ? '<small>슬리브</small>' : ''}</td><td>${n1(o.t)}</td>
+      ${r.tl.map((z, i) => { const o = z.x; return `<tr class="${i % 2 ? 'z' : ''}"><td><b>${i + 1}</b></td><td title="그룹 근거: ${esc(o.gsrc)}"><b>${esc(o.grp)}</b></td><td>${esc(o.man)}</td><td class="cn">${esc(o.con)}${o.ln ? '-' + esc(o.ln) : ''}</td><td><b>${esc(o.label || '?')}</b></td><td><b>${o.thk.toFixed(2)} × ${n0(o.wdt)}</b></td><td>${esc(o.top)}<small>${esc(o.back)}</small></td><td>${o.pf ? '<b>필름</b>' : '-'}${o.sl ? '<small>슬리브</small>' : ''}</td><td>${n1(o.t)}</td>
         <td title="속도 근거: ${esc(z.src)}"><b>${n1(z.th)}</b><small>${z.ls}</small></td><td>${hm(z.run)}</td>
         <td class="dz" title="${esc(z.dz.map((q) => `${(B.names[q[0]] || [q[0]])[0]} ${Math.round(q[1])}분`).join('\n'))}">${i ? (z.dm > 0.5 ? `<b>${hm(z.dm)}</b><small>${z.dz.slice().sort((a, b) => b[1] - a[1]).slice(0, 3).map((q) => esc(SHORT[q[0]] || q[0])).join(' · ')}</small>` : '0분') : '-'}</td>
         <td><b>${dd(z.cum)}</b></td>
-        <td title="${esc(o.lsrc)}"><select data-id="${o.id}" aria-label="라인 바꾸기">${LINES.map((k) => `<option value="${k}"${k === l ? ' selected' : ''}>${LNO[k]}${o.cands.includes(k) ? '' : ' ×'}</option>`).join('')}</select></td></tr>`; }).join('')}
+        <td title="${esc(o.lwhy + (o.filled && o.filled.length ? ` · MES 로 채움: ${o.filled.join(', ')}` : ''))}"><select data-id="${o.id}" aria-label="라인 바꾸기">${LINES.map((k) => `<option value="${k}"${k === l ? ' selected' : ''}>${LNO[k]}${o.cands.includes(k) ? '' : ' ×'}</option>`).join('')}</select></td></tr>`; }).join('')}
       </tbody></table></div></section>`; }).join('');
     $('cc-res').hidden = false;
   }
 
   function run() {
     const p = parse($('cc-in').value);
+    if (CLIP && !($('cc-in').value || '').trim()) { $('cc-err').textContent = CLIP; CLIP = ''; $('cc-read').textContent = ''; $('cc-res').hidden = true; $('cc-ans').hidden = true; $('cc-wait').hidden = false; return; }
+    CLIP = '';
     $('cc-err').textContent = p.err ? `${p.err} (붙여 넣은 글자 ${($('cc-in').value || '').length}자, 앞부분: ${($('cc-in').value || '').replace(/\s+/g, ' ').slice(0, 60)}…)` : ''; $('cc-read').textContent = '';
     if (p.err) { $('cc-res').hidden = true; $('cc-ans').hidden = true; $('cc-wait').hidden = false; return; }
-    $('cc-read').textContent = `읽은 주문 ${p.rows.length}건 · ${n1(p.rows.reduce((x, o) => x + o.t, 0))}t(${p.how} 기준 · 필름 ${p.rows.filter((o) => o.pf).length}건 · 슬리브 ${p.rows.filter((o) => o.sl).length}건)`;
+    $('cc-read').textContent = `읽은 주문 ${p.rows.length}건 · ${n1(p.rows.reduce((x, o) => x + o.t, 0))}t(${p.how} 기준 · 필름 ${p.rows.filter((o) => o.pf).length}건 · 슬리브 ${p.rows.filter((o) => o.sl).length}건${p.rows.some((o) => o.filled && o.filled.length) ? ` · MES 주문으로 채운 줄 ${p.rows.filter((o) => o.filled && o.filled.length).length}건` : ''})`;
     if (p.bad && p.bad.length) $('cc-err').textContent = `못 읽은 줄 ${p.bad.length}건: ${p.bad.join(', ')} — 두께 · 폭 · 도료 · 수량 칸을 확인해 주세요`;
     ROWS = p.rows; OVR = {};
     render();
@@ -266,7 +288,20 @@
     }
   }
   $('cc-go').addEventListener('click', run);
-  $('cc-in').addEventListener('paste', () => setTimeout(run, 0));   // 붙여 넣으면 바로 계산
+  $('cc-in').addEventListener('paste', (e) => {   // 붙여 넣으면 바로 계산 — 글자가 없고 HTML 표만 오면 표를 글로 바꿔 넣음, 아무것도 없으면 무엇이 왔는지 알림(회사 보안 문서는 복사가 막힘)
+    const cd = e.clipboardData; if (!cd) { setTimeout(run, 0); return; }
+    const txt = cd.getData('text/plain'), html = cd.getData('text/html'), types = [...(cd.types || [])];
+    if (!txt.trim() && html) {
+      e.preventDefault();
+      const d = new DOMParser().parseFromString(html, 'text/html');
+      const rows = [...d.querySelectorAll('tr')].map((tr) => [...tr.children].map((c) => c.textContent.replace(/\s+/g, ' ').trim()).join('\t'));
+      $('cc-in').value = rows.length ? rows.join('\n') : d.body.textContent;
+    } else if (!txt.trim() && !html) {
+      e.preventDefault();
+      CLIP = types.length ? `클립보드에 글자가 없습니다(온 것: ${types.join(', ')}). 회사 보안 문서(DRM)라 브라우저로 복사가 막힌 것으로 보입니다 — 계약번호(와 행번 · 요청량)만 직접 적어도 MES 주문으로 채워 계산합니다` : '클립보드가 비어 있습니다. 회사 보안 문서(DRM)라 복사가 막혔을 수 있습니다 — 계약번호(와 행번 · 요청량)만 직접 적어도 MES 주문으로 채워 계산합니다';
+    }
+    setTimeout(run, 0);
+  });
   $('cc-clear').addEventListener('click', () => { $('cc-in').value = ''; $('cc-res').hidden = true; $('cc-ans').hidden = true; $('cc-wait').hidden = false; $('cc-err').textContent = ''; });
   $('cc-lines').addEventListener('change', (e) => { const s = e.target.closest('select[data-id]'); if (!s) return; OVR[s.dataset.id] = s.value; render(); });
   $('cc-form').addEventListener('submit', (e) => { e.preventDefault(); unlock($('cc-pw').value); });
