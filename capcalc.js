@@ -57,20 +57,26 @@
     if (o.slRaw == null && m[7] != null) { o.slRaw = m[7]; o.sl = hasSL(m[7]); }
     o.mesItem = m[8]; o.mesLine = m[6]; o.filled = used;
   }
-  const titleLine = (txt) => { const m = txt.match(/(^|[^\d])([1-4])\s*라인\s*생산\s*대상/); return m ? `${m[2]}CCL` : ''; };   // 엑셀 시트 제목 '3라인 생산대상재'
+  const titleAt = (txt, con) => {   // 엑셀 시트 제목 '3라인 생산대상재' — 그 계약번호 바로 위 제목(여러 라인 구역을 한 번에 붙여도 구역마다)
+    const pos = txt.toUpperCase().indexOf(con); let ln = '';
+    for (const m of txt.matchAll(/(^|[^\d])([1-4])\s*라인\s*생산\s*대상/g)) { if (pos < 0 || m.index < pos) ln = `${m[2]}CCL`; }
+    return ln;
+  };
   function byHeader(txt) {
     const R = cells(txt), hi = R.findIndex((r) => r.some((x) => /계약|CON_NO/i.test(x)) && r.some((x) => /두께|폭|THK|WDT/i.test(x)));
     if (hi < 0) return null;
     const H = R[hi].map((h) => h.replace(/\s/g, '')), idx = {};
     COLS.forEach(([k, rx]) => { const i = H.findIndex((h, n) => rx.test(h) && !Object.values(idx).includes(n)); if (i >= 0) idx[k] = i; });
+    if (idx.wdt == null && idx.thk != null && /두께.*폭|폭.*두께/.test(H[idx.thk])) idx.wdt = idx.thk;   // '규격(두께×폭)' 한 칸
     if (idx.con == null || idx.thk == null || idx.wdt == null) return null;
     const out = [], bad = [];
     for (const r of R.slice(hi + 1)) {
       const g = (k) => (idx[k] == null ? '' : String(r[idx[k]] == null ? '' : r[idx[k]]).trim());
       let con = g('con').toUpperCase().replace(/\s/g, ''), ln = g('ln');
-      const m = con.match(/^([A-Z0-9]{12,})-(\d{2,4})$/); if (m) { con = m[1]; ln = ln || m[2]; }
+      const m = con.match(/^([A-Z0-9]{12,})-([A-Z]?\d{2,4})$/); if (m) { con = m[1]; ln = ln || m[2]; }
       if (!RX_CON.test(con)) continue;
-      const o = { con, ln, thk: nv(g('thk')), wdt: nv(g('wdt')), top: g('top').toUpperCase(), back: g('back').toUpperCase(), zn: g('zn'), spec: g('spec'),
+      const tw = (g('thk') + ' ' + g('wdt')).match(/(\d*\.\d+)\s*[x×*X]\s*(\d{3,4}(?:\.\d+)?)/);
+      const o = { con, ln, thk: tw ? nv(tw[1]) : nv(g('thk')), wdt: tw ? nv(tw[2]) : nv(g('wdt')), top: g('top').toUpperCase(), back: g('back').toUpperCase(), zn: g('zn'), spec: g('spec'),
         pf: hasPF(g('pf')), sl: hasSL(g('sl')), pfRaw: g('pf'), slRaw: idx.sl == null ? undefined : g('sl'), pre: [g('man')].filter(Boolean), grpIn: g('grp') };
       o.q = ['ord', 'rem', 'req'].map((k) => nv(g(k)));
       const w = nv(g('wgt'));
@@ -82,7 +88,7 @@
     return out.length ? { out, bad } : null;
   }
   function byToken(txt) {
-    const tk = txt.replace(/["']/g, ' ').split(/[\s|;]+/).flatMap((t) => { const m = t.match(/^([A-Za-z]{4}[A-Za-z0-9]{8,})-(\d{2,4})$/); return m ? [m[1], m[2]] : [t]; }).map((t) => (/^[a-z]{4}[a-z0-9]{8,}$/i.test(t) || /^[a-z]{2}\d[a-z0-9]{5}$/i.test(t) ? t.toUpperCase() : t)).filter(Boolean);
+    const tk = txt.replace(/["']/g, ' ').split(/[\s|;]+/).flatMap((t) => { const m = t.match(/^([A-Za-z]{4}[A-Za-z0-9]{8,})-([A-Za-z]?\d{2,4})$/); if (m) return [m[1], m[2]]; const x = t.match(/^(\d*\.\d+)[x×*X](\d{3,4}(?:\.\d+)?)$/); return x ? [x[1], x[2]] : [t]; }).map((t) => (/^[a-z]{4}[a-z0-9]{8,}$/i.test(t) || /^[a-z]{2}\d[a-z0-9]{5}$/i.test(t) ? t.toUpperCase() : t)).filter(Boolean);
     const at = tk.map((t, i) => (RX_CON.test(t) ? i : -1)).filter((i) => i >= 0);
     const out = [], bad = [];
     at.forEach((i0, k) => {
@@ -90,7 +96,7 @@
       const o = { con: tk[i0] }; let j = 0;
       const pre = []; for (let b = i0 - 1; b >= 0 && b >= i0 - 6; b--) { const t = tk[b]; if (!/[가-힣]/.test(t) || /\d/.test(t) || HEADW.has(t)) break; pre.unshift(t); }
       o.pre = pre;
-      if (/^\d{2,4}$/.test(seg[j] || '')) o.ln = seg[j++];
+      if (/^[A-Z]?\d{2,4}$/.test(seg[j] || '') && !/^\d{4}$/.test(seg[j] || '')) o.ln = seg[j++];
       if (seg.length - j <= 2 && seg.slice(j).every((t) => isQty(t) || !t)) { o.qv = seg[j] ? nv(seg[j]) : NaN; fill(o); if (o.thk > 0 && o.wdt > 0 && o.qv > 0) out.push(o); else bad.push(o.con); return; }   // 계약번호 [행번] [요청량] 만 적은 줄 → MES 로 채움
       while (j < seg.length && !(/^\d*\.?\d+$/.test(seg[j]) && nv(seg[j]) > 0.1 && nv(seg[j]) < 4)) j++;
       o.thk = nv(seg[j++]);
@@ -98,8 +104,7 @@
       o.wdt = nv(seg[j++]);
       const pts = []; while (j < seg.length && pts.length < 2) { if (RX_PNT.test(seg[j])) pts.push(seg[j]); else if (pts.length) break; j++; }
       [o.top, o.back] = [pts[0] || '', pts[1] || ''];
-      if (RX_SPEC.test(seg[j] || '')) o.spec = seg[j++];
-      if (RX_ZN.test(seg[j] || '')) o.zn = seg[j++];
+      for (let n = 0; n < 4 && j < seg.length && !isQty(seg[j]); n++, j++) { if (RX_ZN.test(seg[j])) o.zn = seg[j]; else if (!o.spec) o.spec = seg[j]; }   // 규격 · Zn(C01 · Z10 · SHL …) — 수량 앞 글자 칸
       const q = []; while (j < seg.length && isQty(seg[j])) q.push(nv(seg[j++]));
       o.q = q; o.qv = q.length >= 3 ? q[2] : q[q.length - 1];
       while (j < seg.length && /월|일$|^\d{4}[-./]|^\d{1,2}\/\d{1,2}$/.test(seg[j])) j++;      // 생산요청일
@@ -119,8 +124,7 @@
     if (!pick.out.length) return { err: t.n ? `계약번호 ${t.n}건을 찾았지만 두께 · 폭 · 수량을 읽지 못했습니다.` : '계약번호(예: PXCXMC26A002)가 있는 줄을 찾지 못했습니다. 계약번호만 한 줄에 하나씩 적어도 됩니다(뒤에 행번 · 요청량 kg 은 있으면)' };
     const out = pick.out;
     const kg = out.some((o) => !o.qvKg && o.qv > 300);   // 메일 · 엑셀 표 = kg(22,180 = 22.2t)
-    const tl = titleLine(c);
-    out.forEach((o, i) => { o.t = o.qv / (kg || o.qvKg ? 1000 : 1); o.id = i; o.ln = o.ln || ''; o.key = `${o.con}-${o.ln}`; o.tline = tl; });
+    out.forEach((o, i) => { o.t = o.qv / (kg || o.qvKg ? 1000 : 1); o.id = i; o.ln = o.ln || ''; o.key = `${o.con}-${o.ln}`; o.tline = titleAt(c, o.con); });
     return { rows: out, kg, bad: pick.bad, how: pick === h ? '머리 줄' : '계약번호 순서' };
   }
 
