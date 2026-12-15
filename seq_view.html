@@ -18,6 +18,11 @@ main.wrap { max-width: none; }
 .sv-lines { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 12px; }
 .sv-lines button { font: inherit; font-size: 16px; font-weight: 800; padding: 8px 18px; border: 1px solid var(--line); border-radius: 9px; background: var(--surface); color: var(--ink); cursor: pointer; white-space: nowrap; }
 .sv-lines button small { font-size: 14px; font-weight: 500; color: var(--ink-2); margin-left: 8px; }
+.sv-lines .sv-box { display: flex; align-items: baseline; gap: 8px; padding: 8px 16px; border: 1px solid var(--line); border-radius: 9px; background: var(--surface); }
+.sv-lines .sv-box:first-of-type { margin-left: auto; }
+.sv-lines .sv-box span { font-size: 14px; color: var(--ink-2); }
+.sv-lines .sv-box b { font-size: 18px; font-weight: 800; color: var(--ink); font-variant-numeric: tabular-nums; }
+.sv-lines .sv-box small { font-size: 14px; color: var(--ink-2); }
 .sv-lines button[aria-pressed="true"] { border: 2px solid var(--brand-2); background: var(--tint-2); padding: 7px 17px; }
 .sv-card { padding: 0; }
 .sv-wrap { overflow: auto; max-height: calc(100vh - 230px); }
