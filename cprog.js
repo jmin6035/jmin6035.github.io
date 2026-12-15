@@ -21,27 +21,34 @@
     const S = (k) => L.reduce((q, r) => q + (+r[k] || 0), 0), st = [0, 1, 2].map((i) => L.reduce((q, r) => q + (+(r.stock || [])[i] || 0), 0));
     return { nm, dom, cls, plan: S('plan'), adj: S('adj'), pan: S('pan'), act: S('act'), stock: st };
   }
-  function row(r) {
-    const cls = r.cls || '';
-    return `<tr class="${cls}"><td class="dom">${esc(r.dom || '')}</td><td class="nm">${esc(r.nm)}</td><td>${n0(r.plan)}</td><td>${n0(r.adj)}</td><td>${n0(r.pan)}</td>`
-      + `<td class="gap b">${n0(r.act)}</td><td class="${r.act - r.plan < -0.5 ? '' : 'ok'}">${sg(r.act - (r.plan || 0))}</td><td>${sg(r.act - (r.adj || 0))}</td>`
-      + rcell(r.act, r.plan, 'gap') + rcell(r.act, r.adj)
-      + `<td class="gap">${n0(r.stock[0])}</td><td>${n0(r.stock[1])}</td><td>${n0(r.stock[2])}</td></tr>`;
+  function row(r, domCell) {
+    const cls = r.cls || '', st = r.stock || [0, 0, 0];
+    return `<tr class="${cls}">${domCell == null ? `<td class="dom">${esc(r.dom || '')}</td>` : domCell}<td class="nm">${esc(r.nm)}</td><td class="gap gsep">${n0(r.plan)}</td><td>${n0(r.adj)}</td><td>${n0(r.pan)}</td>`
+      + `<td class="gap gsep b">${n0(r.act)}</td><td class="gap gsep ${r.act - r.plan < -0.5 ? '' : 'ok'}">${sg(r.act - (r.plan || 0))}</td><td>${sg(r.act - (r.adj || 0))}</td>`
+      + rcell(r.act, r.plan, 'gap gsep') + rcell(r.act, r.adj)
+      + `<td class="gap gsep b">${n0(st[0])}</td><td>${n0(st[0] - st[1])}</td><td class="b">${n0(st[1])}</td><td>${n0(st[2])}</td></tr>`;
   }
   function mainCard() {
     const R = O.rows, by = (k) => R.find((r) => r.k === k);
     const L = ['건재', '가전내수', '주문외', '수출건재', '가전수출', '수요개발'].map(by).filter(Boolean);
     const D = (r) => ({ ...r, dom: r.k === '주문외' ? '' : r.dom });
-    let body = L.map((r) => row(D(r))).join('');
+    // 12/15 사용자 '칸 구분을 더': 향선(내수 · 수출)은 한 칸으로 묶고(rowspan) 묶음이 바뀌는 줄에 굵은 선
+    const LD = L.map(D);
+    let body = LD.map((r, i) => {
+      if (i > 0 && LD[i - 1].dom === r.dom && r.dom) return row(r, '');
+      let n = 1; while (r.dom && LD[i + n] && LD[i + n].dom === r.dom) n++;
+      const html = row(r, `<td class="dom"${n > 1 ? ` rowspan="${n}"` : ''}>${esc(r.dom || '')}</td>`);
+      return i > 0 ? html.replace('<tr class="', '<tr class="gs ') : html;
+    }).join('');
     if (by('미분류')) body += row({ ...by('미분류'), dom: '', plan: null, adj: null, pan: null, stock: [0, 0, 0] });
     const ex = [by('수출건재'), by('가전내수'), by('가전수출')];
-    body += row(sumRows([by('가전내수'), by('가전수출')], '컬러수출(가전) 계', '내수+수출', 'sub'))
+    body += row(sumRows([by('가전내수'), by('가전수출')], '컬러수출(가전) 계', '내수+수출', 'sub gs'))
       + row(sumRows(ex, '컬러수출 계', '건재+가전', 'sub'))
       + row(sumRows(R, '계', '', 'sum'));
     return card('cp-main', '그룹별 생산진도율', `실적 ${md(O.ym + '-01')}~${md(O.upto)} · 진도율 = 실적 ÷ 계획 · 막대 세로선 = 경과 ${(ELP * 100).toFixed(0)}%(그보다 5%p 낮으면 빨강) · 계획 = ${esc(O.src || '')}`,
-      `<div class="scroll"><table class="t cp-t"><thead><tr><th rowspan="2">향선</th><th rowspan="2">그룹</th><th colspan="3">계획</th><th class="gap" rowspan="2">실적<br><small>~${md(O.upto)}</small></th><th colspan="2">계획 대비</th><th class="gap" colspan="2">진도율</th><th class="gap" colspan="3">소재 재고${O.stockAt ? `<br><small>${md(O.stockAt.slice(0, 10))} ${O.stockAt.slice(11, 16)} 기준</small>` : ''}</th></tr>`
-      + `<tr><th>월차</th><th>월차(조정)</th><th>판생점검</th><th>월차</th><th>월차(조정)</th><th class="gap">월차</th><th>월차(조정)</th><th class="gap">중량</th><th>가능중량</th><th>장기<br><small>90일 이상</small></th></tr></thead><tbody>${body}</tbody></table></div>`
-      + `<p class="small">컬러수출그룹 = 담당자로 건재 · 가전 구분, 주문외 = 등급 1 아닌 제품(재처리 · 등급 6 · 7 제외), 소재 재고 = 소재재고List(CC) + 가공대상(도금 자가재 ${n0(O.stockProc)}t)${O.stockUnk > 0.5 ? ` · 담당자 미지정 ${n0(O.stockUnk)}t 제외` : ''}</p>`);
+      `<div class="scroll"><table class="t cp-t"><thead><tr><th rowspan="2">향선</th><th rowspan="2">그룹</th><th class="gap gsep h1" colspan="3">계획</th><th class="gap gsep h2" rowspan="2">실적<br><small>~${md(O.upto)}</small></th><th class="gap gsep h3" colspan="2">계획 대비</th><th class="gap gsep h4" colspan="2">진도율</th><th class="gap gsep h5" colspan="4">소재 재고${O.stockAt ? ` <small>${md(O.stockAt.slice(0, 10))} ${O.stockAt.slice(11, 16)} 기준</small>` : ''}</th></tr>`
+      + `<tr><th class="gap gsep h1">월차</th><th class="h1">월차(조정)</th><th class="h1">판생점검</th><th class="gap gsep h3">월차</th><th class="h3">월차(조정)</th><th class="gap gsep h4">월차</th><th class="h4">월차(조정)</th><th class="gap gsep h5">재고</th><th class="h5">매치 완료<br><small>주문 정해짐</small></th><th class="h5">미매치<br><small>가능중량</small></th><th class="h5">장기<br><small>90일 이상</small></th></tr></thead><tbody>${body}</tbody></table></div>`
+      + `<p class="small">컬러수출그룹 = 담당자로 건재 · 가전 구분, 주문외 = 등급 1 아닌 제품(재처리 · 등급 6 · 7 제외), 소재 재고 = 소재재고List(CC) + 가공대상(도금 자가재 ${n0(O.stockProc)}t), 재고 = 매치 완료(소재 매치 · 작업지시가 끝나 쓸 주문이 정해진 코일) + 미매치(아직 쓸 주문이 없어 새 주문에 쓸 수 있는 코일)${O.stockUnk > 0.5 ? ` · 담당자 미지정 ${n0(O.stockUnk)}t 제외` : ''}</p>`);
   }
   function lineCard() {
     const R = O.rows, LN = ['1CCL', '2CCL', '3CCL', '4CCL'], T = LN.map((l) => R.reduce((q, r) => q + (r.line[l] || 0), 0));

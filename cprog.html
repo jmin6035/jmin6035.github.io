@@ -13,12 +13,17 @@ table.cp-t { width: 100%; } table.cp-t :is(th, td) { text-align: center !importa
 table.cp-t td.b { font-weight: 700; } table.cp-t td.bad { color: var(--bad); font-weight: 700; } table.cp-t td.ok { color: var(--good, #1e8449); font-weight: 700; }
 table.cp-t tr.sub td { background: #eef3f9; font-weight: 700; } table.cp-t tr.sum td { background: var(--tint-2); font-weight: 800; }
 table.cp-t td.dom { font-weight: 800; background: #f6f8fb; } table.cp-t td.nm { font-weight: 700; }
-table.cp-t th.gap, table.cp-t td.gap { border-left: 2px solid #9aa7b8 !important; }
-.cp-bar { position: relative; height: 8px; background: #e7ebf1; border-radius: 4px; margin-top: 3px; min-width: 70px; } .cp-bar i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 4px; background: var(--brand, #1f5fae); } .cp-bar i.lo { background: var(--bad); } .cp-bar b { position: absolute; top: -3px; bottom: -3px; width: 2px; background: #333; }
+table.cp-t th.gap, table.cp-t td.gap { border-left: 3px solid #6b7a90 !important; }
+/* 12/15 사용자 '칸 구분을 더': 칸 묶음마다 머리 색 · 묶음 사이 굵은 선 · 향선 묶음이 바뀌는 줄에 굵은 가로선 */
+/* v3.css 가 모든 칸 테두리를 1px 로 덮어(우선순위 높음) 묶음 선은 안쪽 그림자로 그림 */
+#ca-main table.cp-t :is(th, td).gap { box-shadow: inset 3px 0 0 #5b6b82; } #ca-main table.cp-t thead :is(th).gap { box-shadow: inset 3px 0 0 rgba(255,255,255,.85); }
+#ca-main table.cp-t tr.gs > td { box-shadow: inset 0 2px 0 #5b6b82; } #ca-main table.cp-t tr.gs > td.gap { box-shadow: inset 3px 0 0 #5b6b82, inset 0 2px 0 #5b6b82; }
+table.cp-t td.dom { vertical-align: middle; }
+.cp-bar { position: relative; height: 8px; background: #e7ebf1; border-radius: 4px; margin-top: 3px; min-width: 56px; } .cp-bar i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 4px; background: var(--brand, #1f5fae); } .cp-bar i.lo { background: var(--bad); } .cp-bar b { position: absolute; top: -3px; bottom: -3px; width: 2px; background: #333; }
 .cp-two { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 16px; } @media (max-width: 1300px) { .cp-two { grid-template-columns: 1fr; } }
 table.cp-d :is(th, td) { padding-left: 4px !important; padding-right: 4px !important; font-size: 13.5px !important; } table.cp-d td.z { color: #b8c0cc; }
 html body main #ca-main table.cp-t :is(thead, tbody) :is(th, td) { padding-left: 8px !important; padding-right: 8px !important; }
-@media (max-width: 1440px) { html body main #ca-main table.cp-t :is(thead, tbody) :is(th, td) { padding-left: 4px !important; padding-right: 4px !important; } html body main #ca-main table.cp-t tbody :is(th, td) { font-size: 14.5px !important; } .cp-bar { min-width: 48px; } }
+@media (max-width: 1440px) { html body main #ca-main table.cp-t :is(thead, tbody) :is(th, td) { padding-left: 4px !important; padding-right: 4px !important; } html body main #ca-main table.cp-t tbody :is(th, td) { font-size: 14.5px !important; } .cp-bar { min-width: 44px; } }
 </style>
 </head>
 <body>
