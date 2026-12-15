@@ -25,6 +25,7 @@
      계약번호(영문 4자 + 8자 이상)를 찾고 그 뒤 값을 차례로 읽음: 행번 → 두께(소수) → 폭 → 앞면 · 뒷면 도료(영문 2 + 숫자 1 + 5자) → (규격) → 도금량(Z08 · M090 · AZ90 …)
      → 바로 이어지는 수량 3개 = 주문량 · 주문잔량 · 요청량(머리 줄 순서). 요청량이 없으면 마지막 수량. 메일 · 엑셀 · 칸마다 줄바꿈 · 셀 안 줄바꿈 모두 같은 결과 */
   const RX_CON = /^[A-Z]{4}[A-Z0-9]{8,}$/, RX_PNT = /^[A-Z]{2}\d[A-Z0-9]{5}$/, RX_ZN = /^(Z|M|AZ|AL|ZM|GI|GL)\d{2,3}$/i, RX_SPEC = /^[A-Z]{2}\d$/;
+  const HEADW = new Set(['담당자', '최종고객사', '고객사', '계약번호', '행번', '두께', '폭', '규격', '주문량(A)', '주문잔량(A-B)', '주문잔량', '요청량', '생산요청일', '보호필름', '비고', '소재매치량', '(A-B)']);
   const isQty = (t) => /^\d{1,3}(,\d{3})+(\.\d+)?$|^\d+(\.\d+)?$/.test(t) && !/^0\d*$/.test(t);   // '00'(보호필름) · '0'(SLEEVE) 은 수량 아님
   function parse(txt) {
     const tk = String(txt || '').replace(/ /g, ' ').replace(/"/g, ' ').split(/[\s|]+/).filter(Boolean);
@@ -34,6 +35,8 @@
     at.forEach((i0, k) => {
       const seg = tk.slice(i0 + 1, k + 1 < at.length ? at[k + 1] : tk.length);
       const o = { con: tk[i0] }; let j = 0;
+      const pre = []; for (let b = i0 - 1; b >= 0 && b >= i0 - 6; b--) { const t = tk[b]; if (!/[가-힣]/.test(t) || /\d/.test(t) || HEADW.has(t)) break; pre.unshift(t); }
+      o.pre = pre;   // 담당자 · 최종고객사 후보(계약번호 바로 앞 한글 낱말)
       if (/^\d{2,4}$/.test(seg[j] || '')) o.ln = seg[j++];
       while (j < seg.length && !/^\d*\.\d+$/.test(seg[j])) j++;                         // 두께 = 첫 소수
       o.thk = parseFloat(seg[j++]);
@@ -144,6 +147,10 @@
   function compute() {
     ROWS.forEach((o) => {
       Object.assign(o, itemOf(o));
+      const mes = (B.cman || {})[o.con];
+      o.man = o.pre.find((t) => (B.mgrp || {})[t]) || (mes && mes[1]) || o.pre[0] || '-';
+      o.grp = (mes && mes[0]) || (B.mgrp || {})[o.man] || (/^.{4}K/.test(o.con) ? '컬러수출' : '-');
+      o.gsrc = mes ? 'MES 주문' : (B.mgrp || {})[o.man] ? '담당자 소속' : '계약번호';
       o.block = o.print ? 'print' : (o.item === 'PVS2' ? 'pvs2' : 'general');
       const lc = linesOf(o); o.cands = lc.cands; o.lsrc = lc.src;
       o.line = OVR[o.id] && LINES.includes(OVR[o.id]) ? OVR[o.id] : o.cands[0];
@@ -169,11 +176,13 @@
       <div class="ans-s">${n0(tT)}t · ${ROWS.length}건${Ls.length > 1 ? ` · ${Ls.length}개 라인 동시(가장 긴 라인 기준, 합치면 ${dd(run + dm)}일)` : ''}</div>
       <div class="bar" role="img" aria-label="생산 ${hm(run)}, 전환 휴지 ${hm(dm)}"><i class="p" style="width:${pr}%"></i><i class="d" style="width:${100 - pr}%"></i></div>
       <div class="leg"><span><i class="p"></i>생산 <b>${hm(run)}</b></span><span><i class="d"></i>전환 휴지 <b>${hm(dm)}</b></span></div>
+      ${(() => { const G = {}; ROWS.forEach((o) => { const g = G[o.grp] || (G[o.grp] = { t: 0, n: 0, m: {} }); g.t += o.t; g.n += 1; g.m[o.man] = (g.m[o.man] || 0) + o.t; });
+        return `<table class="ln gp v2-grid"><thead><tr><th>그룹</th><th>톤</th><th>건</th><th>담당자</th></tr></thead><tbody>${Object.entries(G).sort((a, b) => b[1].t - a[1].t).map(([g, v]) => `<tr><th>${esc(g)}</th><td><b>${n1(v.t)}t</b></td><td>${v.n}건</td><td>${Object.entries(v.m).sort((a, b) => b[1] - a[1]).map(([m, t]) => `${esc(m)} ${n1(t)}t`).join(' · ')}</td></tr>`).join('')}</tbody></table>`; })()}
       ${Ls.length > 1 ? `<table class="ln v2-grid"><tbody>${Ls.sort((a, b) => (res[b].run + res[b].dm) - (res[a].run + res[a].dm)).map((l) => `<tr><th>${LNO[l]}</th><td><b>${dd(res[l].run + res[l].dm)}일</b></td><td>${hm(res[l].run + res[l].dm)}</td><td>${n0(res[l].t)}t</td><td>${res[l].tl.length}건</td></tr>`).join('')}</tbody></table>` : ''}`;
     $('cc-ans').hidden = false; $('cc-wait').hidden = true;
     $('cc-lines').innerHTML = Ls.map((l) => { const r = res[l]; return `<section class="card cc-line"><h3>${LNO[l]} 작업 순서 <small>${r.tl.length}건 · ${n0(r.t)}t · 평균 ${n1(r.tph)} t/hr · 생산 ${hm(r.run)} + 전환 휴지 ${hm(r.dm)} = <b>${dd(r.run + r.dm)}일(${hm(r.run + r.dm)})</b></small></h3>
-      <div class="scroll"><table class="dt-t v2-grid"><thead><tr><th>순서</th><th>계약번호 · 행번</th><th>품명</th><th>두께 × 폭</th><th>앞면 색</th><th>뒷면 색</th><th>요청량(t)</th><th>t/hr<small style="display:block;font-weight:500;color:#cfd8ea">L/S m/분</small></th><th>생산 시간</th><th>전환 휴지</th><th>누계(일)</th><th>라인</th></tr></thead><tbody>
-      ${r.tl.map((z, i) => { const o = z.x; return `<tr class="${i % 2 ? 'z' : ''}"><td><b>${i + 1}</b></td><td class="cn">${esc(o.con)}-${esc(o.ln)}</td><td><b>${esc(o.label || '?')}</b></td><td><b>${o.thk.toFixed(2)} × ${n0(o.wdt)}</b></td><td>${esc(o.top)}</td><td>${esc(o.back)}</td><td>${n1(o.t)}</td>
+      <div class="scroll"><table class="dt-t v2-grid"><thead><tr><th>순서</th><th>그룹</th><th>담당자</th><th>계약번호 · 행번</th><th>품명</th><th>두께 × 폭</th><th>색<small style="display:block;font-weight:500;color:#cfd8ea">앞면 / 뒷면</small></th><th>요청량(t)</th><th>t/hr<small style="display:block;font-weight:500;color:#cfd8ea">L/S m/분</small></th><th>생산 시간</th><th>전환 휴지</th><th>누계(일)</th><th>라인</th></tr></thead><tbody>
+      ${r.tl.map((z, i) => { const o = z.x; return `<tr class="${i % 2 ? 'z' : ''}"><td><b>${i + 1}</b></td><td title="그룹 근거: ${esc(o.gsrc)}"><b>${esc(o.grp)}</b></td><td>${esc(o.man)}</td><td class="cn">${esc(o.con)}-${esc(o.ln)}</td><td><b>${esc(o.label || '?')}</b></td><td><b>${o.thk.toFixed(2)} × ${n0(o.wdt)}</b></td><td>${esc(o.top)}<small>${esc(o.back)}</small></td><td>${n1(o.t)}</td>
         <td title="속도 근거: ${esc(z.src)}"><b>${n1(z.th)}</b><small>${z.ls}</small></td><td>${hm(z.run)}</td>
         <td class="dz" title="${esc(z.dz.map((q) => `${(B.names[q[0]] || [q[0]])[0]} ${Math.round(q[1])}분`).join('\n'))}">${i ? (z.dm > 0.5 ? `<b>${hm(z.dm)}</b><small>${z.dz.slice().sort((a, b) => b[1] - a[1]).slice(0, 3).map((q) => esc(SHORT[q[0]] || q[0])).join(' · ')}</small>` : '0분') : '-'}</td>
         <td><b>${dd(z.cum)}</b></td>
