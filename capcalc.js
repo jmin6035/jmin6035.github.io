@@ -272,6 +272,15 @@
     const starts = [...new Map(list.map((x) => [x.thk, list.filter((y) => y.thk === x.thk).sort((a, b) => b.wdt - a.wdt)[0]])).values()];   // 두께마다 가장 넓은 폭에서 시작해 봄
     let best = null;
     for (const st of starts) { const sq = improveSeq(run(st), l); const sc = evalSeq(sq, l); if (!best || cmpEv(sc, best[0]) < 0) best = [sc, sq]; }
+    // 큰 목록: 정해진 무작위(매번 같은 결과) 출발점을 1.5초 동안 더 돌려 가장 나은 것(12/16 사용자 '최소화 확실하냐' — 35건 시험에서 무작위 출발이 0.7~1.7% 더 나았던 것)
+    if (list.length >= 9) {
+      let seed = 1234567; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+      const t0 = performance.now();
+      for (let k = 0; k < 400 && performance.now() - t0 < 1500; k++) {
+        const a0 = list.slice(); for (let i = a0.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a0[i], a0[j]] = [a0[j], a0[i]]; }
+        const sq = improveSeq(a0, l), sc = evalSeq(sq, l); if (cmpEv(sc, best[0]) < 0) best = [sc, sq];
+      }
+    }
     return best[1];
   }
   /* 순서 평가(12/16 사용자 '최소화하는 결과 맞냐'): 앞이 같을 때만 다음을 봄 — ① 두께 한도 넘음 ② 두께 오르내림 ③ 같은 묶음에서 폭 넓어짐 ④ 전환 휴지 분
@@ -293,10 +302,11 @@
     let seq = seq0.slice(), be = evalSeq(seq, l, D);
     for (let round = 0; round < 10; round++) {
       let better = false; const n = seq.length;
-      for (let k = 1; k <= 3; k++) for (let i = 0; i + k <= n; i++) {
+      for (let k = 1; k <= 5; k++) for (let i = 0; i + k <= n; i++) {   // 1~5개 묶어 옮기기
         const seg = seq.slice(i, i + k), rest = seq.slice(0, i).concat(seq.slice(i + k));
         for (let j = 0; j <= rest.length; j++) { if (j === i) continue; const c2 = rest.slice(0, j).concat(seg, rest.slice(j)); const e = evalSeq(c2, l, D); if (cmpEv(e, be) < 0) { seq = c2; be = e; better = true; } }
       }
+      for (let i = 0; i < n - 1; i++) for (let j = i + 1; j < n; j++) { const c2 = seq.slice(); [c2[i], c2[j]] = [c2[j], c2[i]]; const e = evalSeq(c2, l, D); if (cmpEv(e, be) < 0) { seq = c2; be = e; better = true; } }   // 두 개 맞바꾸기
       for (let i = 0; i < n - 1; i++) for (let j = i + 1; j < n; j++) { const c2 = seq.slice(0, i).concat(seq.slice(i, j + 1).reverse(), seq.slice(j + 1)); const e = evalSeq(c2, l, D); if (cmpEv(e, be) < 0) { seq = c2; be = e; better = true; } }
       if (!better) break;
     }
