@@ -24,6 +24,38 @@ table.cp-t td.dom { vertical-align: middle; }
 table.cp-d :is(th, td) { padding-left: 4px !important; padding-right: 4px !important; font-size: 13.5px !important; } table.cp-d td.z { color: #b8c0cc; }
 html body main #ca-main table.cp-t :is(thead, tbody) :is(th, td) { padding-left: 8px !important; padding-right: 8px !important; }
 @media (max-width: 1440px) { html body main #ca-main table.cp-t :is(thead, tbody) :is(th, td) { padding-left: 4px !important; padding-right: 4px !important; } html body main #ca-main table.cp-t tbody :is(th, td) { font-size: 14.5px !important; } .cp-bar { min-width: 44px; } }
+
+/* 12/15 사용자 '표 서식 디벨롭 — 못생겼다': 그룹별 생산진도율 표(cp-x)는 테마 남색 머리 대신 밝은 머리 · 가로선만 · 묶음은 굵은 선 */
+#ca-main table.cp-x { --line: transparent; width: 100%; border-collapse: separate !important; border-spacing: 0; font-variant-numeric: tabular-nums; }
+html:not(#q1):not(#q2):not(#q3) body main #ca-main table.cp-x :is(th, td) { text-align: center !important; white-space: nowrap; padding: 0 12px !important; height: 46px; font-size: 15px !important; color: #1f2a37; background: #fff; box-shadow: inset 0 -1px 0 #e6e9ef; }
+html:not(#q1):not(#q2):not(#q3) body main #ca-main table.cp-x thead th { background: #f4f6f9 !important; color: #3b4554 !important; font-size: 13.5px !important; font-weight: 700; height: 40px; }
+html:not(#q1):not(#q2):not(#q3) body main #ca-main table.cp-x thead th small { display: block; font-size: 12px; font-weight: 500; color: #7a8494; margin-top: 1px; }
+html:not(#q1):not(#q2):not(#q3) body main #ca-main table.cp-x thead tr.cpg th.cph { height: 34px; font-size: 13.5px !important; color: #fff !important; letter-spacing: 0; }
+html:not(#q1):not(#q2):not(#q3) body main #ca-main table.cp-x thead tr.cpg th.cpg1 { background: #2b4a6f !important; } html:not(#q1):not(#q2):not(#q3) body main #ca-main table.cp-x thead tr.cpg th.cpg2 { background: #2f6b6b !important; }
+html:not(#q1):not(#q2):not(#q3) body main #ca-main table.cp-x thead tr.cpg th.cpg2 small { display: inline; color: #d6ecec; margin-left: 6px; }
+html:not(#q1):not(#q2):not(#q3) body main #ca-main table.cp-x thead tr:last-child th { box-shadow: inset 0 -2px 0 #2b3442; }
+html:not(#q1):not(#q2):not(#q3) body main #ca-main table.cp-x thead th[rowspan] { box-shadow: inset 0 -2px 0 #2b3442; }
+html:not(#q1):not(#q2):not(#q3) body main #ca-main table.cp-x :is(th, td).s2 { box-shadow: inset 2px 0 0 #2f6b6b, inset 0 -1px 0 #e6e9ef; }
+html:not(#q1):not(#q2):not(#q3) body main #ca-main table.cp-x thead tr:last-child th.s2 { box-shadow: inset 2px 0 0 #2f6b6b, inset 0 -2px 0 #2b3442; }
+html:not(#q1):not(#q2):not(#q3) body main #ca-main table.cp-x thead tr.cpg th.s2 { box-shadow: inset 2px 0 0 #fff; }
+html:not(#q1):not(#q2):not(#q3) body main #ca-main table.cp-x td.dom { font-weight: 800; background: #f7f9fb; color: #2b3442; }
+html:not(#q1):not(#q2):not(#q3) body main #ca-main table.cp-x td.nm { font-weight: 700; }
+html:not(#q1):not(#q2):not(#q3) body main #ca-main table.cp-x td.act { font-weight: 800; font-size: 16px !important; color: #13325b; }
+html:not(#q1):not(#q2):not(#q3) body main #ca-main table.cp-x td.s1 { color: #3b4554; }
+html:not(#q1):not(#q2):not(#q3) body main #ca-main table.cp-x td.mu { color: #5b6575; } html:not(#q1):not(#q2):not(#q3) body main #ca-main table.cp-x td.fr { font-weight: 800; color: #1f5f5f; }
+html:not(#q1):not(#q2):not(#q3) body main #ca-main table.cp-x .neg { color: #b42318; font-weight: 600; }
+html:not(#q1):not(#q2):not(#q3) body main #ca-main table.cp-x tr.gs > td { box-shadow: inset 0 2px 0 #c9d0da, inset 0 -1px 0 #e6e9ef; } html:not(#q1):not(#q2):not(#q3) body main #ca-main table.cp-x tr.gs > td.s2 { box-shadow: inset 2px 0 0 #2f6b6b, inset 0 2px 0 #c9d0da, inset 0 -1px 0 #e6e9ef; }
+html:not(#q1):not(#q2):not(#q3) body main #ca-main table.cp-x tr.sub > td { background: #f6f8fb; font-weight: 700; } html:not(#q1):not(#q2):not(#q3) body main #ca-main table.cp-x tr.sub > td.dom { font-size: 13.5px !important; color: #5b6575; font-weight: 700; }
+html:not(#q1):not(#q2):not(#q3) body main #ca-main table.cp-x tr.sum > td { background: #eaf0f7; font-weight: 800; box-shadow: inset 0 2px 0 #2b3442; } html:not(#q1):not(#q2):not(#q3) body main #ca-main table.cp-x tr.sum > td.s2 { box-shadow: inset 2px 0 0 #2f6b6b, inset 0 2px 0 #2b3442; }
+html:not(#q1):not(#q2):not(#q3) body main #ca-main table.cp-x tbody tr:hover > td { background: #f1f6fd; }
+#ca-main table.cp-x col.c-dom { width: 92px; } #ca-main table.cp-x col.c-pr { width: 210px; }
+.cp-pr { display: flex; align-items: center; gap: 10px; justify-content: center; } .cp-pr .cp-bar { flex: 1 1 auto; margin: 0; min-width: 90px; height: 10px; } .cp-pr span { font-weight: 800; min-width: 52px; text-align: right; } .cp-pr span.lo { color: var(--bad); }
+@media (max-width: 1440px) { html:not(#q1):not(#q2):not(#q3) body main #ca-main table.cp-x :is(th, td) { padding: 0 7px !important; font-size: 14px !important; } #ca-main table.cp-x col.c-pr { width: 170px; } .cp-pr .cp-bar { min-width: 64px; } }
+html:not(#q1):not(#q2):not(#q3) body main #ca-main table.cp-d :is(th, td) { height: 36px; padding: 0 6px !important; font-size: 14px !important; }
+html:not(#q1):not(#q2):not(#q3) body main #ca-main table.cp-d thead th { height: 44px; box-shadow: inset 0 -2px 0 #2b3442; }
+html:not(#q1):not(#q2):not(#q3) body main #ca-main table.cp-d td.z { color: #b8c0cc; } html:not(#q1):not(#q2):not(#q3) body main #ca-main table.cp-d td.b { font-weight: 800; color: #13325b; }
+html:not(#q1):not(#q2):not(#q3) body main #ca-main table.cp-d td.nm small { font-size: 12px; color: #7a8494; font-weight: 500; }
+html:not(#q1):not(#q2):not(#q3) body main #ca-main table.cp-d thead th.we { color: var(--bad) !important; }
 </style>
 </head>
 <body>
