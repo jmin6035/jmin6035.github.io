@@ -13,7 +13,7 @@ main.wrap { max-width: none; }
 .cc-top > .card { margin: 0; }
 .cc-in textarea { width: 100%; height: 190px; font: 13.5px/1.5 ui-monospace, Consolas, monospace; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--ink); resize: vertical; }
 .cc-in h3, .cc-ans .ans-h { font-size: 16px; font-weight: 800; margin: 0 0 8px; color: var(--ink); }
-.cc-row { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
+.cc-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin-top: 10px; }
 .cc-row .btn.go { font-size: 16px; font-weight: 800; padding: 8px 22px; background: var(--brand-2); color: #fff; border-color: var(--brand-2); }
 .cc-row .note { font-size: 13.5px; color: var(--ink-2); margin-left: auto; text-align: right; }
 .cc-row input[type=text] { flex: 1; min-width: 160px; font: inherit; font-size: 15px; padding: 7px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--ink); }
@@ -49,7 +49,7 @@ html:root body main table.dt-t.dt-t :is(td, th) { text-align: center; font-size:
 table.dt-t thead th { position: sticky; top: 0; background: #1f3864; color: #fff; font-weight: 700; }
 table.dt-t tr.z td { background: var(--zebra); }
 table.dt-t td.cn { font-weight: 700; }
-html:root body main table.dt-t.dt-t td small.warn { color: #c00000; font-weight: 700; }
+html:root body main table.dt-t.dt-t td small.warn { color: #c00000; font-weight: 700; white-space: normal; max-width: 96px; margin: 0 auto; line-height: 1.25; }
 table.dt-t td small { display: block; font-size: 12.5px; color: var(--ink-2); }
 table.dt-t select { font: inherit; font-size: 14px; padding: 2px 4px; }
 @media (max-width: 1600px) { html:root body main table.dt-t.dt-t :is(td, th) { font-size: 13.5px !important; padding: 5px 4px !important; } html:root body main table.dt-t.dt-t td.dz { white-space: normal !important; max-width: 150px; } }
@@ -86,6 +86,6 @@ table.dt-t select { font: inherit; font-size: 14px; padding: 2px 4px; }
 </main>
 <script src="ui/shell.js?v=5753760389"></script>
 <script src="engine/crypto.js?v=9400621833"></script>
-<script src="capcalc.js?v=1216c"></script>
+<script src="capcalc.js?v=1216d"></script>
 </body>
 </html>
