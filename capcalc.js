@@ -19,7 +19,8 @@
   const dnm = (d) => `${+d.slice(5, 7)}/${+d.slice(8, 10)}(${WD[new Date(d + 'T00:00:00Z').getUTCDay()]})`;
   const TODAY = new Date(Date.now() + 2 * 3600e3).toISOString().slice(0, 10);          // MES 일자(07시 기준, KST)
   const hm = (m0) => { const m = Math.round(m0); return m >= 60 ? `${Math.floor(m / 60)}시간${m % 60 ? ' ' + (m % 60) + '분' : ''}` : `${m}분`; };
-  let B = null, ROWS = [], OVR = {}, CLIP = '', PW = '', SAVES = [], CURK = '';
+  let B = null, ROWS = [], OVR = {}, CLIP = '', PW = '', SAVES = [], CURK = '', DEEP = 0;
+  const OCACHE = new Map(), SEARCH = {};   // 순서 기억(같은 라인 · 같은 주문 묶음이면 다시 안 짬) · 라인별 찾아본 출발점 수
   const SHORT = { '강종 전환(M/C)': 'M/C', '새 주문(계약행번)': '새 주문', '프린트 새 주문': '새 주문', '상도만 바뀜': '상도 색', '이면만 바뀜': '이면 색', '상도+이면 바뀜': '상도 · 이면 색', '하도+상도 바뀜': '하도 · 상도', '하도+상도+이면 바뀜': '하도 · 상도 · 이면', '도료 종류 바뀜': '도료 종류', '프린트로 들어감': '프린트 준비', '프린트에서 나옴': '프린트 정리', '프린트끼리 색 바뀜': 'Ink 색', '폭 넓어짐 ~50mm': 'Roll(폭↑)', '폭 넓어짐 50~100mm': 'Roll(폭↑)', '폭 넓어짐 100mm 초과': 'Roll(폭↑)', '폭 좁아짐 100mm 초과': '폭↓', '두께 1.1~1.3배': '두께 Dummy', '두께 1.3~1.5배': '두께 Dummy', '두께 1.5배 초과': '두께 Dummy', 'Lami 들어가고 나옴': 'Lami', '블록 바뀜': '블록 전환' };   // 표 칸 짧은 이름(분 단위) — 전체 이름은 휴지 칸 머리 설명
 
   /* ── 붙여 넣은 표 읽기 */
@@ -272,15 +273,17 @@
     const starts = [...new Map(list.map((x) => [x.thk, list.filter((y) => y.thk === x.thk).sort((a, b) => b.wdt - a.wdt)[0]])).values()];   // 두께마다 가장 넓은 폭에서 시작해 봄
     let best = null;
     for (const st of starts) { const sq = improveSeq(run(st), l); const sc = evalSeq(sq, l); if (!best || cmpEv(sc, best[0]) < 0) best = [sc, sq]; }
-    // 큰 목록: 정해진 무작위(매번 같은 결과) 출발점을 1.5초 동안 더 돌려 가장 나은 것(12/16 사용자 '최소화 확실하냐' — 35건 시험에서 무작위 출발이 0.7~1.7% 더 나았던 것)
+    // 큰 목록: 정해진 무작위(매번 같은 결과) 출발점을 1.5초(순서 더 찾기 = 라인당 10초 · 씨앗 다르게) 동안 더 돌려 가장 나은 것(12/16 사용자 '최소화 확실하냐')
     if (list.length >= 9) {
-      let seed = 1234567; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+      let seed = 1234567 + DEEP * 7919; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
       const t0 = performance.now();
-      for (let k = 0; k < 400 && performance.now() - t0 < 1500; k++) {
+      let tries = 0;
+      for (let k = 0; k < (DEEP ? 5000 : 400) && performance.now() - t0 < (DEEP ? 10000 : 1500); k++, tries++) {
         const a0 = list.slice(); for (let i = a0.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a0[i], a0[j]] = [a0[j], a0[i]]; }
         const sq = improveSeq(a0, l), sc = evalSeq(sq, l); if (cmpEv(sc, best[0]) < 0) best = [sc, sq];
       }
-    }
+      SEARCH[l] = (SEARCH[l] || 0) + tries + starts.length;
+    } else SEARCH[l] = -1;   // 8건 이하 = 시험에서 모든 경우를 센 최소와 같음 확인
     return best[1];
   }
   /* 순서 평가(12/16 사용자 '최소화하는 결과 맞냐'): 앞이 같을 때만 다음을 봄 — ① 두께 한도 넘음 ② 두께 오르내림 ③ 같은 묶음에서 폭 넓어짐 ④ 전환 휴지 분
@@ -343,7 +346,10 @@
     const res = {};
     for (const l of ALL) {
       const list = ROWS.filter((o) => o.line === l); if (!list.length) continue;
-      const tl = steps(order(list, l), l);
+      const ck_ = l + '|' + list.map((o) => o.key + ':' + o.t).sort().join(',');
+      let ord = OCACHE.get(ck_);
+      if (!ord || DEEP) { const prev = ord; ord = order(list, l); if (prev && cmpEv(evalSeq(prev, l), evalSeq(ord, l)) <= 0) ord = prev; OCACHE.set(ck_, ord); }
+      const tl = steps(ord.map((x) => list.find((o) => o.key === x.key && o.t === x.t) || x), l);
       const run = tl.reduce((s, z) => s + z.run, 0), dm = tl.reduce((s, z) => s + z.dm, 0), t = list.reduce((s, o) => s + o.t, 0);
       res[l] = { tl, run, dm, t, tph: t / (run / 60), days: (run + dm) / capOf(l) };
     }
@@ -366,7 +372,7 @@
         return `<table class="ln gp v2-grid"><thead><tr><th>그룹</th><th>톤</th><th>건</th><th>담당자</th></tr></thead><tbody>${Object.entries(G).sort((a, b) => b[1].t - a[1].t).map(([g, v]) => `<tr><th>${esc(g)}</th><td><b>${n1(v.t)}t</b></td><td>${v.n}건</td><td>${Object.entries(v.m).sort((a, b) => b[1] - a[1]).map(([m, t]) => `${esc(m)} ${n1(t)}t`).join(' · ')}</td></tr>`).join('')}</tbody></table>`; })()}
       ${Ls.length > 1 ? `<table class="ln v2-grid"><tbody>${Ls.slice().sort((a, b) => res[b].days - res[a].days).map((l) => `<tr><th>${isCG(l) ? '도금 ' : '컬러 '}${LNO[l]}</th><td><b>${n1(res[l].days)}일</b></td><td>${hm(res[l].run + res[l].dm)}</td><td>${n0(res[l].t)}t</td><td>${res[l].tl.length}건</td></tr>`).join('')}</tbody></table>` : ''}`;
     $('cc-ans').hidden = false; $('cc-wait').hidden = true;
-    $('cc-lines').innerHTML = Ls.map((l) => { const r = res[l]; return `<section class="card cc-line"><h3>${isCG(l) ? '도금 ' : '컬러 '}${LNO[l]} 작업 순서 <small>${r.tl.length}건 · ${n0(r.t)}t · 평균 ${n1(r.tph)} t/hr · 생산 ${hm(r.run)} + 전환 휴지 ${hm(r.dm)} = <b>${n1(r.days)}일(${hm(r.run + r.dm)})</b>${isCG(l) ? ` · 강종별 ${Object.entries(r.tl.reduce((m, z) => { m[z.x.item] = (m[z.x.item] || 0) + z.run; return m; }, {})).sort((a, b) => b[1] - a[1]).map(([f, m]) => `${f} ${hm(m)}`).join(' · ')}` : ''}</small></h3>
+    $('cc-lines').innerHTML = Ls.map((l) => { const r = res[l]; return `<section class="card cc-line"><h3>${isCG(l) ? '도금 ' : '컬러 '}${LNO[l]} 작업 순서 <small class="srch">${SEARCH[l] === -1 ? '8건 이하 · 모든 경우 중 최소' : SEARCH[l] ? `출발점 ${n0(SEARCH[l])}개 중 최선` : ''}</small><small>${r.tl.length}건 · ${n0(r.t)}t · 평균 ${n1(r.tph)} t/hr · 생산 ${hm(r.run)} + 전환 휴지 ${hm(r.dm)} = <b>${n1(r.days)}일(${hm(r.run + r.dm)})</b>${isCG(l) ? ` · 강종별 ${Object.entries(r.tl.reduce((m, z) => { m[z.x.item] = (m[z.x.item] || 0) + z.run; return m; }, {})).sort((a, b) => b[1] - a[1]).map(([f, m]) => `${f} ${hm(m)}`).join(' · ')}` : ''}</small></h3>
       <div class="scroll"><table class="dt-t v2-grid"><thead><tr><th>순서</th><th>그룹</th><th>담당자</th><th>계약번호 · 행번</th><th>품명</th><th>두께 × 폭</th><th>색<small style="display:block;font-weight:500;color:#cfd8ea">앞면 / 뒷면</small></th><th>필름 · 슬리브</th><th>요청량(t)</th><th>t/hr<small style="display:block;font-weight:500;color:#cfd8ea">L/S m/분</small></th><th>생산 시간</th><th>전환 휴지</th><th>누계(일)</th><th>라인</th></tr></thead><tbody>
       ${r.tl.map((z, i) => { const o = z.x; return `<tr class="${i % 2 ? 'z' : ''}"><td><b>${i + 1}</b></td><td title="그룹 근거: ${esc(o.gsrc)}"><b>${esc(o.grp)}</b></td><td>${esc(o.man)}</td><td class="cn">${esc(o.con)}${o.ln ? '-' + esc(o.ln) : ''}</td><td><b>${esc(o.label || '?')}</b></td><td><b>${o.thk.toFixed(2)} × ${n0(o.wdt)}</b></td>${isCG(l) ? `<td colspan="2"><b>${esc(o.item)}</b> 도금${o.zn ? `<small>${esc(o.zn)}</small>` : ''}</td>` : `<td>${esc(o.top)}<small>${esc(o.back)}</small></td><td>${o.pf ? '<b>필름</b>' : '-'}${o.sl ? '<small>슬리브</small>' : ''}</td>`}<td>${n1(o.t)}</td>
         <td title="속도 근거: ${esc(z.src)}"><b>${n1(z.th)}</b><small>${isCG(l) ? '실적' : z.ls}</small></td><td>${hm(z.run)}</td>
@@ -386,7 +392,7 @@
     if (p.err) { $('cc-res').hidden = true; $('cc-ans').hidden = true; $('cc-wait').hidden = false; return; }
     $('cc-read').textContent = `읽은 주문 ${p.rows.length}건 · ${n1(p.rows.reduce((x, o) => x + o.t, 0))}t(${p.how} 기준 · 필름 ${p.rows.filter((o) => o.pf).length}건 · 슬리브 ${p.rows.filter((o) => o.sl).length}건${p.rows.some((o) => o.filled && o.filled.length) ? ` · MES 주문으로 채운 줄 ${p.rows.filter((o) => o.filled && o.filled.length).length}건` : ''})`;
     if (p.bad && p.bad.length) $('cc-err').textContent = `못 읽은 줄 ${p.bad.length}건: ${p.bad.join(', ')} — 두께 · 폭 · 도료 · 수량 칸을 확인해 주세요`;
-    ROWS = p.rows; OVR = {};
+    ROWS = p.rows; OVR = {}; Object.keys(SEARCH).forEach((k) => delete SEARCH[k]);
     render();
   }
 
@@ -452,6 +458,10 @@
     CURK = x.key; $('cc-name').value = x.name || ''; $('cc-in').value = x.text || '';
     run(); OVR = Object.assign({}, x.ovr || {}); if (ROWS.length) render();
     $('cc-smsg').textContent = `불러옴: ${x.name} — 고친 뒤 [저장]을 누르면 이 저장에 덮어씀, [새로 저장]은 따로`; drawSaves();
+  });
+  $('cc-deep').addEventListener('click', () => {   // 순서 더 찾기(라인당 10초)
+    if (!ROWS.length) return; const bt = $('cc-deep'); bt.disabled = true; bt.textContent = '찾는 중…(라인당 10초)';
+    setTimeout(() => { DEEP += 1; try { render(); } finally { DEEP = 0; bt.disabled = false; bt.textContent = '순서 더 찾기'; } }, 30);
   });
   $('cc-go').addEventListener('click', run);
   { const c = $('cc-chg'); if (c) { c.checked = CHG; c.addEventListener('change', () => { CHG = c.checked; try { localStorage.setItem('cgl-capcalc-chg', CHG ? '1' : '0'); } catch (e) { /* 무시 */ } if (!$('cc-res').hidden) render(); }); } }
