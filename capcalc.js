@@ -269,11 +269,38 @@
       }
       return seq;
     };
-    const score = (seq) => { let s = 0; for (let i = 1; i < seq.length; i++) { const a = seq[i - 1], x = seq[i]; s += dmin(a, x, l) + (thkOk(l, a, x) ? 0 : 2000) + Math.abs(a.thk - x.thk) * 300 + (grpKey(a, l) === grpKey(x, l) && x.wdt > a.wdt + 0.5 ? 500 : 0); if (i > 1) { const b0 = seq[i - 2]; if ((a.thk - b0.thk) * (x.thk - a.thk) < -1e-9) s += 300; } } return s; };
     const starts = [...new Map(list.map((x) => [x.thk, list.filter((y) => y.thk === x.thk).sort((a, b) => b.wdt - a.wdt)[0]])).values()];   // 두께마다 가장 넓은 폭에서 시작해 봄
     let best = null;
-    for (const st of starts) { const sq = run(st), sc = score(sq); if (!best || sc < best[0]) best = [sc, sq]; }
+    for (const st of starts) { const sq = improveSeq(run(st), l); const sc = evalSeq(sq, l); if (!best || cmpEv(sc, best[0]) < 0) best = [sc, sq]; }
     return best[1];
+  }
+  /* 순서 평가(12/16 사용자 '최소화하는 결과 맞냐'): 앞이 같을 때만 다음을 봄 — ① 두께 한도 넘음 ② 두께 오르내림 ③ 같은 묶음에서 폭 넓어짐 ④ 전환 휴지 분
+     → 두께 순서를 깨지 않는 범위에서 휴지 최소. improveSeq = 1~3개 옮기기 · 구간 뒤집기를 줄지 않을 때까지(전환 분은 미리 표로 계산) */
+  function evalSeq(seq, l, D) {
+    let v = 0, f = 0, w = 0, m = 0;
+    for (let i = 1; i < seq.length; i++) {
+      const a = seq[i - 1], x = seq[i];
+      if (!thkOk(l, a, x)) v++;
+      if (i > 1 && (a.thk - seq[i - 2].thk) * (x.thk - a.thk) < -1e-9) f++;
+      if (grpKey(a, l) === grpKey(x, l) && x.wdt > a.wdt + 0.5) w++;
+      m += D ? D.get(a).get(x) : dmin(a, x, l);
+    }
+    return [v, f, w, Math.round(m * 10) / 10];
+  }
+  const cmpEv = (a, b) => { for (let i = 0; i < a.length; i++) if (Math.abs(a[i] - b[i]) > 1e-9) return a[i] - b[i]; return 0; };
+  function improveSeq(seq0, l) {
+    const D = new Map(seq0.map((a) => [a, new Map(seq0.map((b) => [b, a === b ? 0 : dmin(a, b, l)]))]));
+    let seq = seq0.slice(), be = evalSeq(seq, l, D);
+    for (let round = 0; round < 10; round++) {
+      let better = false; const n = seq.length;
+      for (let k = 1; k <= 3; k++) for (let i = 0; i + k <= n; i++) {
+        const seg = seq.slice(i, i + k), rest = seq.slice(0, i).concat(seq.slice(i + k));
+        for (let j = 0; j <= rest.length; j++) { if (j === i) continue; const c2 = rest.slice(0, j).concat(seg, rest.slice(j)); const e = evalSeq(c2, l, D); if (cmpEv(e, be) < 0) { seq = c2; be = e; better = true; } }
+      }
+      for (let i = 0; i < n - 1; i++) for (let j = i + 1; j < n; j++) { const c2 = seq.slice(0, i).concat(seq.slice(i, j + 1).reverse(), seq.slice(j + 1)); const e = evalSeq(c2, l, D); if (cmpEv(e, be) < 0) { seq = c2; be = e; better = true; } }
+      if (!better) break;
+    }
+    return seq;
   }
 
   /* ── 순서대로 생산 시간 · 전환 휴지 · 누계(가동계획 · 정지 계획과 무관 — 이 물량만 하루 24시간으로 쳤을 때, 12/15 사용자) */
@@ -437,5 +464,5 @@
   $('cc-form').addEventListener('submit', (e) => { e.preventDefault(); unlock($('cc-pw').value); });
   let s = ''; try { s = localStorage.getItem(PW_KEY) || ''; } catch (e) { /* 무시 */ }
   if (s) unlock(s); else { $('cc-form').hidden = false; document.querySelector('#cc-lock h2').textContent = '분석 암호'; }
-  window.CAPCALC = { parse, compute, get rows() { return ROWS; } };
+  window.CAPCALC = { parse, compute, _eval: (seq, l) => evalSeq(seq, l), _order: (list, l) => order(list, l), _improve: (seq, l) => improveSeq(seq, l), get rows() { return ROWS; } };
 })();
