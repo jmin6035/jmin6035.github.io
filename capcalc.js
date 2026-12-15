@@ -21,7 +21,7 @@
   const hm = (m0) => { const m = Math.round(m0); return m >= 60 ? `${Math.floor(m / 60)}시간${m % 60 ? ' ' + (m % 60) + '분' : ''}` : `${m}분`; };
   let B = null, ROWS = [], OVR = {}, CLIP = '', PW = '', SAVES = [], CURK = '', DEEP = 0;
   const OCACHE = new Map(), SEARCH = {};   // 순서 기억(같은 라인 · 같은 주문 묶음이면 다시 안 짬) · 라인별 찾아본 출발점 수
-  const SHORT = { '강종 전환(M/C)': 'M/C', '새 주문(계약행번)': '새 주문', '프린트 새 주문': '새 주문', '상도만 바뀜': '상도 색', '이면만 바뀜': '이면 색', '상도+이면 바뀜': '상도 · 이면 색', '하도+상도 바뀜': '하도 · 상도', '하도+상도+이면 바뀜': '하도 · 상도 · 이면', '도료 종류 바뀜': '도료 종류', '프린트로 들어감': '프린트 준비', '프린트에서 나옴': '프린트 정리', '프린트끼리 색 바뀜': 'Ink 색', '폭 넓어짐 ~50mm': 'Roll(폭↑)', '폭 넓어짐 50~100mm': 'Roll(폭↑)', '폭 넓어짐 100mm 초과': 'Roll(폭↑)', '폭 좁아짐 100mm 초과': '폭↓', '두께 1.1~1.3배': '두께 Dummy', '두께 1.3~1.5배': '두께 Dummy', '두께 1.5배 초과': '두께 Dummy', 'Lami 들어가고 나옴': 'Lami', '블록 바뀜': '블록 전환' };   // 표 칸 짧은 이름(분 단위) — 전체 이름은 휴지 칸 머리 설명
+  const SHORT = { '강종 전환': '강종 전환', '강종 전환(M/C)': '강종 전환', '새 주문(계약행번)': '새 주문', '프린트 새 주문': '새 주문', '상도만 바뀜': '상도 색', '이면만 바뀜': '이면 색', '상도+이면 바뀜': '상도 · 이면 색', '하도+상도 바뀜': '하도 · 상도', '하도+상도+이면 바뀜': '하도 · 상도 · 이면', '도료 종류 바뀜': '도료 종류', '프린트로 들어감': '프린트 준비', '프린트에서 나옴': '프린트 정리', '프린트끼리 색 바뀜': 'Ink 색', '폭 넓어짐 ~50mm': 'Roll(폭↑)', '폭 넓어짐 50~100mm': 'Roll(폭↑)', '폭 넓어짐 100mm 초과': 'Roll(폭↑)', '폭 좁아짐 100mm 초과': '폭↓', '두께 1.1~1.3배': '두께 Dummy', '두께 1.3~1.5배': '두께 Dummy', '두께 1.5배 초과': '두께 Dummy', 'Lami 들어가고 나옴': 'Lami', '블록 바뀜': '블록 전환' };   // 표 칸 짧은 이름(분 단위) — 전체 이름은 휴지 칸 머리 설명
 
   /* ── 붙여 넣은 표 읽기 */
   /* 붙여 넣은 표 읽기(12/15 사용자 '엑셀 그대로 긁어 와도 · 다른 표로 해도 안 된다'):
@@ -201,7 +201,7 @@
   /* ── 전환 휴지(tools/wo_cost.parts 그대로) */
   function parts(p, x, l) {
     if (!p) return [];
-    if (isCG(l)) return [];   // 도금: 전환 시간 안 넣음(사용자 12/15) — 강종별 순수 생산 시간만   // 도금: 강종군이 바뀌면 M/C(엔진 switchDummy) · 폭 · 두께 더미는 하루 공제(비강종 더미)에 들어 있음
+    if (isCG(l)) return famBase(p.item) !== famBase(x.item) ? [['강종 전환', B.cg.mc[l] || 0]] : [];   // 도금: 강종이 바뀌면 전환 휴지(엔진 값, 'M/C' 이름 없이 시간만 — 12/16 사용자 '휴지 체크 왜 뺐노')   // 도금: 강종군이 바뀌면 M/C(엔진 switchDummy) · 폭 · 두께 더미는 하루 공제(비강종 더미)에 들어 있음
     const out = [];
     const ct = sk(p.top) !== sk(x.top), cb = !!(p.back && x.back && sk(p.back) !== sk(x.back));
     const pa = p.block === 'print', pb = x.block === 'print';
@@ -229,7 +229,7 @@
      ② 묶음 안 = 가장 넓은 폭에서 시작 → 지금 폭 이하 중 두께 한도(컬러 두께비 1.1 · 도금 두께 차 0.3mm(2CGL 0.4t 미만 0.2) · 두께비 1.3, tools/cg_wo_sequence) 안에서
        가장 덜 좁아지는 것 · 같은 폭이면 같은 두께 → 두께가 가까운 것. 없으면 한도 안 가장 넓은 폭(새 단위) → 그래도 없으면 두께가 가장 가까운 것
      ③ 묶음 순서 = 앞 묶음 끝 → 다음 묶음 첫 코일 전환(휴지 분 + 두께 차)이 가장 작게(모든 시작 묶음을 해 보고 합이 가장 작은 것) */
-  const grpKey = (x, l) => (isCG(l) ? x.item : `${x.block}|${sk(x.top)}|${sk(x.back)}`);
+  const grpKey = (x, l) => (isCG(l) ? famBase(x.item) : `${x.block}|${sk(x.top)}|${sk(x.back)}`);
   function thkOk(l, a, b) {
     const r = Math.max(a.thk, b.thk) / Math.min(a.thk, b.thk);
     if (isCG(l)) { const lim = l === '2CGL' && Math.min(a.thk, b.thk) < 0.4 ? 0.2 : 0.3; return Math.abs(a.thk - b.thk) <= lim + 1e-9 && r <= 1.3 + 1e-9; }
@@ -286,18 +286,19 @@
     } else SEARCH[l] = -1;   // 8건 이하 = 시험에서 모든 경우를 센 최소와 같음 확인
     return best[1];
   }
-  /* 순서 평가(12/16 사용자 '최소화하는 결과 맞냐'): 앞이 같을 때만 다음을 봄 — ① 두께 한도 넘음 ② 두께 오르내림 ③ 같은 묶음에서 폭 넓어짐 ④ 전환 휴지 분
+  /* 순서 평가(12/16 사용자 '최소화하는 결과 맞냐'): 앞이 같을 때만 다음을 봄 — ⓪ 도금 강종 전환 횟수 ① 두께 한도 넘음 ② 두께 오르내림 ③ 같은 묶음에서 폭 넓어짐 ④ 전환 휴지 분
      → 두께 순서를 깨지 않는 범위에서 휴지 최소. improveSeq = 1~3개 옮기기 · 구간 뒤집기를 줄지 않을 때까지(전환 분은 미리 표로 계산) */
   function evalSeq(seq, l, D) {
-    let v = 0, f = 0, w = 0, m = 0;
+    let c = 0, v = 0, f = 0, w = 0, m = 0;
     for (let i = 1; i < seq.length; i++) {
       const a = seq[i - 1], x = seq[i];
+      if (isCG(l) && famBase(a.item) !== famBase(x.item)) c++;   // 도금: 강종 전환 횟수가 맨 앞(전환 1번 = 10~13시간)
       if (!thkOk(l, a, x)) v++;
       if (i > 1 && (a.thk - seq[i - 2].thk) * (x.thk - a.thk) < -1e-9) f++;
       if (grpKey(a, l) === grpKey(x, l) && x.wdt > a.wdt + 0.5) w++;
       m += D ? D.get(a).get(x) : dmin(a, x, l);
     }
-    return [v, f, w, Math.round(m * 10) / 10];
+    return [c, v, f, w, Math.round(m * 10) / 10];
   }
   const cmpEv = (a, b) => { for (let i = 0; i < a.length; i++) if (Math.abs(a[i] - b[i]) > 1e-9) return a[i] - b[i]; return 0; };
   function improveSeq(seq0, l) {
@@ -376,7 +377,7 @@
       <div class="scroll"><table class="dt-t v2-grid"><thead><tr><th>순서</th><th>그룹</th><th>담당자</th><th>계약번호 · 행번</th><th>품명</th><th>두께 × 폭</th><th>색<small style="display:block;font-weight:500;color:#cfd8ea">앞면 / 뒷면</small></th><th>필름 · 슬리브</th><th>요청량(t)</th><th>t/hr<small style="display:block;font-weight:500;color:#cfd8ea">L/S m/분</small></th><th>생산 시간</th><th>전환 휴지</th><th>누계(일)</th><th>라인</th></tr></thead><tbody>
       ${r.tl.map((z, i) => { const o = z.x; return `<tr class="${i % 2 ? 'z' : ''}"><td><b>${i + 1}</b></td><td title="그룹 근거: ${esc(o.gsrc)}"><b>${esc(o.grp)}</b></td><td>${esc(o.man)}</td><td class="cn">${esc(o.con)}${o.ln ? '-' + esc(o.ln) : ''}</td><td><b>${esc(o.label || '?')}</b></td><td><b>${o.thk.toFixed(2)} × ${n0(o.wdt)}</b></td>${isCG(l) ? `<td colspan="2"><b>${esc(o.item)}</b> 도금${o.zn ? `<small>${esc(o.zn)}</small>` : ''}</td>` : `<td>${esc(o.top)}<small>${esc(o.back)}</small></td><td>${o.pf ? '<b>필름</b>' : '-'}${o.sl ? '<small>슬리브</small>' : ''}</td>`}<td>${n1(o.t)}</td>
         <td title="속도 근거: ${esc(z.src)}"><b>${n1(z.th)}</b><small>${isCG(l) ? '실적' : z.ls}</small></td><td>${hm(z.run)}</td>
-        ${isCG(l) ? `<td class="dz">${i && famBase(r.tl[i - 1].x.item) !== famBase(o.item) ? `<b>강종 바뀜</b><small>${esc(r.tl[i - 1].x.item)} → ${esc(o.item)}</small>` : '-'}</td>` : ''}<td class="dz"${isCG(l) ? ' hidden' : ''} title="${esc(z.dz.map((q) => `${(B.names[q[0]] || [q[0]])[0]} ${Math.round(q[1])}분`).join('\n'))}">${i ? (z.dm > 0.5 ? `<b>${hm(z.dm)}</b><small>${z.dz.slice().sort((a, b) => b[1] - a[1]).slice(0, 3).map((q) => esc(SHORT[q[0]] || q[0])).join(' · ')}</small>` : '0분') : '-'}</td>
+        <td class="dz" title="${esc(z.dz.map((q) => `${(B.names[q[0]] || [q[0]])[0]} ${Math.round(q[1])}분`).join('\n'))}">${i ? (z.dm > 0.5 ? `<b>${hm(z.dm)}</b><small>${z.dz.slice().sort((a, b) => b[1] - a[1]).slice(0, 3).map((q) => esc(SHORT[q[0]] || q[0])).join(' · ')}</small>` : '0분') : '-'}</td>
         <td><b>${dd(z.cum, l)}</b>${z.warn ? `<small class="warn">⚠ ${esc(z.warn)}</small>` : ''}</td>
         <td title="${esc(o.lwhy + (o.filled && o.filled.length ? ` · MES 로 채움: ${o.filled.join(', ')}` : ''))}"><select data-id="${o.id}" aria-label="라인 바꾸기">${(isCG(l) ? CGL : LINES).map((k) => `<option value="${k}"${k === l ? ' selected' : ''}>${LNO[k]}${o.cands.includes(k) ? '' : ' ×'}</option>`).join('')}</select></td></tr>`; }).join('')}
       </tbody></table></div></section>`; }).join('');
