@@ -39,7 +39,7 @@
       + row(sumRows(ex, '컬러수출 계', '건재+가전', 'sub'))
       + row(sumRows(R, '계', '', 'sum'));
     return card('cp-main', '그룹별 생산진도율', `실적 ${md(O.ym + '-01')}~${md(O.upto)} · 진도율 = 실적 ÷ 계획 · 막대 세로선 = 경과 ${(ELP * 100).toFixed(0)}%(그보다 5%p 낮으면 빨강) · 계획 = ${esc(O.src || '')}`,
-      `<div class="scroll"><table class="t cp-t"><thead><tr><th rowspan="2">향선</th><th rowspan="2">그룹</th><th colspan="3">계획</th><th class="gap" rowspan="2">실적<br><small>~${md(O.upto)}</small></th><th colspan="2">계획 대비</th><th class="gap" colspan="2">진도율</th><th class="gap" colspan="3">소재 재고</th></tr>`
+      `<div class="scroll"><table class="t cp-t"><thead><tr><th rowspan="2">향선</th><th rowspan="2">그룹</th><th colspan="3">계획</th><th class="gap" rowspan="2">실적<br><small>~${md(O.upto)}</small></th><th colspan="2">계획 대비</th><th class="gap" colspan="2">진도율</th><th class="gap" colspan="3">소재 재고${O.stockAt ? `<br><small>${md(O.stockAt.slice(0, 10))} ${O.stockAt.slice(11, 16)} 기준</small>` : ''}</th></tr>`
       + `<tr><th>월차</th><th>월차(조정)</th><th>판생점검</th><th>월차</th><th>월차(조정)</th><th class="gap">월차</th><th>월차(조정)</th><th class="gap">중량</th><th>가능중량</th><th>장기<br><small>90일 이상</small></th></tr></thead><tbody>${body}</tbody></table></div>`
       + `<p class="small">컬러수출그룹 = 담당자로 건재 · 가전 구분, 주문외 = 등급 1 아닌 제품(재처리 · 등급 6 · 7 제외), 소재 재고 = 소재재고List(CC) + 가공대상(도금 자가재 ${n0(O.stockProc)}t)${O.stockUnk > 0.5 ? ` · 담당자 미지정 ${n0(O.stockUnk)}t 제외` : ''}</p>`);
   }
