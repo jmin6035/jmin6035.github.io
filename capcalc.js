@@ -10,7 +10,7 @@
   const LINES = ['1CCL', '2CCL', '3CCL', '4CCL'], CGL = ['1CGL', '2CGL'], ALL = LINES.concat(CGL);   // 12/15 사용자 '도금도 가능하게': 1 · 2CGL
   const LNO = { '1CCL': '1라인', '2CCL': '2라인', '3CCL': '3라인', '4CCL': '4라인', '1CGL': '1CGL', '2CGL': '2CGL' };
   const isCG = (l) => /CGL$/.test(l);
-  const capOf = (l) => (isCG(l) ? 1440 - (B.cg.equip[l] || 0) - (B.cg.nonfam[l] || 0) : 1440);   // 도금 하루 = 1,440분 − 설비정지 − 비강종 더미(엔진 값)
+  const capOf = () => 1440;   // 12/15 사용자 '전환은 M/C 없이 순수 시간만, 강종별로' — 도금도 하루 24시간 · 순수 생산 시간
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const n0 = (v) => Math.round(v).toLocaleString('ko-KR');
   const n1 = (v) => (Math.round(v * 10) / 10).toLocaleString('ko-KR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
@@ -48,7 +48,7 @@
     return rows.map((r) => (sep === '|' ? r.filter((x, i) => !(x === '' && (i === 0 || i === r.length - 1))) : r)).filter((r) => r.some((x) => x));
   }
   const COLS = [['con', /계약|CON_NO/i], ['ln', /행번|SEQ/i], ['thk', /두께|THK/i], ['wdt', /^폭|폭$|WDT/i], ['top', /TOP|상도|앞면/i], ['back', /BACK|이면|뒷면/i], ['zn', /^Zn|도금량|강종/i],
-    ['req', /요청량/], ['rem', /잔량/], ['ord', /주문량/], ['wgt', /중량|WGT|톤/i], ['man', /담당/], ['grp', /그룹|부서/], ['pf', /필름|PF|P\/F/i], ['sl', /SLEEVE|슬리브/i], ['spec', /규격/]];
+    ['req', /요청량/], ['rem', /잔량/], ['ord', /주문량/], ['wgt', /중량|WGT|톤/i], ['man', /담당/], ['grp', /그룹|부서/], ['pf', /필름|PF|P\/F/i], ['sl', /SLEEVE|슬리브/i], ['spec', /규격/], ['aft', /후처리|AFT/i], ['oil', /도유|OIL/i], ['usg', /용도|USG/i]];
   const find = (M, o) => M[`${o.con}|${o.ln || ''}`] || Object.entries(M).find(([k]) => k.startsWith(o.con + '|'))?.[1];
   function fill(o) {   // 빈 칸은 MES 주문(계약 · 행번)에서: 두께 · 폭 · 도료 · 수량(요청량 없으면 잔량 → 주문량) · 슬리브 · 품명 · 예정 라인 — 도금 계약이면 도금 주문에서(강종 · 예정 CGL)
     const g = o.top ? null : find(B.cgord || {}, o);
@@ -57,7 +57,7 @@
       if (!(o.thk > 0)) { o.thk = g[0]; used.push('두께'); }
       if (!(o.wdt > 0)) { o.wdt = g[1]; used.push('폭'); }
       if (!(o.qv > 0)) { o.qv = g[3] > 0 ? g[3] : g[4]; o.qvKg = true; used.push(g[3] > 0 ? '잔량' : '주문량'); }
-      o.cgFam = g[2]; o.mesLine = g[5]; o.cgGrp = g[6]; o.cgMan = g[7]; o.filled = used; return;
+      o.cgFam = g[2]; o.mesLine = g[5]; o.cgGrp = g[6]; o.cgMan = g[7]; o.aft = o.aft || g[8]; o.oil = o.oil || g[9]; o.usg = o.usg || g[10]; o.filled = used; return;
     }
     const M = (B.ord || {}), m = find(M, o);
     o.proc = m || o.top ? 'cc' : (/^(AZ|AL|M|ZM|GL|A)\d/i.test(o.zn || '') || /STS/i.test(o.zn || '') ? 'cg' : 'cc');
@@ -91,7 +91,7 @@
       if (!RX_CON.test(con)) continue;
       const tw = (g('thk') + ' ' + g('wdt')).match(/(\d*\.\d+)\s*[x×*X]\s*(\d{3,4}(?:\.\d+)?)/);
       const o = { con, ln, thk: tw ? nv(tw[1]) : nv(g('thk')), wdt: tw ? nv(tw[2]) : nv(g('wdt')), top: g('top').toUpperCase(), back: g('back').toUpperCase(), zn: g('zn'), spec: g('spec'),
-        pf: hasPF(g('pf')), sl: hasSL(g('sl')), pfRaw: g('pf'), slRaw: idx.sl == null ? undefined : g('sl'), pre: [g('man')].filter(Boolean), grpIn: g('grp') };
+        pf: hasPF(g('pf')), sl: hasSL(g('sl')), pfRaw: g('pf'), slRaw: idx.sl == null ? undefined : g('sl'), pre: [g('man')].filter(Boolean), grpIn: g('grp'), aft: g('aft'), oil: g('oil'), usg: g('usg') };
       o.q = ['ord', 'rem', 'req'].map((k) => nv(g(k)));
       const w = nv(g('wgt'));
       o.qv = isFinite(o.q[2]) && o.q[2] > 0 ? o.q[2] : isFinite(o.q[1]) && o.q[1] > 0 ? o.q[1] : isFinite(o.q[0]) && o.q[0] > 0 ? o.q[0] : w;
@@ -156,7 +156,18 @@
     return { item: base, label: mac ? base + '(MAC)' : base, al, print: /^PP/.test(base), ptLine: pt && pt[2] / pt[3] >= 0.6 ? pt[1] : '', ptSrc: pt ? `${top} 실적 ${pt[3]}코일 중 ${pt[2]}코일 ${pt[0]} · ${LNO[pt[1]] || ''}` : '' };
   }
   function linesOf(o) {
-    if (o.proc === 'cg') { const c = B.cg.allowed[o.item] || CGL; return { cands: c, src: `${o.item} 가능 라인 ${c.join(' · ')}` }; }
+    if (o.proc === 'cg') {   // 12/15 사용자 '1 · 2 구분 규칙' — 판생 tools/plan_new/inp/build.py line_cand 그대로
+      const t = o.thk, w = o.wdt, one = (l, why) => ({ cands: [l], src: why });
+      if (o.item === 'AZ') return one('1CGL', 'AZ = 1CGL 전용');
+      if (o.item === 'MAC') return one('2CGL', 'MAC = 2CGL 전용');
+      if (o.item === 'AL-STS') return one('2CGL', 'AL-STS = 2CGL 전용');
+      if (t && (t <= 0.35 || t >= 1.6)) return one('2CGL', '두께 0.35 이하 · 1.6 이상 = 2CGL 전용');
+      if (w > 1270) return one('2CGL', '폭 1,270 초과 = 2CGL 전용');
+      if (String(o.aft || '').toUpperCase() === 'LX') return one('2CGL', '후처리 LX = 2CGL 전용');
+      if (['FG', 'FL', 'FS'].includes(String(o.oil || '').toUpperCase())) return one('1CGL', '도유(FG · FL · FS) = 1CGL 전용');
+      if (/도금판매/.test(o.cgGrp || o.grpIn || '') && /^GE/i.test(o.usg || '')) return one('1CGL', 'AL 도금판매 가전용 = 1CGL');
+      return { cands: CGL.slice(), src: 'AL 두 라인 가능' };
+    }
     const r = (o.al && B.rules[o.item + '-AL']) || B.rules[o.label] || B.rules[o.item];
     if (!r) return { cands: LINES.slice(), src: '규칙 없음 — 네 라인 모두' };
     if (r.must) return { cands: [r.must], src: `필수 ${LNO[r.must]}` };
@@ -189,7 +200,7 @@
   /* ── 전환 휴지(tools/wo_cost.parts 그대로) */
   function parts(p, x, l) {
     if (!p) return [];
-    if (isCG(l)) return famBase(p.item) !== famBase(x.item) ? [['강종 전환(M/C)', B.cg.mc[l] || 0]] : [];   // 도금: 강종군이 바뀌면 M/C(엔진 switchDummy) · 폭 · 두께 더미는 하루 공제(비강종 더미)에 들어 있음
+    if (isCG(l)) return [];   // 도금: 전환 시간 안 넣음(사용자 12/15) — 강종별 순수 생산 시간만   // 도금: 강종군이 바뀌면 M/C(엔진 switchDummy) · 폭 · 두께 더미는 하루 공제(비강종 더미)에 들어 있음
     const out = [];
     const ct = sk(p.top) !== sk(x.top), cb = !!(p.back && x.back && sk(p.back) !== sk(x.back));
     const pa = p.block === 'print', pb = x.block === 'print';
@@ -212,7 +223,8 @@
   const famBase = (f) => (/^AL/.test(f) ? 'AL' : f);
   const dmin = (p, x, l) => parts(p, x, l).reduce((s, z) => s + z[1], 0);
   const cost = (seq, l) => seq.reduce((s, x, i) => s + (i ? dmin(seq[i - 1], x, l) : 0), 0);
-  function order(list, l) {   // 가까운 것부터(넓은 폭 · 같은 색 먼저 시작) → 1~3개 옮기기 · 구간 뒤집기를 줄지 않을 때까지(wo_sequence.improve)
+  function order(list, l) {
+    if (isCG(l)) return list.slice().sort((a, b) => a.item.localeCompare(b.item) || b.wdt - a.wdt);   // 도금: 강종별로 묶고 넓은 폭부터   // 가까운 것부터(넓은 폭 · 같은 색 먼저 시작) → 1~3개 옮기기 · 구간 뒤집기를 줄지 않을 때까지(wo_sequence.improve)
     if (list.length < 2) return list.slice();
     const starts = [list.slice().sort((a, b) => b.wdt - a.wdt || a.thk - b.thk)];
     let best = null;
@@ -255,8 +267,8 @@
       o.gsrc = mes ? 'MES 주문' : (B.mgrp || {})[o.man] ? '담당자 소속' : '계약번호';
       o.block = o.print ? 'print' : (o.item === 'PVS2' ? 'pvs2' : 'general');
       const lc = linesOf(o); o.cands = lc.cands; o.lsrc = lc.src;
-      const auto = (o.proc !== 'cg' && o.tline) || o.ptLine || (o.cands.includes(o.mesLine) ? o.mesLine : '') || o.cands[0];   // 라인 = 시트 제목('3라인 생산대상재') → 그 도료 실적 라인 → MES 예정 라인 → 라인 규칙
-      o.lwhy = o.proc !== 'cg' && o.tline ? `붙여 넣은 표 제목 ${LNO[o.tline]}` : o.ptLine ? o.ptSrc : o.cands.includes(o.mesLine) ? `MES 예정 ${LNO[o.mesLine]}` : o.lsrc;
+      const auto = o.proc === 'cg' && o.cands.length === 1 ? o.cands[0] : (o.proc !== 'cg' && o.tline) || o.ptLine || (o.cands.includes(o.mesLine) ? o.mesLine : '') || o.cands[0];   // 라인 = 시트 제목('3라인 생산대상재') → 그 도료 실적 라인 → MES 예정 라인 → 라인 규칙
+      o.lwhy = o.proc === 'cg' ? (o.cands.length === 1 ? o.lsrc : o.cands.includes(o.mesLine) ? `AL 두 라인 가능 · MES 예정 ${o.mesLine}` : 'AL 두 라인 가능 · 예정 없음 → 1CGL') : o.proc !== 'cg' && o.tline ? `붙여 넣은 표 제목 ${LNO[o.tline]}` : o.ptLine ? o.ptSrc : o.cands.includes(o.mesLine) ? `MES 예정 ${LNO[o.mesLine]}` : o.lsrc;
       o.line = OVR[o.id] && (o.proc === 'cg' ? CGL : LINES).includes(OVR[o.id]) ? OVR[o.id] : auto;
     });
     const res = {};
@@ -285,7 +297,7 @@
         return `<table class="ln gp v2-grid"><thead><tr><th>그룹</th><th>톤</th><th>건</th><th>담당자</th></tr></thead><tbody>${Object.entries(G).sort((a, b) => b[1].t - a[1].t).map(([g, v]) => `<tr><th>${esc(g)}</th><td><b>${n1(v.t)}t</b></td><td>${v.n}건</td><td>${Object.entries(v.m).sort((a, b) => b[1] - a[1]).map(([m, t]) => `${esc(m)} ${n1(t)}t`).join(' · ')}</td></tr>`).join('')}</tbody></table>`; })()}
       ${Ls.length > 1 ? `<table class="ln v2-grid"><tbody>${Ls.slice().sort((a, b) => res[b].days - res[a].days).map((l) => `<tr><th>${isCG(l) ? '도금 ' : '컬러 '}${LNO[l]}</th><td><b>${n1(res[l].days)}일</b></td><td>${hm(res[l].run + res[l].dm)}</td><td>${n0(res[l].t)}t</td><td>${res[l].tl.length}건</td></tr>`).join('')}</tbody></table>` : ''}`;
     $('cc-ans').hidden = false; $('cc-wait').hidden = true;
-    $('cc-lines').innerHTML = Ls.map((l) => { const r = res[l]; return `<section class="card cc-line"><h3>${isCG(l) ? '도금 ' : '컬러 '}${LNO[l]} 작업 순서 <small>${r.tl.length}건 · ${n0(r.t)}t · 평균 ${n1(r.tph)} t/hr · 생산 ${hm(r.run)} + 전환 휴지 ${hm(r.dm)} = <b>${n1(r.days)}일(${hm(r.run + r.dm)})</b>${isCG(l) ? ` · 하루 ${n0(capOf(l))}분(설비정지 ${n1(B.cg.equip[l])} · 비강종 더미 ${n1(B.cg.nonfam[l])}분 뺌)` : ''}</small></h3>
+    $('cc-lines').innerHTML = Ls.map((l) => { const r = res[l]; return `<section class="card cc-line"><h3>${isCG(l) ? '도금 ' : '컬러 '}${LNO[l]} 작업 순서 <small>${r.tl.length}건 · ${n0(r.t)}t · 평균 ${n1(r.tph)} t/hr · 생산 ${hm(r.run)} + 전환 휴지 ${hm(r.dm)} = <b>${n1(r.days)}일(${hm(r.run + r.dm)})</b>${isCG(l) ? ` · 강종별 ${Object.entries(r.tl.reduce((m, z) => { m[z.x.item] = (m[z.x.item] || 0) + z.run; return m; }, {})).sort((a, b) => b[1] - a[1]).map(([f, m]) => `${f} ${hm(m)}`).join(' · ')}` : ''}</small></h3>
       <div class="scroll"><table class="dt-t v2-grid"><thead><tr><th>순서</th><th>그룹</th><th>담당자</th><th>계약번호 · 행번</th><th>품명</th><th>두께 × 폭</th><th>색<small style="display:block;font-weight:500;color:#cfd8ea">앞면 / 뒷면</small></th><th>필름 · 슬리브</th><th>요청량(t)</th><th>t/hr<small style="display:block;font-weight:500;color:#cfd8ea">L/S m/분</small></th><th>생산 시간</th><th>전환 휴지</th><th>누계(일)</th><th>라인</th></tr></thead><tbody>
       ${r.tl.map((z, i) => { const o = z.x; return `<tr class="${i % 2 ? 'z' : ''}"><td><b>${i + 1}</b></td><td title="그룹 근거: ${esc(o.gsrc)}"><b>${esc(o.grp)}</b></td><td>${esc(o.man)}</td><td class="cn">${esc(o.con)}${o.ln ? '-' + esc(o.ln) : ''}</td><td><b>${esc(o.label || '?')}</b></td><td><b>${o.thk.toFixed(2)} × ${n0(o.wdt)}</b></td>${isCG(l) ? `<td colspan="2"><b>${esc(o.item)}</b> 도금${o.zn ? `<small>${esc(o.zn)}</small>` : ''}</td>` : `<td>${esc(o.top)}<small>${esc(o.back)}</small></td><td>${o.pf ? '<b>필름</b>' : '-'}${o.sl ? '<small>슬리브</small>' : ''}</td>`}<td>${n1(o.t)}</td>
         <td title="속도 근거: ${esc(z.src)}"><b>${n1(z.th)}</b><small>${isCG(l) ? '실적' : z.ls}</small></td><td>${hm(z.run)}</td>
