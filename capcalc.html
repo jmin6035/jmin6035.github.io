@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>생산 가능일 계산</title>
+<meta name="description" content="컬러 주문 표를 붙여 넣으면 라인 · t/hr · 작업 순서 · 전환 휴지로 생산 일수를 계산">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'><defs><clipPath id='c'><rect width='40' height='40' rx='11'/></clipPath></defs><g clip-path='url(%23c)'><rect width='40' height='40' fill='%231b3f5f'/><path d='M-6 30 30-6h9L3 30z' fill='%233774a1'/><path d='M4 40 40 4v9L13 40z' fill='%236cb1d8'/><path d='M17 40 40 17v8L25 40z' fill='%23fff'/></g></svg>">
+<link rel="stylesheet" href="ui/theme.css?v=7765420745">
+<style>
+main.wrap { max-width: none; }
+.cc-top { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(320px, 1fr); gap: 16px; align-items: stretch; margin: 0 0 16px; }
+.cc-top > .card { margin: 0; }
+.cc-in textarea { width: 100%; height: 190px; font: 13.5px/1.5 ui-monospace, Consolas, monospace; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--ink); resize: vertical; }
+.cc-in h3, .cc-ans .ans-h { font-size: 16px; font-weight: 800; margin: 0 0 8px; color: var(--ink); }
+.cc-row { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
+.cc-row .btn.go { font-size: 16px; font-weight: 800; padding: 8px 22px; background: var(--brand-2); color: #fff; border-color: var(--brand-2); }
+.cc-row .note { font-size: 13.5px; color: var(--ink-2); margin-left: auto; text-align: right; }
+.cc-err { color: #c00000; font-weight: 700; margin: 8px 0 0; }
+.cc-ans { display: flex; flex-direction: column; justify-content: center; text-align: center; border: 2px solid var(--brand-2); background: var(--tint-2); }
+.cc-ans.wait { border: 1px dashed var(--line); background: var(--surface); color: var(--ink-2); font-size: 16px; }
+.ans-n { font-size: 64px; font-weight: 800; line-height: 1.1; color: var(--brand-2); font-variant-numeric: tabular-nums; }
+.ans-n small { font-size: 26px; margin-left: 4px; }
+.ans-s { font-size: 15px; color: var(--ink-2); margin: 2px 0 14px; }
+.bar { display: flex; height: 16px; border-radius: 8px; overflow: hidden; margin: 0 10px; background: var(--grid); }
+.bar i { display: block; height: 100%; } .bar i.p, .leg i.p { background: var(--brand-2); } .bar i.d, .leg i.d { background: #e8a33d; }
+.leg { display: flex; justify-content: center; gap: 22px; margin: 8px 0 0; font-size: 15px; }
+.leg i { display: inline-block; width: 11px; height: 11px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+table.ln { margin: 14px auto 0; border-collapse: collapse; font-size: 15px; }
+html:root body main table.ln.ln :is(td, th) { padding: 4px 12px !important; font-size: 15px !important; text-align: center; border-top: 1px solid var(--grid); }
+.cc-line h3 { font-size: 18px; margin: 0 0 10px; }
+.cc-line h3 small { font-size: 15px; font-weight: 600; color: var(--ink-2); margin-left: 10px; }
+.cc-line h3 small b { color: var(--brand-2); }
+table.dt-t { width: 100%; border-collapse: separate; border-spacing: 0; font-variant-numeric: tabular-nums; }
+html:root body main table.dt-t.dt-t :is(td, th) { text-align: center; font-size: 14.5px !important; padding: 6px 8px !important; border-bottom: 1px solid var(--grid); border-right: 1px solid var(--grid); white-space: nowrap; }
+table.dt-t thead th { position: sticky; top: 0; background: #1f3864; color: #fff; font-weight: 700; }
+table.dt-t tr.z td { background: var(--zebra); }
+table.dt-t td.cn { font-weight: 700; }
+table.dt-t td small { display: block; font-size: 12.5px; color: var(--ink-2); }
+table.dt-t select { font: inherit; font-size: 14px; padding: 2px 4px; }
+@media (max-width: 1420px) { html:root body main table.dt-t.dt-t :is(td, th) { font-size: 13.5px !important; padding: 5px 4px !important; } html:root body main table.dt-t.dt-t td.dz { white-space: normal !important; max-width: 150px; } }
+@media (max-width: 1100px) { .cc-top { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header id="shell" data-page="capcalc" data-crumb="생산 편성" data-title="생산 가능일 계산" data-sub="주문 표를 붙여 넣으면 라인 · t/hr · 작업 순서 · 전환 휴지로 생산 일수를 계산(가동계획과 별개)"></header>
+<main class="wrap">
+  <section class="card lock" id="cc-lock">
+    <div><div class="ic" aria-hidden="true">🔒</div><h2>불러오는 중…</h2>
+      <form class="unlock" id="cc-form" hidden><input type="password" id="cc-pw" placeholder="분석 암호" autocomplete="current-password" aria-label="분석 암호"><button type="submit">열기</button></form>
+      <p class="hint" id="cc-msg"></p></div>
+  </section>
+  <div id="cc-main" hidden>
+    <div class="cc-top">
+      <section class="card cc-in"><h3>주문 표 붙여 넣기</h3>
+        <textarea id="cc-in" spellcheck="false" placeholder="메일 · 엑셀 표를 머리 줄까지 그대로 붙여 넣으면 바로 계산&#10;담당자  최종고객사  계약번호  행번  두께  폭  TOP  BACK  규격  Zn  주문량(A)  주문잔량(A-B)  요청량 …" aria-label="주문 표"></textarea>
+        <p class="cc-err" id="cc-err"></p>
+        <div class="cc-row"><button type="button" class="btn go" id="cc-go">계산</button><button type="button" class="btn" id="cc-clear">지우기</button>
+          <span class="note">요청량(kg) 기준 · 붙여 넣은 표는 저장하지 않음</span></div>
+      </section>
+      <section class="card cc-ans wait" id="cc-wait">표를 붙여 넣으면 여기에 생산 일수가 나옵니다</section>
+      <section class="card cc-ans" id="cc-ans" hidden></section>
+    </div>
+    <div id="cc-res" hidden><div id="cc-lines"></div></div>
+  </div>
+</main>
+<script src="ui/shell.js?v=1215cap"></script>
+<script src="engine/crypto.js?v=9400621833"></script>
+<script src="capcalc.js?v=1215k"></script>
+</body>
+</html>
