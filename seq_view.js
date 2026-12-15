@@ -66,6 +66,7 @@
         grp: x.dummy ? '더미' : o.grp || (cg ? x.grp : x.g), man: unk(x.man) || unk(o.man), dst: cg ? unk(o.dst) || unk(x.dst) : unk(x.cus) || unk(o.cus) || unk(x.dst),
         top: cg || x.dummy ? null : x.code || x.color, back: cg || x.dummy ? null : x.codeBack || x.back,   // 11/15 사용자 'top·back color 추가': 컬러만(상도·이면 풀 코드, 없으면 도료 종류)
         ls: x.dummy ? null : cg ? x.ls : (x.ls || {})[l], tph: x.dummy ? null : tph,
+        nc: x.dummy ? 0 : +x.n || 1,   // 코일 수(같은 계약-행번 코일은 한 줄로 묶음 — MES 1030 지시건수는 코일 수)
         stt: cg ? (x.issued ? ['fx', '작업대기'] : ['wt', '지시대기']) :   /* 11/17 검토: 도금도 컬러·편성과 같은 이름 */ x.fixed ? ['kw', '작업대기'] : ['kj', '지시대기'],
       });
     });
@@ -84,7 +85,11 @@
     const R = {}; Ls.forEach((l) => { R[l] = rowsOf(l); });
     if (!line || !Ls.includes(line)) line = Ls.find((l) => R[l].some((r) => r.k === 'j')) || Ls[0];
     const sum = (rs) => { const j = rs.filter((r) => r.k === 'j'); return [j.length, j.reduce((a, r) => a + (+r.t || 0), 0)]; };
-    $('sv-lines').innerHTML = Ls.map((l) => { const [n, t] = sum(R[l]); return `<button type="button" data-l="${l}" aria-pressed="${l === line}">${l}<small>${n}건 · ${n0(t)}t</small></button>`; }).join('');
+    $('sv-lines').innerHTML = Ls.map((l) => { const [n, t] = sum(R[l]); return `<button type="button" data-l="${l}" aria-pressed="${l === line}">${l}<small>${n}건 · ${n0(t)}t</small></button>`; }).join('') + (() => {   // 12/16 사용자 '작업대기·지시대기 몇 톤인지 박스로'
+      const j = R[line].filter((r) => r.k === 'j'), g = (nm) => { const a = j.filter((r) => r.stt[1] === nm); return [a.reduce((s, r) => s + r.nc, 0), a.reduce((s, r) => s + (+r.t || 0), 0)]; };
+      const [wn, wt] = g('작업대기'), [jn, jt] = g('지시대기');
+      return `<div class="sv-box"><span>${line} 작업대기</span><b>${n0(wt)}t</b><small>${wn}${plant === "cg" ? "코일" : "건"}</small></div><div class="sv-box"><span>${line} 지시대기</span><b>${n0(jt)}t</b><small>${jn}${plant === "cg" ? "코일" : "건"}</small></div>`;
+    })();
     $('sv-lines').querySelectorAll('button').forEach((b) => (b.onclick = () => { line = b.dataset.l; draw(); }));
     // 표: 생산주(수~화) 구분줄 → 날짜 구분줄(요일·건수·톤) → 줄
     const rs = R[line], wk0 = wkOf(TODAY);
