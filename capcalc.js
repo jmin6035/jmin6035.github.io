@@ -201,7 +201,7 @@
   /* ── 전환 휴지(tools/wo_cost.parts 그대로) */
   function parts(p, x, l) {
     if (!p) return [];
-    if (isCG(l)) return famBase(p.item) !== famBase(x.item) ? [['강종 전환', B.cg.mc[l] || 0]] : [];   // 도금: 강종이 바뀌면 전환 휴지(엔진 값, 'M/C' 이름 없이 시간만 — 12/16 사용자 '휴지 체크 왜 뺐노')   // 도금: 강종군이 바뀌면 M/C(엔진 switchDummy) · 폭 · 두께 더미는 하루 공제(비강종 더미)에 들어 있음
+    if (isCG(l)) return [];   // 도금: 전환 휴지 없음 — 강종별 순수 생산 시간만(12/15 사용자 '전환은 M/C 없이 순수 시간만 강종별로' · 12/16 '강종 전환 왜 나오냐')
     const out = [];
     const ct = sk(p.top) !== sk(x.top), cb = !!(p.back && x.back && sk(p.back) !== sk(x.back));
     const pa = p.block === 'print', pb = x.block === 'print';
