@@ -226,9 +226,6 @@
   function order(list, l) {
     if (isCG(l)) return list.slice().sort((a, b) => a.item.localeCompare(b.item) || b.wdt - a.wdt);   // 도금: 강종별로 묶고 넓은 폭부터   // 가까운 것부터(넓은 폭 · 같은 색 먼저 시작) → 1~3개 옮기기 · 구간 뒤집기를 줄지 않을 때까지(wo_sequence.improve)
     if (list.length < 2) return list.slice();
-    // 12/15 사용자 '두께 제일 두꺼운 · 넓은 것부터 내려가면 되는 거 아니냐 — 1.2 × 1,219 를 왜 1번으로 안 쓰나': 컬러 = 두께 두꺼운 것 → 얇은 것, 같은 두께는 폭 넓은 것 → 좁은 것, 같은 치수는 같은 색끼리
-    //   (예전: 전환 휴지 표 합이 가장 작은 순서 — 4라인 7건에서 1.2 를 4번에 넣은 순서가 1번에 넣은 것보다 표로 3분 짧아서 골랐음, 실적상 의미 없는 차이)
-    return list.slice().sort((a, b) => b.thk - a.thk || b.wdt - a.wdt || String(a.top || '').localeCompare(String(b.top || '')) || String(a.back || '').localeCompare(String(b.back || '')));
     const starts = [list.slice().sort((a, b) => b.wdt - a.wdt || a.thk - b.thk)];
     let best = null;
     for (const s0 of starts.concat(list.map((x) => [x]))) {
