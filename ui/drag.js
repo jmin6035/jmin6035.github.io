@@ -56,6 +56,7 @@
     if (bar) bar.remove(); if (!SEL.length) return;
     /* 비율(%) 칸은 톤 · 건수와 더하지 않는다 — 섞여 있으면 % 칸을 빼고, 전부 % 면 합계 없이 평균 · 최소 · 최대만 */
     const all = SEL.map((c) => ({ v: num(c), pct: isPct(c) })).filter((x) => x.v != null), abs = all.filter((x) => !x.pct), onlyPct = !abs.length && all.length > 0, ns = (onlyPct ? all : abs).map((x) => x.v), nPct = onlyPct ? 0 : all.length - abs.length, s = ns.reduce((a, b) => a + b, 0), nr = rowsOf(SEL).length, u = onlyPct ? '%' : '';
+    if (SEL.length < 2 && !ns.length) return;   // 12/15 사용자 '이건 뭐냐 무슨 기능인데' — 숫자 없는 칸 하나만 끌렸을 때 띠를 띄우지 않음(실수로 끈 것)
     bar = $c('div', 'cgl-bar', `<span>칸 <b>${SEL.length}</b></span>${ns.length ? `${onlyPct ? '' : `<span>합계 <b>${nf(s)}</b></span>`}<span>평균 <b>${nf(s / ns.length)}${u}</b></span><span>최소 <b>${nf(Math.min(...ns))}${u}</b></span><span>최대 <b>${nf(Math.max(...ns))}${u}</b></span>${nPct ? `<span>% 칸 ${nPct}개는 뺌</span>` : ''}` : '<span>숫자 칸 없음</span>'}<button type="button" data-a="copy">복사</button><button type="button" data-a="put">담기</button><button type="button" class="q" data-a="x" aria-label="선택 풀기">닫기</button>`);
     bar.setAttribute('role', 'status'); document.body.appendChild(bar);
     bar.querySelector('[data-a="copy"]').onclick = () => copy(tsvOfSel(), nr);

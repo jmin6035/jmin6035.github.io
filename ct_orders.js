@@ -88,7 +88,7 @@
     const cl = sel.filter((l) => CAPC[l]), gl = sel.filter((l) => CAPG[l]);
     if (cc && cl.length) {
       const shut = new Set((M.C || M.all || []).filter((o) => o.pl === 'C' && o.closed).map((o) => o.src));   // 전량 출하·잔량 미생산 마감(MES 종결 전): 아래 목록과 같게 뺌
-      const allC = cl.length === Object.keys(CAPC).length, R0 = (cc.rows || []).filter((r) => cl.includes(r.line) || (allC && !CAPC[r.line])), R = R0.filter((r) => !shut.has(r) && !r.dummy && inMon(r.due, catC(r) === KW)).map((r) => (CAPC[r.line] || r.line === '라인 미정' ? r : { ...r, line: '라인 미정', lineEst: r.line || null })), cap = cl.reduce((a, l) => a + CAPC[l], 0);
+      const allC = cl.length === Object.keys(CAPC).length, R0 = (cc.rows || []).filter((r) => cl.includes(r.line) && !r.lineEst)   /* 12/15 사용자 '1010 에서 잘 가져오던 걸 왜 바꾸나 · 컬러인데 도금 값은 왜' — 1010(라인별 주문잔여량)과 같게: MES 가 준 라인의 주문만(라인 미정 · 우리가 라인을 추정한 주문 뺌) */, R = R0.filter((r) => !shut.has(r) && !r.dummy && inMon(r.due, catC(r) === KW)).map((r) => (CAPC[r.line] || r.line === '라인 미정' ? r : { ...r, line: '라인 미정', lineEst: r.line || null })), cap = cl.reduce((a, l) => a + CAPC[l], 0);
       const ex = cl.reduce((a, l) => { const e = (cc.excl || {})[l] || {}; return { zero: a.zero + ((e.zero || [])[0] || 0), small: a.small + ((e.small || [])[0] || 0), zT: a.zT + ((e.zero || [])[1] || 0), sT: a.sT + ((e.small || [])[1] || 0) }; }, { zero: 0, small: 0, zT: 0, sT: 0 });
       const can = R.filter((r) => r.mchT > 0.0005).reduce((a, r) => a + Math.min(+r.remT || 0, +r.mchT || 0), 0);
       const exA = (k) => cl.reduce((a, l) => { const e = (((cc.excl || {})[l] || {})[k]) || []; return a.map((v, i) => v + (+e[i] || 0)); }, [0, 0, 0, 0, 0]);
