@@ -247,10 +247,11 @@
   }
 
   /* ── 순서대로 생산 시간 · 전환 휴지 · 누계(가동계획 · 정지 계획과 무관 — 이 물량만 하루 24시간으로 쳤을 때, 12/15 사용자) */
+  let CHG = true; try { CHG = localStorage.getItem('cgl-capcalc-chg') !== '0'; } catch (e) { /* 무시 */ }   // 12/15 사용자 '휴지 체크 on off'
   function steps(seq, l) {
     let cum = 0;
     return seq.map((x, i) => {
-      const dz = i ? parts(seq[i - 1], x, l) : [];
+      const dz = i && CHG ? parts(seq[i - 1], x, l) : [];
       const dm = dz.reduce((s, z) => s + z[1], 0);
       const [ls, src] = speed(l, x), th = tph(l, x), run = x.t / th * 60;
       cum += dm + run;
@@ -305,6 +306,7 @@
         <td><b>${dd(z.cum, l)}</b></td>
         <td title="${esc(o.lwhy + (o.filled && o.filled.length ? ` · MES 로 채움: ${o.filled.join(', ')}` : ''))}"><select data-id="${o.id}" aria-label="라인 바꾸기">${(isCG(l) ? CGL : LINES).map((k) => `<option value="${k}"${k === l ? ' selected' : ''}>${LNO[k]}${o.cands.includes(k) ? '' : ' ×'}</option>`).join('')}</select></td></tr>`; }).join('')}
       </tbody></table></div></section>`; }).join('');
+    $('cc-lines').insertAdjacentHTML('beforeend', `<p class="cc-def">${CHG ? '' : '<b>전환 휴지 끔</b> — 작업 사이 휴지를 0으로 보고 순수 생산 시간만 셈(순서는 그대로) · '}<b>필름</b> = 보호필름(PF): 도장한 면 위에 붙여 출하하는 비닐 필름 · 주문 '보호필름' 칸이 00이 아니면 붙임 · <b>슬리브</b> = 코일 안쪽(내경)에 끼우는 원통(지관) · 주문 'SLEEVE' 칸이 0 · 빈칸이 아니면 넣음 — 둘 다 붙으면 라인 속도(L/S)가 그 조건 실적으로 바뀜</p>`);
     $('cc-res').hidden = false;
   }
 
@@ -331,6 +333,7 @@
     }
   }
   $('cc-go').addEventListener('click', run);
+  { const c = $('cc-chg'); if (c) { c.checked = CHG; c.addEventListener('change', () => { CHG = c.checked; try { localStorage.setItem('cgl-capcalc-chg', CHG ? '1' : '0'); } catch (e) { /* 무시 */ } if (!$('cc-res').hidden) render(); }); } }
   $('cc-in').addEventListener('paste', (e) => {   // 붙여 넣으면 바로 계산 — 글자가 없고 HTML 표만 오면 표를 글로 바꿔 넣음, 아무것도 없으면 무엇이 왔는지 알림(회사 보안 문서는 복사가 막힘)
     const cd = e.clipboardData; if (!cd) { setTimeout(run, 0); return; }
     const txt = cd.getData('text/plain'), html = cd.getData('text/html'), types = [...(cd.types || [])];

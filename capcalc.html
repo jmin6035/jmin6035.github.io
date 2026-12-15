@@ -42,6 +42,8 @@ table.dt-t td small { display: block; font-size: 12.5px; color: var(--ink-2); }
 table.dt-t select { font: inherit; font-size: 14px; padding: 2px 4px; }
 @media (max-width: 1600px) { html:root body main table.dt-t.dt-t :is(td, th) { font-size: 13.5px !important; padding: 5px 4px !important; } html:root body main table.dt-t.dt-t td.dz { white-space: normal !important; max-width: 150px; } }
 @media (max-width: 1100px) { .cc-top { grid-template-columns: 1fr; } }
+.cc-chg { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 700; margin: 0 10px; cursor: pointer; } .cc-chg input { width: 16px; height: 16px; }
+.cc-def { font-size: 13.5px; color: var(--ink-2, #3b4554); margin: 10px 2px 0; line-height: 1.7; }
 </style>
 </head>
 <body>
@@ -58,7 +60,7 @@ table.dt-t select { font: inherit; font-size: 14px; padding: 2px 4px; }
         <textarea id="cc-in" spellcheck="false" placeholder="메일 · 엑셀 표를 머리 줄까지 그대로 붙여 넣으면 바로 계산&#10;복사가 막히면 계약번호만 한 줄씩 적어도 됨(두께 · 폭 · 도료 · 잔량은 MES 주문에서)&#10;PXCXKC26A066 110 20030&#10;PXCXKC26B058 210" aria-label="주문 표"></textarea>
         <p class="cc-read" id="cc-read"></p><p class="cc-err" id="cc-err"></p>
         <div class="cc-row"><button type="button" class="btn go" id="cc-go">계산</button><button type="button" class="btn" id="cc-clear">지우기</button>
-          <span class="note">요청량(kg) 기준 · 붙여 넣은 표는 저장하지 않음</span></div>
+          <label class="cc-chg" title="끄면 작업 사이 전환 휴지를 0으로 보고 순수 생산 시간만 셈"><input type="checkbox" id="cc-chg" checked> 전환 휴지 넣기</label><span class="note">요청량(kg) 기준 · 붙여 넣은 표는 저장하지 않음</span></div>
       </section>
       <section class="card cc-ans wait" id="cc-wait" data-noexport>표를 붙여 넣으면 여기에 생산 일수가 나옵니다</section>
       <section class="card cc-ans" id="cc-ans" data-noexport hidden></section>
