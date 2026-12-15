@@ -28,7 +28,8 @@
   const HEADW = new Set(['담당자', '최종고객사', '고객사', '계약번호', '행번', '두께', '폭', '규격', '주문량(A)', '주문잔량(A-B)', '주문잔량', '요청량', '생산요청일', '보호필름', '비고', '소재매치량', '(A-B)']);
   const isQty = (t) => /^\d{1,3}(,\d{3})+(\.\d+)?$|^\d+(\.\d+)?$/.test(t) && !/^0\d*$/.test(t);   // '00'(보호필름) · '0'(SLEEVE) 은 수량 아님
   function parse(txt) {
-    const tk = String(txt || '').replace(/ /g, ' ').replace(/"/g, ' ').split(/[\s|]+/).filter(Boolean);
+    const clean = String(txt || '').normalize('NFKC').replace(/[\u200b-\u200f\u2028\u2029\u2060\ufeff\u00ad]/g, '').replace(/[\u00a0\u3000]/g, ' ');   // 메일 · 엑셀 복사에 섞이는 안 보이는 글자 · 전각 문자
+    const tk = clean.replace(/["']/g, ' ').split(/[\s|;]+/).flatMap((t) => { const m = t.match(/^([A-Za-z]{4}[A-Za-z0-9]{8,})-(\d{2,4})$/); return m ? [m[1], m[2]] : [t]; }).map((t) => (/^[a-z]{4}[a-z0-9]{8,}$/i.test(t) || /^[a-z]{2}\d[a-z0-9]{5}$/i.test(t) ? t.toUpperCase() : t)).filter(Boolean);
     const at = tk.map((t, i) => (RX_CON.test(t) ? i : -1)).filter((i) => i >= 0);
     if (!at.length) return { err: '계약번호(예: PXCXMC26A002)가 있는 줄을 찾지 못했습니다. 주문 표를 그대로 붙여 넣어 주세요.' };
     const out = [], bad = [];
@@ -38,10 +39,11 @@
       const pre = []; for (let b = i0 - 1; b >= 0 && b >= i0 - 6; b--) { const t = tk[b]; if (!/[가-힣]/.test(t) || /\d/.test(t) || HEADW.has(t)) break; pre.unshift(t); }
       o.pre = pre;   // 담당자 · 최종고객사 후보(계약번호 바로 앞 한글 낱말)
       if (/^\d{2,4}$/.test(seg[j] || '')) o.ln = seg[j++];
-      while (j < seg.length && !/^\d*\.\d+$/.test(seg[j])) j++;                         // 두께 = 첫 소수
-      o.thk = parseFloat(seg[j++]);
-      while (j < seg.length && !/^(\d,)?\d{3,4}$/.test(seg[j])) j++;                      // 폭 = 그다음 세 · 네 자리 수(914 · 1,219 · 1219)
-      o.wdt = parseFloat(String(seg[j++] || '').replace(/,/g, ''));
+      const nv = (t) => parseFloat(String(t || '').replace(/,/g, ''));
+      while (j < seg.length && !(/^\d*\.?\d+$/.test(seg[j]) && nv(seg[j]) > 0.1 && nv(seg[j]) < 4)) j++;   // 두께 = 0.1~4 사이 첫 수(0.45 · 0.450 · 1)
+      o.thk = nv(seg[j++]);
+      while (j < seg.length && !(/^[\d,]+(\.\d+)?$/.test(seg[j]) && nv(seg[j]) >= 500 && nv(seg[j]) <= 2000)) j++;                      // 폭 = 그다음 세 · 네 자리 수(914 · 1,219 · 1219)
+      o.wdt = nv(seg[j++]);
       const pts = []; while (j < seg.length && pts.length < 2) { if (RX_PNT.test(seg[j])) pts.push(seg[j]); else if (pts.length && !RX_PNT.test(seg[j])) break; j++; }
       [o.top, o.back] = [pts[0] || '', pts[1] || ''];
       if (RX_SPEC.test(seg[j] || '')) o.spec = seg[j++];
@@ -193,8 +195,9 @@
 
   function run() {
     const p = parse($('cc-in').value);
-    $('cc-err').textContent = p.err || '';
+    $('cc-err').textContent = p.err ? `${p.err} (붙여 넣은 글자 ${($('cc-in').value || '').length}자, 앞부분: ${($('cc-in').value || '').replace(/\s+/g, ' ').slice(0, 60)}…)` : ''; $('cc-read').textContent = '';
     if (p.err) { $('cc-res').hidden = true; $('cc-ans').hidden = true; $('cc-wait').hidden = false; return; }
+    $('cc-read').textContent = `읽은 주문 ${p.rows.length}건 · ${n1(p.rows.reduce((x, o) => x + o.t, 0))}t`;
     if (p.bad && p.bad.length) $('cc-err').textContent = `못 읽은 줄 ${p.bad.length}건: ${p.bad.join(', ')} — 두께 · 폭 · 도료 · 수량 칸을 확인해 주세요`;
     ROWS = p.rows; OVR = {};
     render();

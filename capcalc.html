@@ -16,7 +16,8 @@ main.wrap { max-width: none; }
 .cc-row { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
 .cc-row .btn.go { font-size: 16px; font-weight: 800; padding: 8px 22px; background: var(--brand-2); color: #fff; border-color: var(--brand-2); }
 .cc-row .note { font-size: 13.5px; color: var(--ink-2); margin-left: auto; text-align: right; }
-.cc-err { color: #c00000; font-weight: 700; margin: 8px 0 0; }
+.cc-err { color: #c00000; font-weight: 700; margin: 8px 0 0; word-break: break-all; }
+.cc-read { font-size: 15px; font-weight: 700; color: var(--brand-2); margin: 8px 0 0; }
 .cc-ans { display: flex; flex-direction: column; justify-content: center; text-align: center; border: 2px solid var(--brand-2); background: var(--tint-2); }
 .cc-ans.wait { border: 1px dashed var(--line); background: var(--surface); color: var(--ink-2); font-size: 16px; }
 .ans-n { font-size: 64px; font-weight: 800; line-height: 1.1; color: var(--brand-2); font-variant-numeric: tabular-nums; }
@@ -55,7 +56,7 @@ table.dt-t select { font: inherit; font-size: 14px; padding: 2px 4px; }
     <div class="cc-top">
       <section class="card cc-in" data-noexport><h3>주문 표 붙여 넣기</h3>
         <textarea id="cc-in" spellcheck="false" placeholder="메일 · 엑셀 표를 머리 줄까지 그대로 붙여 넣으면 바로 계산&#10;담당자  최종고객사  계약번호  행번  두께  폭  TOP  BACK  규격  Zn  주문량(A)  주문잔량(A-B)  요청량 …" aria-label="주문 표"></textarea>
-        <p class="cc-err" id="cc-err"></p>
+        <p class="cc-read" id="cc-read"></p><p class="cc-err" id="cc-err"></p>
         <div class="cc-row"><button type="button" class="btn go" id="cc-go">계산</button><button type="button" class="btn" id="cc-clear">지우기</button>
           <span class="note">요청량(kg) 기준 · 붙여 넣은 표는 저장하지 않음</span></div>
       </section>
@@ -67,6 +68,6 @@ table.dt-t select { font: inherit; font-size: 14px; padding: 2px 4px; }
 </main>
 <script src="ui/shell.js?v=1215cap"></script>
 <script src="engine/crypto.js?v=9400621833"></script>
-<script src="capcalc.js?v=1215r"></script>
+<script src="capcalc.js?v=1215s"></script>
 </body>
 </html>
