@@ -16,6 +16,17 @@ main.wrap { max-width: none; }
 .cc-row { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
 .cc-row .btn.go { font-size: 16px; font-weight: 800; padding: 8px 22px; background: var(--brand-2); color: #fff; border-color: var(--brand-2); }
 .cc-row .note { font-size: 13.5px; color: var(--ink-2); margin-left: auto; text-align: right; }
+.cc-row input[type=text] { flex: 1; min-width: 160px; font: inherit; font-size: 15px; padding: 7px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--ink); }
+.cc-smsg { font-size: 14px; font-weight: 700; color: var(--brand-2); margin: 6px 0 0; min-height: 1em; }
+.cc-saves h4 { font-size: 14px; margin: 8px 0 6px; color: var(--ink-2); }
+.cc-saves ul { list-style: none; margin: 0; padding: 0; max-height: 168px; overflow: auto; border: 1px solid var(--line); border-radius: 8px; }
+.cc-saves li { display: flex; align-items: stretch; border-bottom: 1px solid var(--grid); }
+.cc-saves li:last-child { border-bottom: 0; }
+.cc-saves li.on { background: var(--tint-2); }
+.cc-saves li.none { padding: 8px 12px; font-size: 14px; color: var(--ink-2); }
+.cc-saves .ld { flex: 1; text-align: left; font: inherit; font-size: 14.5px; background: none; border: 0; padding: 6px 12px; cursor: pointer; color: var(--ink); }
+.cc-saves .ld small { display: block; font-size: 12.5px; color: var(--ink-2); }
+.cc-saves .del { font: inherit; font-size: 13px; background: none; border: 0; border-left: 1px solid var(--grid); padding: 0 14px; color: #c00000; cursor: pointer; }
 .cc-err { color: #c00000; font-weight: 700; margin: 8px 0 0; word-break: break-all; }
 .cc-read { font-size: 15px; font-weight: 700; color: var(--brand-2); margin: 8px 0 0; }
 .cc-ans { display: flex; flex-direction: column; justify-content: center; text-align: center; border: 2px solid var(--brand-2); background: var(--tint-2); }
@@ -38,6 +49,7 @@ html:root body main table.dt-t.dt-t :is(td, th) { text-align: center; font-size:
 table.dt-t thead th { position: sticky; top: 0; background: #1f3864; color: #fff; font-weight: 700; }
 table.dt-t tr.z td { background: var(--zebra); }
 table.dt-t td.cn { font-weight: 700; }
+html:root body main table.dt-t.dt-t td small.warn { color: #c00000; font-weight: 700; }
 table.dt-t td small { display: block; font-size: 12.5px; color: var(--ink-2); }
 table.dt-t select { font: inherit; font-size: 14px; padding: 2px 4px; }
 @media (max-width: 1600px) { html:root body main table.dt-t.dt-t :is(td, th) { font-size: 13.5px !important; padding: 5px 4px !important; } html:root body main table.dt-t.dt-t td.dz { white-space: normal !important; max-width: 150px; } }
@@ -58,7 +70,11 @@ table.dt-t select { font: inherit; font-size: 14px; padding: 2px 4px; }
         <textarea id="cc-in" spellcheck="false" placeholder="메일 · 엑셀 표를 머리 줄까지 그대로 붙여 넣으면 바로 계산&#10;복사가 막히면 계약번호만 한 줄씩 적어도 됨(두께 · 폭 · 도료 · 잔량은 MES 주문에서)&#10;PXCXKC26A066 110 20030&#10;PXCXKC26B058 210" aria-label="주문 표"></textarea>
         <p class="cc-read" id="cc-read"></p><p class="cc-err" id="cc-err"></p>
         <div class="cc-row"><button type="button" class="btn go" id="cc-go">계산</button><button type="button" class="btn" id="cc-clear">지우기</button>
-          <span class="note">요청량(kg) 기준 · 붙여 넣은 표는 저장하지 않음</span></div>
+          <input type="text" id="cc-name" maxlength="60" placeholder="저장 이름(예: 12월 3라인 컬러수출)" aria-label="저장 이름"><button type="button" class="btn" id="cc-save">저장</button><button type="button" class="btn" id="cc-saveas">새로 저장</button></div>
+        <p class="cc-smsg" id="cc-smsg"></p>
+        <div class="cc-saves"><h4>저장한 계산</h4><ul id="cc-slist"><li class="none">불러오는 중…</li></ul></div>
+        <div class="cc-row" style="margin-top:4px">
+          <span class="note">요청량(kg) 기준 · [저장]을 누를 때만 분석 암호로 잠가 저장</span></div>
       </section>
       <section class="card cc-ans wait" id="cc-wait" data-noexport>표를 붙여 넣으면 여기에 생산 일수가 나옵니다</section>
       <section class="card cc-ans" id="cc-ans" data-noexport hidden></section>
@@ -68,6 +84,6 @@ table.dt-t select { font: inherit; font-size: 14px; padding: 2px 4px; }
 </main>
 <script src="ui/shell.js?v=1215cap"></script>
 <script src="engine/crypto.js?v=9400621833"></script>
-<script src="capcalc.js?v=1216a"></script>
+<script src="capcalc.js?v=1216c"></script>
 </body>
 </html>

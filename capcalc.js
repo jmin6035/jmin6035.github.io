@@ -19,7 +19,7 @@
   const dnm = (d) => `${+d.slice(5, 7)}/${+d.slice(8, 10)}(${WD[new Date(d + 'T00:00:00Z').getUTCDay()]})`;
   const TODAY = new Date(Date.now() + 2 * 3600e3).toISOString().slice(0, 10);          // MES 일자(07시 기준, KST)
   const hm = (m0) => { const m = Math.round(m0); return m >= 60 ? `${Math.floor(m / 60)}시간${m % 60 ? ' ' + (m % 60) + '분' : ''}` : `${m}분`; };
-  let B = null, ROWS = [], OVR = {}, CLIP = '';
+  let B = null, ROWS = [], OVR = {}, CLIP = '', PW = '', SAVES = [], CURK = '';
   const SHORT = { '강종 전환(M/C)': 'M/C', '새 주문(계약행번)': '새 주문', '프린트 새 주문': '새 주문', '상도만 바뀜': '상도 색', '이면만 바뀜': '이면 색', '상도+이면 바뀜': '상도 · 이면 색', '하도+상도 바뀜': '하도 · 상도', '하도+상도+이면 바뀜': '하도 · 상도 · 이면', '도료 종류 바뀜': '도료 종류', '프린트로 들어감': '프린트 준비', '프린트에서 나옴': '프린트 정리', '프린트끼리 색 바뀜': 'Ink 색', '폭 넓어짐 ~50mm': 'Roll(폭↑)', '폭 넓어짐 50~100mm': 'Roll(폭↑)', '폭 넓어짐 100mm 초과': 'Roll(폭↑)', '폭 좁아짐 100mm 초과': '폭↓', '두께 1.1~1.3배': '두께 Dummy', '두께 1.3~1.5배': '두께 Dummy', '두께 1.5배 초과': '두께 Dummy', 'Lami 들어가고 나옴': 'Lami', '블록 바뀜': '블록 전환' };   // 표 칸 짧은 이름(분 단위) — 전체 이름은 휴지 칸 머리 설명
 
   /* ── 붙여 넣은 표 읽기 */
@@ -223,27 +223,57 @@
   const famBase = (f) => (/^AL/.test(f) ? 'AL' : f);
   const dmin = (p, x, l) => parts(p, x, l).reduce((s, z) => s + z[1], 0);
   const cost = (seq, l) => seq.reduce((s, x, i) => s + (i ? dmin(seq[i - 1], x, l) : 0), 0);
-  function order(list, l) {
-    if (isCG(l)) return list.slice().sort((a, b) => a.item.localeCompare(b.item) || b.wdt - a.wdt);   // 도금: 강종별로 묶고 넓은 폭부터   // 가까운 것부터(넓은 폭 · 같은 색 먼저 시작) → 1~3개 옮기기 · 구간 뒤집기를 줄지 않을 때까지(wo_sequence.improve)
-    if (list.length < 2) return list.slice();
-    const starts = [list.slice().sort((a, b) => b.wdt - a.wdt || a.thk - b.thk)];
-    let best = null;
-    for (const s0 of starts.concat(list.map((x) => [x]))) {
-      const left = list.filter((x) => x !== s0[0]), seq = [s0[0]];
-      while (left.length) { const p = seq[seq.length - 1]; let k = 0, kv = Infinity; left.forEach((x, i) => { const v = dmin(p, x, l) - x.wdt * 1e-4; if (v < kv) { kv = v; k = i; } }); seq.push(left.splice(k, 1)[0]); }
-      const c = cost(seq, l); if (!best || c < best[0]) best = [c, seq];
-    }
-    let seq = best[1], bc = best[0];
-    for (let round = 0; round < 8; round++) {
-      let better = false; const n = seq.length;
-      for (let k = 1; k <= 3; k++) for (let i = 0; i + k <= n; i++) {
-        const seg = seq.slice(i, i + k), rest = seq.slice(0, i).concat(seq.slice(i + k));
-        for (let j = 0; j <= rest.length; j++) { if (j === i) continue; const c2 = rest.slice(0, j).concat(seg, rest.slice(j)); const v = cost(c2, l); if (v < bc - 0.05) { seq = c2; bc = v; better = true; } }
+  /* 작업 순서 = 현장 방식(12/15 사용자 '두께가 뒤죽박죽' — 1년 코일 순서 실측: 같은 색 구간 안 폭이 넓어지지 않음 95~99% · 두께비 1.1배 넘는 이동 2% · 같은 두께끼리)
+     ① 묶음 = 컬러: 같은 앞면 · 뒷면 색(프린트 · PVS2 블록 따로) / 도금: 같은 강종
+     ② 묶음 안 = 가장 넓은 폭에서 시작 → 지금 폭 이하 중 두께 한도(컬러 두께비 1.1 · 도금 두께 차 0.3mm(2CGL 0.4t 미만 0.2) · 두께비 1.3, tools/cg_wo_sequence) 안에서
+       가장 덜 좁아지는 것 · 같은 폭이면 같은 두께 → 두께가 가까운 것. 없으면 한도 안 가장 넓은 폭(새 단위) → 그래도 없으면 두께가 가장 가까운 것
+     ③ 묶음 순서 = 앞 묶음 끝 → 다음 묶음 첫 코일 전환(휴지 분 + 두께 차)이 가장 작게(모든 시작 묶음을 해 보고 합이 가장 작은 것) */
+  const grpKey = (x, l) => (isCG(l) ? x.item : `${x.block}|${sk(x.top)}|${sk(x.back)}`);
+  function thkOk(l, a, b) {
+    const r = Math.max(a.thk, b.thk) / Math.min(a.thk, b.thk);
+    if (isCG(l)) { const lim = l === '2CGL' && Math.min(a.thk, b.thk) < 0.4 ? 0.2 : 0.3; return Math.abs(a.thk - b.thk) <= lim + 1e-9 && r <= 1.3 + 1e-9; }
+    return r <= 1.1 + 1e-9;
+  }
+  function inGroup(items, l, prev) {
+    const left = items.slice(), seq = [];
+    const near = (z, c) => [Math.abs(z.thk - c.thk) > 1e-9 ? 1 : 0, Math.abs(z.thk - c.thk)];
+    let cur = null;
+    // 시작: 가장 넓은 폭(같으면 앞 묶음 끝 두께에 가까운 것)
+    left.sort((a, b) => b.wdt - a.wdt || (prev ? Math.abs(a.thk - prev.thk) - Math.abs(b.thk - prev.thk) : b.thk - a.thk));
+    while (left.length) {
+      let pick;
+      if (!cur) pick = left[0];
+      else {
+        const ok = left.filter((z) => thkOk(l, cur, z));
+        const down = ok.filter((z) => z.wdt <= cur.wdt + 0.5);
+        const cmp = (a, b) => b.wdt - a.wdt || near(a, cur)[0] - near(b, cur)[0] || near(a, cur)[1] - near(b, cur)[1];
+        pick = (down.length ? down.sort(cmp)[0] : ok.length ? ok.sort(cmp)[0] : left.slice().sort((a, b) => Math.abs(a.thk - cur.thk) - Math.abs(b.thk - cur.thk) || b.wdt - a.wdt)[0]);
       }
-      for (let i = 0; i < n - 1; i++) for (let j = i + 1; j < n; j++) { const c2 = seq.slice(0, i).concat(seq.slice(i, j + 1).reverse(), seq.slice(j + 1)); const v = cost(c2, l); if (v < bc - 0.05) { seq = c2; bc = v; better = true; } }
-      if (!better) break;
+      left.splice(left.indexOf(pick), 1); seq.push(pick); cur = pick;
     }
     return seq;
+  }
+  function order(list, l) {   // 두께 한도 안 → 같은 묶음 · 폭 줄어드는 것 먼저 → 다른 묶음(휴지 적은 것) → 한도 안에 없을 때만 가장 가까운 두께로(tools/cg_wo_sequence pick_field 와 같은 생각)
+    if (list.length < 2) return list.slice();
+    const run = (start) => {
+      const left = list.slice(), seq = []; let cur = start;
+      left.splice(left.indexOf(start), 1); seq.push(start);
+      while (left.length) {
+        const ok = left.filter((z) => thkOk(l, cur, z));
+        let pick;
+        const same = ok.filter((z) => grpKey(z, l) === grpKey(cur, l) && z.wdt <= cur.wdt + 0.5);
+        if (same.length) pick = same.sort((a, b) => b.wdt - a.wdt || Math.abs(a.thk - cur.thk) - Math.abs(b.thk - cur.thk))[0];
+        else if (ok.length) pick = ok.sort((a, b) => (dmin(cur, a, l) + (a.wdt > cur.wdt + 0.5 ? 30 : 0) + Math.abs(a.thk - cur.thk) * 300 - a.wdt * 0.01) - (dmin(cur, b, l) + (b.wdt > cur.wdt + 0.5 ? 30 : 0) + Math.abs(b.thk - cur.thk) * 300 - b.wdt * 0.01))[0];
+        else pick = left.slice().sort((a, b) => Math.abs(a.thk - cur.thk) - Math.abs(b.thk - cur.thk) || b.wdt - a.wdt)[0];
+        left.splice(left.indexOf(pick), 1); seq.push(pick); cur = pick;
+      }
+      return seq;
+    };
+    const score = (seq) => { let s = 0; for (let i = 1; i < seq.length; i++) { const a = seq[i - 1], x = seq[i]; s += dmin(a, x, l) + (thkOk(l, a, x) ? 0 : 2000) + Math.abs(a.thk - x.thk) * 300 + (grpKey(a, l) === grpKey(x, l) && x.wdt > a.wdt + 0.5 ? 500 : 0); if (i > 1) { const b0 = seq[i - 2]; if ((a.thk - b0.thk) * (x.thk - a.thk) < -1e-9) s += 300; } } return s; };
+    const starts = [...new Map(list.map((x) => [x.thk, list.filter((y) => y.thk === x.thk).sort((a, b) => b.wdt - a.wdt)[0]])).values()];   // 두께마다 가장 넓은 폭에서 시작해 봄
+    let best = null;
+    for (const st of starts) { const sq = run(st), sc = score(sq); if (!best || sc < best[0]) best = [sc, sq]; }
+    return best[1];
   }
 
   /* ── 순서대로 생산 시간 · 전환 휴지 · 누계(가동계획 · 정지 계획과 무관 — 이 물량만 하루 24시간으로 쳤을 때, 12/15 사용자) */
@@ -254,7 +284,8 @@
       const dm = dz.reduce((s, z) => s + z[1], 0);
       const [ls, src] = speed(l, x), th = tph(l, x), run = x.t / th * 60;
       cum += dm + run;
-      return { x, ls, src, th, run, dm, dz, cum };
+      const p = i ? seq[i - 1] : null, warn = !p ? '' : !thkOk(l, p, x) ? `두께 ${p.thk.toFixed(2)} → ${x.thk.toFixed(2)} 한도 넘음` : grpKey(p, l) === grpKey(x, l) && x.wdt > p.wdt + 0.5 ? '같은 묶음에서 폭 넓어짐' : '';
+      return { x, ls, src, th, run, dm, dz, cum, warn };
     });
   }
 
@@ -301,8 +332,8 @@
       <div class="scroll"><table class="dt-t v2-grid"><thead><tr><th>순서</th><th>그룹</th><th>담당자</th><th>계약번호 · 행번</th><th>품명</th><th>두께 × 폭</th><th>색<small style="display:block;font-weight:500;color:#cfd8ea">앞면 / 뒷면</small></th><th>필름 · 슬리브</th><th>요청량(t)</th><th>t/hr<small style="display:block;font-weight:500;color:#cfd8ea">L/S m/분</small></th><th>생산 시간</th><th>전환 휴지</th><th>누계(일)</th><th>라인</th></tr></thead><tbody>
       ${r.tl.map((z, i) => { const o = z.x; return `<tr class="${i % 2 ? 'z' : ''}"><td><b>${i + 1}</b></td><td title="그룹 근거: ${esc(o.gsrc)}"><b>${esc(o.grp)}</b></td><td>${esc(o.man)}</td><td class="cn">${esc(o.con)}${o.ln ? '-' + esc(o.ln) : ''}</td><td><b>${esc(o.label || '?')}</b></td><td><b>${o.thk.toFixed(2)} × ${n0(o.wdt)}</b></td>${isCG(l) ? `<td colspan="2"><b>${esc(o.item)}</b> 도금${o.zn ? `<small>${esc(o.zn)}</small>` : ''}</td>` : `<td>${esc(o.top)}<small>${esc(o.back)}</small></td><td>${o.pf ? '<b>필름</b>' : '-'}${o.sl ? '<small>슬리브</small>' : ''}</td>`}<td>${n1(o.t)}</td>
         <td title="속도 근거: ${esc(z.src)}"><b>${n1(z.th)}</b><small>${isCG(l) ? '실적' : z.ls}</small></td><td>${hm(z.run)}</td>
-        <td class="dz" title="${esc(z.dz.map((q) => `${(B.names[q[0]] || [q[0]])[0]} ${Math.round(q[1])}분`).join('\n'))}">${i ? (z.dm > 0.5 ? `<b>${hm(z.dm)}</b><small>${z.dz.slice().sort((a, b) => b[1] - a[1]).slice(0, 3).map((q) => esc(SHORT[q[0]] || q[0])).join(' · ')}</small>` : '0분') : '-'}</td>
-        <td><b>${dd(z.cum, l)}</b></td>
+        ${isCG(l) ? `<td class="dz">${i && famBase(r.tl[i - 1].x.item) !== famBase(o.item) ? `<b>강종 바뀜</b><small>${esc(r.tl[i - 1].x.item)} → ${esc(o.item)}</small>` : '-'}</td>` : ''}<td class="dz"${isCG(l) ? ' hidden' : ''} title="${esc(z.dz.map((q) => `${(B.names[q[0]] || [q[0]])[0]} ${Math.round(q[1])}분`).join('\n'))}">${i ? (z.dm > 0.5 ? `<b>${hm(z.dm)}</b><small>${z.dz.slice().sort((a, b) => b[1] - a[1]).slice(0, 3).map((q) => esc(SHORT[q[0]] || q[0])).join(' · ')}</small>` : '0분') : '-'}</td>
+        <td><b>${dd(z.cum, l)}</b>${z.warn ? `<small class="warn">⚠ ${esc(z.warn)}</small>` : ''}</td>
         <td title="${esc(o.lwhy + (o.filled && o.filled.length ? ` · MES 로 채움: ${o.filled.join(', ')}` : ''))}"><select data-id="${o.id}" aria-label="라인 바꾸기">${(isCG(l) ? CGL : LINES).map((k) => `<option value="${k}"${k === l ? ' selected' : ''}>${LNO[k]}${o.cands.includes(k) ? '' : ' ×'}</option>`).join('')}</select></td></tr>`; }).join('')}
       </tbody></table></div></section>`; }).join('');
     $('cc-res').hidden = false;
@@ -323,13 +354,66 @@
   async function unlock(pw) {
     try {
       const env = await GP.latest('capcalc.enc.json'); if (!env) throw new Error('자료 없음');
-      B = await GP.decryptJSON(env, pw);
+      B = await GP.decryptJSON(env, pw); PW = pw; loadSaves();
       try { localStorage.setItem(PW_KEY, pw); } catch (e) { /* 무시 */ }
       $('cc-lock').hidden = true; $('cc-main').hidden = false;
     } catch (e) {
       $('cc-form').hidden = false; $('cc-msg').textContent = '암호가 맞지 않거나 자료를 못 읽었습니다.';
     }
   }
+  /* ── 저장 · 불러오기 · 수정 · 삭제(12/15 사용자) — Supabase cgl_capcalc(공개 키 = 읽기 · 추가만), 내용은 분석 암호로 암호화.
+     수정 = 같은 저장 번호로 새 판 추가(최신 판이 보임) · 삭제 = '삭제' 판 추가(목록에서 빠짐, 기록은 남음) */
+  const API = (GP.SUPABASE_URL || 'https://gatcqxrzaonjsixajrwd.supabase.co') + '/rest/v1/cgl_capcalc', KEY = 'sb_publishable_BlfAhxz_v3yg6iJw_nbRaA_YMFAOS7K';
+  const HD = { apikey: KEY, Authorization: `Bearer ${KEY}`, 'Content-Type': 'application/json' };
+  const who = () => { try { return localStorage.getItem('cgl-who') || ''; } catch (e) { return ''; } };
+  const kst = (iso) => { const d = new Date(new Date(iso).getTime() + 9 * 3600e3).toISOString(); return `${+d.slice(5, 7)}/${+d.slice(8, 10)} ${d.slice(11, 16)}`; };
+  async function loadSaves() {
+    try {
+      const r = await fetch(`${API}?select=id,at,who,skey,state,payload&order=id.desc&limit=500`, { headers: HD });
+      const L = await r.json(), seen = new Set(), out = [];
+      for (const x of L) {
+        if (seen.has(x.skey)) continue; seen.add(x.skey);
+        if (x.state === 'delete') continue;
+        try { const p = await GP.decryptJSON(JSON.parse(x.payload), PW); out.push(Object.assign({ key: x.skey, at: x.at, who: x.who }, p)); } catch (e) { /* 암호 다른 판 */ }
+      }
+      SAVES = out; drawSaves();
+    } catch (e) { $('cc-smsg').textContent = '저장 목록을 못 불러왔습니다(네트워크).'; }
+  }
+  function drawSaves() {
+    $('cc-slist').innerHTML = SAVES.length ? SAVES.map((x) => `<li class="${x.key === CURK ? 'on' : ''}"><button type="button" class="ld" data-k="${esc(x.key)}"><b>${esc(x.name || '(이름 없음)')}</b><small>${kst(x.at)}${x.who ? ' · ' + esc(x.who) : ''} · ${x.n || 0}건 · ${x.t ? n1(x.t) + 't' : ''}${x.days != null ? ' · ' + n1(x.days) + '일' : ''}</small></button><button type="button" class="del" data-k="${esc(x.key)}" aria-label="삭제">삭제</button></li>`).join('') : '<li class="none">저장한 계산이 없습니다</li>';
+  }
+  async function put(key, state, obj) {
+    const env = await GP.encryptJSON(obj, PW, '생산 가능일 계산');
+    const r = await fetch(API, { method: 'POST', headers: Object.assign({ Prefer: 'return=minimal' }, HD), body: JSON.stringify({ who: who().slice(0, 40), skey: key, state, payload: JSON.stringify(env) }) });
+    if (!r.ok) throw new Error(await r.text());
+  }
+  async function save(asNew) {
+    const txt = $('cc-in').value || '';
+    if (!txt.trim()) { $('cc-smsg').textContent = '저장할 표가 없습니다'; return; }
+    const name = ($('cc-name').value || '').trim() || `계산 ${kst(new Date().toISOString())}`;
+    const key = !asNew && CURK ? CURK : `c${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
+    let n = 0, t = 0, days = null;
+    try { const R = compute(), Ls = Object.keys(R); n = ROWS.length; t = ROWS.reduce((a, o) => a + o.t, 0); days = Ls.length ? Math.max(...Ls.map((l) => R[l].days)) : null; } catch (e) { /* 계산 전 */ }
+    try {
+      await put(key, 'save', { name, text: txt, ovr: OVR, n, t, days });
+      CURK = key; $('cc-smsg').textContent = `${asNew || !SAVES.some((x) => x.key === key) ? '저장함' : '수정함'}: ${name}`;
+      await loadSaves();
+    } catch (e) { $('cc-smsg').textContent = '저장 실패: ' + String(e.message || e).slice(0, 80); }
+  }
+  $('cc-save').addEventListener('click', () => save(false));
+  $('cc-saveas').addEventListener('click', () => save(true));
+  $('cc-slist').addEventListener('click', async (e) => {
+    const b = e.target.closest('button[data-k]'); if (!b) return;
+    const x = SAVES.find((z) => z.key === b.dataset.k); if (!x) return;
+    if (b.classList.contains('del')) {
+      if (!confirm(`'${x.name}' 을(를) 삭제할까요?`)) return;
+      try { await put(x.key, 'delete', { name: x.name }); if (CURK === x.key) { CURK = ''; $('cc-name').value = ''; } $('cc-smsg').textContent = `삭제함: ${x.name}`; await loadSaves(); } catch (err) { $('cc-smsg').textContent = '삭제 실패'; }
+      return;
+    }
+    CURK = x.key; $('cc-name').value = x.name || ''; $('cc-in').value = x.text || '';
+    run(); OVR = Object.assign({}, x.ovr || {}); if (ROWS.length) render();
+    $('cc-smsg').textContent = `불러옴: ${x.name} — 고친 뒤 [저장]을 누르면 이 저장에 덮어씀, [새로 저장]은 따로`; drawSaves();
+  });
   $('cc-go').addEventListener('click', run);
   $('cc-in').addEventListener('paste', (e) => {   // 붙여 넣으면 바로 계산 — 글자가 없고 HTML 표만 오면 표를 글로 바꿔 넣음, 아무것도 없으면 무엇이 왔는지 알림(회사 보안 문서는 복사가 막힘)
     const cd = e.clipboardData; if (!cd) { setTimeout(run, 0); return; }
@@ -345,7 +429,7 @@
     }
     setTimeout(run, 0);
   });
-  $('cc-clear').addEventListener('click', () => { $('cc-in').value = ''; $('cc-res').hidden = true; $('cc-ans').hidden = true; $('cc-wait').hidden = false; $('cc-err').textContent = ''; });
+  $('cc-clear').addEventListener('click', () => { CURK = ''; $('cc-name').value = ''; drawSaves(); $('cc-in').value = ''; $('cc-res').hidden = true; $('cc-ans').hidden = true; $('cc-wait').hidden = false; $('cc-err').textContent = ''; });
   $('cc-lines').addEventListener('change', (e) => { const s = e.target.closest('select[data-id]'); if (!s) return; OVR[s.dataset.id] = s.value; render(); });
   $('cc-form').addEventListener('submit', (e) => { e.preventDefault(); unlock($('cc-pw').value); });
   let s = ''; try { s = localStorage.getItem(PW_KEY) || ''; } catch (e) { /* 무시 */ }
