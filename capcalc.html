@@ -52,20 +52,20 @@ table.dt-t select { font: inherit; font-size: 14px; padding: 2px 4px; }
   </section>
   <div id="cc-main" hidden>
     <div class="cc-top">
-      <section class="card cc-in"><h3>주문 표 붙여 넣기</h3>
+      <section class="card cc-in" data-noexport><h3>주문 표 붙여 넣기</h3>
         <textarea id="cc-in" spellcheck="false" placeholder="메일 · 엑셀 표를 머리 줄까지 그대로 붙여 넣으면 바로 계산&#10;담당자  최종고객사  계약번호  행번  두께  폭  TOP  BACK  규격  Zn  주문량(A)  주문잔량(A-B)  요청량 …" aria-label="주문 표"></textarea>
         <p class="cc-err" id="cc-err"></p>
         <div class="cc-row"><button type="button" class="btn go" id="cc-go">계산</button><button type="button" class="btn" id="cc-clear">지우기</button>
           <span class="note">요청량(kg) 기준 · 붙여 넣은 표는 저장하지 않음</span></div>
       </section>
-      <section class="card cc-ans wait" id="cc-wait">표를 붙여 넣으면 여기에 생산 일수가 나옵니다</section>
-      <section class="card cc-ans" id="cc-ans" hidden></section>
+      <section class="card cc-ans wait" id="cc-wait" data-noexport>표를 붙여 넣으면 여기에 생산 일수가 나옵니다</section>
+      <section class="card cc-ans" id="cc-ans" data-noexport hidden></section>
     </div>
     <div id="cc-res" hidden><div id="cc-lines"></div></div>
   </div>
 </main>
 <script src="ui/shell.js?v=1215cap"></script>
 <script src="engine/crypto.js?v=9400621833"></script>
-<script src="capcalc.js?v=1215k"></script>
+<script src="capcalc.js?v=1215p"></script>
 </body>
 </html>

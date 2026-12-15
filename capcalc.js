@@ -20,48 +20,38 @@
   let B = null, ROWS = [], OVR = {};
   const SHORT = { '새 주문(계약행번)': '새 주문', '프린트 새 주문': '새 주문', '상도만 바뀜': '상도 색', '이면만 바뀜': '이면 색', '상도+이면 바뀜': '상도 · 이면 색', '하도+상도 바뀜': '하도 · 상도', '하도+상도+이면 바뀜': '하도 · 상도 · 이면', '도료 종류 바뀜': '도료 종류', '프린트로 들어감': '프린트 준비', '프린트에서 나옴': '프린트 정리', '프린트끼리 색 바뀜': 'Ink 색', '폭 넓어짐 ~50mm': 'Roll(폭↑)', '폭 넓어짐 50~100mm': 'Roll(폭↑)', '폭 넓어짐 100mm 초과': 'Roll(폭↑)', '폭 좁아짐 100mm 초과': '폭↓', '두께 1.1~1.3배': '두께 Dummy', '두께 1.3~1.5배': '두께 Dummy', '두께 1.5배 초과': '두께 Dummy', 'Lami 들어가고 나옴': 'Lami', '블록 바뀜': '블록 전환' };   // 표 칸 짧은 이름(분 단위) — 전체 이름은 휴지 칸 머리 설명
 
-  /* ── 붙여 넣은 표 읽기: 탭(엑셀) · '|'(메일) · 두 칸 이상 공백 모두 */
-  const HD = { 담당자: 'who', 최종고객사: 'cust', 고객사: 'cust', 계약번호: 'con', 행번: 'ln', 두께: 'thk', 폭: 'wdt', TOP: 'top', BACK: 'back', 규격: 'spec', Zn: 'zn', 도금량: 'zn',
-    '주문량(A)': 'ordT', 주문량: 'ordT', '주문잔량(A-B)': 'remT', 주문잔량: 'remT', 요청량: 'reqT', 생산요청일: 'reqD', 보호필름: 'pf', 비고: 'note', SLEEVE: 'sleeve', 소재매치량: 'matT' };
-  const num = (s) => { const v = parseFloat(String(s == null ? '' : s).replace(/[,\s]/g, '')); return isFinite(v) ? v : null; };
-  function split(line) {
-    if (line.includes('\t')) return line.split('\t').map((s) => s.trim());
-    if (line.includes('|')) return line.replace(/^\s*\|/, '').replace(/\|\s*$/, '').split('|').map((s) => s.trim());
-    return line.trim().split(/\s{2,}/);
-  }
-  function reqDate(s, from) {   // '1월 5일' · '12월20일' · '2026-12-20' · '12/20' → ISO(올해, 지난 달이면 다음 해)
-    s = String(s || '').trim(); if (!s) return '';
-    let m = s.match(/(\d{4})[-./](\d{1,2})[-./](\d{1,2})/);
-    if (m) return `${m[1]}-${m[2].padStart(2, '0')}-${m[3].padStart(2, '0')}`;
-    m = s.match(/(\d{1,2})\s*[월/.-]\s*(\d{1,2})/);
-    if (!m) return '';
-    let y = +from.slice(0, 4); const mo = +m[1];
-    if (mo < +from.slice(5, 7) - 1) y += 1;
-    return `${y}-${String(mo).padStart(2, '0')}-${m[2].padStart(2, '0')}`;
-  }
+  /* ── 붙여 넣은 표 읽기 */
+  /* 12/15 사용자 '엑셀 긁어 붙여도 못 읽네': 머리 줄 · 칸 구분에 기대지 않음 — 글 전체를 공백 · 탭 · 줄바꿈 · '|' 로 잘라
+     계약번호(영문 4자 + 8자 이상)를 찾고 그 뒤 값을 차례로 읽음: 행번 → 두께(소수) → 폭 → 앞면 · 뒷면 도료(영문 2 + 숫자 1 + 5자) → (규격) → 도금량(Z08 · M090 · AZ90 …)
+     → 바로 이어지는 수량 3개 = 주문량 · 주문잔량 · 요청량(머리 줄 순서). 요청량이 없으면 마지막 수량. 메일 · 엑셀 · 칸마다 줄바꿈 · 셀 안 줄바꿈 모두 같은 결과 */
+  const RX_CON = /^[A-Z]{4}[A-Z0-9]{8,}$/, RX_PNT = /^[A-Z]{2}\d[A-Z0-9]{5}$/, RX_ZN = /^(Z|M|AZ|AL|ZM|GI|GL)\d{2,3}$/i, RX_SPEC = /^[A-Z]{2}\d$/;
+  const isQty = (t) => /^\d{1,3}(,\d{3})+(\.\d+)?$|^\d+(\.\d+)?$/.test(t) && !/^0\d*$/.test(t);   // '00'(보호필름) · '0'(SLEEVE) 은 수량 아님
   function parse(txt) {
-    const L = txt.split(/\r?\n/).map((s) => s.replace(/ /g, ' ')).filter((s) => s.trim() && !/^[\s|:-]+$/.test(s));
-    let hi = L.findIndex((s) => /계약번호/.test(s) && /두께/.test(s));
-    if (hi < 0) return { err: '머리 줄(계약번호 · 두께 · 폭 …)을 찾지 못했습니다. 메일 표를 머리 줄까지 같이 붙여 넣어 주세요.' };
-    const head = split(L[hi]).map((h) => HD[h.replace(/\s/g, '')] || HD[h] || null);
-    const out = [];
-    for (const s of L.slice(hi + 1)) {
-      const c = split(s); if (c.length < 5) continue;
-      const o = {}; head.forEach((k, i) => { if (k) o[k] = c[i] == null ? '' : c[i]; });
-      if (!o.con || !/^[A-Z]{2}/.test(o.con)) continue;
-      o.thk = num(o.thk); o.wdt = num(o.wdt);
-      ['ordT', 'remT', 'reqT', 'matT'].forEach((k) => { o[k] = num(o[k]); });
-      if (!o.thk || !o.wdt) continue;
+    const tk = String(txt || '').replace(/ /g, ' ').replace(/"/g, ' ').split(/[\s|]+/).filter(Boolean);
+    const at = tk.map((t, i) => (RX_CON.test(t) ? i : -1)).filter((i) => i >= 0);
+    if (!at.length) return { err: '계약번호(예: PXCXMC26A002)가 있는 줄을 찾지 못했습니다. 주문 표를 그대로 붙여 넣어 주세요.' };
+    const out = [], bad = [];
+    at.forEach((i0, k) => {
+      const seg = tk.slice(i0 + 1, k + 1 < at.length ? at[k + 1] : tk.length);
+      const o = { con: tk[i0] }; let j = 0;
+      if (/^\d{2,4}$/.test(seg[j] || '')) o.ln = seg[j++];
+      while (j < seg.length && !/^\d*\.\d+$/.test(seg[j])) j++;                         // 두께 = 첫 소수
+      o.thk = parseFloat(seg[j++]);
+      while (j < seg.length && !/^(\d,)?\d{3,4}$/.test(seg[j])) j++;                      // 폭 = 그다음 세 · 네 자리 수(914 · 1,219 · 1219)
+      o.wdt = parseFloat(String(seg[j++] || '').replace(/,/g, ''));
+      const pts = []; while (j < seg.length && pts.length < 2) { if (RX_PNT.test(seg[j])) pts.push(seg[j]); else if (pts.length && !RX_PNT.test(seg[j])) break; j++; }
+      [o.top, o.back] = [pts[0] || '', pts[1] || ''];
+      if (RX_SPEC.test(seg[j] || '')) o.spec = seg[j++];
+      if (RX_ZN.test(seg[j] || '')) o.zn = seg[j++];
+      const q = []; while (j < seg.length && isQty(seg[j])) q.push(parseFloat(seg[j++].replace(/,/g, '')));
+      o.q = q;
+      if (!(o.thk > 0 && o.thk < 5) || !(o.wdt >= 500 && o.wdt <= 2000) || !o.top || !q.length) { bad.push(o.con); return; }
       out.push(o);
-    }
-    if (!out.length) return { err: '주문 줄을 읽지 못했습니다(계약번호 · 두께 · 폭이 있는 줄).' };
-    const kg = out.some((o) => (o.reqT || o.remT || 0) > 300);   // 메일 표 = kg(22,180 = 22.2t)
-    out.forEach((o, i) => {
-      const q = o.reqT != null ? o.reqT : o.remT != null ? o.remT : o.ordT;
-      o.t = (q || 0) / (kg ? 1000 : 1);
-      o.id = i; o.key = `${o.con}-${o.ln || ''}`;
     });
-    return { rows: out, kg };
+    if (!out.length) return { err: `계약번호 ${at.length}건을 찾았지만 두께 · 폭 · 도료 · 수량을 읽지 못했습니다.` };
+    const kg = out.some((o) => Math.max(...o.q) > 300);   // 메일 표 = kg(22,180 = 22.2t)
+    out.forEach((o, i) => { o.t = (o.q.length >= 3 ? o.q[2] : o.q[o.q.length - 1]) / (kg ? 1000 : 1); o.id = i; o.key = `${o.con}-${o.ln || ''}`; });
+    return { rows: out, kg, bad };
   }
 
   /* ── 품명 · 라인 · 속도 */
@@ -175,13 +165,13 @@
     const big = Ls.reduce((a, l) => Math.max(a, res[l].run + res[l].dm), 0);   // 라인마다 따로 돌면 가장 긴 라인이 생산 일수
     const pr = run / (run + dm) * 100;
     $('cc-ans').innerHTML = `<div class="ans-h">생산 일수</div>
-      <div class="ans-n">${dd(big)}<small>일</small></div>
+      <div class="ans-n">${dd(big)}<small>일</small></div><div class="ans-s" style="margin:0">${hm(big)}</div>
       <div class="ans-s">${n0(tT)}t · ${ROWS.length}건${Ls.length > 1 ? ` · ${Ls.length}개 라인 동시(가장 긴 라인 기준, 합치면 ${dd(run + dm)}일)` : ''}</div>
       <div class="bar" role="img" aria-label="생산 ${hm(run)}, 전환 휴지 ${hm(dm)}"><i class="p" style="width:${pr}%"></i><i class="d" style="width:${100 - pr}%"></i></div>
       <div class="leg"><span><i class="p"></i>생산 <b>${hm(run)}</b></span><span><i class="d"></i>전환 휴지 <b>${hm(dm)}</b></span></div>
-      ${Ls.length > 1 ? `<table class="ln v2-grid"><tbody>${Ls.sort((a, b) => (res[b].run + res[b].dm) - (res[a].run + res[a].dm)).map((l) => `<tr><th>${LNO[l]}</th><td><b>${dd(res[l].run + res[l].dm)}일</b></td><td>${n0(res[l].t)}t</td><td>${res[l].tl.length}건</td></tr>`).join('')}</tbody></table>` : ''}`;
+      ${Ls.length > 1 ? `<table class="ln v2-grid"><tbody>${Ls.sort((a, b) => (res[b].run + res[b].dm) - (res[a].run + res[a].dm)).map((l) => `<tr><th>${LNO[l]}</th><td><b>${dd(res[l].run + res[l].dm)}일</b></td><td>${hm(res[l].run + res[l].dm)}</td><td>${n0(res[l].t)}t</td><td>${res[l].tl.length}건</td></tr>`).join('')}</tbody></table>` : ''}`;
     $('cc-ans').hidden = false; $('cc-wait').hidden = true;
-    $('cc-lines').innerHTML = Ls.map((l) => { const r = res[l]; return `<section class="card cc-line"><h3>${LNO[l]} 작업 순서 <small>${r.tl.length}건 · ${n0(r.t)}t · 평균 ${n1(r.tph)} t/hr · 생산 ${hm(r.run)} + 전환 휴지 ${hm(r.dm)} = <b>${dd(r.run + r.dm)}일</b></small></h3>
+    $('cc-lines').innerHTML = Ls.map((l) => { const r = res[l]; return `<section class="card cc-line"><h3>${LNO[l]} 작업 순서 <small>${r.tl.length}건 · ${n0(r.t)}t · 평균 ${n1(r.tph)} t/hr · 생산 ${hm(r.run)} + 전환 휴지 ${hm(r.dm)} = <b>${dd(r.run + r.dm)}일(${hm(r.run + r.dm)})</b></small></h3>
       <div class="scroll"><table class="dt-t v2-grid"><thead><tr><th>순서</th><th>계약번호 · 행번</th><th>품명</th><th>두께 × 폭</th><th>앞면 색</th><th>뒷면 색</th><th>요청량(t)</th><th>t/hr<small style="display:block;font-weight:500;color:#cfd8ea">L/S m/분</small></th><th>생산 시간</th><th>전환 휴지</th><th>누계(일)</th><th>라인</th></tr></thead><tbody>
       ${r.tl.map((z, i) => { const o = z.x; return `<tr class="${i % 2 ? 'z' : ''}"><td><b>${i + 1}</b></td><td class="cn">${esc(o.con)}-${esc(o.ln)}</td><td><b>${esc(o.label || '?')}</b></td><td><b>${o.thk.toFixed(2)} × ${n0(o.wdt)}</b></td><td>${esc(o.top)}</td><td>${esc(o.back)}</td><td>${n1(o.t)}</td>
         <td title="속도 근거: ${esc(z.src)}"><b>${n1(z.th)}</b><small>${z.ls}</small></td><td>${hm(z.run)}</td>
@@ -196,6 +186,7 @@
     const p = parse($('cc-in').value);
     $('cc-err').textContent = p.err || '';
     if (p.err) { $('cc-res').hidden = true; $('cc-ans').hidden = true; $('cc-wait').hidden = false; return; }
+    if (p.bad && p.bad.length) $('cc-err').textContent = `못 읽은 줄 ${p.bad.length}건: ${p.bad.join(', ')} — 두께 · 폭 · 도료 · 수량 칸을 확인해 주세요`;
     ROWS = p.rows; OVR = {};
     render();
   }
