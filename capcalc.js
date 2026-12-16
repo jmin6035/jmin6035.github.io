@@ -74,7 +74,7 @@
   }
   const titleAt = (txt, con) => {   // 엑셀 시트 제목 '3라인 생산대상재' — 그 계약번호 바로 위 제목(여러 라인 구역을 한 번에 붙여도 구역마다)
     const pos = txt.toUpperCase().indexOf(con); let ln = '';
-    for (const m of txt.matchAll(/(^|[^\d])([1-4])\s*라인\s*생산\s*대상/g)) { if (pos < 0 || m.index < pos) ln = `${m[2]}CCL`; }
+    for (const m of txt.matchAll(/(^|[^\d])([1-4](?:\s*[,·.\/]\s*[1-4])*)\s*라인\s*생산\s*대상/g)) { if (pos < 0 || m.index < pos) ln = m[2].match(/[1-4]/g).map((d) => `${d}CCL`).join(','); }   // '1,2 라인 생산대상재' = 1 · 2라인 둘 다
     return ln;
   };
   function byHeader(txt) {
@@ -170,8 +170,12 @@
       return { cands: CGL.slice(), src: 'AL 두 라인 가능' };
     }
     const r = (o.al && B.rules[o.item + '-AL']) || B.rules[o.label] || B.rules[o.item];
-    if (!r) return { cands: LINES.slice(), src: '규칙 없음 — 네 라인 모두' };
-    if (r.must) return { cands: [r.must], src: `필수 ${LNO[r.must]}` };
+    if (!r) {   // 규칙 파일에 없는 품명 = 1년 실적에서 그 품명을 만든 라인(2% 넘게)만, 많이 만든 순(12/16 — 예전엔 네 라인 모두 → 1라인)
+      const A = (B.iact || {})[o.item] || {}, tot = Object.values(A).reduce((x, y) => x + y, 0);
+      const c = Object.entries(A).filter(([, n]) => n / tot > 0.02).sort((x, y) => y[1] - x[1]).map(([l]) => l).filter((l) => LINES.includes(l));
+      return c.length ? { cands: c, src: `${o.item} 규칙 없음 · 1년 실적 ${c.map((l) => `${LNO[l]} ${Math.round(A[l] / tot * 100)}%`).join(' · ')}` } : { cands: LINES.slice(), src: '규칙 · 실적 없음 — 네 라인 모두' };
+    }
+    if (r.must) { const bk = (r.backup || []).filter((l) => l !== r.must); return { cands: [r.must, ...bk], src: `필수 ${LNO[r.must]}${bk.length ? ` · 백업 ${bk.map((l) => LNO[l]).join(' · ')}` : ''}` }; }   // 12/16: 백업 라인도 후보(가전 PCS 3CCL 기본 · 백업 4 · 2CCL)
     const c = [...r.prefer, ...r.backup.filter((l) => !r.prefer.includes(l))];
     return { cands: c.length ? c : LINES.slice(), src: `우선 ${r.prefer.map((l) => l[0]).join('·')}${r.backup.length ? ` · 백업 ${r.backup.map((l) => l[0]).join('·')}` : ''}` };
   }
@@ -334,6 +338,10 @@
   }
 
   function compute() {
+    assignRows();
+    return computeLines();
+  }
+  function assignRows() {
     ROWS.forEach((o) => {
       Object.assign(o, itemOf(o));
       if (o.cgGrp && /^\d+$/.test(o.cgGrp)) o.cgGrp = `기타(부서 ${o.cgGrp})`;   // MES 에 그룹 이름 없이 부서 코드만 있는 주문
@@ -343,10 +351,18 @@
       o.gsrc = mes ? 'MES 주문' : (B.mgrp || {})[o.man] ? '담당자 소속' : '계약번호';
       o.block = o.print ? 'print' : (o.item === 'PVS2' ? 'pvs2' : 'general');
       const lc = linesOf(o); o.cands = lc.cands; o.lsrc = lc.src;
-      const auto = o.proc === 'cg' && o.cands.length === 1 ? o.cands[0] : (o.proc !== 'cg' && o.tline) || o.ptLine || (o.cands.includes(o.mesLine) ? o.mesLine : '') || o.cands[0];   // 라인 = 시트 제목('3라인 생산대상재') → 그 도료 실적 라인 → MES 예정 라인 → 라인 규칙
-      o.lwhy = o.proc === 'cg' ? (o.cands.length === 1 ? o.lsrc : o.cands.includes(o.mesLine) ? `AL 두 라인 가능 · MES 예정 ${o.mesLine}` : 'AL 두 라인 가능 · 예정 없음 → 1CGL') : o.proc !== 'cg' && o.tline ? `붙여 넣은 표 제목 ${LNO[o.tline]}` : o.ptLine ? o.ptSrc : o.cands.includes(o.mesLine) ? `MES 예정 ${LNO[o.mesLine]}` : o.lsrc;
+      // 라인(12/16 사용자 'KT5 프린트가 1라인 — 확실하게'): ① 가능 라인이 하나(필수 규칙 · 도금 규칙)면 그것 ② 그 도료 1년 실적 60% 넘는 라인(가능 라인 안) ③ 표 제목 라인(가능 라인 안) ④ MES 예정 라인(가능 라인 안) ⑤ 가능 라인 중 그 품명을 가장 많이 만든 라인
+      const A = (B.iact || {})[o.item] || {}, inC = (l) => l && o.cands.includes(l);
+      const byAct = o.cands.slice().sort((x, y) => (A[y] || 0) - (A[x] || 0))[0];
+      const tl = String(o.tline || '').split(',').filter(inC), tlBest = tl.slice().sort((x, y) => (A[y] || 0) - (A[x] || 0))[0];   // 표 제목 라인(여러 개면 그중 실적 많은 것)
+      const auto = o.cands.length === 1 ? o.cands[0] : inC(o.ptLine) ? o.ptLine : o.proc !== 'cg' && tlBest ? tlBest : inC(o.mesLine) ? o.mesLine : o.proc === 'cg' ? (inC(o.mesLine) ? o.mesLine : '1CGL') : byAct;
+      o.lwhy = o.proc === 'cg' ? (o.cands.length === 1 ? o.lsrc : inC(o.mesLine) ? `AL 두 라인 가능 · MES 예정 ${o.mesLine}` : 'AL 두 라인 가능 · 예정 없음 → 1CGL')
+        : o.cands.length === 1 ? o.lsrc + (o.tline && !String(o.tline).split(',').includes(o.cands[0]) ? ` (표 제목 ${String(o.tline).split(',').map((l) => LNO[l]).join(' · ')} 보다 규칙 먼저)` : '')
+        : inC(o.ptLine) ? o.ptSrc : tlBest ? `붙여 넣은 표 제목 ${tl.map((l) => LNO[l]).join(' · ')} · ${o.lsrc}` : inC(o.mesLine) ? `MES 예정 ${LNO[o.mesLine]} · ${o.lsrc}` : `${o.lsrc} · 실적 가장 많은 ${LNO[byAct]}`;
       o.line = OVR[o.id] && (o.proc === 'cg' ? CGL : LINES).includes(OVR[o.id]) ? OVR[o.id] : auto;
     });
+  }
+  function computeLines() {
     const res = {};
     for (const l of ALL) {
       const list = ROWS.filter((o) => o.line === l); if (!list.length) continue;
@@ -514,5 +530,5 @@
   $('cc-form').addEventListener('submit', (e) => { e.preventDefault(); unlock($('cc-pw').value); });
   let s = ''; try { s = localStorage.getItem(PW_KEY) || ''; } catch (e) { /* 무시 */ }
   if (s) unlock(s); else { $('cc-form').hidden = false; document.querySelector('#cc-lock h2').textContent = '분석 암호'; }
-  window.CAPCALC = { parse, compute, _eval: (seq, l) => evalSeq(seq, l), _order: (list, l) => order(list, l), _improve: (seq, l) => improveSeq(seq, l), get rows() { return ROWS; } };
+  window.CAPCALC = { parse, compute, _lines: (txt) => { const p0 = parse(txt); if (p0.err) return []; ROWS = p0.rows; OVR = {}; assignRows(); return ROWS.map((o) => ({ con: o.con, ln: o.ln, top: o.top, item: o.item, line: o.line, why: o.lwhy, proc: o.proc, mesLine: o.mesLine, ptLine: o.ptLine })); }, _eval: (seq, l) => evalSeq(seq, l), _order: (list, l) => order(list, l), _improve: (seq, l) => improveSeq(seq, l), get rows() { return ROWS; } };
 })();
