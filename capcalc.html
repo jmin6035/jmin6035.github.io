@@ -65,6 +65,8 @@ table.dt-t select { font: inherit; font-size: 14px; padding: 2px 4px; }
 @media (max-width: 1100px) { .cc-top { grid-template-columns: 1fr; } }
 .cc-chg { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 700; margin: 0 10px; cursor: pointer; } .cc-chg input { width: 16px; height: 16px; }
 .cc-def { font-size: 13.5px; color: var(--ink-2, #3b4554); margin: 10px 2px 0; line-height: 1.7; }
+.dt-t select.cls { display: block; margin: 4px auto 0; font: inherit; font-size: 12px; padding: 2px 4px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); color: var(--ink); }
+.dt-t select.cls.set { border-color: var(--brand-2); background: var(--tint-2); font-weight: 700; }
 </style>
 </head>
 <body>
@@ -80,7 +82,7 @@ table.dt-t select { font: inherit; font-size: 14px; padding: 2px 4px; }
       <section class="card cc-in" data-noexport><h3>주문 표 붙여 넣기</h3>
         <textarea id="cc-in" spellcheck="false" placeholder="메일 · 엑셀 표를 머리 줄까지 그대로 붙여 넣으면 바로 계산&#10;복사가 막히면 계약번호만 한 줄씩 적어도 됨(두께 · 폭 · 도료 · 잔량은 MES 주문에서)&#10;PXCXKC26A066 110 20030&#10;PXCXKC26B058 210" aria-label="주문 표"></textarea>
         <p class="cc-read" id="cc-read"></p><p class="cc-err" id="cc-err"></p>
-        <div class="cc-row"><button type="button" class="btn go" id="cc-go">계산</button><button type="button" class="btn" id="cc-clear">지우기</button><label class="cc-chg" title="끄면 작업 사이 전환 휴지를 0으로 보고 순수 생산 시간만 셈"><input type="checkbox" id="cc-chg" checked> 전환 휴지 넣기</label>
+        <div class="cc-row"><button type="button" class="btn go" id="cc-go">계산</button><button type="button" class="btn" id="cc-cal" title="부서별 생산량 캘린더를 새 창으로 — 여기서 라인 · 부서 · 순서를 바꾸면 바로 바뀜">캘린더 창</button><button type="button" class="btn" id="cc-clear">지우기</button><label class="cc-chg" title="끄면 작업 사이 전환 휴지를 0으로 보고 순수 생산 시간만 셈"><input type="checkbox" id="cc-chg" checked> 전환 휴지 넣기</label>
           <input type="text" id="cc-name" maxlength="60" placeholder="저장 이름(예: 12월 3라인 컬러수출)" aria-label="저장 이름"><button type="button" class="btn" id="cc-save">저장</button><button type="button" class="btn" id="cc-saveas">새로 저장</button></div>
         <p class="cc-smsg" id="cc-smsg"></p>
         <div class="cc-saves"><h4>저장한 계산</h4><ul id="cc-slist"><li class="none">불러오는 중…</li></ul></div>
@@ -98,6 +100,6 @@ table.dt-t select { font: inherit; font-size: 14px; padding: 2px 4px; }
 </main>
 <script src="ui/shell.js?v=5753760389"></script>
 <script src="engine/crypto.js?v=9400621833"></script>
-<script src="capcalc.js?v=1216t"></script>
+<script src="capcalc.js?v=6239746757"></script>
 </body>
 </html>

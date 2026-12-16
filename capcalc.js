@@ -19,6 +19,7 @@
   const dnm = (d) => `${+d.slice(5, 7)}/${+d.slice(8, 10)}(${WD[new Date(d + 'T00:00:00Z').getUTCDay()]})`;
   const TODAY = new Date(Date.now() + 2 * 3600e3).toISOString().slice(0, 10);          // MES 일자(07시 기준, KST)
   const hm = (m0) => { const m = Math.round(m0); return m >= 60 ? `${Math.floor(m / 60)}시간${m % 60 ? ' ' + (m % 60) + '분' : ''}` : `${m}분`; };
+  const CLS = ['컬러건재', '컬러건재수출', '컬러가전'];
   let B = null, ROWS = [], OVR = {}, CLIP = '', PW = '', SAVES = [], CURK = '', DEEP = 0;
   const OCACHE = new Map(), SEARCH = {};   // 순서 기억(같은 라인 · 같은 주문 묶음이면 다시 안 짬) · 라인별 찾아본 출발점 수
   const SHORT = { '강종 전환': '강종 전환', '강종 전환(M/C)': '강종 전환', '새 주문(계약행번)': '새 주문', '프린트 새 주문': '새 주문', '상도만 바뀜': '상도 색', '이면만 바뀜': '이면 색', '상도+이면 바뀜': '상도 · 이면 색', '하도+상도 바뀜': '하도 · 상도', '하도+상도+이면 바뀜': '하도 · 상도 · 이면', '도료 종류 바뀜': '도료 종류', '프린트로 들어감': '프린트 준비', '프린트에서 나옴': '프린트 정리', '프린트끼리 색 바뀜': 'Ink 색', '폭 넓어짐 ~50mm': 'Roll(폭↑)', '폭 넓어짐 50~100mm': 'Roll(폭↑)', '폭 넓어짐 100mm 초과': 'Roll(폭↑)', '폭 좁아짐 100mm 초과': '폭↓', '두께 1.1~1.3배': '두께 Dummy', '두께 1.3~1.5배': '두께 Dummy', '두께 1.5배 초과': '두께 Dummy', 'Lami 들어가고 나옴': 'Lami', '블록 바뀜': '블록 전환' };   // 표 칸 짧은 이름(분 단위) — 전체 이름은 휴지 칸 머리 설명
@@ -70,7 +71,7 @@
     if (!o.back) o.back = m[3];
     if (!(o.qv > 0)) { o.qv = m[4] > 0 ? m[4] : m[5]; o.qvKg = true; used.push(m[4] > 0 ? '잔량' : '주문량'); }
     if (o.slRaw == null && m[7] != null) { o.slRaw = m[7]; o.sl = hasSL(m[7]); }
-    o.mesItem = m[8]; o.mesLine = m[6]; o.filled = used;
+    o.mesItem = m[8]; o.mesLine = m[6]; o.usg = o.usg || m[9] || ''; o.filled = used;
   }
   const titleAt = (txt, con) => {   // 엑셀 시트 제목 '3라인 생산대상재' — 그 계약번호 바로 위 제목(여러 라인 구역을 한 번에 붙여도 구역마다)
     const pos = txt.toUpperCase().indexOf(con); let ln = '';
@@ -360,6 +361,9 @@
         : o.cands.length === 1 ? o.lsrc + (o.tline && !String(o.tline).split(',').includes(o.cands[0]) ? ` (표 제목 ${String(o.tline).split(',').map((l) => LNO[l]).join(' · ')} 보다 규칙 먼저)` : '')
         : inC(o.ptLine) ? o.ptSrc : tlBest ? `붙여 넣은 표 제목 ${tl.map((l) => LNO[l]).join(' · ')} · ${o.lsrc}` : inC(o.mesLine) ? `MES 예정 ${LNO[o.mesLine]} · ${o.lsrc}` : `${o.lsrc} · 실적 가장 많은 ${LNO[byAct]}`;
       o.line = OVR[o.id] && (o.proc === 'cg' ? CGL : LINES).includes(OVR[o.id]) ? OVR[o.id] : auto;
+      // 12/16 사용자 '부서 선택': 캘린더 부서 = 컬러건재판매 → 컬러건재 · 컬러수출 → 담당자 지정(진도율과 같음) → 용도 CE = 컬러가전 · 고르면 그 값
+      const ca = /수출/.test(o.grp) ? (B.pcls || {})[o.man] || (/^CE/i.test(o.usg || '') ? '컬러가전' : '컬러건재수출') : '컬러건재';
+      o.cls = ((OVR._cls || {})[o.id] && CLS.includes(OVR._cls[o.id])) ? OVR._cls[o.id] : ca; o.clsAuto = ca;
     });
   }
   function computeLines() {
@@ -394,14 +398,14 @@
     $('cc-ans').hidden = false; $('cc-wait').hidden = true;
     $('cc-lines').innerHTML = Ls.map((l) => { const r = res[l]; return `<section class="card cc-line"><h3>${isCG(l) ? '도금 ' : '컬러 '}${LNO[l]} 작업 순서 <small class="srch">${SEARCH[l] === -1 ? '8건 이하 · 모든 경우 중 최소' : SEARCH[l] ? `출발점 ${n0(SEARCH[l])}개 중 최선` : ''}</small><small>${r.tl.length}건 · ${n0(r.t)}t · 평균 ${n1(r.tph)} t/hr · 생산 ${hm(r.run)} + 전환 휴지 ${hm(r.dm)} = <b>${n1(r.days)}일(${hm(r.run + r.dm)})</b>${isCG(l) ? ` · 하루 ${n0(capOf(l))}분(휴지: 설비정지 ${n1(B.cg.equip[l])} · 비강종 더미 ${n1(B.cg.nonfam[l])}분 뺌)` : ''}${isCG(l) ? ` · 강종별 ${Object.entries(r.tl.reduce((m, z) => { m[z.x.item] = (m[z.x.item] || 0) + z.run; return m; }, {})).sort((a, b) => b[1] - a[1]).map(([f, m]) => `${f} ${hm(m)}`).join(' · ')}` : ''}</small><span class="mvall">이 라인 전부 → <select data-all="${l}" aria-label="이 라인 전부 옮기기"><option value="">라인 고르기</option>${(isCG(l) ? CGL : LINES).filter((k) => k !== l).map((k) => `<option value="${k}">${LNO[k]}</option>`).join('')}</select></span></h3>
       <div class="scroll"><table class="dt-t v2-grid"><thead><tr><th>순서</th><th>그룹</th><th>담당자</th><th>계약번호 · 행번</th><th>품명</th><th>두께 × 폭</th><th>색<small style="display:block;font-weight:500;color:#cfd8ea">앞면 / 뒷면</small></th><th>필름 · 슬리브</th><th>요청량(t)</th><th>t/hr<small style="display:block;font-weight:500;color:#cfd8ea">L/S m/분</small></th><th>생산 시간</th><th>전환 휴지</th><th>누계(일)</th><th>라인</th></tr></thead><tbody>
-      ${r.tl.map((z, i) => { const o = z.x; return `<tr class="${i % 2 ? 'z' : ''}"><td><b>${i + 1}</b></td><td title="그룹 근거: ${esc(o.gsrc)}"><b>${esc(o.grp)}</b></td><td>${esc(o.man)}</td><td class="cn">${esc(o.con)}${o.ln ? '-' + esc(o.ln) : ''}</td><td><b>${esc(o.label || '?')}</b></td><td><b>${o.thk.toFixed(2)} × ${n0(o.wdt)}</b></td>${isCG(l) ? `<td colspan="2"><b>${esc(o.item)}</b> 도금${o.zn ? `<small>${esc(o.zn)}</small>` : ''}</td>` : `<td>${esc(o.top)}<small>${esc(o.back)}</small></td><td>${o.pf ? '<b>필름</b>' : '-'}${o.sl ? '<small>슬리브</small>' : ''}</td>`}<td>${n1(o.t)}</td>
+      ${r.tl.map((z, i) => { const o = z.x; return `<tr class="${i % 2 ? 'z' : ''}"><td><b>${i + 1}</b></td><td title="그룹 근거: ${esc(o.gsrc)}"><b>${esc(o.grp)}</b>${isCG(l) ? '' : `<select class="cls${o.cls !== o.clsAuto ? ' set' : ''}" data-cls="${o.id}" aria-label="캘린더 부서">${CLS.map((k) => `<option${k === o.cls ? ' selected' : ''}>${k}</option>`).join('')}</select>`}</td><td>${esc(o.man)}</td><td class="cn">${esc(o.con)}${o.ln ? '-' + esc(o.ln) : ''}</td><td><b>${esc(o.label || '?')}</b></td><td><b>${o.thk.toFixed(2)} × ${n0(o.wdt)}</b></td>${isCG(l) ? `<td colspan="2"><b>${esc(o.item)}</b> 도금${o.zn ? `<small>${esc(o.zn)}</small>` : ''}</td>` : `<td>${esc(o.top)}<small>${esc(o.back)}</small></td><td>${o.pf ? '<b>필름</b>' : '-'}${o.sl ? '<small>슬리브</small>' : ''}</td>`}<td>${n1(o.t)}</td>
         <td title="속도 근거: ${esc(z.src)}"><b>${n1(z.th)}</b><small>${isCG(l) ? '실적' : z.ls}</small></td><td>${hm(z.run)}</td>
         <td class="dz" title="${esc(z.dz.map((q) => `${(B.names[q[0]] || [q[0]])[0]} ${Math.round(q[1])}분`).join('\n'))}">${i ? (z.dm > 0.5 ? `<b>${hm(z.dm)}</b><small>${z.dz.slice().sort((a, b) => b[1] - a[1]).slice(0, 3).map((q) => esc(SHORT[q[0]] || q[0])).join(' · ')}</small>` : '0분') : '-'}</td>
         <td><b>${dd(z.cum, l)}</b>${z.warn ? `<small class="warn">⚠ ${esc(z.warn)}</small>` : ''}</td>
         <td title="${esc(o.lwhy + (o.filled && o.filled.length ? ` · MES 로 채움: ${o.filled.join(', ')}` : ''))}"><select data-id="${o.id}" aria-label="라인 바꾸기">${(isCG(l) ? CGL : LINES).map((k) => `<option value="${k}"${k === l ? ' selected' : ''}>${LNO[k]}${o.cands.includes(k) ? '' : ' ×'}</option>`).join('')}</select></td></tr>`; }).join('')}
       </tbody></table></div></section>`; }).join('');
     $('cc-lines').insertAdjacentHTML('beforeend', `<p class="cc-def">${CHG ? '' : '<b>전환 휴지 끔</b> — 작업 사이 휴지를 0으로 보고 순수 생산 시간만 셈(순서는 그대로) · '}<b>필름</b> = 보호필름(PF): 도장한 면 위에 붙여 출하하는 비닐 필름 · 주문 '보호필름' 칸이 00이 아니면 붙임 · <b>슬리브</b> = 코일 안쪽(내경)에 끼우는 원통(지관) · 주문 'SLEEVE' 칸이 0 · 빈칸이 아니면 넣음 — 둘 다 붙으면 라인 속도(L/S)가 그 조건 실적으로 바뀜</p>`);
-    $('cc-res').hidden = false; fillBulk();
+    $('cc-res').hidden = false; fillBulk(); shareCal(res);
   }
 
   function run() {
@@ -503,7 +507,7 @@
   $('bk-by').addEventListener('change', () => { $('bk-val').innerHTML = ''; fillBulk(); });
   $('bk-val').addEventListener('change', fillBulk);
   $('bk-go').addEventListener('click', () => { const by = $('bk-by').value, v = $('bk-val').value, f = BK[by]; moveRows((o) => String(f(o)) === v, $('bk-to').value, by === 'all' ? '전체' : `${$('bk-by').selectedOptions[0].text} '${by === 'line' ? LNO[v] || v : v}'`); });
-  $('bk-reset').addEventListener('click', () => { OVR = {}; render(); $('bk-msg').textContent = '모두 자동 배정으로 되돌림'; });
+  $('bk-reset').addEventListener('click', () => { OVR = { _cls: OVR._cls || {} }; render(); $('bk-msg').textContent = '모두 자동 배정으로 되돌림'; });
   $('cc-lines').addEventListener('change', (e) => { const s = e.target.closest('select[data-all]'); if (!s || !s.value) return; const from = s.dataset.all; moveRows((o) => o.line === from, s.value, `${LNO[from]} 전부`); });
   $('cc-deep').addEventListener('click', () => {   // 순서 더 찾기(라인당 10초)
     if (!ROWS.length) return; const bt = $('cc-deep'); bt.disabled = true; bt.textContent = '찾는 중…(라인당 10초)';
@@ -526,7 +530,20 @@
     setTimeout(run, 0);
   });
   $('cc-clear').addEventListener('click', () => { CURK = ''; $('cc-name').value = ''; drawSaves(); $('cc-in').value = ''; $('cc-res').hidden = true; $('cc-ans').hidden = true; $('cc-wait').hidden = false; $('cc-err').textContent = ''; });
-  $('cc-lines').addEventListener('change', (e) => { const s = e.target.closest('select[data-id]'); if (!s) return; OVR[s.dataset.id] = s.value; render(); });
+  $('cc-lines').addEventListener('change', (e) => {
+    const c = e.target.closest('select[data-cls]'); if (c) { (OVR._cls || (OVR._cls = {}))[c.dataset.cls] = c.value; render(); return; }
+    const s = e.target.closest('select[data-id]'); if (!s) return; OVR[s.dataset.id] = s.value; render();
+  });
+  // 12/16 사용자 '창이 하나 더 떠서 바로바로 확인': 캘린더 창(capcal.html)에 계산 결과를 넘김 — 같은 브라우저 저장소 + 방송(창이 열려 있으면 즉시 다시 그림)
+  const BC = (() => { try { return new BroadcastChannel('cgl-capcal'); } catch (e) { return null; } })();
+  function shareCal(res) {
+    const lines = {};
+    Object.keys(res).filter((l) => !isCG(l)).forEach((l) => { lines[l] = res[l].tl.map((z) => ({ con: z.x.con + (z.x.ln ? '-' + z.x.ln : ''), cls: z.x.cls, t: +z.x.t, dm: z.dm, run: z.run })); });
+    const msg = { at: Date.now(), lines, down: B.down || {}, act: B.act || {}, built: B.built };
+    try { localStorage.setItem('cgl-capcal-data', JSON.stringify(msg)); } catch (e) { /* 저장 못 해도 방송은 함 */ }
+    if (BC) BC.postMessage(msg);
+  }
+  $('cc-cal').addEventListener('click', () => { const w = window.open('capcal.html', 'cgl-capcal', 'width=1600,height=900'); if (w) w.focus(); });
   $('cc-form').addEventListener('submit', (e) => { e.preventDefault(); unlock($('cc-pw').value); });
   let s = ''; try { s = localStorage.getItem(PW_KEY) || ''; } catch (e) { /* 무시 */ }
   if (s) unlock(s); else { $('cc-form').hidden = false; document.querySelector('#cc-lock h2').textContent = '분석 암호'; }

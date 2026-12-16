@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>부서별 생산량 캘린더</title>
+<link rel="stylesheet" href="ui/theme.css?v=7765420745">
+<style>
+/* 12/16 사용자 '캘린더형식 부서별 생산량 관리 — 사진이랑 똑같이 · 월차 · 생산량 숫자 수정 · 엑셀': 생산 가능일 계산(capcalc)의 순서 · 라인 · 부서를 받아 날짜별로 깖 */
+body { margin: 0; background: var(--bg, #f4f6fa); color: var(--ink, #1b2533); font-size: 13.5px; }
+.top { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; padding: 12px 16px; background: var(--surface, #fff); border-bottom: 1px solid var(--line, #d6dce6); position: sticky; top: 0; z-index: 5; }
+.top h1 { font-size: 18px; margin: 0 8px 0 0; }
+.top label { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; }
+.top input[type=date] { font: inherit; padding: 4px 6px; border: 1px solid var(--line, #c9d1dd); border-radius: 6px; }
+.top .btn { font: inherit; font-weight: 700; padding: 6px 14px; border: 1px solid var(--line, #c9d1dd); border-radius: 8px; background: var(--surface, #fff); cursor: pointer; }
+.top .btn.go { background: var(--brand, #1b3f5f); color: #fff; border-color: transparent; }
+.top .meta { color: var(--ink-2, #5b6676); }
+.ends { display: flex; flex-wrap: wrap; gap: 8px; padding: 10px 16px 0; }
+.ends .e { background: var(--surface, #fff); border: 1px solid var(--line, #d6dce6); border-radius: 9px; padding: 6px 14px; }
+.ends .e b { font-size: 16px; }
+.ends .e small { color: var(--ink-2, #5b6676); margin-left: 6px; }
+.ends .ls { display: inline-flex; gap: 4px; align-items: center; margin-left: 8px; }
+.ends .ls input { font: inherit; font-size: 12px; padding: 1px 4px; border: 1px solid var(--line, #c9d1dd); border-radius: 5px; }
+.wrap { padding: 10px 16px 24px; overflow: auto; }
+.head { display: flex; gap: 16px; align-items: flex-start; margin-bottom: 8px; }
+.memo { background: #ffff00; min-width: 190px; min-height: 64px; padding: 4px 8px; border: 1px solid #c8c800; font-size: 13px; white-space: pre-wrap; outline: none; }
+.memo:empty::before { content: '부족 메모(적어 두기)'; color: #8a8a00; }
+.req { margin-left: auto; border-collapse: collapse; font-size: 12.5px; }
+.req th, .req td { border: 1px solid #b9c0cc; padding: 2px 8px; text-align: center; min-width: 74px; }
+.req thead th { background: #eef1f6; }
+.req td.n { background: #9bd27a; }
+table.cal { border-collapse: collapse; font-size: 12.5px; font-variant-numeric: tabular-nums; }
+table.cal th, table.cal td { border: 1px solid #b9c0cc; padding: 3px 6px; text-align: center; white-space: nowrap; min-width: 46px; height: 20px; }
+table.cal thead th { background: #fff; position: sticky; top: 0; z-index: 2; font-weight: 700; }
+table.cal thead th.we { color: #c0392b; }
+table.cal thead th.dn { background: #fde7e7; }
+table.cal thead th small { display: block; font-weight: 500; color: #c0392b; font-size: 11px; }
+table.cal th.ln { width: 34px; min-width: 34px; }
+table.cal th.dp { min-width: 92px; text-align: left; font-weight: 500; }
+table.cal td.cum { background: #e6e6e6; }
+table.cal td.sum { background: #e6e6e6; font-weight: 700; }
+table.cal tr.sm td, table.cal tr.sm th { background: #fffbd0; font-weight: 700; }
+table.cal tr.pl td, table.cal tr.pl th { background: #ffff00; font-weight: 700; }
+table.cal tr.pl td.sum, table.cal tr.pl td.cum { background: #fffbd0; }
+table.cal tr.rt td, table.cal tr.rt th { font-weight: 700; }
+table.cal tr.tot td, table.cal tr.tot th { background: #f8d2c0; font-weight: 700; }
+table.cal tr.lst td, table.cal tr.lst th { border-bottom: 2px solid #5b6676; }
+table.cal td.neg { color: #c0392b; }
+table.cal td.pos { color: #1f56c4; }
+table.cal td[contenteditable] { cursor: text; }
+table.cal td[contenteditable]:focus { outline: 2px solid #1f56c4; outline-offset: -2px; background: #fff; }
+table.cal td.ed { box-shadow: inset 0 0 0 2px #e67e22; }
+.foot { color: var(--ink-2, #5b6676); margin-top: 8px; }
+.none { padding: 40px 16px; font-size: 15px; }
+@media print { .top .btn, .ends .ls { display: none; } }
+</style>
+</head>
+<body>
+<div class="top">
+  <h1>부서별 생산량 캘린더</h1>
+  <label>시작일 <input type="date" id="cl-start"></label>
+  <button type="button" class="btn go" id="cl-xls">엑셀</button>
+  <button type="button" class="btn" id="cl-reset" title="손으로 고친 숫자를 모두 지움">고친 숫자 지우기</button>
+  <span class="meta" id="cl-meta"></span>
+</div>
+<div class="ends" id="cl-ends"></div>
+<div class="wrap" id="cl-wrap"><p class="none">생산 가능일 계산 화면에서 주문 표를 계산하면 여기에 바로 깔립니다.</p></div>
+<script src="capcal.js?v=1"></script>
+</body>
+</html>
