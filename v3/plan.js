@@ -206,7 +206,7 @@ ${V3.bar({ p: k, fill: o.act != null ? o.act / mx * 100 : o.now / mx * 100, ext:
   /* ── 그룹별(시안 m14): 옛 grp_plan.js build 와 같은 자료 ── */
   const GM = { 도금수출: '도금수출그룹', 도금국내: '도금판매그룹', 자동차내수: '자동차강판판매그룹', 자동차수출: '자동차강판판매그룹', 자가재: '컬러공장(자가재)' };
   const CGM = { 건재수출: '컬러수출그룹', 가전수출: '컬러수출그룹', 가전내수: '컬러수출그룹', 주문재: '컬러건재판매그룹', 계획재: '컬러건재판매그룹', 수요개발: '수요개발그룹' };
-  const GS = (g) => ({ '컬러공장(자가재)': '자가재', 자동차강판판매그룹: '자동차', 컬러건재판매그룹: '컬러건재' }[g] || String(g).replace(/그룹$/, ''));
+  const GS = (g) => ({ '컬러공장(자가재)': '자가재', 자동차강판판매그룹: '자동차', 자동차부품개발그룹: '자동차', 컬러건재판매그룹: '컬러건재' }[g] || String(g).replace(/그룹$/, ''));
   function prepGrp(F) {
     const L = F['latest.plan'], W = F.integrated, out = [];
     for (const x of ((L && L.result) || {}).dest || []) { const [d, ln, gr, dep, dst, , , t] = x; if (!(+t > 0)) continue; out.push({ p: 'G', g: GS(GM[dep] || dep), d, ln, f: FAM(gr), t: +t, a: /생산 완료/.test(dst || '') }); }
