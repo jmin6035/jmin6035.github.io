@@ -126,7 +126,7 @@
       const fam = famOf(cot, pname);
       if (cot && !R.cot[cot]) bad.unkCot[cot] = (bad.unkCot[cot] || 0) + 1;
       let cls = R.dept[deptName] || '';
-      if (deptName === R.autoDept) cls = /[가-힣]/.test(str(r['최종고객사명'])) ? '자동차내수' : '자동차수출';
+      if (deptName === R.autoDept || deptName === '자동차부품개발그룹') cls = /[가-힣]/.test(str(r['최종고객사명'])) ? '자동차내수' : '자동차수출';
       const wt = (num(r['제품중량']) || 0) / 1000;
       if (!dummy && !fam) unkName[pname || cot] = (unkName[pname || cot] || 0) + wt;
       if (!dummy && !cls && deptName) unkDept[deptName] = (unkDept[deptName] || 0) + wt;
