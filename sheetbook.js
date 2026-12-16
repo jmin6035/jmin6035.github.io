@@ -349,7 +349,7 @@
     B.cells.forEach(([r, c, s, v, f]) => {
       CELL.set(r * 20000 + c, [s, v, f]);
       const a = A(r, c); BASE[a] = f || (v == null ? '' : String(v));
-      mat[r - 1][c - 1] = f ? f.replace(/_xlfn\./g, '') : (typeof v === 'string' && v.startsWith('=') ? "'" + v : v);
+      mat[r - 1][c - 1] = f ? f.replace(/_xlfn\./g, '') : (typeof v === 'string' && /^[='']/.test(v) ? "'" + v : v);   // 글자 앞 ' · = 는 글자 그대로(계산 엔진이 ' 를 지우지 않게)
     });
     const sheets = { [B.sheet]: mat };
     Object.entries(B.aux || {}).forEach(([nm, vals]) => {
@@ -388,13 +388,65 @@
     if (k === 'F2') { e.preventDefault(); $('sb-in').focus(); return; }
     if (k.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) { const i = $('sb-in'); i.value = ''; i.focus(); }
   });
-  $('sb-scroll').addEventListener('paste', (e) => {   // 엑셀에서 여러 칸을 복사해 붙여 넣기
+  // 12/16 사용자 '엑셀 긁어서 주면 읽어서 값 수정되게': 엑셀에서 복사한 칸(시트 통째 · 일부)을 고른 칸부터 붙여 넣음.
+  //   입력 칸(숫자)만 바꾸고 수식 칸은 수식 그대로(값은 다시 계산), 글자(이름) 칸은 그대로 두고 줄 · 칸이 맞는지 확인에만 씀, 뺀 가격 열 · 줄은 건너뜀
+  function tsv(txt) {   // 엑셀 클립보드 글: 탭 · 줄바꿈 구분, 줄바꿈 · 탭 · 따옴표가 든 칸은 "…"로 감쌈(따옴표는 "")
+    const rows = []; let row = [], cur = '', q = false;
+    txt = txt.replace(/\r\n?/g, '\n');
+    for (let i = 0; i < txt.length; i++) {
+      const ch = txt[i];
+      if (q) { if (ch === '"') { if (txt[i + 1] === '"') { cur += '"'; i++; } else q = false; } else cur += ch; continue; }
+      if (ch === '"' && cur === '') { q = true; continue; }
+      if (ch === '\t') { row.push(cur); cur = ''; continue; }
+      if (ch === '\n') { row.push(cur); rows.push(row); row = []; cur = ''; continue; }
+      cur += ch;
+    }
+    if (cur !== '' || row.length) { row.push(cur); rows.push(row); }
+    return rows;
+  }
+  const DROPC = () => new Set(B.dropC || []), DROPR = () => new Set(B.drop || []);
+  const numOf = (t) => { const n = String(t).replace(/[,\s]/g, '').replace(/^△/, '-').replace(/^\((.*)\)$/, '-$1'); return n !== '' && n !== '-' && isFinite(+n) ? +n : null; };
+  function pasteGrid(txt, r0, c0) {
+    const L = tsv(txt);
+    const dc = DROPC(), dr = DROPR();
+    let ok = 0, bad = 0;
+    L.forEach((row, i) => row.forEach((v, j) => {          // 줄 맞춤 확인: 원래 글자 칸과 붙여 넣은 글자가 같은가
+      const r = r0 + i, c = c0 + j, x = CELL.get(r * 20000 + c);
+      if (!x || x[2] || typeof x[1] !== 'string' || !x[1].trim() || !v.trim() || numOf(v) != null) return;
+      if (x[1].trim() === v.trim()) ok++; else if (!/고객사[A-Z]/.test(x[1])) bad++;
+    }));
+    if (ok + bad >= 5 && ok / (ok + bad) < 0.85) return { err: `줄 · 칸이 맞지 않습니다(이름 칸 ${ok + bad}개 중 ${ok}개만 같음) — 엑셀의 ${A(1, 1)}부터 복사했다면 여기서도 ${A(1, 1)}을 고른 뒤 붙여 넣으세요` };
+    let n = 0, keepF = 0, keepT = 0, same = 0;
+    HF.batch(() => {
+      L.forEach((row, i) => row.forEach((v, j) => {
+        const r = r0 + i, c = c0 + j;
+        if (r > B.R || c > B.C || dc.has(c) || dr.has(r)) return;
+        const a = A(r, c), base = BASE[a] == null ? '' : BASE[a], x = CELL.get(r * 20000 + c);
+        if (base.startsWith('=')) { keepF++; return; }                 // 수식 칸 = 수식 유지
+        const pv = numOf(v), bv = numOf(base);
+        if (x && typeof x[1] === 'string' && x[1].trim()) { keepT++; return; }   // 글자(이름 · 머리) 칸 = 그대로
+        if (pv == null && !v.trim() && base === '') return;
+        const cur = ED[a] != null ? ED[a] : base;
+        // 엑셀은 '보이는 값'(서식대로 반올림)을 복사함 → 붙여 넣은 자리수 안에서 같으면 같은 값(원래 정밀 값 유지)
+        const dp = ((String(v).replace(/[,\s%]/g, '').split('.')[1] || '').length), tol = 0.5 * Math.pow(10, -dp) + 1e-9;
+        const pv2 = /%\s*$/.test(v) && pv != null ? pv / 100 : pv;
+        const near = (q) => q != null && pv2 != null && (Math.abs(q - pv2) <= tol || (/%\s*$/.test(v) && Math.abs(q * 100 - pv) <= tol));
+        if (near(numOf(cur))) { same++; return; }
+        if (near(bv)) { if (ED[a] != null && setCell(r, c, base)) n++; else same++; return; }   // 원래 값으로 돌아옴
+        if (setCell(r, c, pv != null ? String(pv) : v.trim())) n++;
+      }));
+    });
+    return { n, keepF, keepT, same, ok, bad };
+  }
+  $('sb-scroll').addEventListener('paste', (e) => {
     const txt = (e.clipboardData && e.clipboardData.getData('text/plain')) || ''; if (!txt) return;
     e.preventDefault();
-    const L = txt.replace(/\r/g, '').replace(/\n$/, '').split('\n').map((r) => r.split('\t'));
-    let n = 0; HF.batch(() => { L.forEach((row, i) => row.forEach((v, j) => { if (SEL[0] + i <= B.R && SEL[1] + j <= B.C && setCell(SEL[0] + i, SEL[1] + j, v.trim())) n++; })); });
-    dirty(); pick(SEL[0], SEL[1]); msg(`붙여 넣음 ${n}칸 — 저장하려면 [저장]`);
+    const R = pasteGrid(txt, SEL[0], SEL[1]);
+    if (R.err) { msg(R.err); return; }
+    dirty(); pick(SEL[0], SEL[1]);
+    msg(`붙여 넣음: 바뀐 입력 칸 ${R.n}개 · 수식 칸 ${R.keepF}개는 수식 유지 · 같은 값 ${R.same}개${R.ok ? ` · 이름 칸 ${R.ok}/${R.ok + R.bad} 일치` : ''} — 맞으면 [저장]`);
   });
+  $('sb-pastehelp').addEventListener('click', () => { pick(1, 1); $('sb-scroll').focus(); msg('엑셀에서 이 시트를 통째로 고르고(Ctrl+A) 복사(Ctrl+C) → 여기서 붙여 넣기(Ctrl+V). A1 칸이 골라져 있습니다'); });
   $('sb-in').addEventListener('keydown', (e) => {
     if (e.key === 'Enter' || e.key === 'Tab') { e.preventDefault(); commit(); $('sb-scroll').focus(); step(e.key === 'Enter' ? (e.shiftKey ? -1 : 1) : 0, e.key === 'Tab' ? (e.shiftKey ? -1 : 1) : 0); }
     if (e.key === 'Escape') { $('sb-in').value = raw(SEL[0], SEL[1]); $('sb-scroll').focus(); }
