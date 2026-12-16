@@ -4,67 +4,66 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>소재 진행상황</title>
-<meta name="description" content="10월부터 발주한 소재 중 아직 안 들어온 것의 입고 예정을 그룹 → 업체 → 강종 · 사이즈로 주 단위 캘린더에">
+<meta name="description" content="10월부터 발주한 소재 중 아직 안 들어온 것의 입고 예정을 그룹 → 업체 → 강종 · 사이즈로 날짜별 달력에">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'><defs><clipPath id='c'><rect width='40' height='40' rx='11'/></clipPath></defs><g clip-path='url(%23c)'><rect width='40' height='40' fill='%231b3f5f'/><path d='M-6 30 30-6h9L3 30z' fill='%233774a1'/><path d='M4 40 40 4v9L13 40z' fill='%236cb1d8'/><path d='M17 40 40 17v8L25 40z' fill='%23fff'/></g></svg>">
 <link rel="stylesheet" href="ui/theme.css?v=7765420745">
 <style>
-/* 12/16 사용자 '소재 발주현황 — 10월부터 발주한 것 중 아직 안 들어온 것 언제쯤 입고 예정인지, 그룹별 캘린더, 업체 · 사이즈 · 강종까지, 한 화면에' */
+/* 12/16 사용자 '소재 진행상황 — 그룹별 · 업체별 캘린더, 업체 · 사이즈 · 강종' (구상안 2 승인) */
 main.wrap { max-width: none; }
-.mp-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin: 0 0 12px; }
-.mp-card { border: 1px solid var(--line); border-radius: 10px; background: var(--surface); padding: 8px 12px; cursor: pointer; text-align: left; font: inherit; color: var(--ink); }
-.mp-card[aria-pressed="true"] { border: 2px solid var(--brand-2); background: var(--tint-2); padding: 7px 11px; }
-.mp-card .g { font-weight: 800; font-size: 14px; }
-.mp-card .t { font-size: 20px; font-weight: 800; font-variant-numeric: tabular-nums; }
-.mp-card .s { font-size: 12.5px; color: var(--ink-2); }
-.mp-card .s b.late { color: #c0392b; }
-.mp-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin: 0 0 8px; font-size: 13.5px; color: var(--ink-2); }
-.mp-bar .btn { font: inherit; font-size: 13.5px; font-weight: 700; padding: 5px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--ink); cursor: pointer; }
-.mp-bar input { font: inherit; font-size: 13.5px; padding: 5px 8px; border: 1px solid var(--line); border-radius: 7px; }
-.mp-scroll { overflow: auto; max-height: calc(100vh - 300px); border: 1px solid var(--line); border-radius: 8px; }
-table.mp { border-collapse: separate; border-spacing: 0; font-size: 13px; font-variant-numeric: tabular-nums; width: max-content; min-width: 100%; }
-table.mp th, table.mp td { text-align: center; padding: 4px 8px; border-bottom: 1px solid var(--grid, #e3e6eb); border-right: 1px solid var(--grid, #e3e6eb); white-space: nowrap; }
-table.mp thead th { position: sticky; top: 0; z-index: 3; background: #1b3f5f; color: #fff; font-weight: 700; }
-table.mp thead th small { display: block; font-weight: 500; color: #cfd8ea; font-size: 12px; }
-table.mp thead th.late { background: #a93226; }
-table.mp thead th.now { background: #2e6da4; }
-table.mp th.nm, table.mp td.nm { position: sticky; left: 0; z-index: 2; background: var(--surface, #fff); text-align: left; min-width: 260px; }
-table.mp thead th.nm { z-index: 4; background: #1b3f5f; }
-table.mp tr.g td, table.mp tr.g th { background: #e8eef7; font-weight: 800; font-size: 13.5px; }
-table.mp tr.g td.nm { background: #e8eef7; }
-table.mp tr.s td { font-weight: 700; cursor: pointer; }
-table.mp tr.s td.nm::before { content: '▸ '; color: var(--ink-2); }
-table.mp tr.s.open td.nm::before { content: '▾ '; }
-table.mp tr.i td { color: #3b4554; }
-table.mp tr.p td.nm { padding-left: 26px; font-weight: 700; }
-table.mp tr.p td { font-weight: 600; }
-table.mp tr.i td.nm { padding-left: 52px; font-weight: 500; }
-table.mp td.c { cursor: pointer; min-width: 58px; }
-table.mp td.c.late { color: #c0392b; font-weight: 700; }
-table.mp td.c.on { outline: 2px solid #1f6fd1; outline-offset: -2px; }
-table.mp td.tot { font-weight: 800; }
-.mp-det { margin: 10px 0 0; }
-.mp-det h3 { font-size: 15px; margin: 0 0 6px; }
-.mp-det table { font-size: 13px; }
+.mp-top { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin: 0 0 8px; font-size: 13.5px; color: var(--ink-2); }
+.mp-top input { font: inherit; font-size: 13.5px; padding: 5px 8px; border: 1px solid var(--line); border-radius: 7px; width: 260px; }
+.mp-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; }
+.mp-tabs .mp-tab { font: inherit; font-size: 13.5px; font-weight: 700; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--ink); padding: 4px 11px; cursor: pointer; }
+.mp-tabs .mp-tab b { font-size: 14.5px; margin-left: 6px; } .mp-tabs .mp-tab small { color: #c0392b; margin-left: 6px; font-weight: 700; font-size: 12.5px; }
+.mp-tabs .mp-tab[aria-pressed="true"] { background: var(--brand, #1b3f5f); color: #fff; border-color: transparent; } .mp-tabs .mp-tab[aria-pressed="true"] small { color: #ffc2b8; }
+.mp-sum { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; font-size: 15px; margin: 0 0 8px; } .mp-sum b { font-size: 17px; } .mp-sum b.mp-g { font-size: 19px; }
+.mp-sum .mp-late { color: #b03a2e; } .mp-sum .mp-nav { margin-left: auto; font-size: 14px; font-weight: 700; }
+.mp-sum .mp-btn, .mp-sup .mp-more, .mp-det .mp-x { font: inherit; font-size: 13.5px; font-weight: 700; padding: 3px 10px; border: 1px solid var(--line); border-radius: 7px; background: var(--surface); color: var(--ink); cursor: pointer; }
+.mp-sup { background: var(--surface, #fff); border: 1px solid var(--line); border-radius: 12px; margin: 0 0 8px; padding: 8px 12px; }
+.mp-sup .mp-sh { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px; margin: 0 0 6px; font-size: 14.5px; }
+.mp-sup .mp-sh .mp-n { font-size: 18px; font-weight: 800; } .mp-sup .mp-sh b { font-size: 18px; } .mp-sup .mp-sh .mp-late { color: #b03a2e; } .mp-sup .mp-sh .mp-pos { color: #2e6da4; } .mp-sup .mp-sh .mp-m { color: var(--ink-2); font-size: 13.5px; }
+.mp-sup .mp-row { display: grid; grid-template-columns: 190px minmax(0, 1fr) 340px; gap: 12px; align-items: start; }
+.mp-sup .mp-cals { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
+.mp-box { border: 1px solid var(--grid, #e3e6eb); border-radius: 9px; padding: 8px 10px; margin: 0 0 8px; }
+.mp-box h4 { margin: 0 0 6px; font-size: 14px; } .mp-box h4 small { font-weight: 500; color: var(--ink-2); font-size: 12.5px; }
+.mp-box.mp-late { background: #fdf0ee; border-color: #f3c6bf; } .mp-box.mp-late h4 { color: #b03a2e; } .mp-box.mp-ok { color: var(--ink-2); font-size: 13.5px; }
+.mp-box .mp-ln { display: flex; justify-content: space-between; width: 100%; font: inherit; font-size: 13.5px; border: 0; border-bottom: 1px dashed #e3e6eb; background: none; padding: 1px 0; cursor: pointer; color: var(--ink); text-align: left; }
+.mp-box .mp-ln:hover { background: rgba(46, 109, 164, .08); } .mp-box .mp-ln b { font-variant-numeric: tabular-nums; }
+table.mp-cal { border-collapse: collapse; width: 100%; table-layout: fixed; }
+table.mp-cal caption { text-align: left; font-weight: 800; font-size: 14.5px; padding: 0 0 4px; } table.mp-cal caption small { font-weight: 600; color: var(--ink-2); margin-left: 6px; font-size: 13px; }
+table.mp-cal th { font-size: 12.5px; color: var(--ink-2); font-weight: 600; padding: 2px; text-align: center; } table.mp-cal th.mp-we { color: #c0392b; }
+table.mp-cal td { border: 1px solid #e3e6eb; height: 34px; padding: 0; position: relative; }
+table.mp-cal td.mp-x { background: #fafbfc; } table.mp-cal td.mp-past:not(.mp-has) { background: #f6f7f9; }
+table.mp-cal td .mp-d { position: absolute; left: 4px; top: 2px; font-size: 12px; line-height: 1; color: #8a93a3; } table.mp-cal td .mp-v { position: absolute; right: 4px; bottom: 2px; line-height: 1; font-size: 13px !important; font-weight: 800; font-size: 13.5px; color: #10294a; font-variant-numeric: tabular-nums; }
+table.mp-cal td.mp-has { cursor: pointer; } table.mp-cal td.mp-has:hover { outline: 2px solid #1f6fd1; outline-offset: -2px; }
+table.mp-cal td.mp-today { box-shadow: inset 0 0 0 2px #1f6fd1; }
+table.mp-it { border-collapse: collapse; width: 100%; table-layout: fixed; } table.mp-it th:nth-child(1) { width: 50%; } table.mp-it th:nth-child(3) { width: 14%; } .mp-sup table.mp-it th, .mp-sup table.mp-it td { padding: 2px 4px !important; height: auto !important; font-size: 12.5px !important; line-height: 1.4 !important; white-space: nowrap; } .mp-sup table.mp-it td:first-child { white-space: normal; } .mp-sup table.mp-it thead th { background: #eef2f7 !important; color: var(--ink-2) !important; font-weight: 600 !important; position: static !important; } table.mp-it th, table.mp-it td { border-bottom: 1px solid #eef0f3; padding: 2px 4px; text-align: center; } table.mp-it th { color: var(--ink-2); font-weight: 600; }
+table.mp-it td small, table.mp-dt td small { color: #8a93a3; font-size: 12px; }
+.mp-sup .mp-more { margin-top: 6px; }
+.mp-det { margin: 10px 0 0; border-top: 1px solid var(--line); padding-top: 8px; } .mp-det h4 { margin: 0 0 6px; font-size: 14.5px; display: flex; align-items: center; gap: 10px; } .mp-det .mp-x { margin-left: auto; }
+.mp-det .mp-dw { overflow: auto; max-height: 360px; }
+table.mp-dt { border-collapse: collapse; width: 100%; font-size: 13px; font-variant-numeric: tabular-nums; } table.mp-dt th, table.mp-dt td { border-bottom: 1px solid #eef0f3; padding: 4px 6px; text-align: center; white-space: nowrap; }
+table.mp-dt thead th { position: sticky; top: 0; background: #1b3f5f; color: #fff; font-weight: 700; } table.mp-dt td.mp-late { color: #c0392b; font-weight: 700; }
 .mp-note { font-size: 13.5px; color: var(--ink-2); margin: 8px 2px 0; line-height: 1.6; }
-.lock { padding: 20px; }
+.lock { padding: 20px; } .mp-none { color: var(--ink-2); padding: 20px; }
+@media (max-width: 1440px) { .mp-sup .mp-row { grid-template-columns: 200px minmax(0, 1fr); } .mp-sup .mp-row .mp-sz { grid-column: 1 / -1; } }
 </style>
 </head>
 <body>
-<header id="shell" data-page="matprog" data-crumb="재고" data-title="소재 진행상황" data-sub="10월부터 발주한 소재 중 아직 안 들어온 것 — 그룹 → 업체 → 강종 · 사이즈별 입고 예정(주 단위)"></header>
+<header id="shell" data-page="matprog" data-crumb="재고" data-title="소재 진행상황" data-sub="10월부터 발주한 소재 중 아직 안 들어온 것 — 그룹 → 업체 → 강종 · 사이즈별 입고 예정(날짜별 달력)"></header>
 <main class="wrap">
   <section class="card lock" id="mp-lock"><h2 style="margin:0 0 8px">불러오는 중…</h2>
     <form id="mp-form" hidden><input type="password" id="mp-pw" placeholder="분석 암호" aria-label="분석 암호"> <button type="submit" class="btn">열기</button></form><p id="mp-lmsg"></p></section>
   <div id="mp-main" hidden>
-    <div class="mp-cards" id="mp-cards"></div>
-    <div class="mp-bar"><span id="mp-meta"></span><button type="button" class="btn" id="mp-open">모두 펼치기</button><button type="button" class="btn" id="mp-close">모두 접기</button>
-      <input type="search" id="mp-q" placeholder="업체 · 강종 · 두께 · 발주번호 찾기" aria-label="찾기" style="width:240px"><span id="mp-cnt"></span></div>
-    <div class="mp-scroll"><table class="mp" id="mp-t"></table></div>
-    <section class="mp-det card" id="mp-det" hidden></section>
-    <p class="mp-note" id="mp-note"></p>
+    <div class="mp-top"><span id="mp-meta"></span><input type="search" id="mp-q" placeholder="업체 · 강종 · 두께 · 발주번호 찾기" aria-label="찾기"></div>
+    <nav class="mp-tabs" id="mp-tabs" aria-label="그룹"></nav>
+    <div class="mp-sum" id="mp-sum"></div>
+    <div id="mp-list"></div>
+    <p class="mp-note"><b>미입고</b> = 발주량 − 실입고(입고 원장 · 코일 입고). 포스코 공급분은 포스코 진행(공정 대기 + 출하했는데 입고 전)만 — 코일 단위로 납품이 끝난 발주는 뺌. <b>입고 예정일</b> = 해상 운송 중이면 MES 입고 예정일(선박), 포스코 공정 중이면 날짜 대신 공정 단계, 나머지는 발주 납기. 날짜가 오늘 전인데 안 들어왔으면 <b style="color:#b03a2e">날짜 지남</b>. 10/1 이후 발주 · 발주 종결된 줄과 자사(도금 → 컬러 자가재) 발주는 뺌. 달력 칸 · 왼쪽 줄을 누르면 그 발주 줄.</p>
   </div>
 </main>
 <script src="ui/shell.js?v=9760263481"></script>
 <script src="engine/crypto.js?v=9400621833"></script>
-<script src="matprog.js?v=9850731158"></script>
+<script src="matprog.js?v=8030984021"></script>
 </body>
 </html>

@@ -144,7 +144,8 @@
     const pick = h && h.out.length >= t.out.length ? h : t;
     if (!pick.out.length) return { err: t.n ? `계약번호 ${t.n}건을 찾았지만 두께 · 폭 · 수량을 읽지 못했습니다.` : '계약번호(예: PXCXMC26A002)가 있는 줄을 찾지 못했습니다. 계약번호만 한 줄에 하나씩 적어도 됩니다(뒤에 행번 · 요청량 kg 은 있으면)' };
     const out = pick.out;
-    const kg = out.some((o) => !o.qvKg && o.qv > 300);   // 메일 · 엑셀 표 = kg(22,180 = 22.2t)
+    const qs = out.filter((o) => !o.qvKg).map((o) => o.qv).sort((a, b) => a - b);
+    const kg = qs.length > 0 && qs[Math.floor(qs.length / 2)] > 300;   // 메일 · 엑셀 표 = kg(22,180 = 22.2t) — 12/16 사용자 '안된다': 도금 진행 표는 톤(75 · 25 …)인데 한 줄이 300t 넘는다고 전부 kg 으로 봐 59건 12t · 0.0일 → 가운데 값으로 판단
     out.forEach((o, i) => { o.t = o.qv / (kg || o.qvKg ? 1000 : 1); o.id = i; o.ln = o.ln || ''; o.key = `${o.con}-${o.ln}`; o.tline = titleAt(c, o.con); });
     return { rows: out, kg, bad: pick.bad, how: pick === h ? '머리 줄' : '계약번호 순서' };
   }
