@@ -20,7 +20,7 @@
   const size = (x) => `${x.thk != null ? (+x.thk).toFixed(2) : '-'} × ${x.wdt != null ? Math.round(x.wdt) : '-'}`;
   const hit = (x) => !Q || [x.supNm, x.sup, x.kind, x.spec, x.specNm, x.po, String(x.thk), String(x.wdt)].some((v) => String(v || '').toLowerCase().includes(Q));
   // 입고 예정 한 조각의 자리: 포스코 공정 중(날짜 없음) · 날짜 지남 · 날짜
-  const slot = (a) => (a.stage && !/출하/.test(a.how) ? 'stg' : a.late ? 'late' : a.d ? 'day' : 'none');
+  const slot = (a) => (a.stage && !a.d && !/출하/.test(a.how) ? 'stg' : a.late ? 'late' : a.d ? 'day' : 'none');   // 12/16: 포스코 공정 중도 인도기한이 있으면 달력에(공정 단계는 왼쪽 목록에 따로)
 
   function months() {
     const y0 = +O.today.slice(0, 4), m0 = +O.today.slice(5, 7) + (M0 || 0);
@@ -57,7 +57,8 @@
       const t = xs.reduce((a, x) => a + x.rem, 0), dayT = {}, late = {}, stg = {};
       xs.forEach((x) => x.arr.forEach((a) => {
         const s = slot(a);
-        if (s === 'stg') stg[a.stage] = (stg[a.stage] || 0) + a.t;
+        if (a.stage && !/출하/.test(a.how)) stg[a.stage] = (stg[a.stage] || 0) + a.t;
+        if (s === 'stg') { /* 날짜 없는 포스코 공정 중 — 왼쪽 목록에만 */ }
         else if (s === 'late') late[kindOf(x)] = (late[kindOf(x)] || 0) + a.t;
         else if (s === 'day') dayT[a.d] = (dayT[a.d] || 0) + a.t;
         else late['날짜 없음'] = (late['날짜 없음'] || 0) + a.t;
@@ -65,7 +66,7 @@
       const lt = Object.values(late).reduce((a, b) => a + b, 0), st = Object.values(stg).reduce((a, b) => a + b, 0);
       const it = {}; xs.forEach((x) => { const k = `${kindOf(x)}|${specOf(x)}|${size(x)}`; it[k] = (it[k] || 0) + x.rem; });
       const its = Object.entries(it).sort((a, b) => b[1] - a[1]);
-      const side = (st ? `<div class="mp-box mp-pipe"><h4>포스코 공정 단계 <small>(날짜 없음)</small></h4>${Object.entries(stg).sort((a, b) => STG.indexOf(a[0]) - STG.indexOf(b[0])).map(([k, v]) => `<button type="button" class="mp-ln" data-k="${esc(sn)}" data-s="stg|${esc(k)}"><span>${esc(k)}</span><b>${n0(v)}t</b></button>`).join('')}</div>` : '')
+      const side = (st ? `<div class="mp-box mp-pipe"><h4>포스코 공정 단계 <small>(달력 = 인도기한)</small></h4>${Object.entries(stg).sort((a, b) => STG.indexOf(a[0]) - STG.indexOf(b[0])).map(([k, v]) => `<button type="button" class="mp-ln" data-k="${esc(sn)}" data-s="stg|${esc(k)}"><span>${esc(k)}</span><b>${n0(v)}t</b></button>`).join('')}</div>` : '')
         + (lt ? `<div class="mp-box mp-late"><h4>날짜 지남 <small>(납기 · 예정일 지남)</small></h4>${Object.entries(late).sort((a, b) => b[1] - a[1]).map(([k, v]) => `<button type="button" class="mp-ln" data-k="${esc(sn)}" data-s="late|${esc(k)}"><span>${esc(k)}</span><b>${n0(v)}t</b></button>`).join('')}</div>` : '')
         + (!st && !lt ? '<div class="mp-box mp-ok">날짜 지남 없음</div>' : '');
       return `<section class="mp-sup" data-sup="${esc(sn)}"><div class="mp-sh"><span class="mp-n">${esc(sn)}</span><span>미입고 <b>${n0(t)}t</b></span>${lt ? `<span class="mp-late">날짜 지남 <b>${n0(lt)}t</b></span>` : ''}${st ? `<span class="mp-pos">포스코 공정 중 <b>${n0(st)}t</b></span>` : ''}<span class="mp-m">${xs.length}줄 · 강종 ${new Set(xs.map(kindOf)).size}</span></div>
@@ -87,7 +88,7 @@
       else if (kind === 'aft' && s === 'day' && a.d >= val) rows.push([x, a]);
       else if (val === '*' && kind === 'stg' && s === 'stg') rows.push([x, a]);
       else if (val === '*' && kind === 'late' && (s === 'late' || s === 'none' || (s === 'day' && a.d < weeks()[0]))) rows.push([x, a]);
-      else if (kind === 'stg' && s === 'stg' && a.stage === val) rows.push([x, a]);
+      else if (kind === 'stg' && a.stage === val && !/출하/.test(a.how)) rows.push([x, a]);
       else if (kind === 'late' && (s === 'late' || s === 'none') && (val === '날짜 없음' ? s === 'none' : kindOf(x) === val && s === 'late')) rows.push([x, a]);
     }));
     rows.sort((p, q) => q[1].t - p[1].t);
