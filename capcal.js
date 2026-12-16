@@ -1,7 +1,7 @@
 /* 부서별 생산량 캘린더(12/16 사용자 '캘린더형식 부서별 생산량 관리 사진 그대로 · 계약번호 넣으면 며칠치가 깔리나 · 1일이나 2일부터 깔면 총 며칠치 ·
    창이 하나 더 떠서 바로바로 · 라인 · 주문서 옮기면 바로 · 월차 · 생산량 숫자 수정 · 엑셀').
-   자료 = 생산 가능일 계산(capcalc.js shareCal)이 넘긴 라인별 작업 순서(계약 · 부서 · 톤 · 전환 휴지 분 · 생산 분) + 컬러 정지 계획(분/날) + MES 컬러 실적(라인 · 날 · 부서).
-   깔기: 라인마다 시작일 07시부터 순서대로 전환 휴지 → 생산을 이어 붙이고, 하루 = 1,440분 − 그날 정지 계획. 날을 넘는 작업은 생산 분 비율로 톤을 나눔.
+   자료 = 생산 가능일 계산(capcalc.js shareCal)이 넘긴 라인별 작업 순서(계약 · 부서 · 톤 · 전환 휴지 분 · 생산 분) + MES 컬러 실적(라인 · 날 · 부서).
+   깔기: 라인마다 시작일 07시부터 순서대로 전환 휴지 → 생산을 이어 붙이고, 하루 = 24시간 − 손으로 넣은 휴지(라인마다 '휴지(시간)' 줄, 가동계획과 연동 안 함). 날을 넘는 작업은 생산 분 비율로 톤을 나눔.
    손으로 고친 숫자는 이 브라우저에 저장(주황 테두리) — 계산 값보다 우선 */
 (function () {
   'use strict';
@@ -27,11 +27,11 @@
 
   // ───── 깔기: 라인 → { days: {날: {부서: 톤}}, end, frac, t }
   function lay(l) {
-    const jobs = (D && D.lines && D.lines[l]) || [], st = LST[l] || START, down = (D && D.down && D.down[l]) || {};
+    const jobs = (D && D.lines && D.lines[l]) || [], st = LST[l] || START;
     const out = { days: {}, start: st, end: null, frac: 0, t: 0, n: jobs.length };
     if (!jobs.length) return out;
     let day = st, used = 0, guard = 0;
-    const cap = (d) => Math.max(0, 1440 - (+down[d] || 0));
+    const cap = (d) => Math.max(0, 1440 - dn(l, d));   // 12/16 사용자 '순수하게 까는 것만 · 휴지는 우리가 수동으로 · 가동계획과 연동 아님': 하루 24시간 − 손으로 넣은 휴지
     const eat = (min, cls, tpm) => {
       while (min > 1e-9 && guard++ < 100000) {
         const av = cap(day) - used;
@@ -55,6 +55,7 @@
   // ───── 칸 값(고친 값 우선)
   const key = (...a) => a.join('|');
   const val = (k, auto) => (ED[k] != null ? ED[k] : auto);
+  const dn = (l, d) => Math.min(24, Math.max(0, +ED[`h|${l}|${d}`] || 0)) * 60;   // 휴지(분) = 손으로 넣은 시간
 
   function build() {
     if (!D || !D.lines) return null;
@@ -81,6 +82,7 @@
       const pl = dates.map((d) => val(key('m', l, d), 0));
       rows.push({ kind: 'pl', l, label: '월차계획', cum: pc, cells: pl, ek: (d) => key('m', l, d), ekc: key('mc', l) });
       rows.push({ kind: 'rt', l, label: '계획비', cum: sumC - pc, cells: sumD.map((v, j) => v - pl[j]) });
+      rows.push({ kind: 'hz', l, label: '휴지(시간)', cum: 0, cells: dates.map((d) => dn(l, d) / 60), ek: (d) => `h|${l}|${d}` });   // 화면 전용(엑셀 양식에는 안 넣음)
       sumD.forEach((v, j) => { totP[j] += v; totM[j] += pl[j]; }); totPc += sumC; totMc += pc;
     });
     rows.push({ kind: 'tot', label: '실적 총 합계', cum: totPc, cells: totP });
@@ -99,8 +101,7 @@
   }
 
   // ───── 그리기(사진 양식 그대로: 라인 · 부서 · 누계(실적) · 날짜 · 기간 계 · 월 총계)
-  const dn = (l, d) => +(((D.down || {})[l] || {})[d] || 0);
-  function cellNum(r, v) { if (r.kind === 'rt') return sg(v); if (r.kind === 'dp' && !v) return ''; return n0(v); }
+  function cellNum(r, v) { if (r.kind === 'rt') return sg(v); if (r.kind === 'hz') return v ? String(Math.round(v * 10) / 10) : ''; if (r.kind === 'dp' && !v) return ''; return n0(v); }
   function cls(r, v) { return r.kind === 'rt' ? (Math.round(v) < 0 ? 'neg' : Math.round(v) > 0 ? 'pos' : '') : ''; }
   function render() {
     const M = build();
@@ -115,7 +116,7 @@
     const lastD = dates[dates.length - 1];
     const head = `<tr><th class="ln">라인</th><th class="dp">부서</th><th>${s0.slice(8) === '01' ? '전월까지<br>(실적)' : cumH}</th>${dates.map((d) => {
       const dd = LINES.map((l) => [l, dn(l, d)]).filter((z) => z[1] > 0);
-      return `<th class="${wd(d) === 0 || wd(d) === 6 ? 'we' : ''}${dd.length ? ' dn' : ''}" title="${esc(dd.map((z) => `${LET[z[0]]} 정지 ${Math.round(z[1] / 6) / 10}시간`).join('\n'))}">${d.slice(8) === '01' || d === dates[0] ? md(d) : +d.slice(8) + '일'}${dd.length ? `<small>${dd.map((z) => LET[z[0]]).join('')} 정지</small>` : ''}</th>`; }).join('')}
+      return `<th class="${wd(d) === 0 || wd(d) === 6 ? 'we' : ''}${dd.length ? ' dn' : ''}" title="${esc(dd.map((z) => `${LET[z[0]]} 휴지 ${Math.round(z[1] / 6) / 10}시간`).join('\n'))}">${d.slice(8) === '01' || d === dates[0] ? md(d) : +d.slice(8) + '일'}${dd.length ? `<small>${dd.map((z) => LET[z[0]]).join('')} 휴지</small>` : ''}</th>`; }).join('')}
       <th>${+s0.slice(8)}~${lastD.slice(0, 7) === s0.slice(0, 7) ? +lastD.slice(8) + '일' : md(lastD)}<br>계</th><th>${+ym.slice(5)}월<br>총 계</th></tr>`;
     let html = '', lastL = null;
     rows.forEach((r, i) => {
@@ -123,8 +124,8 @@
       const ce = (k, v) => (k ? ` contenteditable="true" data-k="${esc(k)}"${ED[k] != null ? ' data-ed="1"' : ''}` : '');
       const lnCell = r.kind === 'dp' && r.first ? `<th class="ln" rowspan="3">${LET[r.l]}</th>` : r.kind === 'dp' ? '' : `<th class="ln"></th>`;
       const lab = r.kind === 'dp' ? `<th class="dp">${esc(r.label)}</th>` : `<th class="dp" style="text-align:center">${esc(r.label)}</th>`;
-      html += `<tr class="${r.kind}${endBlk ? ' lst' : ''}">${lnCell}${lab}<td class="cum ${cls(r, r.cum)}${r.ekc && ED[r.ekc] != null ? ' ed' : ''}"${ce(r.ekc, r.cum)}>${cellNum(r, r.cum) || (r.kind === 'dp' ? '' : '0')}</td>${r.cells.map((v, j) => {
-        const k = r.ek ? r.ek(dates[j]) : null; return `<td class="${cls(r, v)}${k && ED[k] != null ? ' ed' : ''}"${ce(k, v)}>${cellNum(r, v)}</td>`; }).join('')}<td class="sum ${cls(r, r.per)}">${r.kind === 'rt' ? sg(r.per) : n0(r.per)}</td><td class="${cls(r, r.mon)}">${r.kind === 'rt' ? sg(r.mon) : n0(r.mon)}</td></tr>`;
+      html += `<tr class="${r.kind}${endBlk ? ' lst' : ''}">${lnCell}${lab}<td class="cum ${cls(r, r.cum)}${r.ekc && ED[r.ekc] != null ? ' ed' : ''}"${ce(r.ekc, r.cum)}>${cellNum(r, r.cum) || (r.kind === 'dp' || r.kind === 'hz' ? '' : '0')}</td>${r.cells.map((v, j) => {
+        const k = r.ek ? r.ek(dates[j]) : null; return `<td class="${cls(r, v)}${k && ED[k] != null ? ' ed' : ''}"${ce(k, v)}>${cellNum(r, v)}</td>`; }).join('')}<td class="sum ${cls(r, r.per)}">${r.kind === 'rt' ? sg(r.per) : r.kind === 'hz' ? (r.per ? Math.round(r.per * 10) / 10 + '시간' : '') : n0(r.per)}</td><td class="${cls(r, r.mon)}">${r.kind === 'rt' ? sg(r.mon) : r.kind === 'hz' ? '' : n0(r.mon)}</td></tr>`;
       lastL = r.l;
     });
     const memo = LS('cgl-capcal-memo') || '';
@@ -134,7 +135,7 @@
       <table class="req"><thead><tr><th>그룹명</th><th>계획량</th><th>생산량</th><th>생산잔여일수</th></tr></thead><tbody>${G.map((g) => `<tr><th>${g.nm}</th><td${ec(key('gp', ym, g.c))}>${g.plan ? n0(g.plan) : '-'}</td><td class="n">${n0(g.prod)}</td><td${ec(key('rd', g.c))}>${g.days ? n0(g.days) + '일' : '-'}</td></tr>`).join('')}
         <tr class="t"><th>계</th><td>${n0(gt('plan'))}</td><td class="n">${n0(gt('prod'))}</td><td>${n0(Math.max(0, ...G.map((g) => g.days)))}일</td></tr></tbody></table></div>
       <table class="cal"><thead>${head}</thead><tbody>${html}</tbody></table>
-      <p class="foot">하루 = 1,440분 − 그날 정지 계획(머리 칸 '정지') · 작업 순서 · 전환 휴지는 생산 가능일 계산 그대로 · 누계(실적) = MES 컬러 실적(${+ym.slice(5)}/1부터 시작일 전날까지) · 월차계획은 칸을 눌러 넣거나 엑셀 한 줄을 복사해 첫 칸에 붙여 넣음</p>`;
+      <p class="foot">하루 = 24시간 − 넣은 휴지(라인마다 '휴지(시간)' 줄에 시간을 적으면 그만큼 덜 깔림, 24 = 하루 쉼 · 머리 칸 빨강) · 작업 순서 · 전환 휴지는 생산 가능일 계산 그대로 · 누계(실적) = MES 컬러 실적(${+ym.slice(5)}/1부터 시작일 전날까지) · 월차계획은 칸을 눌러 넣거나 엑셀 한 줄을 복사해 첫 칸에 붙여 넣음</p>`;
     $('cl-wrap').scrollLeft = sx; window.scrollTo(0, sy);
     window.__CAL = M;
   }
@@ -197,7 +198,7 @@
     const hr = ws.getRow(9); H.forEach((h, i) => { const c = hr.getCell(i + 1); c.value = h; c.font = { bold: true }; c.alignment = { horizontal: 'center', vertical: 'middle', wrapText: true }; c.border = bd; });
     hr.height = 30;
     let rn = 10, blk = null;
-    rows.forEach((r) => {
+    rows.filter((r) => r.kind !== 'hz').forEach((r) => {
       const row = ws.getRow(rn), isRt = r.kind === 'rt';
       const vals = [r.kind === 'dp' && r.first ? LET[r.l] : '', r.label, r.cum, ...r.cells, r.per, r.mon];
       vals.forEach((v, i) => {
