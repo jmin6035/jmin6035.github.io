@@ -17,12 +17,15 @@
   const wd = (d) => new Date(d + 'T00:00:00Z').getUTCDay();
   const md = (d) => `${+d.slice(5, 7)}/${+d.slice(8, 10)}`;
   const kstToday = () => new Date(Date.now() + 9 * 3600e3 - 7 * 3600e3).toISOString().slice(0, 10);   // 작업일(07시 시작)
+  // 12/16 사용자 '새로 창 띄우면 저장도 안 했는데 이전 숫자가 뜨노': 고친 숫자 · 메모 · 시작일은 이 창에서만(창 닫으면 사라짐) — 남기려면 [저장] · 늘 쓰는 값은 [기본 틀로 저장]
+  const SS = (k, v) => { try { if (v === undefined) return JSON.parse(sessionStorage.getItem(k) || 'null'); sessionStorage.setItem(k, JSON.stringify(v)); } catch (e) { return null; } return null; };
+  try { ['cgl-capcal-edit', 'cgl-capcal-lstart', 'cgl-capcal-memo', 'cgl-capcal-start'].forEach((k) => localStorage.removeItem(k)); } catch (e) { /* 예전 판이 남긴 값 지움 */ }
   const LS = (k, v) => { try { if (v === undefined) return JSON.parse(localStorage.getItem(k) || 'null'); localStorage.setItem(k, JSON.stringify(v)); } catch (e) { return null; } return null; };
 
   let D = LS('cgl-capcal-data');
-  let START = LS('cgl-capcal-start') || kstToday();
-  let LST = LS('cgl-capcal-lstart') || {};          // 라인별 시작일(비우면 위 시작일)
-  let ED = LS('cgl-capcal-edit') || {};             // 손으로 고친 숫자: 칸 키 → 값
+  let START = SS('cgl-capcal-start') || kstToday();
+  let LST = SS('cgl-capcal-lstart') || {};          // 라인별 시작일(비우면 위 시작일)
+  let ED = SS('cgl-capcal-edit') || {};             // 손으로 고친 숫자: 칸 키 → 값
   $('cl-start').value = START;
 
   // ───── 깔기: 라인 → { days: {날: {부서: 톤}}, end, frac, t }
@@ -138,7 +141,7 @@
         const k = r.ek ? r.ek(dates[j]) : null; return `<td class="${cls(r, v)}${k && ED[k] != null ? ' ed' : ''}"${ce(k, v)}>${cellNum(r, v)}</td>`; }).join('')}<td class="sum ${cls(r, r.per)}">${r.kind === 'rt' ? sg(r.per) : r.kind === 'hz' ? (r.per ? uv(r.per) + (UNIT === 'd' ? '일' : '시간') : '') : n0(r.per)}</td><td class="${cls(r, r.mon)}">${r.kind === 'rt' ? sg(r.mon) : r.kind === 'hz' ? '' : n0(r.mon)}</td></tr>`;
       lastL = r.l;
     });
-    const memo = LS('cgl-capcal-memo') || '';
+    const memo = SS('cgl-capcal-memo') || '';
     const G = M.GRP, gt = (f) => G.reduce((a, g) => a + g[f], 0);
     const ec = (k) => ` contenteditable="true" data-k="${k}"${ED[k] != null ? ' class="ed"' : ''}`;
     $('cl-wrap').innerHTML = `<div class="head"><div class="memo" id="cl-memo" contenteditable="true">${esc(memo)}</div>
@@ -153,12 +156,12 @@
   // ───── 고치기
   $('cl-wrap').addEventListener('focusout', (e) => {
     const t = e.target;
-    if (t.id === 'cl-memo') { LS('cgl-capcal-memo', t.innerText.trim()); return; }
+    if (t.id === 'cl-memo') { SS('cgl-capcal-memo', t.innerText.trim()); return; }
     const k = t.dataset && t.dataset.k; if (!k) return;
-    if (isStop(k)) { const h = parseStop(t.innerText); if (h === null || h === 0) delete ED[k]; else if (h !== undefined) ED[k] = Math.min(24, h); LS('cgl-capcal-edit', ED); render(); return; }
+    if (isStop(k)) { const h = parseStop(t.innerText); if (h === null || h === 0) delete ED[k]; else if (h !== undefined) ED[k] = Math.min(24, h); SS('cgl-capcal-edit', ED); render(); return; }
     const s = t.innerText.replace(/[,\s+일t]/g, '').replace(/^△/, '-');
     if (s === '' || s === '-') delete ED[k]; else if (!isNaN(+s)) ED[k] = +s;
-    LS('cgl-capcal-edit', ED); render();
+    SS('cgl-capcal-edit', ED); render();
   });
   $('cl-wrap').addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.dataset && e.target.dataset.k) { e.preventDefault(); e.target.blur(); } });
   $('cl-wrap').addEventListener('focusin', (e) => { const t = e.target; if (t.dataset && t.dataset.k) { const r = document.createRange(); r.selectNodeContents(t); const s = getSelection(); s.removeAllRanges(); s.addRange(r); } });
@@ -178,12 +181,16 @@
         const x = String(v).replace(/[,\s+]/g, '').replace(/^△/, '-');
         if (x === '' || x === '-') delete ED[k]; else if (!isNaN(+x)) { ED[k] = +x; n++; } });
     });
-    LS('cgl-capcal-edit', ED); render(); $('cl-meta').textContent = `붙여 넣음 ${n}칸`;
+    SS('cgl-capcal-edit', ED); render(); $('cl-meta').textContent = `붙여 넣음 ${n}칸`;
   });
   { const u = $('cl-unit'); u.value = UNIT; u.addEventListener('change', () => { UNIT = u.value; LS('cgl-capcal-unit', UNIT); render(); }); }
-  $('cl-start').addEventListener('change', (e) => { START = e.target.value || kstToday(); LS('cgl-capcal-start', START); render(); });
-  $('cl-ends').addEventListener('change', (e) => { const l = e.target.dataset.ls; if (!l) return; if (e.target.value) LST[l] = e.target.value; else delete LST[l]; LS('cgl-capcal-lstart', LST); render(); });
-  $('cl-reset').addEventListener('click', () => { if (!Object.keys(ED).length) return; if (!confirm(`손으로 고친 숫자 ${Object.keys(ED).length}칸을 지울까요?`)) return; ED = {}; LS('cgl-capcal-edit', ED); render(); });
+  $('cl-start').addEventListener('change', (e) => { START = e.target.value || kstToday(); SS('cgl-capcal-start', START); render(); });
+  $('cl-ends').addEventListener('change', (e) => { const l = e.target.dataset.ls; if (!l) return; if (e.target.value) LST[l] = e.target.value; else delete LST[l]; SS('cgl-capcal-lstart', LST); render(); });
+  $('cl-reset').addEventListener('click', () => {   // 초기화 = 고친 숫자 · 메모 · 라인별 시작일 · 불러온 저장을 비우고 기본 틀만 남김(시작일은 오늘)
+    if (!confirm('고친 숫자 · 메모 · 라인별 시작일을 모두 비우고 기본 틀만 남길까요?')) return;
+    ED = {}; LST = {}; START = kstToday(); CURC = ''; SS('cgl-capcal-edit', ED); SS('cgl-capcal-lstart', LST); SS('cgl-capcal-memo', ''); SS('cgl-capcal-start', START);
+    $('cl-start').value = START; $('cl-name').value = ''; $('cl-smsg').textContent = '초기화함(기본 틀만 남김)'; drawSaves(); render();
+  });
 
   // ───── 받기: 생산 가능일 계산 창이 계산할 때마다
   // 받는 순서: ① 연 창(생산 가능일 계산)의 지금 값 ② 방송으로 요청 ③ 저장소(마지막 값). 계산할 때마다 방송으로 다시 받음
@@ -201,7 +208,7 @@
     const fill = (c, argb) => { c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb } }; };
     const bd = { top: { style: 'thin', color: { argb: 'FFB9C0CC' } }, left: { style: 'thin', color: { argb: 'FFB9C0CC' } }, bottom: { style: 'thin', color: { argb: 'FFB9C0CC' } }, right: { style: 'thin', color: { argb: 'FFB9C0CC' } } };
     // 머리 위: 부족 메모(노랑) · 부서별 생산 잔여일수 · 요청량
-    ws.mergeCells(1, 2, 4, 3); const mc = ws.getCell(1, 2); mc.value = '부족\n' + (LS('cgl-capcal-memo') || ''); mc.alignment = { wrapText: true, vertical: 'top', horizontal: 'center' }; fill(mc, 'FFFFFF00');
+    ws.mergeCells(1, 2, 4, 3); const mc = ws.getCell(1, 2); mc.value = '부족\n' + (SS('cgl-capcal-memo') || ''); mc.alignment = { wrapText: true, vertical: 'top', horizontal: 'center' }; fill(mc, 'FFFFFF00');
     const rc = nC - 3;
     ['그룹명', '계획량', '생산량', '생산잔여일수'].forEach((h, i) => { const c = ws.getCell(1, rc + i); c.value = h; c.font = { bold: true }; c.alignment = { horizontal: 'center' }; c.border = bd; });
     M.GRP.concat([{ nm: '계', plan: M.GRP.reduce((a, g) => a + g.plan, 0), prod: M.GRP.reduce((a, g) => a + g.prod, 0), days: Math.max(0, ...M.GRP.map((g) => g.days)) }]).forEach((g, i) => {
@@ -275,14 +282,14 @@
     const name = ($('cl-name').value || '').trim() || (cur && cur.name) || `캘린더 ${START}`;
     const key = cur && cur.name === name ? CURC : 'cal' + Date.now().toString(36);
     try {
-      await put(key, 'save', { name, D, ED, START, LST, UNIT, memo: LS('cgl-capcal-memo') || '' });
+      await put(key, 'save', { name, D, ED, START, LST, UNIT, memo: SS('cgl-capcal-memo') || '' });
       CURC = key; $('cl-name').value = name; $('cl-smsg').textContent = `저장함: ${name}${key === (cur && cur.key) ? '(덮어씀)' : ''}`; await loadAll();
     } catch (e) { $('cl-smsg').textContent = '저장 실패: ' + String(e.message || e).slice(0, 80); }
   });
   $('cl-load').addEventListener('change', () => {
     const x = CSAVES.find((z) => z.key === $('cl-load').value); if (!x) { CURC = ''; drawSaves(); return; }
     CURC = x.key; D = x.D; ED = x.ED || {}; START = x.START || START; LST = x.LST || {}; UNIT = x.UNIT || UNIT;
-    LS('cgl-capcal-edit', ED); LS('cgl-capcal-start', START); LS('cgl-capcal-lstart', LST); LS('cgl-capcal-unit', UNIT); LS('cgl-capcal-memo', x.memo || '');
+    SS('cgl-capcal-edit', ED); SS('cgl-capcal-start', START); SS('cgl-capcal-lstart', LST); LS('cgl-capcal-unit', UNIT); SS('cgl-capcal-memo', x.memo || '');
     $('cl-start').value = START; $('cl-unit').value = UNIT; $('cl-name').value = x.name;
     $('cl-smsg').textContent = `불러옴: ${x.name} — 생산 가능일 계산에서 다시 계산하면 그 결과로 바뀜`; drawSaves(); render();
   });
@@ -296,7 +303,7 @@
     if (!confirm(`지금 월차계획 · 월차 누계 · 그룹 계획량 · 휴지 · S/D · Test ${Object.keys(cells).length}칸을 기본 틀로 저장할까요?\n(새로 열 때마다 이 값이 먼저 들어가고, 모든 사람에게 같이 보임)`)) return;
     try {
       await put('calbase', 'save', { cells });
-      Object.keys(ED).forEach((k) => { if (BASE_RE.test(k)) delete ED[k]; }); LS('cgl-capcal-edit', ED);
+      Object.keys(ED).forEach((k) => { if (BASE_RE.test(k)) delete ED[k]; }); SS('cgl-capcal-edit', ED);
       $('cl-smsg').textContent = `기본 틀 저장함 ${Object.keys(cells).length}칸`; await loadAll();
     } catch (e) { $('cl-smsg').textContent = '기본 틀 저장 실패: ' + String(e.message || e).slice(0, 80); }
   });
