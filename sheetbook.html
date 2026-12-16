@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>엑셀 시트</title>
+<meta name="description" content="선행관리 회의 · 세부판매계획 시트를 엑셀 양식 · 수식 그대로 보고 고치고 저장">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'><defs><clipPath id='c'><rect width='40' height='40' rx='11'/></clipPath></defs><g clip-path='url(%23c)'><rect width='40' height='40' fill='%231b3f5f'/><path d='M-6 30 30-6h9L3 30z' fill='%233774a1'/><path d='M4 40 40 4v9L13 40z' fill='%236cb1d8'/><path d='M17 40 40 17v8L25 40z' fill='%23fff'/></g></svg>">
+<link rel="stylesheet" href="ui/theme.css?v=7765420745">
+<style>
+/* 12/16 사용자 '선행관리 회의 · 세부판매계획 시트를 가동포털 탭으로 — 양식 서식 그대로 · 수식 그대로 · 수정 · 저장' */
+main.wrap { max-width: none; padding-bottom: 0; }
+.sb-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin: 0 0 8px; }
+.sb-tabs { display: inline-flex; border: 1px solid var(--line); border-radius: 9px; overflow: hidden; }
+.sb-tabs a { padding: 7px 16px; font-weight: 700; font-size: 14px; color: var(--ink); text-decoration: none; background: var(--surface); }
+.sb-tabs a[aria-current="page"] { background: var(--brand, #1b3f5f); color: #fff; }
+.sb-bar .btn { font: inherit; font-size: 14px; font-weight: 700; padding: 6px 14px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--ink); cursor: pointer; }
+.sb-bar .btn.go { background: var(--brand, #1b3f5f); color: #fff; border-color: transparent; }
+.sb-bar .btn:disabled { opacity: .5; cursor: default; }
+.sb-bar select, .sb-bar input[type=text] { font: inherit; font-size: 14px; padding: 5px 8px; border: 1px solid var(--line); border-radius: 7px; background: var(--surface); color: var(--ink); }
+.sb-msg { font-size: 13.5px; font-weight: 700; color: var(--brand, #1b3f5f); }
+.sb-meta { font-size: 13.5px; color: var(--ink-2); }
+.sb-fx { display: flex; align-items: stretch; gap: 0; border: 1px solid #b9c0cc; border-radius: 6px; overflow: hidden; margin: 0 0 6px; background: #fff; }
+.sb-fx .ad { width: 80px; border: 0; outline: none; min-width: 70px; padding: 5px 8px; font: 700 13.5px/1.4 Consolas, monospace; background: #eef1f6; border-right: 1px solid #b9c0cc; text-align: center; color: #1b2533; }
+.sb-fx .fx { padding: 5px 8px; font: italic 700 13.5px/1.4 serif; color: #5b6676; border-right: 1px solid #b9c0cc; }
+.sb-fx input { flex: 1; border: 0; font: 13.5px/1.4 Consolas, '맑은 고딕', monospace; padding: 5px 8px; outline: none; color: #1b2533; min-width: 0; }
+.sb-fx .his { padding: 5px 10px; font-size: 13px; color: #b03a2e; border-left: 1px solid #b9c0cc; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 45%; }
+.sb-wrap { position: relative; height: calc(100vh - 232px); min-height: 360px; border: 1px solid #b9c0cc; background: #fff; }
+.sb-scroll { position: absolute; inset: 0; overflow: auto; outline: none; }
+.sb-spacer { position: absolute; left: 0; top: 0; }
+.sb-stage { position: absolute; left: 0; top: 0; overflow: hidden; pointer-events: none; font-family: '맑은 고딕', 'Malgun Gothic', sans-serif; color: #000; }
+.sb-ly { position: absolute; overflow: hidden; }
+.sb-ly > div { position: absolute; box-sizing: border-box; }
+.sb-ly .t { padding: 0 3px; white-space: pre; overflow: hidden; display: flex; line-height: 1.15; }
+.sb-ly .t.w { white-space: pre-wrap; word-break: break-all; }
+.sb-ly .hd { background: #f0f2f5; color: #3b4554; font-size: 11px; display: flex; align-items: center; justify-content: center; border-right: 1px solid #d0d5dd; border-bottom: 1px solid #d0d5dd; }
+.sb-ly .hd.on { background: #d5e3f5; color: #1b3f5f; font-weight: 700; }
+.sb-ly .sel { border: 2px solid #1f6fd1; background: rgba(31, 111, 209, .06); z-index: 5; }
+.sb-ly .edd::after { content: ''; position: absolute; right: 0; top: 0; border-left: 7px solid transparent; border-top: 7px solid #e67e22; }
+.sb-ly .gl { border-right: 1px solid #e3e6eb; border-bottom: 1px solid #e3e6eb; }
+.sb-lock { padding: 24px; }
+.sb-hist { margin: 8px 0 0; font-size: 13.5px; }
+.sb-hist summary { cursor: pointer; font-weight: 700; }
+.sb-hist ul { margin: 6px 0 0; padding: 0 0 0 18px; max-height: 160px; overflow: auto; }
+</style>
+</head>
+<body>
+<header id="shell" data-page="sheetbook" data-crumb="계획" data-title="엑셀 시트" data-sub="선행관리 회의 · 세부판매계획 시트를 엑셀 양식 · 수식 그대로 보고 고치고 저장"></header>
+<main class="wrap">
+  <section class="card sb-lock" id="sb-lock">
+    <h2 style="margin:0 0 8px">불러오는 중…</h2>
+    <form id="sb-form" hidden><input type="password" id="sb-pw" placeholder="분석 암호" autocomplete="current-password" aria-label="분석 암호"> <button type="submit" class="btn">열기</button></form>
+    <p class="sb-meta" id="sb-lmsg"></p>
+  </section>
+  <div id="sb-main" hidden>
+    <div class="sb-bar">
+      <nav class="sb-tabs" id="sb-tabs"></nav>
+      <label class="sb-meta">배율 <select id="sb-zoom"><option value="0.6">60%</option><option value="0.7">70%</option><option value="0.8">80%</option><option value="0.85">85%</option><option value="1">100%</option></select></label>
+      <input type="text" id="sb-note" maxlength="60" placeholder="저장 메모(예: 12월 판생 반영)" aria-label="저장 메모" style="width:220px">
+      <button type="button" class="btn go" id="sb-save">저장</button>
+      <select id="sb-ver" aria-label="저장한 판"></select>
+      <button type="button" class="btn" id="sb-undo" title="마지막 고침 되돌리기(Ctrl+Z)">되돌리기</button>
+      <button type="button" class="btn" id="sb-reset" title="이 창에서 저장하지 않은 고침을 버리고 마지막 저장 판으로">저장 판으로</button>
+      <button type="button" class="btn" id="sb-xls">엑셀</button>
+      <span class="sb-msg" id="sb-msg"></span>
+      <span class="sb-meta" id="sb-meta" style="margin-left:auto"></span>
+    </div>
+    <div class="sb-fx"><input class="ad" id="sb-ad" value="A1" aria-label="칸 주소(적고 Enter = 그 칸으로)" title="칸 주소를 적고 Enter"><span class="fx">fx</span><input type="text" id="sb-in" spellcheck="false" aria-label="칸 값 · 수식"><span class="his" id="sb-his"></span></div>
+    <div class="sb-wrap" id="sb-wrap">
+      <div class="sb-scroll" id="sb-scroll" tabindex="0"><div class="sb-spacer" id="sb-spacer"></div></div>
+      <div class="sb-stage" id="sb-stage"></div>
+    </div>
+    <details class="sb-hist"><summary>고친 칸 · 조정 이력 <span id="sb-hn"></span></summary><ul id="sb-hlist"></ul></details>
+  </div>
+</main>
+<script src="ui/shell.js?v=5488173996"></script>
+<script src="engine/crypto.js?v=9400621833"></script>
+<script src="vendor/hyperformula.full.min.js?v=7887744294"></script>
+<script src="sheetbook.js?v=9876483142"></script>
+</body>
+</html>
