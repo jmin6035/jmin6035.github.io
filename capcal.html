@@ -11,6 +11,7 @@ body { margin: 0; background: var(--bg, #f4f6fa); color: var(--ink, #1b2533); fo
 .top { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; padding: 12px 16px; background: var(--surface, #fff); border-bottom: 1px solid var(--line, #d6dce6); position: sticky; top: 0; z-index: 5; }
 .top h1 { font-size: 18px; margin: 0 8px 0 0; }
 .top label { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; }
+.top select { font: inherit; padding: 4px 6px; border: 1px solid var(--line, #c9d1dd); border-radius: 6px; }
 .top input[type=date] { font: inherit; padding: 4px 6px; border: 1px solid var(--line, #c9d1dd); border-radius: 6px; }
 .top .btn { font: inherit; font-weight: 700; padding: 6px 14px; border: 1px solid var(--line, #c9d1dd); border-radius: 8px; background: var(--surface, #fff); cursor: pointer; }
 .top .btn.go { background: var(--brand, #1b3f5f); color: #fff; border-color: transparent; }
@@ -69,6 +70,7 @@ table.cal thead th:nth-child(3) { background: #fff; }
 <div class="top">
   <h1>부서별 생산량 캘린더</h1>
   <label>시작일 <input type="date" id="cl-start"></label>
+  <label title="휴지 · S/D · Test 칸의 보기 · 입력 단위(칸에 '1일' · '8시간'처럼 단위를 붙여 적어도 됨)">정지 단위 <select id="cl-unit"><option value="h">시간</option><option value="d">일</option></select></label>
   <button type="button" class="btn go" id="cl-xls">엑셀</button>
   <button type="button" class="btn" id="cl-reset" title="손으로 고친 숫자를 모두 지움">고친 숫자 지우기</button>
   <span class="meta" id="cl-meta"></span>

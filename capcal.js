@@ -55,7 +55,14 @@
   // ───── 칸 값(고친 값 우선)
   const key = (...a) => a.join('|');
   const val = (k, auto) => (ED[k] != null ? ED[k] : auto);
-  const dn = (l, d) => Math.min(24, Math.max(0, +ED[`h|${l}|${d}`] || 0)) * 60;   // 휴지(분) = 손으로 넣은 시간
+  // 12/16 사용자 'S/D · Test 도 추가, 시간이랑 일 선택': 정지 = 휴지 · S/D · Test 세 줄(저장은 시간, 보기 · 입력 단위는 위에서 시간/일)
+  const STOPS = [['h', '휴지'], ['s', 'S/D'], ['t', 'Test']];
+  let UNIT = LS('cgl-capcal-unit') || 'h';
+  const sh = (k, l, d) => Math.max(0, +ED[`${k}|${l}|${d}`] || 0);
+  const dn = (l, d) => Math.min(24, STOPS.reduce((a, [k]) => a + sh(k, l, d), 0)) * 60;   // 정지(분) = 손으로 넣은 휴지 + S/D + Test
+  const uv = (hrs) => (UNIT === 'd' ? Math.round(hrs / 24 * 100) / 100 : Math.round(hrs * 10) / 10);
+  const isStop = (k) => /^[hst]\|/.test(k);
+  const parseStop = (txt) => { const x = String(txt).replace(/[,\s]/g, ''); if (x === '' || x === '-') return null; const m = x.match(/^(-?[\d.]+)(일|d|시간|h)?$/i); if (!m) return undefined; const n = +m[1]; const d = m[2] ? /일|d/i.test(m[2]) : UNIT === 'd'; return d ? n * 24 : n; };
 
   function build() {
     if (!D || !D.lines) return null;
@@ -82,7 +89,7 @@
       const pl = dates.map((d) => val(key('m', l, d), 0));
       rows.push({ kind: 'pl', l, label: '월차계획', cum: pc, cells: pl, ek: (d) => key('m', l, d), ekc: key('mc', l) });
       rows.push({ kind: 'rt', l, label: '계획비', cum: sumC - pc, cells: sumD.map((v, j) => v - pl[j]) });
-      rows.push({ kind: 'hz', l, label: '휴지(시간)', cum: 0, cells: dates.map((d) => dn(l, d) / 60), ek: (d) => `h|${l}|${d}` });   // 화면 전용(엑셀 양식에는 안 넣음)
+      STOPS.forEach(([k, nm], i) => rows.push({ kind: 'hz', st: k, last: i === STOPS.length - 1, l, label: `${nm}(${UNIT === 'd' ? '일' : '시간'})`, cum: 0, cells: dates.map((d) => sh(k, l, d)), ek: (d) => `${k}|${l}|${d}` }));   // 화면 전용(엑셀 양식에는 안 넣음)
       sumD.forEach((v, j) => { totP[j] += v; totM[j] += pl[j]; }); totPc += sumC; totMc += pc;
     });
     rows.push({ kind: 'tot', label: '실적 총 합계', cum: totPc, cells: totP });
@@ -101,7 +108,7 @@
   }
 
   // ───── 그리기(사진 양식 그대로: 라인 · 부서 · 누계(실적) · 날짜 · 기간 계 · 월 총계)
-  function cellNum(r, v) { if (r.kind === 'rt') return sg(v); if (r.kind === 'hz') return v ? String(Math.round(v * 10) / 10) : ''; if (r.kind === 'dp' && !v) return ''; return n0(v); }
+  function cellNum(r, v) { if (r.kind === 'rt') return sg(v); if (r.kind === 'hz') return v ? String(uv(v)) : ''; if (r.kind === 'dp' && !v) return ''; return n0(v); }
   function cls(r, v) { return r.kind === 'rt' ? (Math.round(v) < 0 ? 'neg' : Math.round(v) > 0 ? 'pos' : '') : ''; }
   function render() {
     const M = build();
@@ -115,8 +122,8 @@
     const cumH = `${+addD(s0, -1).slice(8, 10)}일 누계<br>(실적)`;
     const lastD = dates[dates.length - 1];
     const head = `<tr><th class="ln">라인</th><th class="dp">부서</th><th>${s0.slice(8) === '01' ? '전월까지<br>(실적)' : cumH}</th>${dates.map((d) => {
-      const dd = LINES.map((l) => [l, dn(l, d)]).filter((z) => z[1] > 0);
-      return `<th class="${wd(d) === 0 || wd(d) === 6 ? 'we' : ''}${dd.length ? ' dn' : ''}" title="${esc(dd.map((z) => `${LET[z[0]]} 휴지 ${Math.round(z[1] / 6) / 10}시간`).join('\n'))}">${d.slice(8) === '01' || d === dates[0] ? md(d) : +d.slice(8) + '일'}${dd.length ? `<small>${dd.map((z) => LET[z[0]]).join('')} 휴지</small>` : ''}</th>`; }).join('')}
+      const dd = LINES.map((l) => [l, dn(l, d), STOPS.filter(([k]) => sh(k, l, d) > 0).map(([, nm]) => nm)]).filter((z) => z[1] > 0);
+      return `<th class="${wd(d) === 0 || wd(d) === 6 ? 'we' : ''}${dd.length ? ' dn' : ''}" title="${esc(dd.map((z) => `${LET[z[0]]} ${z[2].join(' · ')} ${Math.round(z[1] / 6) / 10}시간`).join('\n'))}">${d.slice(8) === '01' || d === dates[0] ? md(d) : +d.slice(8) + '일'}${dd.length ? `<small>${dd.map((z) => LET[z[0]] + ' ' + z[2].join('·')).join(' ')}</small>` : ''}</th>`; }).join('')}
       <th>${+s0.slice(8)}~${lastD.slice(0, 7) === s0.slice(0, 7) ? +lastD.slice(8) + '일' : md(lastD)}<br>계</th><th>${+ym.slice(5)}월<br>총 계</th></tr>`;
     let html = '', lastL = null;
     rows.forEach((r, i) => {
@@ -125,7 +132,7 @@
       const lnCell = r.kind === 'dp' && r.first ? `<th class="ln" rowspan="3">${LET[r.l]}</th>` : r.kind === 'dp' ? '' : `<th class="ln"></th>`;
       const lab = r.kind === 'dp' ? `<th class="dp">${esc(r.label)}</th>` : `<th class="dp" style="text-align:center">${esc(r.label)}</th>`;
       html += `<tr class="${r.kind}${endBlk ? ' lst' : ''}">${lnCell}${lab}<td class="cum ${cls(r, r.cum)}${r.ekc && ED[r.ekc] != null ? ' ed' : ''}"${ce(r.ekc, r.cum)}>${cellNum(r, r.cum) || (r.kind === 'dp' || r.kind === 'hz' ? '' : '0')}</td>${r.cells.map((v, j) => {
-        const k = r.ek ? r.ek(dates[j]) : null; return `<td class="${cls(r, v)}${k && ED[k] != null ? ' ed' : ''}"${ce(k, v)}>${cellNum(r, v)}</td>`; }).join('')}<td class="sum ${cls(r, r.per)}">${r.kind === 'rt' ? sg(r.per) : r.kind === 'hz' ? (r.per ? Math.round(r.per * 10) / 10 + '시간' : '') : n0(r.per)}</td><td class="${cls(r, r.mon)}">${r.kind === 'rt' ? sg(r.mon) : r.kind === 'hz' ? '' : n0(r.mon)}</td></tr>`;
+        const k = r.ek ? r.ek(dates[j]) : null; return `<td class="${cls(r, v)}${k && ED[k] != null ? ' ed' : ''}"${ce(k, v)}>${cellNum(r, v)}</td>`; }).join('')}<td class="sum ${cls(r, r.per)}">${r.kind === 'rt' ? sg(r.per) : r.kind === 'hz' ? (r.per ? uv(r.per) + (UNIT === 'd' ? '일' : '시간') : '') : n0(r.per)}</td><td class="${cls(r, r.mon)}">${r.kind === 'rt' ? sg(r.mon) : r.kind === 'hz' ? '' : n0(r.mon)}</td></tr>`;
       lastL = r.l;
     });
     const memo = LS('cgl-capcal-memo') || '';
@@ -135,7 +142,7 @@
       <table class="req"><thead><tr><th>그룹명</th><th>계획량</th><th>생산량</th><th>생산잔여일수</th></tr></thead><tbody>${G.map((g) => `<tr><th>${g.nm}</th><td${ec(key('gp', ym, g.c))}>${g.plan ? n0(g.plan) : '-'}</td><td class="n">${n0(g.prod)}</td><td${ec(key('rd', g.c))}>${g.days ? n0(g.days) + '일' : '-'}</td></tr>`).join('')}
         <tr class="t"><th>계</th><td>${n0(gt('plan'))}</td><td class="n">${n0(gt('prod'))}</td><td>${n0(Math.max(0, ...G.map((g) => g.days)))}일</td></tr></tbody></table></div>
       <table class="cal"><thead>${head}</thead><tbody>${html}</tbody></table>
-      <p class="foot">하루 = 24시간 − 넣은 휴지(라인마다 '휴지(시간)' 줄에 시간을 적으면 그만큼 덜 깔림, 24 = 하루 쉼 · 머리 칸 빨강) · 작업 순서 · 전환 휴지는 생산 가능일 계산 그대로 · 누계(실적) = MES 컬러 실적(${+ym.slice(5)}/1부터 시작일 전날까지) · 월차계획은 칸을 눌러 넣거나 엑셀 한 줄을 복사해 첫 칸에 붙여 넣음</p>`;
+      <p class="foot">하루 = 24시간 − 넣은 휴지 · S/D · Test(라인마다 세 줄, 적은 만큼 덜 깔림 · 하루 통째로는 24시간 = 1일 · '1일' · '8시간'처럼 단위를 붙여 적어도 됨 · 머리 칸 빨강) · 작업 순서 · 전환 휴지는 생산 가능일 계산 그대로 · 누계(실적) = MES 컬러 실적(${+ym.slice(5)}/1부터 시작일 전날까지) · 월차계획은 칸을 눌러 넣거나 엑셀 한 줄을 복사해 첫 칸에 붙여 넣음</p>`;
     $('cl-wrap').scrollLeft = sx; window.scrollTo(0, sy);
     window.__CAL = M;
   }
@@ -145,6 +152,7 @@
     const t = e.target;
     if (t.id === 'cl-memo') { LS('cgl-capcal-memo', t.innerText.trim()); return; }
     const k = t.dataset && t.dataset.k; if (!k) return;
+    if (isStop(k)) { const h = parseStop(t.innerText); if (h === null || h === 0) delete ED[k]; else if (h !== undefined) ED[k] = Math.min(24, h); LS('cgl-capcal-edit', ED); render(); return; }
     const s = t.innerText.replace(/[,\s+일t]/g, '').replace(/^△/, '-');
     if (s === '' || s === '-') delete ED[k]; else if (!isNaN(+s)) ED[k] = +s;
     LS('cgl-capcal-edit', ED); render();
@@ -163,11 +171,13 @@
     L.forEach((vals, ri) => {
       if (ri) { do { tr = tr.nextElementSibling; } while (tr && !(tr.children[col] && tr.children[col].dataset.k)); }
       if (!tr) return;
-      vals.forEach((v, ci) => { const c = tr.children[col + ci]; const k = c && c.dataset.k; if (!k) return; const x = String(v).replace(/[,\s+]/g, '').replace(/^△/, '-');
+      vals.forEach((v, ci) => { const c = tr.children[col + ci]; const k = c && c.dataset.k; if (!k) return; if (isStop(k)) { const h = parseStop(v); if (!h) delete ED[k]; else { ED[k] = Math.min(24, h); n++; } return; }
+        const x = String(v).replace(/[,\s+]/g, '').replace(/^△/, '-');
         if (x === '' || x === '-') delete ED[k]; else if (!isNaN(+x)) { ED[k] = +x; n++; } });
     });
     LS('cgl-capcal-edit', ED); render(); $('cl-meta').textContent = `붙여 넣음 ${n}칸`;
   });
+  { const u = $('cl-unit'); u.value = UNIT; u.addEventListener('change', () => { UNIT = u.value; LS('cgl-capcal-unit', UNIT); render(); }); }
   $('cl-start').addEventListener('change', (e) => { START = e.target.value || kstToday(); LS('cgl-capcal-start', START); render(); });
   $('cl-ends').addEventListener('change', (e) => { const l = e.target.dataset.ls; if (!l) return; if (e.target.value) LST[l] = e.target.value; else delete LST[l]; LS('cgl-capcal-lstart', LST); render(); });
   $('cl-reset').addEventListener('click', () => { if (!Object.keys(ED).length) return; if (!confirm(`손으로 고친 숫자 ${Object.keys(ED).length}칸을 지울까요?`)) return; ED = {}; LS('cgl-capcal-edit', ED); render(); });
