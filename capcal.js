@@ -129,7 +129,7 @@
     const lastD = dates[dates.length - 1];
     const head = `<tr><th class="ln">라인</th><th class="dp">부서</th><th>${s0.slice(8) === '01' ? '전월까지<br>(실적)' : cumH}</th>${dates.map((d) => {
       const dd = LINES.map((l) => [l, dn(l, d), STOPS.filter(([k]) => sh(k, l, d) > 0).map(([, nm]) => nm)]).filter((z) => z[1] > 0);
-      return `<th class="${wd(d) === 0 || wd(d) === 6 ? 'we' : ''}${dd.length ? ' dn' : ''}" title="${esc(dd.map((z) => `${LET[z[0]]} ${z[2].join(' · ')} ${Math.round(z[1] / 6) / 10}시간`).join('\n'))}">${d.slice(8) === '01' || d === dates[0] ? md(d) : +d.slice(8) + '일'}${dd.length ? `<small>${dd.map((z) => LET[z[0]] + ' ' + z[2].join('·')).join(' ')}</small>` : ''}</th>`; }).join('')}
+      return `<th class="${wd(d) === 0 || wd(d) === 6 ? 'we' : ''}${dd.length ? ' dn' : ''}" title="${esc(dd.map((z) => `${LET[z[0]]} ${z[2].join(' · ')} ${Math.round(z[1] / 6) / 10}시간`).join('\n'))}">${d.slice(8) === '01' ? md(d) : +d.slice(8) + '일'}${dd.length ? `<small>${dd.map((z) => LET[z[0]] + ' ' + z[2].join('·')).join(' ')}</small>` : ''}</th>`; }).join('')}
       <th>${+s0.slice(8)}~${lastD.slice(0, 7) === s0.slice(0, 7) ? +lastD.slice(8) + '일' : md(lastD)}<br>계</th><th>${+ym.slice(5)}월<br>총 계</th></tr>`;
     let html = '', lastL = null;
     rows.forEach((r, i) => {
@@ -210,13 +210,13 @@
     // 머리 위: 부족 메모(노랑) · 부서별 생산 잔여일수 · 요청량
     ws.mergeCells(1, 2, 4, 3); const mc = ws.getCell(1, 2); mc.value = '부족\n' + (SS('cgl-capcal-memo') || ''); mc.alignment = { wrapText: true, vertical: 'top', horizontal: 'center' }; fill(mc, 'FFFFFF00');
     const rc = nC - 3;
-    ['그룹명', '계획량', '생산량', '생산잔여일수'].forEach((h, i) => { const c = ws.getCell(1, rc + i); c.value = h; c.font = { bold: true }; c.alignment = { horizontal: 'center' }; c.border = bd; });
+    ['그룹명', '계획량', '생산량', '생산잔여일수'].forEach((h, i) => { const c = ws.getCell(1, rc + i); c.value = h; c.font = { bold: true }; c.alignment = { horizontal: 'center', shrinkToFit: true }; c.border = bd; });
     M.GRP.concat([{ nm: '계', plan: M.GRP.reduce((a, g) => a + g.plan, 0), prod: M.GRP.reduce((a, g) => a + g.prod, 0), days: Math.max(0, ...M.GRP.map((g) => g.days)) }]).forEach((g, i) => {
-      [g.nm, Math.round(g.plan), Math.round(g.prod), g.days].forEach((v, j) => { const c = ws.getCell(2 + i, rc + j); c.value = v; c.border = bd; c.alignment = { horizontal: 'center' }; if (j === 1 || j === 2) c.numFmt = '#,##0'; if (j === 3) c.numFmt = '0"일"'; if (j === 2) fill(c, 'FF9BD27A'); if (i === 3) c.font = { bold: true }; });
+      [g.nm, Math.round(g.plan), Math.round(g.prod), g.days].forEach((v, j) => { const c = ws.getCell(2 + i, rc + j); c.value = v; c.border = bd; c.alignment = { horizontal: 'center', shrinkToFit: true }; if (j === 1 || j === 2) c.numFmt = '#,##0'; if (j === 3) c.numFmt = '0"일"'; if (j === 2) fill(c, 'FF9BD27A'); if (i === 3) c.font = { bold: true }; });
     });
     ws.getCell(7, 4).value = `${+s0.slice(8)}일 잔여`;
     // 표 머리(9행)
-    const H = ['라인', '부서', s0.slice(8) === '01' ? '전월까지(실적)' : `${+addD(s0, -1).slice(8)}일 누계(실적)`, ...dates.map((d, j) => (d.slice(8) === '01' || j === 0 ? md(d) : `${+d.slice(8)}일`)), `${+s0.slice(8)}~${+dates[dates.length - 1].slice(8)}일 계`, `${+ym.slice(5)}월 총 계`];
+    const H = ['라인', '부서', s0.slice(8) === '01' ? '전월까지\n(실적)' : `${+addD(s0, -1).slice(8)}일 누계\n(실적)`, ...dates.map((d) => (d.slice(8) === '01' ? md(d) : `${+d.slice(8)}일`)), `${+s0.slice(8)}~${+dates[dates.length - 1].slice(8)}일\n계`, `${+ym.slice(5)}월\n총 계`];
     const hr = ws.getRow(9); H.forEach((h, i) => { const c = hr.getCell(i + 1); c.value = h; c.font = { bold: true }; c.alignment = { horizontal: 'center', vertical: 'middle', wrapText: true }; c.border = bd; });
     hr.height = 30;
     let rn = 10, blk = null;
@@ -224,13 +224,14 @@
       const row = ws.getRow(rn), isRt = r.kind === 'rt';
       const vals = [r.kind === 'dp' && r.first ? LET[r.l] : '', r.label, r.cum, ...r.cells, r.per, r.mon];
       vals.forEach((v, i) => {
-        const c = row.getCell(i + 1); c.value = i >= 2 ? (r.kind === 'dp' && !v && i > 2 && i < 3 + dates.length ? null : Math.round(v)) : v;
+        const c = row.getCell(i + 1); c.value = i >= 2 ? (r.kind === 'dp' && !v && i < 3 + dates.length ? null : Math.round(v)) : v;   // 부서 줄 빈 날 · 빈 누계는 빈칸(사진 그대로)
         c.border = bd; c.alignment = { horizontal: i === 1 && r.kind === 'dp' ? 'left' : 'center', vertical: 'middle' };
-        if (i >= 2) c.numFmt = isRt ? '+#,##0;[Red]"△"#,##0;0' : '#,##0';
-        if (r.kind === 'sm') { fill(c, 'FFFFFBD0'); c.font = { bold: true }; }
+        if (i >= 2) c.numFmt = isRt ? '[Blue]+#,##0;[Red]"△"#,##0;0' : '#,##0';
+        if (i === 0 && r.kind !== 'tot') { /* 라인 칸(사진: 요약 · 월차 · 계획비 줄은 비어 있음) */ } else if (r.kind === 'sm') { fill(c, 'FFFFFBD0'); c.font = { bold: true }; }
         else if (r.kind === 'pl') { fill(c, i === 2 || i >= 3 + dates.length ? 'FFFFFBD0' : 'FFFFFF00'); c.font = { bold: true }; }
         else if (r.kind === 'tot') { fill(c, 'FFF8D2C0'); c.font = { bold: true }; }
-        else if (isRt) c.font = { bold: true, color: { argb: 'FF1F56C4' } };
+        if (i === 0 && r.kind === 'tot') fill(c, 'FFF8D2C0');
+        else if (isRt) c.font = { bold: true };   // 계획비: 글자 검정 · 숫자 + 파랑 / △ 빨강(숫자 서식)
         if ((i === 2 || i === 3 + dates.length) && (r.kind === 'dp')) fill(c, 'FFE6E6E6');
       });
       if (r.kind === 'dp' && r.first) blk = rn;
@@ -239,6 +240,8 @@
     });
     ws.getColumn(1).width = 6; ws.getColumn(2).width = 14; ws.getColumn(3).width = 11;
     for (let i = 4; i <= nC; i++) ws.getColumn(i).width = i > 3 + dates.length ? 11 : 7;
+    ws.eachRow({ includeEmpty: true }, (row) => { row.eachCell({ includeEmpty: true }, (c) => { c.font = Object.assign({}, c.font || {}, { name: '맑은 고딕', size: 10 }); }); });
+    ws.pageSetup = { paperSize: 9, orientation: 'landscape', fitToPage: true, fitToWidth: 1, fitToHeight: 0, margins: { left: 0.25, right: 0.25, top: 0.4, bottom: 0.4, header: 0.2, footer: 0.2 } };   // A4 가로 · 폭 한 장
     const buf = await wb.xlsx.writeBuffer(), a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
     a.download = `부서별_생산량_캘린더_${s0}.xlsx`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
