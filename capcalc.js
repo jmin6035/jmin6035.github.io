@@ -589,7 +589,7 @@
   function shareCal(res) {
     const lines = {};
     Object.keys(res).filter((l) => !isCG(l)).forEach((l) => { lines[l] = res[l].tl.map((z) => ({ con: z.x.con + (z.x.ln ? '-' + z.x.ln : ''), cls: z.x.cls, t: +z.x.t, dm: z.dm, run: z.run })); });
-    const msg = { at: Date.now(), lines, down: B.down || {}, act: B.act || {}, built: B.built };
+    const msg = { at: Date.now(), lines, down: B.down || {}, act: B.act || {}, cplan: B.cplan || {}, built: B.built };
     try { localStorage.setItem('cgl-capcal-data', JSON.stringify(msg)); } catch (e) { /* 저장 못 해도 방송은 함 */ }
     if (BC) BC.postMessage(msg);
   }

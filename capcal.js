@@ -90,7 +90,12 @@
     // 오른쪽 위: 부서별 요청량 · 생산 잔여일수(시작일부터 그 부서 마지막 생산일까지)
     const REQ = { 컬러건재수출: ['컬러수출', 0, null], 컬러건재: ['컬러건재', 0, null], 컬러가전: ['컬러가전', 0, null] };
     LINES.forEach((l) => { ((D.lines || {})[l] || []).forEach((j) => { if (REQ[j.cls]) REQ[j.cls][1] += j.t; }); Object.keys(L[l].days).forEach((d) => Object.keys(L[l].days[d]).forEach((c) => { if (REQ[c] && (!REQ[c][2] || d > REQ[c][2])) REQ[c][2] = d; })); });
-    return { L, dates, ym, s0, rows, REQ, inM };
+    // 12/16 사용자 '오른쪽 위: 그룹명 · 계획량 · 생산량 · 생산잔여일수': 계획량 = 진도율 월차(조정)(고칠 수 있음) · 생산량 = 그 달 총계(누계 실적 + 깔린 것) · 생산잔여일수 = 시작일 ~ 그 부서 마지막 생산일
+    const GRP = ['컬러건재수출', '컬러건재', '컬러가전'].map((c) => {
+      const z = REQ[c], days = z[2] ? Math.round((Date.parse(z[2]) - Date.parse(START)) / 864e5) + 1 : 0;
+      return { c, nm: z[0], plan: val(key('gp', ym, c), ((D.cplan || {})[ym] || {})[c] || 0), prod: rows.filter((r) => r.kind === 'dp' && r.c === c).reduce((a, r) => a + r.mon, 0), days: val(key('rd', c), days), req: z[1] };
+    });
+    return { L, dates, ym, s0, rows, REQ, GRP, inM };
   }
 
   // ───── 그리기(사진 양식 그대로: 라인 · 부서 · 누계(실적) · 날짜 · 기간 계 · 월 총계)
@@ -123,12 +128,11 @@
       lastL = r.l;
     });
     const memo = LS('cgl-capcal-memo') || '';
-    const rq = ['컬러건재수출', '컬러건재', '컬러가전'];
-    const rqv = rq.map((c) => { const z = REQ[c]; const days = z[2] ? Math.round((Date.parse(z[2]) - Date.parse(START)) / 864e5) + 1 : 0;
-      return [z[0], val(key('rd', c), days), val(key('rq', c), Math.round(z[1])), c]; });
+    const G = M.GRP, gt = (f) => G.reduce((a, g) => a + g[f], 0);
+    const ec = (k) => ` contenteditable="true" data-k="${k}"${ED[k] != null ? ' class="ed"' : ''}`;
     $('cl-wrap').innerHTML = `<div class="head"><div class="memo" id="cl-memo" contenteditable="true">${esc(memo)}</div>
-      <table class="req"><thead><tr><th>생산 잔여일수</th><th>요청량</th></tr></thead><tbody>${rqv.map((z) => `<tr><th style="text-align:left">${z[0]}</th><td${ED[key('rd', z[3])] != null ? ' class="ed"' : ''} contenteditable="true" data-k="${key('rd', z[3])}">${z[1] ? n0(z[1]) : '-'}</td><td class="n${ED[key('rq', z[3])] != null ? ' ed' : ''}" contenteditable="true" data-k="${key('rq', z[3])}">${z[2] ? n0(z[2]) : '-'}</td></tr>`).join('')}
-        <tr><th></th><td></td><td class="n"></td></tr><tr><th style="text-align:left">계</th><td></td><td class="n">${n0(rqv.reduce((a, z) => a + z[2], 0))}</td></tr></tbody></table></div>
+      <table class="req"><thead><tr><th>그룹명</th><th>계획량</th><th>생산량</th><th>생산잔여일수</th></tr></thead><tbody>${G.map((g) => `<tr><th>${g.nm}</th><td${ec(key('gp', ym, g.c))}>${g.plan ? n0(g.plan) : '-'}</td><td class="n">${n0(g.prod)}</td><td${ec(key('rd', g.c))}>${g.days ? n0(g.days) + '일' : '-'}</td></tr>`).join('')}
+        <tr class="t"><th>계</th><td>${n0(gt('plan'))}</td><td class="n">${n0(gt('prod'))}</td><td>${n0(Math.max(0, ...G.map((g) => g.days)))}일</td></tr></tbody></table></div>
       <table class="cal"><thead>${head}</thead><tbody>${html}</tbody></table>
       <p class="foot">하루 = 1,440분 − 그날 정지 계획(머리 칸 '정지') · 작업 순서 · 전환 휴지는 생산 가능일 계산 그대로 · 누계(실적) = MES 컬러 실적(${+ym.slice(5)}/1부터 시작일 전날까지) · 월차계획은 칸을 눌러 넣거나 엑셀 한 줄을 복사해 첫 칸에 붙여 넣음</p>`;
     $('cl-wrap').scrollLeft = sx; window.scrollTo(0, sy);
@@ -140,7 +144,7 @@
     const t = e.target;
     if (t.id === 'cl-memo') { LS('cgl-capcal-memo', t.innerText.trim()); return; }
     const k = t.dataset && t.dataset.k; if (!k) return;
-    const s = t.innerText.replace(/[,\s+]/g, '').replace(/^△/, '-');
+    const s = t.innerText.replace(/[,\s+일t]/g, '').replace(/^△/, '-');
     if (s === '' || s === '-') delete ED[k]; else if (!isNaN(+s)) ED[k] = +s;
     LS('cgl-capcal-edit', ED); render();
   });
@@ -182,11 +186,11 @@
     const bd = { top: { style: 'thin', color: { argb: 'FFB9C0CC' } }, left: { style: 'thin', color: { argb: 'FFB9C0CC' } }, bottom: { style: 'thin', color: { argb: 'FFB9C0CC' } }, right: { style: 'thin', color: { argb: 'FFB9C0CC' } } };
     // 머리 위: 부족 메모(노랑) · 부서별 생산 잔여일수 · 요청량
     ws.mergeCells(1, 2, 4, 3); const mc = ws.getCell(1, 2); mc.value = '부족\n' + (LS('cgl-capcal-memo') || ''); mc.alignment = { wrapText: true, vertical: 'top', horizontal: 'center' }; fill(mc, 'FFFFFF00');
-    const rq = ['컬러건재수출', '컬러건재', '컬러가전'].map((c) => { const z = M.REQ[c]; const d = z[2] ? Math.round((Date.parse(z[2]) - Date.parse(START)) / 864e5) + 1 : 0; return [z[0], val(key('rd', c), d), val(key('rq', c), Math.round(z[1]))]; });
-    const rc = nC - 2;
-    ws.getCell(1, rc).value = '생산 잔여일수'; ws.getCell(1, rc + 1).value = '요청량';
-    rq.forEach((z, i) => { ws.getCell(2 + i, rc - 1).value = z[0]; ws.getCell(2 + i, rc).value = z[1] || '-'; const c = ws.getCell(2 + i, rc + 1); c.value = z[2] || '-'; fill(c, 'FF9BD27A'); c.numFmt = '#,##0'; });
-    ws.getCell(6, rc - 1).value = '계'; ws.getCell(6, rc + 1).value = rq.reduce((a, z) => a + z[2], 0); ws.getCell(6, rc + 1).numFmt = '#,##0'; fill(ws.getCell(6, rc + 1), 'FF9BD27A');
+    const rc = nC - 3;
+    ['그룹명', '계획량', '생산량', '생산잔여일수'].forEach((h, i) => { const c = ws.getCell(1, rc + i); c.value = h; c.font = { bold: true }; c.alignment = { horizontal: 'center' }; c.border = bd; });
+    M.GRP.concat([{ nm: '계', plan: M.GRP.reduce((a, g) => a + g.plan, 0), prod: M.GRP.reduce((a, g) => a + g.prod, 0), days: Math.max(0, ...M.GRP.map((g) => g.days)) }]).forEach((g, i) => {
+      [g.nm, Math.round(g.plan), Math.round(g.prod), g.days].forEach((v, j) => { const c = ws.getCell(2 + i, rc + j); c.value = v; c.border = bd; c.alignment = { horizontal: 'center' }; if (j === 1 || j === 2) c.numFmt = '#,##0'; if (j === 3) c.numFmt = '0"일"'; if (j === 2) fill(c, 'FF9BD27A'); if (i === 3) c.font = { bold: true }; });
+    });
     ws.getCell(7, 4).value = `${+s0.slice(8)}일 잔여`;
     // 표 머리(9행)
     const H = ['라인', '부서', s0.slice(8) === '01' ? '전월까지(실적)' : `${+addD(s0, -1).slice(8)}일 누계(실적)`, ...dates.map((d, j) => (d.slice(8) === '01' || j === 0 ? md(d) : `${+d.slice(8)}일`)), `${+s0.slice(8)}~${+dates[dates.length - 1].slice(8)}일 계`, `${+ym.slice(5)}월 총 계`];
