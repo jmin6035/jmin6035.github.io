@@ -408,16 +408,44 @@
     $('cc-res').hidden = false; fillBulk(); shareCal(res);
   }
 
+  // 12/16 사용자 '따로따로 넣어야 되는데 엎쳐서 적용 · 넣고 빼고': 묶음 = 한 번에 붙여 넣은 표. 넣은 묶음(켜진 것) + 지금 입력 칸을 합쳐 계산
+  let BATS = [], DRAFT = '';
+  const rowsOf = (text, bid) => { const p = parse(text); if (!p.err) p.rows.forEach((o, i) => { o.id = `${bid}:${i}`; o.key = `${bid}:${o.key}`; o.bat = bid; }); return p; };
+  const moveOvr = (from, to) => {   // 입력 칸 → 묶음으로 옮길 때 라인 · 부서 지정도 같이
+    Object.keys(OVR).forEach((k) => { if (k.startsWith(from + ':')) { OVR[to + k.slice(from.length)] = OVR[k]; delete OVR[k]; } });
+    const c = OVR._cls || {}; Object.keys(c).forEach((k) => { if (k.startsWith(from + ':')) { c[to + k.slice(from.length)] = c[k]; delete c[k]; } });
+  };
+  const dropOvr = (pre) => { Object.keys(OVR).forEach((k) => { if (k.startsWith(pre + ':')) delete OVR[k]; }); const c = OVR._cls || {}; Object.keys(c).forEach((k) => { if (k.startsWith(pre + ':')) delete c[k]; }); };
+  function drawBats() {
+    const ul = $('cc-bats'); if (!ul) return;
+    $('cc-batw').hidden = !BATS.length;
+    ul.innerHTML = BATS.map((b) => `<li class="${b.on ? '' : 'off'}"><label><input type="checkbox" data-bon="${b.id}"${b.on ? ' checked' : ''} aria-label="계산에 넣기"></label><input type="text" class="bn" data-bname="${b.id}" value="${esc(b.name)}" maxlength="40" aria-label="묶음 이름"><small>${b.n}건 · ${n1(b.t)}t</small><button type="button" class="bx" data-bdel="${b.id}" title="이 묶음 빼기">빼기</button></li>`).join('');
+  }
   function run() {
-    const p = parse($('cc-in').value);
-    if (CLIP && !($('cc-in').value || '').trim()) { $('cc-err').textContent = CLIP; CLIP = ''; $('cc-read').textContent = ''; $('cc-res').hidden = true; $('cc-ans').hidden = true; $('cc-wait').hidden = false; return; }
+    const txt = $('cc-in').value || '';
+    if (CLIP && !txt.trim()) { $('cc-err').textContent = CLIP; CLIP = ''; $('cc-read').textContent = ''; if (!BATS.some((b) => b.on)) { $('cc-res').hidden = true; $('cc-ans').hidden = true; $('cc-wait').hidden = false; } return; }
     CLIP = '';
-    $('cc-err').textContent = p.err ? `${p.err} (붙여 넣은 글자 ${($('cc-in').value || '').length}자, 앞부분: ${($('cc-in').value || '').replace(/\s+/g, ' ').slice(0, 60)}…)` : ''; $('cc-read').textContent = '';
-    if (p.err) { $('cc-res').hidden = true; $('cc-ans').hidden = true; $('cc-wait').hidden = false; return; }
-    $('cc-read').textContent = `읽은 주문 ${p.rows.length}건 · ${n1(p.rows.reduce((x, o) => x + o.t, 0))}t(${p.how} 기준 · 필름 ${p.rows.filter((o) => o.pf).length}건 · 슬리브 ${p.rows.filter((o) => o.sl).length}건${p.rows.some((o) => o.filled && o.filled.length) ? ` · MES 주문으로 채운 줄 ${p.rows.filter((o) => o.filled && o.filled.length).length}건` : ''})`;
-    if (p.bad && p.bad.length) $('cc-err').textContent = `못 읽은 줄 ${p.bad.length}건: ${p.bad.join(', ')} — 두께 · 폭 · 도료 · 수량 칸을 확인해 주세요`;
-    ROWS = p.rows; OVR = {}; Object.keys(SEARCH).forEach((k) => delete SEARCH[k]);
+    if (txt !== DRAFT) { dropOvr('d'); DRAFT = txt; }
+    const p = txt.trim() ? rowsOf(txt, 'd') : null;
+    $('cc-err').textContent = p && p.err ? `${p.err} (붙여 넣은 글자 ${txt.length}자, 앞부분: ${txt.replace(/\s+/g, ' ').slice(0, 60)}…)` : (p && p.bad && p.bad.length ? `못 읽은 줄 ${p.bad.length}건: ${p.bad.join(', ')} — 두께 · 폭 · 도료 · 수량 칸을 확인해 주세요` : '');
+    const rows = [], on = BATS.filter((b) => b.on);
+    on.forEach((b) => { const q = rowsOf(b.text, b.id); if (!q.err) rows.push(...q.rows); });
+    const nb = rows.length, tb = rows.reduce((x, o) => x + o.t, 0);
+    if (p && !p.err) rows.push(...p.rows);
+    const pd = p && !p.err ? p.rows : [];
+    $('cc-read').textContent = [on.length ? `넣은 묶음 ${on.length}개 ${nb}건 · ${n1(tb)}t` : '', pd.length ? `입력 칸 ${pd.length}건 · ${n1(pd.reduce((x, o) => x + o.t, 0))}t(${p.how} 기준${pd.some((o) => o.filled && o.filled.length) ? ` · MES 주문으로 채운 줄 ${pd.filter((o) => o.filled && o.filled.length).length}건` : ''}) — [묶음에 추가]를 누르면 쌓임` : ''].filter(Boolean).join(' + ');
+    drawBats();
+    if (!rows.length) { $('cc-res').hidden = true; $('cc-ans').hidden = true; $('cc-wait').hidden = false; return; }
+    ROWS = rows; Object.keys(SEARCH).forEach((k) => delete SEARCH[k]);
     render();
+  }
+  function addBat() {
+    const txt = $('cc-in').value || ''; if (!txt.trim()) { $('cc-err').textContent = '추가할 표가 없습니다 — 입력 칸에 붙여 넣은 뒤 누르세요'; return; }
+    const p = parse(txt); if (p.err) { run(); return; }
+    const id = 'b' + Date.now().toString(36);
+    moveOvr('d', id);
+    BATS.push({ id, name: `묶음 ${BATS.length + 1}`, text: txt, on: true, n: p.rows.length, t: p.rows.reduce((x, o) => x + o.t, 0) });
+    $('cc-in').value = ''; DRAFT = ''; run();
   }
 
   async function unlock(pw) {
@@ -449,7 +477,7 @@
     } catch (e) { $('cc-smsg').textContent = '저장 목록을 못 불러왔습니다(네트워크).'; }
   }
   function drawSaves() {
-    $('cc-slist').innerHTML = SAVES.length ? SAVES.map((x) => `<li class="${x.key === CURK ? 'on' : ''}"><button type="button" class="ld" data-k="${esc(x.key)}"><b>${esc(x.name || '(이름 없음)')}</b><small>${kst(x.at)}${x.who ? ' · ' + esc(x.who) : ''} · ${x.n || 0}건 · ${x.t ? n1(x.t) + 't' : ''}${x.days != null ? ' · ' + n1(x.days) + '일' : ''}</small></button><button type="button" class="del" data-k="${esc(x.key)}" aria-label="삭제">삭제</button></li>`).join('') : '<li class="none">저장한 계산이 없습니다</li>';
+    $('cc-slist').innerHTML = SAVES.length ? SAVES.map((x) => `<li class="${x.key === CURK ? 'on' : ''}"><button type="button" class="ld" data-k="${esc(x.key)}"><b>${esc(x.name || '(이름 없음)')}</b><small>${kst(x.at)}${x.who ? ' · ' + esc(x.who) : ''} · ${x.n || 0}건 · ${x.t ? n1(x.t) + 't' : ''}${x.days != null ? ' · ' + n1(x.days) + '일' : ''}</small></button><button type="button" class="adb" data-k="${esc(x.key)}" title="지금 계산에 이 저장을 묶음으로 더함(따로 넣은 표를 합쳐 보기)">묶음으로 넣기</button><button type="button" class="del" data-k="${esc(x.key)}" aria-label="삭제">삭제</button></li>`).join('') : '<li class="none">저장한 계산이 없습니다</li>';
   }
   async function put(key, state, obj) {
     const env = await GP.encryptJSON(obj, PW, '생산 가능일 계산');
@@ -458,13 +486,13 @@
   }
   async function save(asNew) {
     const txt = $('cc-in').value || '';
-    if (!txt.trim()) { $('cc-smsg').textContent = '저장할 표가 없습니다'; return; }
+    if (!txt.trim() && !BATS.length) { $('cc-smsg').textContent = '저장할 표가 없습니다'; return; }
     const name = ($('cc-name').value || '').trim() || `계산 ${kst(new Date().toISOString())}`;
     const key = !asNew && CURK ? CURK : `c${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
     let n = 0, t = 0, days = null;
     try { const R = compute(), Ls = Object.keys(R); n = ROWS.length; t = ROWS.reduce((a, o) => a + o.t, 0); days = Ls.length ? Math.max(...Ls.map((l) => R[l].days)) : null; } catch (e) { /* 계산 전 */ }
     try {
-      await put(key, 'save', { name, text: txt, ovr: OVR, n, t, days });
+      await put(key, 'save', { name, text: txt, bats: BATS, ovr: OVR, n, t, days });
       CURK = key; $('cc-smsg').textContent = `${asNew || !SAVES.some((x) => x.key === key) ? '저장함' : '수정함'}: ${name}`;
       await loadSaves();
     } catch (e) { $('cc-smsg').textContent = '저장 실패: ' + String(e.message || e).slice(0, 80); }
@@ -479,8 +507,23 @@
       try { await put(x.key, 'delete', { name: x.name }); if (CURK === x.key) { CURK = ''; $('cc-name').value = ''; } $('cc-smsg').textContent = `삭제함: ${x.name}`; await loadSaves(); } catch (err) { $('cc-smsg').textContent = '삭제 실패'; }
       return;
     }
-    CURK = x.key; $('cc-name').value = x.name || ''; $('cc-in').value = x.text || '';
-    run(); OVR = Object.assign({}, x.ovr || {}); if (ROWS.length) render();
+    if (b.classList.contains('adb')) {   // 12/16 사용자 '따로따로 넣은 것 엎쳐서': 저장 하나 = 묶음(저장에 묶음이 여럿이면 그대로)
+      const src = (x.bats && x.bats.length ? x.bats.map((z) => ({ text: z.text, name: z.name, old: z.id })) : []).concat((x.text || '').trim() ? [{ text: x.text, name: x.name, old: x.bats ? 'd' : '' }] : []);
+      let k = 0;
+      src.forEach((z, i) => {
+        const p = parse(z.text); if (p.err) return;
+        const id = 'b' + Date.now().toString(36) + i;
+        Object.entries(x.ovr || {}).forEach(([ok, v]) => { if (ok === '_cls') { Object.entries(v || {}).forEach(([ck, cv]) => { if (z.old && ck.startsWith(z.old + ':')) (OVR._cls || (OVR._cls = {}))[id + ck.slice(z.old.length)] = cv; }); return; }
+          if (z.old ? ok.startsWith(z.old + ':') : /^\d+$/.test(ok)) OVR[z.old ? id + ok.slice(z.old.length) : `${id}:${ok}`] = v; });
+        BATS.push({ id, name: (src.length > 1 ? `${x.name} · ${z.name}` : x.name || `묶음 ${BATS.length + 1}`).slice(0, 40), text: z.text, on: true, n: p.rows.length, t: p.rows.reduce((a, o) => a + o.t, 0) }); k++;
+      });
+      run(); $('cc-smsg').textContent = k ? `묶음으로 넣음: ${x.name}` : `넣을 표가 없습니다: ${x.name}`;
+      return;
+    }
+    CURK = x.key; $('cc-name').value = x.name || ''; $('cc-in').value = x.text || ''; DRAFT = x.text || '';
+    BATS = (x.bats || []).map((b) => Object.assign({}, b));
+    OVR = {}; Object.entries(x.ovr || {}).forEach(([k, v]) => { OVR[x.bats || k === '_cls' ? k : 'd:' + k] = v; });   // 예전 저장(묶음 없음) = 입력 칸 하나
+    run();
     $('cc-smsg').textContent = `불러옴: ${x.name} — 고친 뒤 [저장]을 누르면 이 저장에 덮어씀, [새로 저장]은 따로`; drawSaves();
   });
   /* 일괄 라인 바꾸기(12/16 사용자 '하나하나 말고 일괄 적용') — 기준(전체 · 지금 라인 · 품명/강종 · 그룹 · 담당자 · 두께대) 값이 같은 주문을 한 번에. 컬러 주문은 컬러 라인, 도금 주문은 도금 라인으로만 */
@@ -514,6 +557,13 @@
     setTimeout(() => { DEEP += 1; try { render(); } finally { DEEP = 0; bt.disabled = false; bt.textContent = '순서 더 찾기'; } }, 30);
   });
   $('cc-go').addEventListener('click', run);
+  $('cc-add').addEventListener('click', addBat);
+  $('cc-bats').addEventListener('change', (e) => {
+    const on = e.target.dataset.bon, nm = e.target.dataset.bname;
+    if (on) { const b = BATS.find((z) => z.id === on); if (b) { b.on = e.target.checked; run(); } }
+    if (nm) { const b = BATS.find((z) => z.id === nm); if (b) b.name = e.target.value.trim() || b.name; }
+  });
+  $('cc-bats').addEventListener('click', (e) => { const id = e.target.dataset && e.target.dataset.bdel; if (!id) return; const b = BATS.find((z) => z.id === id); if (!b || !confirm(`'${b.name}'(${b.n}건 · ${n1(b.t)}t)을 뺄까요?`)) return; BATS = BATS.filter((z) => z.id !== id); dropOvr(id); run(); });
   { const c = $('cc-chg'); if (c) { c.checked = CHG; c.addEventListener('change', () => { CHG = c.checked; try { localStorage.setItem('cgl-capcalc-chg', CHG ? '1' : '0'); } catch (e) { /* 무시 */ } if (!$('cc-res').hidden) render(); }); } }
   $('cc-in').addEventListener('paste', (e) => {   // 붙여 넣으면 바로 계산 — 글자가 없고 HTML 표만 오면 표를 글로 바꿔 넣음, 아무것도 없으면 무엇이 왔는지 알림(회사 보안 문서는 복사가 막힘)
     const cd = e.clipboardData; if (!cd) { setTimeout(run, 0); return; }
@@ -529,7 +579,7 @@
     }
     setTimeout(run, 0);
   });
-  $('cc-clear').addEventListener('click', () => { CURK = ''; $('cc-name').value = ''; drawSaves(); $('cc-in').value = ''; $('cc-res').hidden = true; $('cc-ans').hidden = true; $('cc-wait').hidden = false; $('cc-err').textContent = ''; });
+  $('cc-clear').addEventListener('click', () => { $('cc-in').value = ''; $('cc-err').textContent = ''; if (!BATS.length) { CURK = ''; $('cc-name').value = ''; drawSaves(); } run(); });   // 입력 칸만 지움(넣은 묶음은 그대로 — 묶음은 '빼기')
   $('cc-lines').addEventListener('change', (e) => {
     const c = e.target.closest('select[data-cls]'); if (c) { (OVR._cls || (OVR._cls = {}))[c.dataset.cls] = c.value; render(); return; }
     const s = e.target.closest('select[data-id]'); if (!s) return; OVR[s.dataset.id] = s.value; render();

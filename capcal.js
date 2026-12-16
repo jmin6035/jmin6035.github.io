@@ -130,7 +130,7 @@
       <table class="req"><thead><tr><th>생산 잔여일수</th><th>요청량</th></tr></thead><tbody>${rqv.map((z) => `<tr><th style="text-align:left">${z[0]}</th><td${ED[key('rd', z[3])] != null ? ' class="ed"' : ''} contenteditable="true" data-k="${key('rd', z[3])}">${z[1] ? n0(z[1]) : '-'}</td><td class="n${ED[key('rq', z[3])] != null ? ' ed' : ''}" contenteditable="true" data-k="${key('rq', z[3])}">${z[2] ? n0(z[2]) : '-'}</td></tr>`).join('')}
         <tr><th></th><td></td><td class="n"></td></tr><tr><th style="text-align:left">계</th><td></td><td class="n">${n0(rqv.reduce((a, z) => a + z[2], 0))}</td></tr></tbody></table></div>
       <table class="cal"><thead>${head}</thead><tbody>${html}</tbody></table>
-      <p class="foot">하루 = 1,440분 − 그날 정지 계획(머리 칸 '정지') · 작업 순서 · 전환 휴지는 생산 가능일 계산 그대로 · 누계(실적) = MES 컬러 실적(${+ym.slice(5)}/1부터 시작일 전날까지) · 월차계획은 칸을 눌러 넣음</p>`;
+      <p class="foot">하루 = 1,440분 − 그날 정지 계획(머리 칸 '정지') · 작업 순서 · 전환 휴지는 생산 가능일 계산 그대로 · 누계(실적) = MES 컬러 실적(${+ym.slice(5)}/1부터 시작일 전날까지) · 월차계획은 칸을 눌러 넣거나 엑셀 한 줄을 복사해 첫 칸에 붙여 넣음</p>`;
     $('cl-wrap').scrollLeft = sx; window.scrollTo(0, sy);
     window.__CAL = M;
   }
@@ -146,6 +146,23 @@
   });
   $('cl-wrap').addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.dataset && e.target.dataset.k) { e.preventDefault(); e.target.blur(); } });
   $('cl-wrap').addEventListener('focusin', (e) => { const t = e.target; if (t.dataset && t.dataset.k) { const r = document.createRange(); r.selectNodeContents(t); const s = getSelection(); s.removeAllRanges(); s.addRange(r); } });
+  // 엑셀에서 한 줄(여러 칸)을 복사해 붙여 넣으면 오른쪽 칸으로 이어서 채움(여러 줄이면 아래 고칠 수 있는 줄로) — 월차계획 줄을 엑셀에서 통째로 옮길 때
+  $('cl-wrap').addEventListener('paste', (e) => {
+    const t = e.target.closest && e.target.closest('td[data-k]'); if (!t) return;
+    const txt = (e.clipboardData && e.clipboardData.getData('text/plain')) || '';
+    const L = txt.replace(/\r/g, '').replace(/\n+$/, '').split('\n').map((r) => r.split('\t'));
+    if (L.length === 1 && L[0].length === 1) return;   // 한 칸은 보통 붙여 넣기
+    e.preventDefault();
+    const col = [...t.parentNode.children].indexOf(t);
+    let tr = t.parentNode, n = 0;
+    L.forEach((vals, ri) => {
+      if (ri) { do { tr = tr.nextElementSibling; } while (tr && !(tr.children[col] && tr.children[col].dataset.k)); }
+      if (!tr) return;
+      vals.forEach((v, ci) => { const c = tr.children[col + ci]; const k = c && c.dataset.k; if (!k) return; const x = String(v).replace(/[,\s+]/g, '').replace(/^△/, '-');
+        if (x === '' || x === '-') delete ED[k]; else if (!isNaN(+x)) { ED[k] = +x; n++; } });
+    });
+    LS('cgl-capcal-edit', ED); render(); $('cl-meta').textContent = `붙여 넣음 ${n}칸`;
+  });
   $('cl-start').addEventListener('change', (e) => { START = e.target.value || kstToday(); LS('cgl-capcal-start', START); render(); });
   $('cl-ends').addEventListener('change', (e) => { const l = e.target.dataset.ls; if (!l) return; if (e.target.value) LST[l] = e.target.value; else delete LST[l]; LS('cgl-capcal-lstart', LST); render(); });
   $('cl-reset').addEventListener('click', () => { if (!Object.keys(ED).length) return; if (!confirm(`손으로 고친 숫자 ${Object.keys(ED).length}칸을 지울까요?`)) return; ED = {}; LS('cgl-capcal-edit', ED); render(); });
