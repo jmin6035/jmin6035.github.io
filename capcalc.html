@@ -27,6 +27,12 @@ main.wrap { max-width: none; }
 .cc-saves .ld { flex: 1; text-align: left; font: inherit; font-size: 14.5px; background: none; border: 0; padding: 6px 12px; cursor: pointer; color: var(--ink); }
 .cc-saves .ld small { display: block; font-size: 12.5px; color: var(--ink-2); }
 .cc-saves .del { font: inherit; font-size: 13px; background: none; border: 0; border-left: 1px solid var(--grid); padding: 0 14px; color: #c00000; cursor: pointer; }
+.cc-bulk { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin: 0 0 12px; padding: 10px 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); font-size: 15px; }
+.cc-bulk select { font: inherit; font-size: 15px; padding: 5px 8px; border: 1px solid var(--line); border-radius: 7px; background: var(--surface); color: var(--ink); }
+.cc-bulk .btn.go { background: var(--brand-2); color: #fff; border-color: var(--brand-2); font-weight: 800; }
+.cc-bulk .bk-msg { font-weight: 700; color: var(--brand-2); }
+.cc-line h3 .mvall { margin-left: auto; font-size: 14px; font-weight: 600; color: var(--ink-2); display: inline-flex; align-items: center; gap: 6px; } .cc-line h3 .mvall select { font: inherit; font-size: 14px; padding: 2px 4px; }
+.cc-line h3 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
 .cc-deep { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin: 0 0 12px; font-size: 14px; color: var(--ink-2); }
 .cc-line h3 small.srch { color: var(--brand-2); font-weight: 700; }
 .cc-err { color: #c00000; font-weight: 700; margin: 8px 0 0; word-break: break-all; }
@@ -41,6 +47,7 @@ main.wrap { max-width: none; }
 .leg { display: flex; justify-content: center; gap: 22px; margin: 8px 0 0; font-size: 15px; }
 .leg i { display: inline-block; width: 11px; height: 11px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
 table.ln { margin: 14px auto 0; min-width: 70%; border-collapse: collapse; font-size: 15px; }
+html:root body main table.ln.gp { width: 100%; table-layout: fixed; } html:root body main table.ln.gp :is(td, th):last-child { white-space: normal !important; width: 46%; line-height: 1.4; } html:root body main table.ln.gp :is(td, th):nth-child(3) { width: 12%; }
 html:root body main table.ln.gp thead th { font-size: 13.5px !important; color: var(--ink-2); font-weight: 700; border-top: 0; }
 html:root body main table.ln.ln :is(td, th) { padding: 4px 12px !important; font-size: 15px !important; text-align: center; border-top: 1px solid var(--grid); }
 .cc-line h3 { font-size: 18px; margin: 0 0 10px; }
@@ -83,11 +90,14 @@ table.dt-t select { font: inherit; font-size: 14px; padding: 2px 4px; }
       <section class="card cc-ans wait" id="cc-wait" data-noexport>표를 붙여 넣으면 여기에 생산 일수가 나옵니다</section>
       <section class="card cc-ans" id="cc-ans" data-noexport hidden></section>
     </div>
-    <div id="cc-res" hidden><div class="cc-deep"><button type="button" class="btn" id="cc-deep">순서 더 찾기</button><span>순서는 두께 한도 · 두께 오르내림 · 폭 넓어짐 · 전환 휴지가 가장 적게 — 8건 이하는 모든 경우 중 최소, 그보다 많으면 출발점을 여러 개 돌린 최선(더 찾기 = 라인당 10초 더)</span></div><div id="cc-lines"></div></div>
+    <div id="cc-res" hidden><div class="cc-bulk" id="cc-bulk"><b>일괄 라인 바꾸기</b>
+      <select id="bk-by" aria-label="기준"><option value="all">전체</option><option value="line">지금 라인</option><option value="item">품명 · 강종</option><option value="grp">그룹</option><option value="man">담당자</option><option value="band">두께대</option></select>
+      <select id="bk-val" aria-label="값"></select><span>→</span><select id="bk-to" aria-label="옮길 라인"></select>
+      <button type="button" class="btn go" id="bk-go">적용</button><button type="button" class="btn" id="bk-reset">자동 배정으로 되돌리기</button><span class="bk-msg" id="bk-msg"></span></div><div class="cc-deep"><button type="button" class="btn" id="cc-deep">순서 더 찾기</button><span>순서는 두께 한도 · 두께 오르내림 · 폭 넓어짐 · 전환 휴지가 가장 적게 — 8건 이하는 모든 경우 중 최소, 그보다 많으면 출발점을 여러 개 돌린 최선(더 찾기 = 라인당 10초 더)</span></div><div id="cc-lines"></div></div>
   </div>
 </main>
 <script src="ui/shell.js?v=5753760389"></script>
 <script src="engine/crypto.js?v=9400621833"></script>
-<script src="capcalc.js?v=1216m"></script>
+<script src="capcalc.js?v=1216q"></script>
 </body>
 </html>

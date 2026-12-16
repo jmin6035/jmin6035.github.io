@@ -272,15 +272,16 @@
     };
     const starts = [...new Map(list.map((x) => [x.thk, list.filter((y) => y.thk === x.thk).sort((a, b) => b.wdt - a.wdt)[0]])).values()];   // 두께마다 가장 넓은 폭에서 시작해 봄
     let best = null;
-    for (const st of starts) { const sq = improveSeq(run(st), l); const sc = evalSeq(sq, l); if (!best || cmpEv(sc, best[0]) < 0) best = [sc, sq]; }
+    const END = performance.now() + (DEEP ? 10000 : 2000);   // 순서 계산 시간 한도(보통 2초 · 더 찾기 10초) — 한 라인에 많이 몰려도 화면이 멈추지 않게(12/16)
+    for (const st of starts) { const sq = performance.now() < END ? improveSeq(run(st), l, END) : run(st); const sc = evalSeq(sq, l); if (!best || cmpEv(sc, best[0]) < 0) best = [sc, sq]; }
     // 큰 목록: 정해진 무작위(매번 같은 결과) 출발점을 1.5초(순서 더 찾기 = 라인당 10초 · 씨앗 다르게) 동안 더 돌려 가장 나은 것(12/16 사용자 '최소화 확실하냐')
     if (list.length >= 9) {
       let seed = 1234567 + DEEP * 7919; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
       const t0 = performance.now();
       let tries = 0;
-      for (let k = 0; k < (DEEP ? 5000 : 400) && performance.now() - t0 < (DEEP ? 10000 : 1500); k++, tries++) {
+      for (let k = 0; k < (DEEP ? 5000 : 400) && performance.now() < END; k++, tries++) {
         const a0 = list.slice(); for (let i = a0.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a0[i], a0[j]] = [a0[j], a0[i]]; }
-        const sq = improveSeq(a0, l), sc = evalSeq(sq, l); if (cmpEv(sc, best[0]) < 0) best = [sc, sq];
+        const sq = improveSeq(a0, l, END), sc = evalSeq(sq, l); if (cmpEv(sc, best[0]) < 0) best = [sc, sq];
       }
       SEARCH[l] = (SEARCH[l] || 0) + tries + starts.length;
     } else SEARCH[l] = -1;   // 8건 이하 = 시험에서 모든 경우를 센 최소와 같음 확인
@@ -301,12 +302,13 @@
     return [c, v, f, w, Math.round(m * 10) / 10];
   }
   const cmpEv = (a, b) => { for (let i = 0; i < a.length; i++) if (Math.abs(a[i] - b[i]) > 1e-9) return a[i] - b[i]; return 0; };
-  function improveSeq(seq0, l) {
+  function improveSeq(seq0, l, END = Infinity) {
     const D = new Map(seq0.map((a) => [a, new Map(seq0.map((b) => [b, a === b ? 0 : dmin(a, b, l)]))]));
     let seq = seq0.slice(), be = evalSeq(seq, l, D);
     for (let round = 0; round < 10; round++) {
       let better = false; const n = seq.length;
       for (let k = 1; k <= 5; k++) for (let i = 0; i + k <= n; i++) {   // 1~5개 묶어 옮기기
+        if (performance.now() > END) return seq;
         const seg = seq.slice(i, i + k), rest = seq.slice(0, i).concat(seq.slice(i + k));
         for (let j = 0; j <= rest.length; j++) { if (j === i) continue; const c2 = rest.slice(0, j).concat(seg, rest.slice(j)); const e = evalSeq(c2, l, D); if (cmpEv(e, be) < 0) { seq = c2; be = e; better = true; } }
       }
@@ -334,6 +336,7 @@
   function compute() {
     ROWS.forEach((o) => {
       Object.assign(o, itemOf(o));
+      if (o.cgGrp && /^\d+$/.test(o.cgGrp)) o.cgGrp = `기타(부서 ${o.cgGrp})`;   // MES 에 그룹 이름 없이 부서 코드만 있는 주문
       const mes = o.proc === 'cg' ? (o.cgGrp || o.cgMan ? [o.cgGrp, o.cgMan] : null) : (B.cman || {})[o.con];
       o.man = o.pre.find((t) => (B.mgrp || {})[t]) || (mes && mes[1]) || o.pre[0] || '-';
       o.grp = (o.grpIn ? o.grpIn.replace(/판매그룹|그룹/g, '') : '') || (mes && mes[0]) || (B.mgrp || {})[o.man] || (/^.{4}K/.test(o.con) ? '컬러수출' : '-');
@@ -373,7 +376,7 @@
         return `<table class="ln gp v2-grid"><thead><tr><th>그룹</th><th>톤</th><th>건</th><th>담당자</th></tr></thead><tbody>${Object.entries(G).sort((a, b) => b[1].t - a[1].t).map(([g, v]) => `<tr><th>${esc(g)}</th><td><b>${n1(v.t)}t</b></td><td>${v.n}건</td><td>${Object.entries(v.m).sort((a, b) => b[1] - a[1]).map(([m, t]) => `${esc(m)} ${n1(t)}t`).join(' · ')}</td></tr>`).join('')}</tbody></table>`; })()}
       ${Ls.length > 1 ? `<table class="ln v2-grid"><tbody>${Ls.slice().sort((a, b) => res[b].days - res[a].days).map((l) => `<tr><th>${isCG(l) ? '도금 ' : '컬러 '}${LNO[l]}</th><td><b>${n1(res[l].days)}일</b></td><td>${hm(res[l].run + res[l].dm)}</td><td>${n0(res[l].t)}t</td><td>${res[l].tl.length}건</td></tr>`).join('')}</tbody></table>` : ''}`;
     $('cc-ans').hidden = false; $('cc-wait').hidden = true;
-    $('cc-lines').innerHTML = Ls.map((l) => { const r = res[l]; return `<section class="card cc-line"><h3>${isCG(l) ? '도금 ' : '컬러 '}${LNO[l]} 작업 순서 <small class="srch">${SEARCH[l] === -1 ? '8건 이하 · 모든 경우 중 최소' : SEARCH[l] ? `출발점 ${n0(SEARCH[l])}개 중 최선` : ''}</small><small>${r.tl.length}건 · ${n0(r.t)}t · 평균 ${n1(r.tph)} t/hr · 생산 ${hm(r.run)} + 전환 휴지 ${hm(r.dm)} = <b>${n1(r.days)}일(${hm(r.run + r.dm)})</b>${isCG(l) ? ` · 하루 ${n0(capOf(l))}분(휴지: 설비정지 ${n1(B.cg.equip[l])} · 비강종 더미 ${n1(B.cg.nonfam[l])}분 뺌)` : ''}${isCG(l) ? ` · 강종별 ${Object.entries(r.tl.reduce((m, z) => { m[z.x.item] = (m[z.x.item] || 0) + z.run; return m; }, {})).sort((a, b) => b[1] - a[1]).map(([f, m]) => `${f} ${hm(m)}`).join(' · ')}` : ''}</small></h3>
+    $('cc-lines').innerHTML = Ls.map((l) => { const r = res[l]; return `<section class="card cc-line"><h3>${isCG(l) ? '도금 ' : '컬러 '}${LNO[l]} 작업 순서 <small class="srch">${SEARCH[l] === -1 ? '8건 이하 · 모든 경우 중 최소' : SEARCH[l] ? `출발점 ${n0(SEARCH[l])}개 중 최선` : ''}</small><small>${r.tl.length}건 · ${n0(r.t)}t · 평균 ${n1(r.tph)} t/hr · 생산 ${hm(r.run)} + 전환 휴지 ${hm(r.dm)} = <b>${n1(r.days)}일(${hm(r.run + r.dm)})</b>${isCG(l) ? ` · 하루 ${n0(capOf(l))}분(휴지: 설비정지 ${n1(B.cg.equip[l])} · 비강종 더미 ${n1(B.cg.nonfam[l])}분 뺌)` : ''}${isCG(l) ? ` · 강종별 ${Object.entries(r.tl.reduce((m, z) => { m[z.x.item] = (m[z.x.item] || 0) + z.run; return m; }, {})).sort((a, b) => b[1] - a[1]).map(([f, m]) => `${f} ${hm(m)}`).join(' · ')}` : ''}</small><span class="mvall">이 라인 전부 → <select data-all="${l}" aria-label="이 라인 전부 옮기기"><option value="">라인 고르기</option>${(isCG(l) ? CGL : LINES).filter((k) => k !== l).map((k) => `<option value="${k}">${LNO[k]}</option>`).join('')}</select></span></h3>
       <div class="scroll"><table class="dt-t v2-grid"><thead><tr><th>순서</th><th>그룹</th><th>담당자</th><th>계약번호 · 행번</th><th>품명</th><th>두께 × 폭</th><th>색<small style="display:block;font-weight:500;color:#cfd8ea">앞면 / 뒷면</small></th><th>필름 · 슬리브</th><th>요청량(t)</th><th>t/hr<small style="display:block;font-weight:500;color:#cfd8ea">L/S m/분</small></th><th>생산 시간</th><th>전환 휴지</th><th>누계(일)</th><th>라인</th></tr></thead><tbody>
       ${r.tl.map((z, i) => { const o = z.x; return `<tr class="${i % 2 ? 'z' : ''}"><td><b>${i + 1}</b></td><td title="그룹 근거: ${esc(o.gsrc)}"><b>${esc(o.grp)}</b></td><td>${esc(o.man)}</td><td class="cn">${esc(o.con)}${o.ln ? '-' + esc(o.ln) : ''}</td><td><b>${esc(o.label || '?')}</b></td><td><b>${o.thk.toFixed(2)} × ${n0(o.wdt)}</b></td>${isCG(l) ? `<td colspan="2"><b>${esc(o.item)}</b> 도금${o.zn ? `<small>${esc(o.zn)}</small>` : ''}</td>` : `<td>${esc(o.top)}<small>${esc(o.back)}</small></td><td>${o.pf ? '<b>필름</b>' : '-'}${o.sl ? '<small>슬리브</small>' : ''}</td>`}<td>${n1(o.t)}</td>
         <td title="속도 근거: ${esc(z.src)}"><b>${n1(z.th)}</b><small>${isCG(l) ? '실적' : z.ls}</small></td><td>${hm(z.run)}</td>
@@ -382,7 +385,7 @@
         <td title="${esc(o.lwhy + (o.filled && o.filled.length ? ` · MES 로 채움: ${o.filled.join(', ')}` : ''))}"><select data-id="${o.id}" aria-label="라인 바꾸기">${(isCG(l) ? CGL : LINES).map((k) => `<option value="${k}"${k === l ? ' selected' : ''}>${LNO[k]}${o.cands.includes(k) ? '' : ' ×'}</option>`).join('')}</select></td></tr>`; }).join('')}
       </tbody></table></div></section>`; }).join('');
     $('cc-lines').insertAdjacentHTML('beforeend', `<p class="cc-def">${CHG ? '' : '<b>전환 휴지 끔</b> — 작업 사이 휴지를 0으로 보고 순수 생산 시간만 셈(순서는 그대로) · '}<b>필름</b> = 보호필름(PF): 도장한 면 위에 붙여 출하하는 비닐 필름 · 주문 '보호필름' 칸이 00이 아니면 붙임 · <b>슬리브</b> = 코일 안쪽(내경)에 끼우는 원통(지관) · 주문 'SLEEVE' 칸이 0 · 빈칸이 아니면 넣음 — 둘 다 붙으면 라인 속도(L/S)가 그 조건 실적으로 바뀜</p>`);
-    $('cc-res').hidden = false;
+    $('cc-res').hidden = false; fillBulk();
   }
 
   function run() {
@@ -460,6 +463,32 @@
     run(); OVR = Object.assign({}, x.ovr || {}); if (ROWS.length) render();
     $('cc-smsg').textContent = `불러옴: ${x.name} — 고친 뒤 [저장]을 누르면 이 저장에 덮어씀, [새로 저장]은 따로`; drawSaves();
   });
+  /* 일괄 라인 바꾸기(12/16 사용자 '하나하나 말고 일괄 적용') — 기준(전체 · 지금 라인 · 품명/강종 · 그룹 · 담당자 · 두께대) 값이 같은 주문을 한 번에. 컬러 주문은 컬러 라인, 도금 주문은 도금 라인으로만 */
+  const bandOf = (o) => `${(Math.floor(o.thk * 10) / 10).toFixed(1)}대`;
+  const BK = { all: () => '전체', line: (o) => o.line, item: (o) => o.label || o.item, grp: (o) => o.grp, man: (o) => o.man, band: bandOf };
+  function fillBulk() {
+    const by = $('bk-by').value, f = BK[by], vals = {};
+    ROWS.forEach((o) => { const v = f(o); vals[v] = (vals[v] || 0) + o.t; });
+    const keep = $('bk-val').value;
+    $('bk-val').innerHTML = Object.entries(vals).sort((a, b) => b[1] - a[1]).map(([v, t]) => `<option value="${esc(v)}">${esc(by === 'line' ? LNO[v] || v : v)} (${n1(t)}t)</option>`).join('');
+    if ([...$('bk-val').options].some((x) => x.value === keep)) $('bk-val').value = keep;
+    const procs = new Set(ROWS.filter((o) => String(f(o)) === $('bk-val').value).map((o) => o.proc));
+    const opts = (procs.has('cg') && !procs.has('cc') ? CGL : procs.has('cc') && !procs.has('cg') ? LINES : ALL);
+    const keepTo = $('bk-to').value;
+    $('bk-to').innerHTML = opts.map((k) => `<option value="${k}">${isCG(k) ? '도금 ' : '컬러 '}${LNO[k]}</option>`).join('');
+    if (opts.includes(keepTo)) $('bk-to').value = keepTo;
+  }
+  function moveRows(pred, to, why) {
+    let n = 0, skip = 0;
+    ROWS.forEach((o) => { if (!pred(o)) return; if ((o.proc === 'cg') !== isCG(to)) { skip++; return; } OVR[o.id] = to; n++; });
+    render();
+    $('bk-msg').textContent = `${why} ${n}건 → ${isCG(to) ? '도금 ' : '컬러 '}${LNO[to]}${skip ? ` · 공정이 달라 안 옮긴 것 ${skip}건` : ''}`;
+  }
+  $('bk-by').addEventListener('change', () => { $('bk-val').innerHTML = ''; fillBulk(); });
+  $('bk-val').addEventListener('change', fillBulk);
+  $('bk-go').addEventListener('click', () => { const by = $('bk-by').value, v = $('bk-val').value, f = BK[by]; moveRows((o) => String(f(o)) === v, $('bk-to').value, by === 'all' ? '전체' : `${$('bk-by').selectedOptions[0].text} '${by === 'line' ? LNO[v] || v : v}'`); });
+  $('bk-reset').addEventListener('click', () => { OVR = {}; render(); $('bk-msg').textContent = '모두 자동 배정으로 되돌림'; });
+  $('cc-lines').addEventListener('change', (e) => { const s = e.target.closest('select[data-all]'); if (!s || !s.value) return; const from = s.dataset.all; moveRows((o) => o.line === from, s.value, `${LNO[from]} 전부`); });
   $('cc-deep').addEventListener('click', () => {   // 순서 더 찾기(라인당 10초)
     if (!ROWS.length) return; const bt = $('cc-deep'); bt.disabled = true; bt.textContent = '찾는 중…(라인당 10초)';
     setTimeout(() => { DEEP += 1; try { render(); } finally { DEEP = 0; bt.disabled = false; bt.textContent = '순서 더 찾기'; } }, 30);
