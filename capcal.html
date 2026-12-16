@@ -41,7 +41,6 @@ table.cal thead th.we { color: #c0392b; }
 table.cal thead th.dn { background: #fde7e7; }
 table.cal thead th small { display: block; font-weight: 500; color: #c0392b; font-size: 11px; }
 table.cal th.dp { text-align: left; font-weight: 500; }
-table.cal td.cum { background: #e6e6e6; }
 table.cal td.sum { background: #e6e6e6; font-weight: 700; }
 table.cal tr.sm td, table.cal tr.sm th { background: #fffbd0; font-weight: 700; }
 table.cal tr.pl td, table.cal tr.pl th { background: #ffff00; font-weight: 700; }
@@ -55,7 +54,12 @@ table.cal td.pos { color: #1f56c4; }
 table.cal td[contenteditable] { cursor: text; }
 table.cal td[contenteditable]:focus { outline: 2px solid #1f56c4; outline-offset: -2px; background: #fff; }
 table.cal td.ed { box-shadow: inset 0 0 0 2px #e67e22; }
-.wrap { height: calc(100vh - 128px); box-sizing: border-box; }
+.wrap { height: calc(100vh - 128px); box-sizing: border-box; overflow: auto; padding-left: 0 !important; padding-right: 0 !important; }
+.wrap .head, .wrap .foot { padding: 0 16px; }   /* 고정 열(라인 · 부서 · 누계)이 스크롤 칸 맨 왼쪽에 붙어야 지나가는 칸이 안 비침 */
+body { overflow: hidden; }
+.ends .e .tm { font-size: 12.5px; color: var(--ink-2, #5b6676); margin-top: 3px; } .ends .e .tm b { color: var(--ink, #1b2533); font-size: 12.5px; }
+table.cal td.cum { background: #fff; } table.cal tr.dp td.cum { background: #e6e6e6; }
+table.cal th.dp { overflow: hidden; text-overflow: ellipsis; } table.cal td.cum { max-width: 84px; overflow: hidden; }
 table.cal th.ln, table.cal th.dp, table.cal td.cum, table.cal thead th:nth-child(3) { position: sticky; z-index: 1; box-sizing: border-box; }
 table.cal th.ln { left: 0; width: 40px; min-width: 40px; max-width: 40px; background: #fff; }
 table.cal th.dp { left: 40px; width: 104px; min-width: 104px; max-width: 104px; background: #fff; }
@@ -81,6 +85,6 @@ table.cal thead th:nth-child(3) { background: #fff; }
 <div class="ends" id="cl-ends"></div>
 <div class="wrap" id="cl-wrap"><p class="none">생산 가능일 계산 화면에서 주문 표를 계산하면 여기에 바로 깔립니다.</p></div>
 <script src="engine/crypto.js?v=9400621833"></script>
-<script src="capcal.js?v=8102417489"></script>
+<script src="capcal.js?v=5148958658"></script>
 </body>
 </html>

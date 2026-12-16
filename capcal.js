@@ -45,6 +45,7 @@
       }
     };
     jobs.forEach((j) => {
+      out.run = (out.run || 0) + (j.run || 0); out.dm = (out.dm || 0) + (j.dm || 0);
       eat(j.dm || 0, null, 0);
       if (!(j.run > 0)) { const x = out.days[day] || (out.days[day] = {}); x[j.cls] = (x[j.cls] || 0) + j.t; out.end = day; }
       else eat(j.run, j.cls, j.t / j.run);
@@ -122,14 +123,17 @@
     const { L, dates, ym, s0, rows, REQ, inM } = M;
     const sx = $('cl-wrap').scrollLeft, sy = window.scrollY;
     $('cl-meta').textContent = `받은 시각 ${new Date(D.at + 9 * 3600e3).toISOString().slice(11, 16)} · 기준 자료 ${D.built || '-'} · 칸을 눌러 숫자를 고치면 저장(주황 테두리)`;
+    const hh = (m) => { const h = m / 60; return h >= 24 ? `${(h / 24).toFixed(1)}일` : `${h.toFixed(1)}시간`; };
     $('cl-ends').innerHTML = LINES.map((l) => { const x = L[l];
+      const st = STOPS.map(([k, nm]) => [nm, dates.reduce((a, d) => a + sh(k, l, d), 0) * 60]).filter((z) => z[1] > 0);
+      const tm = x.n ? `<div class="tm">생산 <b>${hh(x.run || 0)}</b> · 전환 휴지 <b>${hh(x.dm || 0)}</b>${st.map(([nm, m]) => ` · ${nm} <b>${hh(m)}</b>`).join('')} · 정지 합 <b>${hh((x.dm || 0) + st.reduce((a, z) => a + z[1], 0))}</b></div>` : (st.length ? `<div class="tm">${st.map(([nm, m]) => `${nm} <b>${hh(m)}</b>`).join(' · ')}</div>` : '');   // 12/16 사용자 '시간 · 휴지 시간도 종합적으로 위에'
       return `<div class="e"><b>${LET[l]}</b> <small style="margin:0 6px 0 2px">${l}</small>${x.n ? `<b>${n0(x.t)}t</b><small>${x.n}건</small> → 끝 <b>${md(x.end)}(${WD[wd(x.end)]})</b> <b>${(Math.round(x.frac * 10) / 10).toFixed(1)}일치</b>` : '<small style="margin:0">주문 없음</small>'}
-        <span class="ls">시작 <input type="date" data-ls="${l}" value="${LST[l] || ''}" title="비우면 위 시작일(${md(START)})"></span></div>`; }).join('');
+        <span class="ls">시작 <input type="date" data-ls="${l}" value="${LST[l] || ''}" title="비우면 위 시작일(${md(START)})"></span>${tm}</div>`; }).join('');
     const cumH = `${+addD(s0, -1).slice(8, 10)}일 누계<br>(실적)`;
     const lastD = dates[dates.length - 1];
     const head = `<tr><th class="ln">라인</th><th class="dp">부서</th><th>${s0.slice(8) === '01' ? '전월까지<br>(실적)' : cumH}</th>${dates.map((d) => {
       const dd = LINES.map((l) => [l, dn(l, d), STOPS.filter(([k]) => sh(k, l, d) > 0).map(([, nm]) => nm)]).filter((z) => z[1] > 0);
-      return `<th class="${wd(d) === 0 || wd(d) === 6 ? 'we' : ''}${dd.length ? ' dn' : ''}" title="${esc(dd.map((z) => `${LET[z[0]]} ${z[2].join(' · ')} ${Math.round(z[1] / 6) / 10}시간`).join('\n'))}">${d.slice(8) === '01' ? md(d) : +d.slice(8) + '일'}${dd.length ? `<small>${dd.map((z) => LET[z[0]] + ' ' + z[2].join('·')).join(' ')}</small>` : ''}</th>`; }).join('')}
+      return `<th class="${wd(d) === 0 || wd(d) === 6 ? 'we' : ''}${dd.length ? ' dn' : ''}" title="${esc(dd.map((z) => `${LET[z[0]]} ${z[2].join(' · ')} ${Math.round(z[1] / 6) / 10}시간`).join('\n'))}">${d.slice(8) === '01' ? md(d) : +d.slice(8) + '일'}</th>`; }).join('')}   <!-- 12/16 사용자 '날짜 밑 휴지 글자 삭제(열이 늘어남)': 빨강 칸 + 마우스 올리면 내용 -->
       <th>${+s0.slice(8)}~${lastD.slice(0, 7) === s0.slice(0, 7) ? +lastD.slice(8) + '일' : md(lastD)}<br>계</th><th>${+ym.slice(5)}월<br>총 계</th></tr>`;
     let html = '', lastL = null;
     rows.forEach((r, i) => {
@@ -150,9 +154,11 @@
         <tr class="t"><th>계</th><td>${n0(gt('plan'))}</td><td class="n">${n0(gt('prod'))}</td><td>${n0(Math.max(0, ...G.map((g) => g.days)))}일</td><td>${pc(gt('prod'), gt('plan'))}</td></tr></tbody></table></div>
       <table class="cal"><thead>${head}</thead><tbody>${html}</tbody></table>
       <p class="foot">하루 = 24시간 − 넣은 휴지 · S/D · Test(라인마다 세 줄, 적은 만큼 덜 깔림 · 하루 통째로는 24시간 = 1일 · '1일' · '8시간'처럼 단위를 붙여 적어도 됨 · 머리 칸 빨강) · 작업 순서 · 전환 휴지는 생산 가능일 계산 그대로 · 누계(실적) = MES 컬러 실적(${+ym.slice(5)}/1부터 시작일 전날까지) · 월차계획은 칸을 눌러 넣거나 엑셀 한 줄을 복사해 첫 칸에 붙여 넣음</p>`;
-    $('cl-wrap').scrollLeft = sx; window.scrollTo(0, sy);
+    fitWrap(); $('cl-wrap').scrollLeft = sx; window.scrollTo(0, sy);
     window.__CAL = M;
   }
+  function fitWrap() { const w = $('cl-wrap'); w.style.height = Math.max(240, window.innerHeight - w.getBoundingClientRect().top - 6) + 'px'; }   // 표 칸 안에서 위아래 · 좌우로 움직이게(가로 막대가 늘 화면에)
+  window.addEventListener('resize', fitWrap);
 
   // ───── 고치기
   $('cl-wrap').addEventListener('focusout', (e) => {
