@@ -54,11 +54,14 @@
 
   // ───── 칸 값(고친 값 우선)
   const key = (...a) => a.join('|');
-  const val = (k, auto) => (ED[k] != null ? ED[k] : auto);
+  // 12/16 사용자 '기본 틀 저장 — 월 계획량 등 미리 지정해 두면 새로 켤 때마다': 기본 틀(BASE, 공유 저장소) < 손으로 고친 값(ED) 순서
+  let BASE = {};
+  const BASE_RE = /^(m|mc|gp|h|s|t)\|/;   // 기본 틀에 들어가는 칸 = 월차계획 · 월차 누계 · 그룹 계획량 · 휴지 · S/D · Test
+  const val = (k, auto) => (ED[k] != null ? ED[k] : BASE[k] != null ? BASE[k] : auto);
   // 12/16 사용자 'S/D · Test 도 추가, 시간이랑 일 선택': 정지 = 휴지 · S/D · Test 세 줄(저장은 시간, 보기 · 입력 단위는 위에서 시간/일)
   const STOPS = [['h', '휴지'], ['s', 'S/D'], ['t', 'Test']];
   let UNIT = LS('cgl-capcal-unit') || 'h';
-  const sh = (k, l, d) => Math.max(0, +ED[`${k}|${l}|${d}`] || 0);
+  const sh = (k, l, d) => Math.max(0, +val(`${k}|${l}|${d}`, 0) || 0);
   const dn = (l, d) => Math.min(24, STOPS.reduce((a, [k]) => a + sh(k, l, d), 0)) * 60;   // 정지(분) = 손으로 넣은 휴지 + S/D + Test
   const uv = (hrs) => (UNIT === 'd' ? Math.round(hrs / 24 * 100) / 100 : Math.round(hrs * 10) / 10);
   const isStop = (k) => /^[hst]\|/.test(k);
@@ -183,7 +186,9 @@
   $('cl-reset').addEventListener('click', () => { if (!Object.keys(ED).length) return; if (!confirm(`손으로 고친 숫자 ${Object.keys(ED).length}칸을 지울까요?`)) return; ED = {}; LS('cgl-capcal-edit', ED); render(); });
 
   // ───── 받기: 생산 가능일 계산 창이 계산할 때마다
-  try { const bc = new BroadcastChannel('cgl-capcal'); bc.onmessage = (e) => { D = e.data; render(); }; } catch (e) { /* 방송 안 되면 저장소 이벤트로 */ }
+  // 받는 순서: ① 연 창(생산 가능일 계산)의 지금 값 ② 방송으로 요청 ③ 저장소(마지막 값). 계산할 때마다 방송으로 다시 받음
+  try { const o = window.opener && window.opener.__capcal && window.opener.__capcal(); if (o) D = o; } catch (e) { /* 다른 창 */ }
+  try { const bc = new BroadcastChannel('cgl-capcal'); bc.onmessage = (e) => { if (!e.data || e.data.req) return; D = e.data; CURC = ''; render(); }; bc.postMessage({ req: 1 }); } catch (e) { /* 방송 안 되면 저장소 이벤트로 */ }
   window.addEventListener('storage', (e) => { if (e.key === 'cgl-capcal-data') { D = LS('cgl-capcal-data'); render(); } });
 
   // ───── 엑셀(화면 그대로: 칸 · 색 · 숫자 서식)
@@ -232,5 +237,69 @@
     a.download = `부서별_생산량_캘린더_${s0}.xlsx`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
   });
 
-  render();
+  // ───── 저장(공유 저장소 cgl_capcalc, 분석 암호로 잠금 — 생산 가능일 계산 저장과 같은 곳, 키 앞머리 cal: 로 구분)
+  const API = (window.GP && GP.SUPABASE_URL || 'https://gatcqxrzaonjsixajrwd.supabase.co') + '/rest/v1/cgl_capcalc', KEY = 'sb_publishable_BlfAhxz_v3yg6iJw_nbRaA_YMFAOS7K';
+  const HD = { apikey: KEY, Authorization: `Bearer ${KEY}`, 'Content-Type': 'application/json' };
+  const PW = (() => { try { return localStorage.getItem('cgl-analysis-pw') || ''; } catch (e) { return ''; } })();
+  const who = () => { try { return localStorage.getItem('cgl-who') || ''; } catch (e) { return ''; } };
+  let CSAVES = [], CURC = '';
+  async function put(key, state, obj) {
+    const env = await GP.encryptJSON(obj, PW, '부서별 생산량 캘린더');
+    const r = await fetch(API, { method: 'POST', headers: Object.assign({ Prefer: 'return=minimal' }, HD), body: JSON.stringify({ who: who().slice(0, 40), skey: key, state, payload: JSON.stringify(env) }) });
+    if (!r.ok) throw new Error(await r.text());
+  }
+  async function loadAll() {
+    if (!PW || !window.GP) { $('cl-smsg').textContent = '분석 암호가 없어 저장을 못 씁니다 — 생산 가능일 계산 화면에서 먼저 여세요'; return; }
+    try {
+      const r = await fetch(`${API}?select=id,at,who,skey,state,payload&skey=like.cal*&order=id.desc&limit=300`, { headers: HD });
+      const L = await r.json(), seen = new Set(), out = []; let base = null;
+      for (const x of L) {
+        if (seen.has(x.skey)) continue; seen.add(x.skey);
+        if (x.state === 'delete') continue;
+        let p; try { p = await GP.decryptJSON(JSON.parse(x.payload), PW); } catch (e) { continue; }
+        if (x.skey === 'calbase') base = Object.assign({ at: x.at, who: x.who }, p); else out.push(Object.assign({ key: x.skey, at: x.at, who: x.who }, p));
+      }
+      CSAVES = out; BASE = (base && base.cells) || {};
+      $('cl-base').title = base ? `기본 틀: ${Object.keys(BASE).length}칸 · ${new Date(new Date(base.at).getTime() + 9 * 3600e3).toISOString().slice(5, 16).replace('T', ' ')} 저장` : '기본 틀 없음';
+      drawSaves(); render();
+    } catch (e) { $('cl-smsg').textContent = '저장 목록을 못 불러왔습니다(네트워크)'; }
+  }
+  function drawSaves() {
+    const sel = $('cl-load');
+    sel.innerHTML = `<option value="">저장한 캘린더 ${CSAVES.length}개</option>` + CSAVES.map((x) => `<option value="${esc(x.key)}"${x.key === CURC ? ' selected' : ''}>${esc(x.name)} · ${new Date(new Date(x.at).getTime() + 9 * 3600e3).toISOString().slice(5, 16).replace('T', ' ')}${x.who ? ' · ' + esc(x.who) : ''}</option>`).join('');
+    $('cl-del').disabled = !CURC;
+  }
+  $('cl-save').addEventListener('click', async () => {
+    if (!D || !D.lines) { $('cl-smsg').textContent = '깔린 것이 없습니다'; return; }
+    const cur = CSAVES.find((x) => x.key === CURC);
+    const name = ($('cl-name').value || '').trim() || (cur && cur.name) || `캘린더 ${START}`;
+    const key = cur && cur.name === name ? CURC : 'cal' + Date.now().toString(36);
+    try {
+      await put(key, 'save', { name, D, ED, START, LST, UNIT, memo: LS('cgl-capcal-memo') || '' });
+      CURC = key; $('cl-name').value = name; $('cl-smsg').textContent = `저장함: ${name}${key === (cur && cur.key) ? '(덮어씀)' : ''}`; await loadAll();
+    } catch (e) { $('cl-smsg').textContent = '저장 실패: ' + String(e.message || e).slice(0, 80); }
+  });
+  $('cl-load').addEventListener('change', () => {
+    const x = CSAVES.find((z) => z.key === $('cl-load').value); if (!x) { CURC = ''; drawSaves(); return; }
+    CURC = x.key; D = x.D; ED = x.ED || {}; START = x.START || START; LST = x.LST || {}; UNIT = x.UNIT || UNIT;
+    LS('cgl-capcal-edit', ED); LS('cgl-capcal-start', START); LS('cgl-capcal-lstart', LST); LS('cgl-capcal-unit', UNIT); LS('cgl-capcal-memo', x.memo || '');
+    $('cl-start').value = START; $('cl-unit').value = UNIT; $('cl-name').value = x.name;
+    $('cl-smsg').textContent = `불러옴: ${x.name} — 생산 가능일 계산에서 다시 계산하면 그 결과로 바뀜`; drawSaves(); render();
+  });
+  $('cl-del').addEventListener('click', async () => {
+    const x = CSAVES.find((z) => z.key === CURC); if (!x || !confirm(`'${x.name}' 캘린더 저장을 삭제할까요?`)) return;
+    try { await put(x.key, 'delete', { name: x.name }); CURC = ''; $('cl-smsg').textContent = `삭제함: ${x.name}`; await loadAll(); } catch (e) { $('cl-smsg').textContent = '삭제 실패'; }
+  });
+  $('cl-base').addEventListener('click', async () => {
+    const cells = {}; Object.assign(cells, BASE); Object.keys(ED).forEach((k) => { if (BASE_RE.test(k)) cells[k] = ED[k]; });
+    Object.keys(cells).forEach((k) => { if (cells[k] == null || cells[k] === 0) delete cells[k]; });
+    if (!confirm(`지금 월차계획 · 월차 누계 · 그룹 계획량 · 휴지 · S/D · Test ${Object.keys(cells).length}칸을 기본 틀로 저장할까요?\n(새로 열 때마다 이 값이 먼저 들어가고, 모든 사람에게 같이 보임)`)) return;
+    try {
+      await put('calbase', 'save', { cells });
+      Object.keys(ED).forEach((k) => { if (BASE_RE.test(k)) delete ED[k]; }); LS('cgl-capcal-edit', ED);
+      $('cl-smsg').textContent = `기본 틀 저장함 ${Object.keys(cells).length}칸`; await loadAll();
+    } catch (e) { $('cl-smsg').textContent = '기본 틀 저장 실패: ' + String(e.message || e).slice(0, 80); }
+  });
+
+  render(); loadAll();
 })();

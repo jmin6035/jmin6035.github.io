@@ -11,6 +11,8 @@ body { margin: 0; background: var(--bg, #f4f6fa); color: var(--ink, #1b2533); fo
 .top { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; padding: 12px 16px; background: var(--surface, #fff); border-bottom: 1px solid var(--line, #d6dce6); position: sticky; top: 0; z-index: 5; }
 .top h1 { font-size: 18px; margin: 0 8px 0 0; }
 .top label { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; }
+.top .sv { display: inline-flex; gap: 6px; align-items: center; }
+.top .sv input { font: inherit; padding: 5px 8px; border: 1px solid var(--line, #c9d1dd); border-radius: 6px; width: 150px; }
 .top select { font: inherit; padding: 4px 6px; border: 1px solid var(--line, #c9d1dd); border-radius: 6px; }
 .top input[type=date] { font: inherit; padding: 4px 6px; border: 1px solid var(--line, #c9d1dd); border-radius: 6px; }
 .top .btn { font: inherit; font-weight: 700; padding: 6px 14px; border: 1px solid var(--line, #c9d1dd); border-radius: 8px; background: var(--surface, #fff); cursor: pointer; }
@@ -72,11 +74,13 @@ table.cal thead th:nth-child(3) { background: #fff; }
   <label>시작일 <input type="date" id="cl-start"></label>
   <label title="휴지 · S/D · Test 칸의 보기 · 입력 단위(칸에 '1일' · '8시간'처럼 단위를 붙여 적어도 됨)">정지 단위 <select id="cl-unit"><option value="h">시간</option><option value="d">일</option></select></label>
   <button type="button" class="btn go" id="cl-xls">엑셀</button>
+  <span class="sv"><input type="text" id="cl-name" maxlength="50" placeholder="저장 이름" aria-label="저장 이름"><button type="button" class="btn" id="cl-save">저장</button><select id="cl-load" aria-label="저장한 캘린더"></select><button type="button" class="btn" id="cl-del">삭제</button><button type="button" class="btn" id="cl-base" title="월차계획 · 계획량 · 정지 칸을 기본 틀로 — 새로 열 때마다 먼저 들어감">기본 틀로 저장</button></span>
   <button type="button" class="btn" id="cl-reset" title="손으로 고친 숫자를 모두 지움">고친 숫자 지우기</button>
-  <span class="meta" id="cl-meta"></span>
+  <span class="meta" id="cl-meta"></span><span class="meta" id="cl-smsg" style="color:var(--brand,#1b3f5f);font-weight:700"></span>
 </div>
 <div class="ends" id="cl-ends"></div>
 <div class="wrap" id="cl-wrap"><p class="none">생산 가능일 계산 화면에서 주문 표를 계산하면 여기에 바로 깔립니다.</p></div>
-<script src="capcal.js?v=1"></script>
+<script src="engine/crypto.js?v=9400621833"></script>
+<script src="capcal.js?v=1706125936"></script>
 </body>
 </html>

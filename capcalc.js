@@ -469,6 +469,7 @@
       const r = await fetch(`${API}?select=id,at,who,skey,state,payload&order=id.desc&limit=500`, { headers: HD });
       const L = await r.json(), seen = new Set(), out = [];
       for (const x of L) {
+        if (/^cal/.test(x.skey || '')) continue;   // 부서별 캘린더 저장 · 기본 틀(capcal)은 따로
         if (seen.has(x.skey)) continue; seen.add(x.skey);
         if (x.state === 'delete') continue;
         try { const p = await GP.decryptJSON(JSON.parse(x.payload), PW); out.push(Object.assign({ key: x.skey, at: x.at, who: x.who }, p)); } catch (e) { /* 암호 다른 판 */ }
@@ -585,12 +586,14 @@
     const s = e.target.closest('select[data-id]'); if (!s) return; OVR[s.dataset.id] = s.value; render();
   });
   // 12/16 사용자 '창이 하나 더 떠서 바로바로 확인': 캘린더 창(capcal.html)에 계산 결과를 넘김 — 같은 브라우저 저장소 + 방송(창이 열려 있으면 즉시 다시 그림)
-  const BC = (() => { try { return new BroadcastChannel('cgl-capcal'); } catch (e) { return null; } })();
+  let LASTCAL = null;
+  const BC = (() => { try { const c = new BroadcastChannel('cgl-capcal'); c.onmessage = (e) => { if (e.data && e.data.req && LASTCAL) c.postMessage(LASTCAL); }; return c; } catch (e) { return null; } })();
   function shareCal(res) {
     const lines = {};
     Object.keys(res).filter((l) => !isCG(l)).forEach((l) => { lines[l] = res[l].tl.map((z) => ({ con: z.x.con + (z.x.ln ? '-' + z.x.ln : ''), cls: z.x.cls, t: +z.x.t, dm: z.dm, run: z.run })); });
     const msg = { at: Date.now(), lines, down: B.down || {}, act: B.act || {}, cplan: B.cplan || {}, built: B.built };
-    try { localStorage.setItem('cgl-capcal-data', JSON.stringify(msg)); } catch (e) { /* 저장 못 해도 방송은 함 */ }
+    LASTCAL = msg; window.__capcal = () => LASTCAL;   // 캘린더 창이 새로 열리면 여기서 바로 가져감(저장소가 꽉 차 옛 값이 남던 문제 — 12/16 사용자 '껐다 켜고 라인 바꾸면 적용 안 됨')
+    try { localStorage.setItem('cgl-capcal-data', JSON.stringify(msg)); } catch (e) { try { localStorage.removeItem('cgl-capcal-data'); } catch (e2) { /* 무시 */ } }
     if (BC) BC.postMessage(msg);
   }
   $('cc-cal').addEventListener('click', () => { const w = window.open('capcal.html', 'cgl-capcal', 'width=1600,height=900'); if (w) w.focus(); });
