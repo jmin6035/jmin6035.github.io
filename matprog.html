@@ -29,15 +29,7 @@ main.wrap { max-width: none; }
 .mp-box.mp-late { background: #fdf0ee; border-color: #f3c6bf; } .mp-box.mp-late h4 { color: #b03a2e; } .mp-box.mp-ok { color: var(--ink-2); font-size: 13.5px; }
 .mp-box .mp-ln { display: flex; justify-content: space-between; width: 100%; font: inherit; font-size: 13.5px; border: 0; border-bottom: 1px dashed #e3e6eb; background: none; padding: 1px 0; cursor: pointer; color: var(--ink); text-align: left; }
 .mp-box .mp-ln:hover { background: rgba(46, 109, 164, .08); } .mp-box .mp-ln b { font-variant-numeric: tabular-nums; }
-table.mp-cal { border-collapse: collapse; width: 100%; table-layout: fixed; }
-table.mp-cal caption { text-align: left; font-weight: 800; font-size: 14.5px; padding: 0 0 4px; } table.mp-cal caption small { font-weight: 600; color: var(--ink-2); margin-left: 6px; font-size: 13px; }
-table.mp-cal th { font-size: 12.5px; color: var(--ink-2); font-weight: 600; padding: 2px; text-align: center; } table.mp-cal th.mp-we { color: #c0392b; }
-table.mp-cal td { border: 1px solid #e3e6eb; height: 34px; padding: 0; position: relative; }
-table.mp-cal td.mp-x { background: #fafbfc; } table.mp-cal td.mp-past:not(.mp-has) { background: #f6f7f9; }
-table.mp-cal td .mp-d { position: absolute; left: 4px; top: 2px; font-size: 12px; line-height: 1; color: #8a93a3; } table.mp-cal td .mp-v { position: absolute; right: 4px; bottom: 2px; line-height: 1; font-size: 13px !important; font-weight: 800; font-size: 13.5px; color: #10294a; font-variant-numeric: tabular-nums; }
-table.mp-cal td.mp-has { cursor: pointer; } table.mp-cal td.mp-has:hover { outline: 2px solid #1f6fd1; outline-offset: -2px; }
-table.mp-cal td.mp-today { box-shadow: inset 0 0 0 2px #1f6fd1; }
-table.mp-it { border-collapse: collapse; width: 100%; table-layout: fixed; } table.mp-it th:nth-child(1) { width: 50%; } table.mp-it th:nth-child(3) { width: 14%; } .mp-sup table.mp-it th, .mp-sup table.mp-it td { padding: 2px 4px !important; height: auto !important; font-size: 12.5px !important; line-height: 1.4 !important; white-space: nowrap; } .mp-sup table.mp-it td:first-child { white-space: normal; } .mp-sup table.mp-it thead th { background: #eef2f7 !important; color: var(--ink-2) !important; font-weight: 600 !important; position: static !important; } table.mp-it th, table.mp-it td { border-bottom: 1px solid #eef0f3; padding: 2px 4px; text-align: center; } table.mp-it th { color: var(--ink-2); font-weight: 600; }
+table.mp-it { border-collapse: collapse; width: 100%; table-layout: fixed; } table.mp-it th:nth-child(1) { width: 50%; } table.mp-it th:nth-child(3) { width: 14%; } .mp-sup table.mp-it th, .mp-sup table.mp-it td { padding: 2px 4px !important; height: auto !important; font-size: 12.5px !important; line-height: 1.4 !important; white-space: nowrap; } .mp-sup table.mp-it td:first-child { white-space: normal; } .mp-sup table.mp-it thead th { background: #1b3f5f !important; color: #fff !important; font-weight: 600 !important; position: static !important; } table.mp-it th, table.mp-it td { border-bottom: 1px solid #eef0f3; padding: 2px 4px; text-align: center; } table.mp-it th { color: var(--ink-2); font-weight: 600; }
 table.mp-it td small, table.mp-dt td small { color: #8a93a3; font-size: 12px; }
 .mp-sup .mp-more { margin-top: 6px; }
 .mp-det { margin: 10px 0 0; border-top: 1px solid var(--line); padding-top: 8px; } .mp-det h4 { margin: 0 0 6px; font-size: 14.5px; display: flex; align-items: center; gap: 10px; } .mp-det .mp-x { margin-left: auto; }
@@ -47,6 +39,20 @@ table.mp-dt thead th { position: sticky; top: 0; background: #1b3f5f; color: #ff
 .mp-note { font-size: 13.5px; color: var(--ink-2); margin: 8px 2px 0; line-height: 1.6; }
 .lock { padding: 20px; } .mp-none { color: var(--ink-2); padding: 20px; }
 @media (max-width: 1440px) { .mp-sup .mp-row { grid-template-columns: 200px minmax(0, 1fr); } .mp-sup .mp-row .mp-sz { grid-column: 1 / -1; } }
+/* 달력 — 12/16 사용자 '캘린더를 이렇게 만들어 놓으면' → 구상 사진처럼: 요일 머리 연하게, 날짜 작게 왼쪽 위, 톤 굵게 오른쪽 아래 */
+.mp-sup table.mp-cal { border-collapse: collapse; width: 100%; table-layout: fixed; background: #fff; }
+.mp-sup table.mp-cal caption { text-align: left; font-weight: 800; font-size: 16px; padding: 0 0 4px; color: var(--ink); }
+.mp-sup table.mp-cal caption small { font-weight: 700; color: var(--ink-2); margin-left: 6px; font-size: 14.5px; }
+.mp-sup table.mp-cal thead th { background: #f4f6f9 !important; color: #3d4756 !important; font-size: 14px !important; font-weight: 700 !important; padding: 5px 0 !important; border: 1px solid #e3e6eb !important; height: auto !important; position: static !important; }
+.mp-sup table.mp-cal thead th.mp-we { color: #c0392b !important; }
+.mp-sup table.mp-cal td { border: 1px solid #e3e6eb !important; height: 58px !important; padding: 0 !important; position: relative; vertical-align: top; }
+.mp-sup table.mp-cal td.mp-x { background: #fafbfc; }
+.mp-sup table.mp-cal td.mp-past:not(.mp-has) { background: #f7f8fa; }
+.mp-sup table.mp-cal td .mp-d { position: absolute; left: 6px; top: 5px; font-size: 13.5px; line-height: 1; color: #8a93a3; }
+.mp-sup table.mp-cal td .mp-v { position: absolute; right: 8px; bottom: 7px; line-height: 1; font-size: 18px; font-weight: 800; color: #10294a; font-variant-numeric: tabular-nums; }
+.mp-sup table.mp-cal td.mp-has { cursor: pointer; }
+.mp-sup table.mp-cal td.mp-has:hover { outline: 2px solid #1f6fd1; outline-offset: -2px; }
+.mp-sup table.mp-cal td.mp-today { box-shadow: inset 0 0 0 2px #1f6fd1; }
 </style>
 </head>
 <body>
@@ -64,6 +70,6 @@ table.mp-dt thead th { position: sticky; top: 0; background: #1b3f5f; color: #ff
 </main>
 <script src="ui/shell.js?v=9760263481"></script>
 <script src="engine/crypto.js?v=9400621833"></script>
-<script src="matprog.js?v=8030984021"></script>
+<script src="matprog.js?v=6217869206"></script>
 </body>
 </html>
