@@ -1,0 +1,204 @@
+/* 부서별 생산량 캘린더(12/16 사용자 '캘린더형식 부서별 생산량 관리 사진 그대로 · 계약번호 넣으면 며칠치가 깔리나 · 1일이나 2일부터 깔면 총 며칠치 ·
+   창이 하나 더 떠서 바로바로 · 라인 · 주문서 옮기면 바로 · 월차 · 생산량 숫자 수정 · 엑셀').
+   자료 = 생산 가능일 계산(capcalc.js shareCal)이 넘긴 라인별 작업 순서(계약 · 부서 · 톤 · 전환 휴지 분 · 생산 분) + 컬러 정지 계획(분/날) + MES 컬러 실적(라인 · 날 · 부서).
+   깔기: 라인마다 시작일 07시부터 순서대로 전환 휴지 → 생산을 이어 붙이고, 하루 = 1,440분 − 그날 정지 계획. 날을 넘는 작업은 생산 분 비율로 톤을 나눔.
+   손으로 고친 숫자는 이 브라우저에 저장(주황 테두리) — 계산 값보다 우선 */
+(function () {
+  'use strict';
+  const $ = (id) => document.getElementById(id);
+  const LET = { '1CCL': 'X', '2CCL': 'Y', '3CCL': 'Z', '4CCL': 'W' };
+  const ORDER = { '1CCL': ['컬러건재', '컬러건재수출', '컬러가전'], '2CCL': ['컬러건재', '컬러가전', '컬러건재수출'], '3CCL': ['컬러건재', '컬러가전', '컬러건재수출'], '4CCL': ['컬러건재', '컬러가전', '컬러건재수출'] };   // 사진 줄 순서 그대로
+  const LINES = ['1CCL', '2CCL', '3CCL', '4CCL'];
+  const WD = '일월화수목금토';
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const n0 = (v) => Math.round(v).toLocaleString('ko-KR');
+  const sg = (v) => { const r = Math.round(v); return r > 0 ? '+' + n0(r) : r < 0 ? '△' + n0(-r) : '0'; };
+  const addD = (d, k) => { const x = new Date(d + 'T00:00:00Z'); x.setUTCDate(x.getUTCDate() + k); return x.toISOString().slice(0, 10); };
+  const wd = (d) => new Date(d + 'T00:00:00Z').getUTCDay();
+  const md = (d) => `${+d.slice(5, 7)}/${+d.slice(8, 10)}`;
+  const kstToday = () => new Date(Date.now() + 9 * 3600e3 - 7 * 3600e3).toISOString().slice(0, 10);   // 작업일(07시 시작)
+  const LS = (k, v) => { try { if (v === undefined) return JSON.parse(localStorage.getItem(k) || 'null'); localStorage.setItem(k, JSON.stringify(v)); } catch (e) { return null; } return null; };
+
+  let D = LS('cgl-capcal-data');
+  let START = LS('cgl-capcal-start') || kstToday();
+  let LST = LS('cgl-capcal-lstart') || {};          // 라인별 시작일(비우면 위 시작일)
+  let ED = LS('cgl-capcal-edit') || {};             // 손으로 고친 숫자: 칸 키 → 값
+  $('cl-start').value = START;
+
+  // ───── 깔기: 라인 → { days: {날: {부서: 톤}}, end, frac, t }
+  function lay(l) {
+    const jobs = (D && D.lines && D.lines[l]) || [], st = LST[l] || START, down = (D && D.down && D.down[l]) || {};
+    const out = { days: {}, start: st, end: null, frac: 0, t: 0, n: jobs.length };
+    if (!jobs.length) return out;
+    let day = st, used = 0, guard = 0;
+    const cap = (d) => Math.max(0, 1440 - (+down[d] || 0));
+    const eat = (min, cls, tpm) => {
+      while (min > 1e-9 && guard++ < 100000) {
+        const av = cap(day) - used;
+        if (av <= 1e-9) { day = addD(day, 1); used = 0; continue; }
+        const k = Math.min(av, min);
+        if (cls) { const x = out.days[day] || (out.days[day] = {}); x[cls] = (x[cls] || 0) + k * tpm; out.end = day; }
+        used += k; min -= k;
+      }
+    };
+    jobs.forEach((j) => {
+      eat(j.dm || 0, null, 0);
+      if (!(j.run > 0)) { const x = out.days[day] || (out.days[day] = {}); x[j.cls] = (x[j.cls] || 0) + j.t; out.end = day; }
+      else eat(j.run, j.cls, j.t / j.run);
+      out.t += j.t;
+    });
+    const nd = Math.round((Date.parse(out.end) - Date.parse(st)) / 864e5);
+    out.frac = nd + (cap(out.end) ? used / cap(out.end) : 1);
+    return out;
+  }
+
+  // ───── 칸 값(고친 값 우선)
+  const key = (...a) => a.join('|');
+  const val = (k, auto) => (ED[k] != null ? ED[k] : auto);
+
+  function build() {
+    if (!D || !D.lines) return null;
+    const L = {}; LINES.forEach((l) => { L[l] = lay(l); });
+    const s0 = LINES.reduce((a, l) => (L[l].start < a ? L[l].start : a), START);
+    const ym = START.slice(0, 7), mEnd = addD(addD(ym + '-01', 32).slice(0, 7) + '-01', -1);
+    let last = mEnd; LINES.forEach((l) => { if (L[l].end && L[l].end > last) last = L[l].end; });
+    const dates = []; for (let d = s0; d <= last && dates.length < 92; d = addD(d, 1)) dates.push(d);
+    const inM = (d) => d.slice(0, 7) === ym;
+    const m1 = ym + '-01';
+    const cumAct = (l, c) => { let s = 0; const A = (D.act || {})[l] || {}; Object.keys(A).forEach((d) => { if (d >= m1 && d < s0) s += A[d][c] || 0; }); return s; };
+    const rows = [];                                  // {kind, l, c, label, cum, cells[], ck(칸 키 함수)}
+    const totP = dates.map(() => 0), totM = dates.map(() => 0); let totPc = 0, totMc = 0;
+    LINES.forEach((l) => {
+      const sumD = dates.map(() => 0); let sumC = 0;
+      ORDER[l].forEach((c, i) => {
+        const cum = val(key('c', l, c), Math.round(cumAct(l, c)));
+        const cells = dates.map((d, j) => { const v = val(key('p', l, c, d), Math.round(((L[l].days[d] || {})[c]) || 0)); sumD[j] += v; return v; });
+        sumC += cum;
+        rows.push({ kind: 'dp', l, c, label: c, first: i === 0, cum, cells, ek: (d) => key('p', l, c, d), ekc: key('c', l, c) });
+      });
+      rows.push({ kind: 'sm', l, label: `${LET[l]} 요약`, cum: sumC, cells: sumD });
+      const pc = val(key('mc', l), 0);
+      const pl = dates.map((d) => val(key('m', l, d), 0));
+      rows.push({ kind: 'pl', l, label: '월차계획', cum: pc, cells: pl, ek: (d) => key('m', l, d), ekc: key('mc', l) });
+      rows.push({ kind: 'rt', l, label: '계획비', cum: sumC - pc, cells: sumD.map((v, j) => v - pl[j]) });
+      sumD.forEach((v, j) => { totP[j] += v; totM[j] += pl[j]; }); totPc += sumC; totMc += pc;
+    });
+    rows.push({ kind: 'tot', label: '실적 총 합계', cum: totPc, cells: totP });
+    rows.push({ kind: 'rt', label: '계획비', cum: totPc - totMc, cells: totP.map((v, j) => v - totM[j]) });
+    rows.push({ kind: 'pt', label: '계획 총 합계', cum: totMc, cells: totM });
+    rows.forEach((r) => { r.per = r.cells.reduce((a, v) => a + v, 0); r.mon = r.cum + r.cells.reduce((a, v, j) => a + (inM(dates[j]) ? v : 0), 0); });
+    // 오른쪽 위: 부서별 요청량 · 생산 잔여일수(시작일부터 그 부서 마지막 생산일까지)
+    const REQ = { 컬러건재수출: ['컬러수출', 0, null], 컬러건재: ['컬러건재', 0, null], 컬러가전: ['컬러가전', 0, null] };
+    LINES.forEach((l) => { ((D.lines || {})[l] || []).forEach((j) => { if (REQ[j.cls]) REQ[j.cls][1] += j.t; }); Object.keys(L[l].days).forEach((d) => Object.keys(L[l].days[d]).forEach((c) => { if (REQ[c] && (!REQ[c][2] || d > REQ[c][2])) REQ[c][2] = d; })); });
+    return { L, dates, ym, s0, rows, REQ, inM };
+  }
+
+  // ───── 그리기(사진 양식 그대로: 라인 · 부서 · 누계(실적) · 날짜 · 기간 계 · 월 총계)
+  const dn = (l, d) => +(((D.down || {})[l] || {})[d] || 0);
+  function cellNum(r, v) { if (r.kind === 'rt') return sg(v); if (r.kind === 'dp' && !v) return ''; return n0(v); }
+  function cls(r, v) { return r.kind === 'rt' ? (Math.round(v) < 0 ? 'neg' : Math.round(v) > 0 ? 'pos' : '') : ''; }
+  function render() {
+    const M = build();
+    if (!M) { $('cl-wrap').innerHTML = '<p class="none">생산 가능일 계산 화면에서 주문 표를 계산하면 여기에 바로 깔립니다.</p>'; $('cl-ends').innerHTML = ''; $('cl-meta').textContent = ''; return; }
+    const { L, dates, ym, s0, rows, REQ, inM } = M;
+    const sx = $('cl-wrap').scrollLeft, sy = window.scrollY;
+    $('cl-meta').textContent = `받은 시각 ${new Date(D.at + 9 * 3600e3).toISOString().slice(11, 16)} · 기준 자료 ${D.built || '-'} · 칸을 눌러 숫자를 고치면 저장(주황 테두리)`;
+    $('cl-ends').innerHTML = LINES.map((l) => { const x = L[l];
+      return `<div class="e"><b>${LET[l]}</b> <small style="margin:0 6px 0 2px">${l}</small>${x.n ? `<b>${n0(x.t)}t</b><small>${x.n}건</small> → 끝 <b>${md(x.end)}(${WD[wd(x.end)]})</b> <b>${(Math.round(x.frac * 10) / 10).toFixed(1)}일치</b>` : '<small style="margin:0">주문 없음</small>'}
+        <span class="ls">시작 <input type="date" data-ls="${l}" value="${LST[l] || ''}" title="비우면 위 시작일(${md(START)})"></span></div>`; }).join('');
+    const cumH = `${+addD(s0, -1).slice(8, 10)}일 누계<br>(실적)`;
+    const lastD = dates[dates.length - 1];
+    const head = `<tr><th class="ln">라인</th><th class="dp">부서</th><th>${s0.slice(8) === '01' ? '전월까지<br>(실적)' : cumH}</th>${dates.map((d) => {
+      const dd = LINES.map((l) => [l, dn(l, d)]).filter((z) => z[1] > 0);
+      return `<th class="${wd(d) === 0 || wd(d) === 6 ? 'we' : ''}${dd.length ? ' dn' : ''}" title="${esc(dd.map((z) => `${LET[z[0]]} 정지 ${Math.round(z[1] / 6) / 10}시간`).join('\n'))}">${d.slice(8) === '01' || d === dates[0] ? md(d) : +d.slice(8) + '일'}${dd.length ? `<small>${dd.map((z) => LET[z[0]]).join('')} 정지</small>` : ''}</th>`; }).join('')}
+      <th>${+s0.slice(8)}~${lastD.slice(0, 7) === s0.slice(0, 7) ? +lastD.slice(8) + '일' : md(lastD)}<br>계</th><th>${+ym.slice(5)}월<br>총 계</th></tr>`;
+    let html = '', lastL = null;
+    rows.forEach((r, i) => {
+      const nxt = rows[i + 1], endBlk = r.l && (!nxt || nxt.l !== r.l);
+      const ce = (k, v) => (k ? ` contenteditable="true" data-k="${esc(k)}"${ED[k] != null ? ' data-ed="1"' : ''}` : '');
+      const lnCell = r.kind === 'dp' && r.first ? `<th class="ln" rowspan="3">${LET[r.l]}</th>` : r.kind === 'dp' ? '' : `<th class="ln"></th>`;
+      const lab = r.kind === 'dp' ? `<th class="dp">${esc(r.label)}</th>` : `<th class="dp" style="text-align:center">${esc(r.label)}</th>`;
+      html += `<tr class="${r.kind}${endBlk ? ' lst' : ''}">${lnCell}${lab}<td class="cum ${cls(r, r.cum)}${r.ekc && ED[r.ekc] != null ? ' ed' : ''}"${ce(r.ekc, r.cum)}>${cellNum(r, r.cum) || (r.kind === 'dp' ? '' : '0')}</td>${r.cells.map((v, j) => {
+        const k = r.ek ? r.ek(dates[j]) : null; return `<td class="${cls(r, v)}${k && ED[k] != null ? ' ed' : ''}"${ce(k, v)}>${cellNum(r, v)}</td>`; }).join('')}<td class="sum ${cls(r, r.per)}">${r.kind === 'rt' ? sg(r.per) : n0(r.per)}</td><td class="${cls(r, r.mon)}">${r.kind === 'rt' ? sg(r.mon) : n0(r.mon)}</td></tr>`;
+      lastL = r.l;
+    });
+    const memo = LS('cgl-capcal-memo') || '';
+    const rq = ['컬러건재수출', '컬러건재', '컬러가전'];
+    const rqv = rq.map((c) => { const z = REQ[c]; const days = z[2] ? Math.round((Date.parse(z[2]) - Date.parse(START)) / 864e5) + 1 : 0;
+      return [z[0], val(key('rd', c), days), val(key('rq', c), Math.round(z[1])), c]; });
+    $('cl-wrap').innerHTML = `<div class="head"><div class="memo" id="cl-memo" contenteditable="true">${esc(memo)}</div>
+      <table class="req"><thead><tr><th>생산 잔여일수</th><th>요청량</th></tr></thead><tbody>${rqv.map((z) => `<tr><th style="text-align:left">${z[0]}</th><td${ED[key('rd', z[3])] != null ? ' class="ed"' : ''} contenteditable="true" data-k="${key('rd', z[3])}">${z[1] ? n0(z[1]) : '-'}</td><td class="n${ED[key('rq', z[3])] != null ? ' ed' : ''}" contenteditable="true" data-k="${key('rq', z[3])}">${z[2] ? n0(z[2]) : '-'}</td></tr>`).join('')}
+        <tr><th></th><td></td><td class="n"></td></tr><tr><th style="text-align:left">계</th><td></td><td class="n">${n0(rqv.reduce((a, z) => a + z[2], 0))}</td></tr></tbody></table></div>
+      <table class="cal"><thead>${head}</thead><tbody>${html}</tbody></table>
+      <p class="foot">하루 = 1,440분 − 그날 정지 계획(머리 칸 '정지') · 작업 순서 · 전환 휴지는 생산 가능일 계산 그대로 · 누계(실적) = MES 컬러 실적(${+ym.slice(5)}/1부터 시작일 전날까지) · 월차계획은 칸을 눌러 넣음</p>`;
+    $('cl-wrap').scrollLeft = sx; window.scrollTo(0, sy);
+    window.__CAL = M;
+  }
+
+  // ───── 고치기
+  $('cl-wrap').addEventListener('focusout', (e) => {
+    const t = e.target;
+    if (t.id === 'cl-memo') { LS('cgl-capcal-memo', t.innerText.trim()); return; }
+    const k = t.dataset && t.dataset.k; if (!k) return;
+    const s = t.innerText.replace(/[,\s+]/g, '').replace(/^△/, '-');
+    if (s === '' || s === '-') delete ED[k]; else if (!isNaN(+s)) ED[k] = +s;
+    LS('cgl-capcal-edit', ED); render();
+  });
+  $('cl-wrap').addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.dataset && e.target.dataset.k) { e.preventDefault(); e.target.blur(); } });
+  $('cl-wrap').addEventListener('focusin', (e) => { const t = e.target; if (t.dataset && t.dataset.k) { const r = document.createRange(); r.selectNodeContents(t); const s = getSelection(); s.removeAllRanges(); s.addRange(r); } });
+  $('cl-start').addEventListener('change', (e) => { START = e.target.value || kstToday(); LS('cgl-capcal-start', START); render(); });
+  $('cl-ends').addEventListener('change', (e) => { const l = e.target.dataset.ls; if (!l) return; if (e.target.value) LST[l] = e.target.value; else delete LST[l]; LS('cgl-capcal-lstart', LST); render(); });
+  $('cl-reset').addEventListener('click', () => { if (!Object.keys(ED).length) return; if (!confirm(`손으로 고친 숫자 ${Object.keys(ED).length}칸을 지울까요?`)) return; ED = {}; LS('cgl-capcal-edit', ED); render(); });
+
+  // ───── 받기: 생산 가능일 계산 창이 계산할 때마다
+  try { const bc = new BroadcastChannel('cgl-capcal'); bc.onmessage = (e) => { D = e.data; render(); }; } catch (e) { /* 방송 안 되면 저장소 이벤트로 */ }
+  window.addEventListener('storage', (e) => { if (e.key === 'cgl-capcal-data') { D = LS('cgl-capcal-data'); render(); } });
+
+  // ───── 엑셀(화면 그대로: 칸 · 색 · 숫자 서식)
+  let xlsP = null;
+  const needXls = () => xlsP || (xlsP = new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'vendor/exceljs.min.js?v=2611120206'; s.onload = () => ok(window.ExcelJS); s.onerror = no; document.head.appendChild(s); }));
+  $('cl-xls').addEventListener('click', async () => {
+    const M = window.__CAL; if (!M) return;
+    const X = await needXls(), wb = new X.Workbook(), ws = wb.addWorksheet('부서별 생산량', { views: [{ state: 'frozen', xSplit: 3, ySplit: 9 }] });
+    const { dates, ym, s0, rows } = M, nC = 3 + dates.length + 2;
+    const fill = (c, argb) => { c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb } }; };
+    const bd = { top: { style: 'thin', color: { argb: 'FFB9C0CC' } }, left: { style: 'thin', color: { argb: 'FFB9C0CC' } }, bottom: { style: 'thin', color: { argb: 'FFB9C0CC' } }, right: { style: 'thin', color: { argb: 'FFB9C0CC' } } };
+    // 머리 위: 부족 메모(노랑) · 부서별 생산 잔여일수 · 요청량
+    ws.mergeCells(1, 2, 4, 3); const mc = ws.getCell(1, 2); mc.value = '부족\n' + (LS('cgl-capcal-memo') || ''); mc.alignment = { wrapText: true, vertical: 'top', horizontal: 'center' }; fill(mc, 'FFFFFF00');
+    const rq = ['컬러건재수출', '컬러건재', '컬러가전'].map((c) => { const z = M.REQ[c]; const d = z[2] ? Math.round((Date.parse(z[2]) - Date.parse(START)) / 864e5) + 1 : 0; return [z[0], val(key('rd', c), d), val(key('rq', c), Math.round(z[1]))]; });
+    const rc = nC - 2;
+    ws.getCell(1, rc).value = '생산 잔여일수'; ws.getCell(1, rc + 1).value = '요청량';
+    rq.forEach((z, i) => { ws.getCell(2 + i, rc - 1).value = z[0]; ws.getCell(2 + i, rc).value = z[1] || '-'; const c = ws.getCell(2 + i, rc + 1); c.value = z[2] || '-'; fill(c, 'FF9BD27A'); c.numFmt = '#,##0'; });
+    ws.getCell(6, rc - 1).value = '계'; ws.getCell(6, rc + 1).value = rq.reduce((a, z) => a + z[2], 0); ws.getCell(6, rc + 1).numFmt = '#,##0'; fill(ws.getCell(6, rc + 1), 'FF9BD27A');
+    ws.getCell(7, 4).value = `${+s0.slice(8)}일 잔여`;
+    // 표 머리(9행)
+    const H = ['라인', '부서', s0.slice(8) === '01' ? '전월까지(실적)' : `${+addD(s0, -1).slice(8)}일 누계(실적)`, ...dates.map((d, j) => (d.slice(8) === '01' || j === 0 ? md(d) : `${+d.slice(8)}일`)), `${+s0.slice(8)}~${+dates[dates.length - 1].slice(8)}일 계`, `${+ym.slice(5)}월 총 계`];
+    const hr = ws.getRow(9); H.forEach((h, i) => { const c = hr.getCell(i + 1); c.value = h; c.font = { bold: true }; c.alignment = { horizontal: 'center', vertical: 'middle', wrapText: true }; c.border = bd; });
+    hr.height = 30;
+    let rn = 10, blk = null;
+    rows.forEach((r) => {
+      const row = ws.getRow(rn), isRt = r.kind === 'rt';
+      const vals = [r.kind === 'dp' && r.first ? LET[r.l] : '', r.label, r.cum, ...r.cells, r.per, r.mon];
+      vals.forEach((v, i) => {
+        const c = row.getCell(i + 1); c.value = i >= 2 ? (r.kind === 'dp' && !v && i > 2 && i < 3 + dates.length ? null : Math.round(v)) : v;
+        c.border = bd; c.alignment = { horizontal: i === 1 && r.kind === 'dp' ? 'left' : 'center', vertical: 'middle' };
+        if (i >= 2) c.numFmt = isRt ? '+#,##0;[Red]"△"#,##0;0' : '#,##0';
+        if (r.kind === 'sm') { fill(c, 'FFFFFBD0'); c.font = { bold: true }; }
+        else if (r.kind === 'pl') { fill(c, i === 2 || i >= 3 + dates.length ? 'FFFFFBD0' : 'FFFFFF00'); c.font = { bold: true }; }
+        else if (r.kind === 'tot') { fill(c, 'FFF8D2C0'); c.font = { bold: true }; }
+        else if (isRt) c.font = { bold: true, color: { argb: 'FF1F56C4' } };
+        if ((i === 2 || i === 3 + dates.length) && (r.kind === 'dp')) fill(c, 'FFE6E6E6');
+      });
+      if (r.kind === 'dp' && r.first) blk = rn;
+      if (r.kind === 'dp' && !r.first && blk && rn === blk + 2) { ws.mergeCells(blk, 1, rn, 1); ws.getCell(blk, 1).alignment = { horizontal: 'center', vertical: 'middle' }; }
+      rn++;
+    });
+    ws.getColumn(1).width = 6; ws.getColumn(2).width = 14; ws.getColumn(3).width = 11;
+    for (let i = 4; i <= nC; i++) ws.getColumn(i).width = i > 3 + dates.length ? 11 : 7;
+    const buf = await wb.xlsx.writeBuffer(), a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
+    a.download = `부서별_생산량_캘린더_${s0}.xlsx`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  });
+
+  render();
+})();

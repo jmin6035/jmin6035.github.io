@@ -35,8 +35,7 @@ table.cal thead th { background: #fff; position: sticky; top: 0; z-index: 2; fon
 table.cal thead th.we { color: #c0392b; }
 table.cal thead th.dn { background: #fde7e7; }
 table.cal thead th small { display: block; font-weight: 500; color: #c0392b; font-size: 11px; }
-table.cal th.ln { width: 34px; min-width: 34px; }
-table.cal th.dp { min-width: 92px; text-align: left; font-weight: 500; }
+table.cal th.dp { text-align: left; font-weight: 500; }
 table.cal td.cum { background: #e6e6e6; }
 table.cal td.sum { background: #e6e6e6; font-weight: 700; }
 table.cal tr.sm td, table.cal tr.sm th { background: #fffbd0; font-weight: 700; }
@@ -50,6 +49,14 @@ table.cal td.pos { color: #1f56c4; }
 table.cal td[contenteditable] { cursor: text; }
 table.cal td[contenteditable]:focus { outline: 2px solid #1f56c4; outline-offset: -2px; background: #fff; }
 table.cal td.ed { box-shadow: inset 0 0 0 2px #e67e22; }
+.wrap { height: calc(100vh - 128px); box-sizing: border-box; }
+table.cal th.ln, table.cal th.dp, table.cal td.cum, table.cal thead th:nth-child(3) { position: sticky; z-index: 1; box-sizing: border-box; }
+table.cal th.ln { left: 0; width: 40px; min-width: 40px; max-width: 40px; background: #fff; }
+table.cal th.dp { left: 40px; width: 104px; min-width: 104px; max-width: 104px; background: #fff; }
+table.cal td.cum, table.cal thead th:nth-child(3) { left: 144px; width: 84px; min-width: 84px; }
+table.cal thead th.ln, table.cal thead th.dp, table.cal thead th:nth-child(3) { z-index: 3; }
+table.cal tr.sm th.ln, table.cal tr.sm th.dp { background: #fffbd0; } table.cal tr.pl th.ln, table.cal tr.pl th.dp { background: #ffff00; } table.cal tr.tot th.ln, table.cal tr.tot th.dp { background: #f8d2c0; }
+table.cal thead th:nth-child(3) { background: #fff; }
 .foot { color: var(--ink-2, #5b6676); margin-top: 8px; }
 .none { padding: 40px 16px; font-size: 15px; }
 @media print { .top .btn, .ends .ls { display: none; } }
