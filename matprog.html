@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>소재 진행상황</title>
+<meta name="description" content="10월부터 발주한 소재 중 아직 안 들어온 것의 입고 예정을 그룹 → 업체 → 강종 · 사이즈로 주 단위 캘린더에">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'><defs><clipPath id='c'><rect width='40' height='40' rx='11'/></clipPath></defs><g clip-path='url(%23c)'><rect width='40' height='40' fill='%231b3f5f'/><path d='M-6 30 30-6h9L3 30z' fill='%233774a1'/><path d='M4 40 40 4v9L13 40z' fill='%236cb1d8'/><path d='M17 40 40 17v8L25 40z' fill='%23fff'/></g></svg>">
+<link rel="stylesheet" href="ui/theme.css?v=7765420745">
+<style>
+/* 12/16 사용자 '소재 발주현황 — 10월부터 발주한 것 중 아직 안 들어온 것 언제쯤 입고 예정인지, 그룹별 캘린더, 업체 · 사이즈 · 강종까지, 한 화면에' */
+main.wrap { max-width: none; }
+.mp-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin: 0 0 12px; }
+.mp-card { border: 1px solid var(--line); border-radius: 10px; background: var(--surface); padding: 8px 12px; cursor: pointer; text-align: left; font: inherit; color: var(--ink); }
+.mp-card[aria-pressed="true"] { border: 2px solid var(--brand-2); background: var(--tint-2); padding: 7px 11px; }
+.mp-card .g { font-weight: 800; font-size: 14px; }
+.mp-card .t { font-size: 20px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.mp-card .s { font-size: 12.5px; color: var(--ink-2); }
+.mp-card .s b.late { color: #c0392b; }
+.mp-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin: 0 0 8px; font-size: 13.5px; color: var(--ink-2); }
+.mp-bar .btn { font: inherit; font-size: 13.5px; font-weight: 700; padding: 5px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--ink); cursor: pointer; }
+.mp-bar input { font: inherit; font-size: 13.5px; padding: 5px 8px; border: 1px solid var(--line); border-radius: 7px; }
+.mp-scroll { overflow: auto; max-height: calc(100vh - 300px); border: 1px solid var(--line); border-radius: 8px; }
+table.mp { border-collapse: separate; border-spacing: 0; font-size: 13px; font-variant-numeric: tabular-nums; width: max-content; min-width: 100%; }
+table.mp th, table.mp td { text-align: center; padding: 4px 8px; border-bottom: 1px solid var(--grid, #e3e6eb); border-right: 1px solid var(--grid, #e3e6eb); white-space: nowrap; }
+table.mp thead th { position: sticky; top: 0; z-index: 3; background: #1b3f5f; color: #fff; font-weight: 700; }
+table.mp thead th small { display: block; font-weight: 500; color: #cfd8ea; font-size: 12px; }
+table.mp thead th.late { background: #a93226; }
+table.mp thead th.now { background: #2e6da4; }
+table.mp th.nm, table.mp td.nm { position: sticky; left: 0; z-index: 2; background: var(--surface, #fff); text-align: left; min-width: 260px; }
+table.mp thead th.nm { z-index: 4; background: #1b3f5f; }
+table.mp tr.g td, table.mp tr.g th { background: #e8eef7; font-weight: 800; font-size: 13.5px; }
+table.mp tr.g td.nm { background: #e8eef7; }
+table.mp tr.s td { font-weight: 700; cursor: pointer; }
+table.mp tr.s td.nm::before { content: '▸ '; color: var(--ink-2); }
+table.mp tr.s.open td.nm::before { content: '▾ '; }
+table.mp tr.i td { color: #3b4554; }
+table.mp tr.p td.nm { padding-left: 26px; font-weight: 700; }
+table.mp tr.p td { font-weight: 600; }
+table.mp tr.i td.nm { padding-left: 52px; font-weight: 500; }
+table.mp td.c { cursor: pointer; min-width: 58px; }
+table.mp td.c.late { color: #c0392b; font-weight: 700; }
+table.mp td.c.on { outline: 2px solid #1f6fd1; outline-offset: -2px; }
+table.mp td.tot { font-weight: 800; }
+.mp-det { margin: 10px 0 0; }
+.mp-det h3 { font-size: 15px; margin: 0 0 6px; }
+.mp-det table { font-size: 13px; }
+.mp-note { font-size: 13.5px; color: var(--ink-2); margin: 8px 2px 0; line-height: 1.6; }
+.lock { padding: 20px; }
+</style>
+</head>
+<body>
+<header id="shell" data-page="matprog" data-crumb="재고" data-title="소재 진행상황" data-sub="10월부터 발주한 소재 중 아직 안 들어온 것 — 그룹 → 업체 → 강종 · 사이즈별 입고 예정(주 단위)"></header>
+<main class="wrap">
+  <section class="card lock" id="mp-lock"><h2 style="margin:0 0 8px">불러오는 중…</h2>
+    <form id="mp-form" hidden><input type="password" id="mp-pw" placeholder="분석 암호" aria-label="분석 암호"> <button type="submit" class="btn">열기</button></form><p id="mp-lmsg"></p></section>
+  <div id="mp-main" hidden>
+    <div class="mp-cards" id="mp-cards"></div>
+    <div class="mp-bar"><span id="mp-meta"></span><button type="button" class="btn" id="mp-open">모두 펼치기</button><button type="button" class="btn" id="mp-close">모두 접기</button>
+      <input type="search" id="mp-q" placeholder="업체 · 강종 · 두께 · 발주번호 찾기" aria-label="찾기" style="width:240px"><span id="mp-cnt"></span></div>
+    <div class="mp-scroll"><table class="mp" id="mp-t"></table></div>
+    <section class="mp-det card" id="mp-det" hidden></section>
+    <p class="mp-note" id="mp-note"></p>
+  </div>
+</main>
+<script src="ui/shell.js?v=9760263481"></script>
+<script src="engine/crypto.js?v=9400621833"></script>
+<script src="matprog.js?v=9850731158"></script>
+</body>
+</html>
