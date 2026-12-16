@@ -143,10 +143,11 @@
     });
     const memo = SS('cgl-capcal-memo') || '';
     const G = M.GRP, gt = (f) => G.reduce((a, g) => a + g[f], 0);
+    const pc = (a, b) => (b > 0 ? (Math.round(a / b * 1000) / 10).toFixed(1) + '%' : '-');   // 12/16 사용자 '진도율 % — 계획량 대비 깐 양': 생산량(누계 실적 + 깔린 것) ÷ 계획량
     const ec = (k) => ` contenteditable="true" data-k="${k}"${ED[k] != null ? ' class="ed"' : ''}`;
     $('cl-wrap').innerHTML = `<div class="head"><div class="memo" id="cl-memo" contenteditable="true">${esc(memo)}</div>
-      <table class="req"><thead><tr><th>그룹명</th><th>계획량</th><th>생산량</th><th>생산잔여일수</th></tr></thead><tbody>${G.map((g) => `<tr><th>${g.nm}</th><td${ec(key('gp', ym, g.c))}>${g.plan ? n0(g.plan) : '-'}</td><td class="n">${n0(g.prod)}</td><td${ec(key('rd', g.c))}>${g.days ? n0(g.days) + '일' : '-'}</td></tr>`).join('')}
-        <tr class="t"><th>계</th><td>${n0(gt('plan'))}</td><td class="n">${n0(gt('prod'))}</td><td>${n0(Math.max(0, ...G.map((g) => g.days)))}일</td></tr></tbody></table></div>
+      <table class="req"><thead><tr><th>그룹명</th><th>계획량</th><th>생산량</th><th>생산잔여일수</th><th>진도율</th></tr></thead><tbody>${G.map((g) => `<tr><th>${g.nm}</th><td${ec(key('gp', ym, g.c))}>${g.plan ? n0(g.plan) : '-'}</td><td class="n">${n0(g.prod)}</td><td${ec(key('rd', g.c))}>${g.days ? n0(g.days) + '일' : '-'}</td><td><b>${pc(g.prod, g.plan)}</b></td></tr>`).join('')}
+        <tr class="t"><th>계</th><td>${n0(gt('plan'))}</td><td class="n">${n0(gt('prod'))}</td><td>${n0(Math.max(0, ...G.map((g) => g.days)))}일</td><td>${pc(gt('prod'), gt('plan'))}</td></tr></tbody></table></div>
       <table class="cal"><thead>${head}</thead><tbody>${html}</tbody></table>
       <p class="foot">하루 = 24시간 − 넣은 휴지 · S/D · Test(라인마다 세 줄, 적은 만큼 덜 깔림 · 하루 통째로는 24시간 = 1일 · '1일' · '8시간'처럼 단위를 붙여 적어도 됨 · 머리 칸 빨강) · 작업 순서 · 전환 휴지는 생산 가능일 계산 그대로 · 누계(실적) = MES 컬러 실적(${+ym.slice(5)}/1부터 시작일 전날까지) · 월차계획은 칸을 눌러 넣거나 엑셀 한 줄을 복사해 첫 칸에 붙여 넣음</p>`;
     $('cl-wrap').scrollLeft = sx; window.scrollTo(0, sy);
@@ -209,10 +210,10 @@
     const bd = { top: { style: 'thin', color: { argb: 'FFB9C0CC' } }, left: { style: 'thin', color: { argb: 'FFB9C0CC' } }, bottom: { style: 'thin', color: { argb: 'FFB9C0CC' } }, right: { style: 'thin', color: { argb: 'FFB9C0CC' } } };
     // 머리 위: 부족 메모(노랑) · 부서별 생산 잔여일수 · 요청량
     ws.mergeCells(1, 2, 4, 3); const mc = ws.getCell(1, 2); mc.value = '부족\n' + (SS('cgl-capcal-memo') || ''); mc.alignment = { wrapText: true, vertical: 'top', horizontal: 'center' }; fill(mc, 'FFFFFF00');
-    const rc = nC - 3;
-    ['그룹명', '계획량', '생산량', '생산잔여일수'].forEach((h, i) => { const c = ws.getCell(1, rc + i); c.value = h; c.font = { bold: true }; c.alignment = { horizontal: 'center', shrinkToFit: true }; c.border = bd; });
+    const rc = nC - 4;
+    ['그룹명', '계획량', '생산량', '생산잔여일수', '진도율'].forEach((h, i) => { const c = ws.getCell(1, rc + i); c.value = h; c.font = { bold: true }; c.alignment = { horizontal: 'center', shrinkToFit: true }; c.border = bd; });
     M.GRP.concat([{ nm: '계', plan: M.GRP.reduce((a, g) => a + g.plan, 0), prod: M.GRP.reduce((a, g) => a + g.prod, 0), days: Math.max(0, ...M.GRP.map((g) => g.days)) }]).forEach((g, i) => {
-      [g.nm, Math.round(g.plan), Math.round(g.prod), g.days].forEach((v, j) => { const c = ws.getCell(2 + i, rc + j); c.value = v; c.border = bd; c.alignment = { horizontal: 'center', shrinkToFit: true }; if (j === 1 || j === 2) c.numFmt = '#,##0'; if (j === 3) c.numFmt = '0"일"'; if (j === 2) fill(c, 'FF9BD27A'); if (i === 3) c.font = { bold: true }; });
+      [g.nm, Math.round(g.plan), Math.round(g.prod), g.days, g.plan > 0 ? g.prod / g.plan : null].forEach((v, j) => { const c = ws.getCell(2 + i, rc + j); c.value = v; c.border = bd; c.alignment = { horizontal: 'center', shrinkToFit: true }; if (j === 1 || j === 2) c.numFmt = '#,##0'; if (j === 3) c.numFmt = '0"일"'; if (j === 4) { c.numFmt = '0.0%'; c.font = { bold: true }; } if (j === 2) fill(c, 'FF9BD27A'); if (i === 3) c.font = { bold: true }; });
     });
     ws.getCell(7, 4).value = `${+s0.slice(8)}일 잔여`;
     // 표 머리(9행)
