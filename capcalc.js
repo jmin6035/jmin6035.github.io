@@ -62,6 +62,11 @@
       o.cgFam = g[2]; o.mesLine = g[5]; o.cgGrp = g[6]; o.cgMan = g[7]; o.aft = o.aft || g[8]; o.oil = o.oil || g[9]; o.usg = o.usg || g[10]; o.filled = used; return;
     }
     const M = (B.ord || {}), m = find(M, o);
+    if (/^PG/i.test(o.con) && !o.top) {   // 12/16 사용자 '도금 넣었는데 왜 컬러가 뜨노': 'PG…' = 도금 계약 — 도금 진행 주문에 없고 같은 번호 컬러 주문만 있어도 도금으로(붙여 넣은 표에 도료 칸이 있을 때만 컬러)
+      o.proc = 'cg'; o.mes = !!m; const used = [];
+      if (m) { if (!(o.thk > 0)) { o.thk = m[0]; used.push('두께'); } if (!(o.wdt > 0)) { o.wdt = m[1]; used.push('폭'); } if (!(o.qv > 0)) { o.qv = m[4] > 0 ? m[4] : m[5]; o.qvKg = true; used.push(m[4] > 0 ? '잔량' : '주문량'); } }
+      o.cgFam = /AZ|GL/i.test(o.zn || '') ? 'AZ' : /^M|ZM|MAC/i.test(o.zn || '') ? 'MAC' : /STS/i.test(o.zn || '') ? 'AL-STS' : 'AL'; o.filled = used; return;
+    }
     o.proc = m || o.top ? 'cc' : (/^(AZ|AL|M|ZM|GL|A)\d/i.test(o.zn || '') || /STS/i.test(o.zn || '') ? 'cg' : 'cc');
     o.mes = !!m; if (!m) return;
     const used = [];
@@ -559,6 +564,8 @@
   });
   $('cc-go').addEventListener('click', run);
   $('cc-add').addEventListener('click', addBat);
+  let itT = 0;   // 12/16 사용자 '삭제해도 생산일수 값 그대로 남아 있다': 입력 칸을 비우거나 고치면 계산을 다시(비우면 바로)
+  $('cc-in').addEventListener('input', () => { if (($('cc-in').value || '') === DRAFT) return; clearTimeout(itT); itT = setTimeout(run, ($('cc-in').value || '').trim() ? 900 : 0); });
   $('cc-bats').addEventListener('change', (e) => {
     const on = e.target.dataset.bon, nm = e.target.dataset.bname;
     if (on) { const b = BATS.find((z) => z.id === on); if (b) { b.on = e.target.checked; run(); } }
