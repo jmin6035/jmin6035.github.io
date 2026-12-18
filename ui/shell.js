@@ -2,6 +2,8 @@
    페이지: <header id="shell" data-page="procure" data-crumb="소재" data-title="소재 발주 검토" data-sub="..."></header> */
 (function () {
   'use strict';
+  /* 12/18 사용자 '누를 때마다 그래프나 숫자가 올라가고 — 전문가가 만든 티': 사이트 공통 움직임(ui/motion.js) */
+  if (!window.GPM && !document.querySelector('script[src*="ui/motion.js"]')) { const ms = document.createElement('script'); ms.src = 'ui/motion.js?v=1218f'; ms.defer = true; (document.head || document.documentElement).appendChild(ms); }
   /* 11/12 사용자 '전부 진행해서 가상의 사이트를 만들어 봐 — 내가 먼저 보게': 새 양식 미리보기. 주소에 ?ui=v2 → 이 브라우저에서 계속 새 양식(ui/v2.css), ?ui=old → 원래대로. 기본은 원래 양식 */
   // 11/12 사용자 '본 사이트에 적용' — 새 양식이 기본. ?ui=old = 이전 양식(기억), ?ui=v2 = 새 양식으로 되돌림
   /* 11/18 사용자 '추천해준 안으로 예시 사이트 만들어봐': preview/ 예시(통합안)에서만 메뉴를 바꿈(preview/pv.js 가 PV_MENU 를 줌). 본 화면은 PV 없음 = 그대로 */

@@ -143,7 +143,7 @@ html.v2 .load-fill.full { background: var(--bad) !important; }
 .v3-top .v3adm { margin: 0 !important; padding: 0 !important; border: 0 !important; background: none !important; display: flex; align-items: stretch; height: 56px; box-shadow: none !important; }
 @media (max-width: 1100px) { .v3-top .v3adm { height: 44px; } }
 /* 판이 화면에 들어올 때 나타나는 효과 끔(12/6 검토 B · D · E: 빠르게 내리거나 캡처 · 인쇄 때 빈 판) — 관제 화면은 바로 보이게 */
-html.v2 .rv, html.v2 .rv-wait, html.v2 .rv *, html.v2 .rv-wait * { animation: none !important; opacity: 1 !important; transform: none !important; }
+html.v2 .rv:not(.gpm-a), html.v2 .rv-wait:not(.gpm-a), html.v2 .rv :not(.gpm-a), html.v2 .rv-wait :not(.gpm-a) { animation: none !important; opacity: 1 !important; transform: none !important; }   /* 12/18: ui/motion.js 가 움직이는 동안(.gpm-a)만 풂 */
 html.v2 :is(.load-fill, .bul-bar, .hb > i, .hb > u, .hbar i, td.pbar i, .kpi .meter i) { animation: none !important; }
 html .v3-r .fresh.bad { background: var(--bad) !important; }
 body.v3l .wrap.shell-head { position: relative; }
