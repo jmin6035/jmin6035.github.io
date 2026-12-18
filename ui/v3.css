@@ -181,3 +181,20 @@ html.v2:not(#v3a) body main table:not(.gk):not(.psw):not(.dc-t):not(.sv):not(.ws
 html.v2:not(#v3a) body main table:not(.gk):not(.psw):not(.dc-t):not(.sv):not(.ws):not(.kj-mx):not(.m4-cl):not(.heat):not(.cal):not(.cg-cal):not(.gantt):not(.lg):not(.legend):not([data-v3="off"]) > :is(thead, tbody, tfoot) > tr > :is(th, td) { border: 1px solid var(--line) !important; }
 html.v2:not(#v3a) body main table:not(.gk):not(.psw):not(.dc-t):not(.sv):not(.ws):not(.kj-mx):not(.m4-cl):not(.heat):not(.cal):not(.cg-cal):not(.gantt):not(.lg):not(.legend):not([data-v3="off"]) > :is(tbody, tfoot) > tr:is(.tot, .total, .sum, .sj2-sub, .gt) > :is(th, td) { background: var(--tint-2) !important; font-weight: 800; }
 :root[data-theme="dark"] html.v2 body main table > :is(tbody, tfoot) > tr:is(.tot, .total, .sum) > :is(th, td) { background: var(--surface-2) !important; }
+
+/* ── 12/18 사용자 '표든 캘린더든 모서리 살짝 둥글게 · 움직임 자연스럽게, 사이트가 너무 딱딱 넘어간다' ──
+   ① 화면 넘어갈 때 부드럽게 바뀜(같은 사이트 안 링크 — 크롬 · 엣지 126 이상), 왼쪽 메뉴 · 위 띠는 그대로 있고 본문만 바뀜
+   ② 표 · 달력 바깥 모서리 둥글게(칸 선은 그대로 — 표 모양을 바꾸지 않고 바깥만 깎음) ③ 줄에 마우스 올리면 옅게 강조 */
+@view-transition { navigation: auto; }
+::view-transition-old(root) { animation: gp-vt-out .18s ease both; }
+::view-transition-new(root) { animation: gp-vt-in .26s cubic-bezier(.2, .7, .2, 1) both; }
+@keyframes gp-vt-out { to { opacity: 0; } }
+@keyframes gp-vt-in { from { opacity: 0; transform: translateY(6px); } }
+aside.side { view-transition-name: gp-side; }
+header.v3-top { view-transition-name: gp-top; }
+html.v2 main table { clip-path: inset(0 round 10px); }
+html.v2 main :not(td, th, tr, tbody, thead, table):has(> table) { border-radius: 10px; }   /* 표를 감싼 스크롤 · 테두리 상자도 같이(표만 둥글고 상자는 각지면 이중 모양) */
+html.v2 :is(.gp-cal, .calg) { border-radius: 12px; overflow: hidden; }
+html.v2 main table tbody tr > td { transition: box-shadow .15s ease; }
+html.v2 main table tbody tr:hover > td { box-shadow: inset 0 0 0 999px rgba(31, 95, 174, .05); }
+@media (prefers-reduced-motion: reduce) { ::view-transition-old(root), ::view-transition-new(root) { animation: none; } html.v2 main table tbody tr > td { transition: none; } }
