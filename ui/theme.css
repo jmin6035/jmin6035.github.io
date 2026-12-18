@@ -1246,3 +1246,11 @@ html .card:has(> .xbtn):not(:has(> h2)):not(:has(> h3)):not(:has(> .head-row)) {
 
 /* 12/9 사용자 '모든 표는 가운데 맞춤, 규칙에 박아라'(docs/16 규칙 29): 포털 모든 표의 머리 · 칸 글자 가운데. 판생(pan/ 화면)은 건드리지 않음 — pan/ 스타일을 읽는 화면 제외 */
 html:not(:has(link[href*="pan/"])) table :is(th, td):not(.tip *, .tipbox *) { text-align: center !important; }
+/* 12/18 사용자 '사이트가 너무 딱딱 넘어간다': 화면 넘김을 부드럽게 — 다음 화면이 그리기 전에 알아야 하므로 처음부터 읽히는 이 파일에(ui/v3.css 는 스크립트가 나중에 붙임) */
+@view-transition { navigation: auto; }
+::view-transition-old(root) { animation: gp-vt-out .18s ease both; }
+::view-transition-new(root) { animation: gp-vt-in .26s cubic-bezier(.2, .7, .2, 1) both; }
+@keyframes gp-vt-out { to { opacity: 0; } }
+@keyframes gp-vt-in { from { opacity: 0; transform: translateY(6px); } }
+aside.side { view-transition-name: gp-side; }
+@media (prefers-reduced-motion: reduce) { ::view-transition-old(root), ::view-transition-new(root) { animation: none; } }
