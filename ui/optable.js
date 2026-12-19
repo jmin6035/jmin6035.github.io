@@ -37,7 +37,7 @@
   }
   // 머리 2줄(날짜 · 요일) + 열 너비: 다른 '구분 × 날짜' 표도 이 머리를 씀. lab0·lab1 = 왼쪽 두 칸 글(01 은 빈 칸)
   function head(ds, today, lab0, lab1, ti) {
-    const dc = (i) => (i === ti ? ' tdy' : '');
+    const dc = (i) => (i === ti ? ' tdy' : '') + (wd(ds[i]) === 1 ? ' mon' : '');
     return `<colgroup><col class="c0"><col class="c1">${ds.map(() => '<col>').join('')}<col class="tot"></colgroup><thead>`
       + `<tr><th class="c0" rowspan="2">${lab0 || ''}</th><th class="c1" rowspan="2">${lab1 || ''}</th>${ds.map((d, i) => `<th class="dn${red(d) ? ' we' : ''}${dc(i)}" data-dh="${d}">${+d.slice(8)}</th>`).join('')}<th class="tot" rowspan="2">계</th></tr>`
       + `<tr>${ds.map((d, i) => `<th class="dw${red(d) ? ' we' : ''}${dc(i)}">${WD[wd(d)]}</th>`).join('')}</tr></thead>`;
@@ -69,7 +69,7 @@
   function table(ds, V, P, o) {
     const today = o.today || '';
     const ti = V.kind === 'now' ? ds.indexOf(today) : -1;
-    const dc = (i) => (i === ti ? ' tdy' : '');                            // 오늘 = 굵은 테두리(표 위에 겹친 틀, 합친 칸도 끊지 않음)
+    const dc = (i) => (i === ti ? ' tdy' : '') + (wd(ds[i]) === 1 ? ' mon' : '');   // 오늘 = 굵은 테두리 · 월요일 = 주 구분선(12/19 사용자 '날짜별 선 구분')
     const runs = (key) => { const out = []; for (let i = 0; i < ds.length; i++) { const k = key(i); if (!k) continue; let j = i; while (j + 1 < ds.length && key(j + 1) === k) j++; out.push({ i, j, k }); i = j; } return out; };
     const chgOf = (C, Q, i) => (Q && !C[i].act && differs(C[i], Q[i], P.toneOnly) ? ' chg' : '');
     const empty = (i) => `<td class="e${dc(i)}"></td>`;
@@ -100,7 +100,7 @@
         const inStop = ds.map(() => false); SR.forEach((r) => { for (let x = r.i; x <= r.j; x++) inStop[x] = true; });
         const nR = fams.length + (o.hrs ? 2 : 1);
         const famRow = (f, first, last) => {
-          let r = `<tr class="gr${first ? ' ls' : ''}${last ? ' le' : ''}">${first ? `<th class="c0 lnG" rowspan="${nR}">${l}</th>` : ''}<th class="c1">${FN[f] || (f === 'X' ? '톤' : f)}</th>`, tot = 0;
+          let r = `<tr class="gr${first ? ' ls' : ''}${last ? ' le' : ''}">${first ? `<th class="c0 lnG" rowspan="${nR}">${l}</th>` : ''}<th class="c1 k${f}">${FN[f] || (f === 'X' ? '톤' : f)}</th>`, tot = 0;
           for (let i = 0; i < ds.length; i++) {
             const s = SR.find((x) => x.i === i);
             if (s && s.f === f) {
@@ -118,7 +118,7 @@
         let ev = `<tr class="ev${!o.hrs && fams.length === 1 ? ' le' : ''}"><th class="c1"></th>`;
         for (let i = 0; i < ds.length; i++) {
           const c = C[i], t = inStop[i] ? '' : c.mc ? 'M/C' : c.sd ? 'S/D' : '';
-          ev += t ? `<td class="y${dc(i)}" ${at_(l, i)}${c.evTip ? ` title="${esc(c.evTip)}"` : ''}>${t}</td>` : empty(i);
+          ev += t ? `<td class="y ${t === 'M/C' ? 'ymc' : 'ysd'}${dc(i)}" ${at_(l, i)}${c.evTip ? ` title="${esc(c.evTip)}"` : ''}>${t}</td>` : empty(i);
         }
         ev += '<td class="tot">-</td></tr>';
         let hr = '';
@@ -130,13 +130,13 @@
         const rest = fams.slice(1);
         h += famRow(fams[0], true, false) + ev + rest.map((f, k) => famRow(f, false, !o.hrs && k === rest.length - 1)).join('') + hr;
       }
-      h += `<tr class="sum"><th class="c0" colspan="2">도금 합계</th>${day.map((v, i) => `<td class="${dc(i).trim()}">${v ? n0(v) : ''}</td>`).join('')}<td class="tot">${n0(day.reduce((a, v) => a + v, 0))}</td></tr>`;
+      h += `<tr class="sum sumG"><th class="c0" colspan="2">도금 합계</th>${day.map((v, i) => `<td class="${dc(i).trim()}">${v ? n0(v) : ''}</td>`).join('')}<td class="tot">${n0(day.reduce((a, v) => a + v, 0))}</td></tr>`;
     }
     if (scope('C')) {
       const day = ds.map(() => 0);
       for (const l of LINES.C) {
         const C = ds.map((d) => V.get(l, d)), Q = P ? ds.map((d) => P.get(l, d)) : null;
-        let r = `<tr class="cr ls"><th class="c0 lnC" rowspan="2">${l}</th><th class="c1">생산</th>`, tot = 0;
+        let r = `<tr class="cr ls"><th class="c0 lnC" rowspan="2">${l}</th><th class="c1 kC">생산</th>`, tot = 0;
         for (let i = 0; i < ds.length; i++) {
           const v = C[i].stop ? 0 : Math.round(C[i].t); tot += v; day[i] += v;
           r += v ? `<td class="d kC${C[i].act ? ' a' : ''}${chgOf(C, Q, i)}${dc(i)}" ${at_(l, i)}${tip(l, i, C[i])}>${n0(v)}</td>` : empty(i);
@@ -152,7 +152,7 @@
             i = s.j; continue;
           }
           const e = o.cEv ? o.cEv(l, ds[i]) : null;
-          ev += e && e[0] ? `<td class="y${dc(i)}" ${at_(l, i)}${e[1] ? ` title="${esc(e[1])}"` : ''}>${esc(e[0])}</td>` : empty(i);
+          ev += e && e[0] ? `<td class="y ${/S\/D/.test(e[0]) ? 'ysd' : 'ycl'}${dc(i)}" ${at_(l, i)}${e[1] ? ` title="${esc(e[1])}"` : ''}>${esc(e[0])}</td>` : empty(i);
         }
         h += ev + '<td class="tot">-</td></tr>';
       }
@@ -160,13 +160,13 @@
     }
     h = pad31(h, ds.length);
     const np = ds.filter((d) => d < today).length;   // 11/12 사용자 '지난 날은 음영, 미래는 흰색': 지난 날 열 위에 회색 막(합친 칸도 끊지 않음)
-    return wrap(h + '</tbody>', np, ti);
+    return wrap(h + '</tbody>', np, ti, 'nv');   // nv = 12/19 새 양식(밝은 단순판: optable.css 'nv' 묶음) — 이 함수로 그리는 01 일별 가동계획 · 월간 가동만
   }
   // 범례(표 아래 가운데): 지난 날이 없는 달은 '지난 날' 뺌 · 가동시간 줄은 색이 없어 뺌
   function legend(V, P, ds, o) {
     const sw = (c, t) => `<span><i class="${c}"></i>${t}</span>`, hasPast = (ds || []).some((d) => d < ((o && o.today) || ''));
-    return `<div class="gk-lg">${scope('G') ? sw('kAZ', 'AZ') + sw('kAL', 'AL') + sw('kSTS', 'AL-STS') + sw('kMAC', 'MAC') : ''}${scope('C') ? sw('kC', '컬러 가동') : ''}${hasPast ? sw('pst', '지난 날') : ''}${sw('y', 'M/C · S/D')}${sw('sp', '정지 · 휴지')}<span class="sep"></span>`
-      + (P ? sw('chg', `${esc(P.lab)} 대비 바뀐 칸`) : '') + (V.kind === 'now' && ds.includes((o && o.today) || '') ? sw('tdy', '오늘') : '') + '</div>';
+    return `<div class="gk-lg nv">${scope('G') ? sw('kAZ', 'AZ') + sw('kAL', 'AL') + sw('kSTS', 'AL-STS') + sw('kMAC', 'MAC') : ''}${scope('C') ? sw('kC', '컬러') : ''}${sw('ymc', 'M/C')}${sw('sp', '정지 · 휴지')}<span class="sep"></span>`
+      + (hasPast ? sw('fut', '옅은 칸 = 오늘 뒤 계획') : '') + (V.kind === 'now' && ds.includes((o && o.today) || '') ? sw('tdy', '오늘') : '') + '</div>';
   }
   // 다른 표용 범례: items = [[class, 글], …] (같은 네모·같은 자리)
   const lg = (items) => `<div class="gk-lg">${items.filter(Boolean).map(([c, t]) => (c === 'sep' ? '<span class="sep"></span>' : c ? `<span><i class="${c}"></i>${t}</span>` : `<span>${t}</span>`)).join('')}</div>`;

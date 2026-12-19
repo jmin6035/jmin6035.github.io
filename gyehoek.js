@@ -68,7 +68,7 @@
     if (SJ && SJ.daily && SJ.month) for (const [l, rows] of Object.entries(SJ.daily)) for (const r of rows) p0[`${l}|${r[0]}`] = +r[1] || 0;
     const ms = [today.slice(0, 7), mAdd(today.slice(0, 7), 1), mAdd(today.slice(0, 7), 2)];
     const MATS = Object.fromEntries((((MO || {}).groups || {}).mats || []).filter((m) => m.plant === 'G').map((m) => [m.key, m]));
-    D = { WK: SJ && SJ.wk8, sts: R && R.rows ? OPT.sts(R) : {}, W, pl, ev, co, BD, actG, actC, cdn, cdx, dayMin, gsd, SW, p0, m0: SJ && SJ.month, at, ms, LT, H: HI && Array.isArray(HI.vers) ? HI : null, MATS, AD: AD && AD.days ? AD : null,
+    D = { HY: SJ && SJ.hy, WK: SJ && SJ.wk8, sts: R && R.rows ? OPT.sts(R) : {}, W, pl, ev, co, BD, actG, actC, cdn, cdx, dayMin, gsd, SW, p0, m0: SJ && SJ.month, at, ms, LT, H: HI && Array.isArray(HI.vers) ? HI : null, MATS, AD: AD && AD.days ? AD : null,
       SR: PT && Array.isArray(PT.lines) ? { m: String((PT.lines.find((x) => x.asOf) || {}).asOf || '').slice(0, 7), v: Object.fromEntries(PT.lines.filter((x) => x.month > 0).map((x) => [x.line, x.month])) } : null };   // 판매생산속보 월차계획(라인별, 이번 달): 11/13 사용자 '월차 대비에 판생 월차 추가'
     mon = ms[0];
   }
@@ -193,11 +193,62 @@
     const r = el.getBoundingClientRect(); if (r.top > innerHeight - 120) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
+
+  /* ── 12/19 사용자 '좋다 · ㄱㄱ'(가동 관제 시안): 첫 화면 위 6칸(실적 / 목표 · 차이 · 막대 끝 = 월 목표 · 눈금 = 오늘까지 목표) + 확인할 것(문제만 · 실적 / 목표 · 차이)
+     숫자 = 02 현황(v3/hy.js)과 같은 자료(suju.enc.json hy) · 같은 보정(소재 입고 = 발주 화면 계산 NW, 작업 가능 일치 = 주문진도 계산 WDY) */
+  let NW = null, WDY = null;
+  async function hubLoad(pw) {
+    try { if (window.ProcCalc && D && D.HY) {
+      const [eP, eO] = await Promise.all([GP.latest('procure.enc.json'), GP.latest('portal.enc.json')]);
+      if (eP && eO) { const [P, PO] = await Promise.all([GP.decryptJSON(eP, pw), GP.decryptJSON(eO, pw)]);
+        const td = UI.today(), mn = String(D.HY.asOf).slice(0, 7), inM = (d) => String(d || '').slice(0, 7) === mn;
+        let S = null; const C = ProcCalc.make(() => ({ D: P, S })); S = C.load();
+        const out = { G: { act: 0, plan: 0 }, C: { act: 0, plan: 0 } }, ad = (pl, k, t) => { if (out[pl]) out[pl][k] += t; };
+        for (const [key, t] of Object.entries((PO.matAct || {}).inb || {})) { const [pl, , , d] = key.split('|'); if (d < td && t >= 0.05 && inM(d)) { ad(pl, 'act', t); ad(pl, 'plan', t); } }
+        for (const x of [...C.autoArr(), ...(S.arr || []).map((y) => ({ ...y, plant: ProcCalc.plantOf(y.code), t: +y.t || 0 }))]) if (inM(x.date)) ad(x.plant, 'plan', x.t || 0);
+        for (const j of C.judge()) { if (j.kind === 'pos' || j.short < 1) continue; const d = j.needBy < td ? td : j.needBy; if (!inM(d)) continue; for (const y of j.split || []) if (y.t >= 1) ad(j.plant, 'plan', y.t); }
+        NW = out; } } } catch (e) { console.warn('첫 화면 소재 입고', e); }
+    try { if (window.CTORD) { const E = await Promise.all(CTORD.FILES.map((f) => GP.latest(f).catch(() => null))), X = {};
+      for (let k = 0; k < E.length; k++) X[CTORD.FILES[k].replace(/\.enc\.json$/, '')] = E[k] ? await GP.decryptJSON(E[k], pw).catch(() => null) : null;
+      WDY = CTORD.lineDays(X); } } catch (e) { console.warn('첫 화면 작업 가능 일치', e); }
+    if (D && tab === 'plan') render();
+  }
+  function hub() {
+    const H = D && D.HY; if (!H || mon !== D.ms[0] || !H.G || !H.C) return '';
+    const td = H.day / H.nDays, PS = ['G', 'C'], S = (f) => PS.reduce((a, p) => a + (+f(H[p]) || 0), 0);
+    const mat = (p) => (NW && NW[p] ? { act: Math.round(NW[p].act), plan: Math.round(NW[p].plan) } : H[p].mat || {});
+    const tile = (l, v, tg, tgName, full, fullName, href, cap, calm) => { const d = v - tg, bad = !calm && (cap ? d > 0 : d < 0 && -d > tg * 0.02);
+      return `<a class="hb-w${bad ? ' hot' : ''}" href="${href}"><span class="l">${l}</span><span class="n"><span>${n0(v)}<span class="u">톤</span></span><b class="${bad ? 'bd' : d >= 0 && !cap ? 'ok' : ''}">${cap ? (d > 0 ? '초과 ' : '여유 ') + n0(Math.abs(d)) : calm && d < 0 ? '부족 ' + n0(-d) : sg(d)}</b></span>
+        ${tg !== full ? `<span class="tl">${tgName} ${n0(tg)}톤</span>` : ''}
+        <span class="tb"><i style="width:${Math.min(100, full ? v / full * 100 : 0).toFixed(1)}%"></i>${tg !== full ? `<u style="left:${(full ? tg / full * 100 : 0).toFixed(1)}%"></u>` : ''}</span>
+        <span class="s2">${fullName} ${n0(full)}톤 · ${full ? Math.round(v / full * 100) : 0}%</span></a>`; };
+    const prA = (p) => H[p].prod.act || 0, prP = (p) => H[p].prod.plan || 0;
+    let w = '<div class="hb-wall">';
+    w += tile('도금 생산', prA('G'), prP('G') * td, '오늘까지 목표', prP('G'), '월 계획(판생)', 'plating_actual.html');
+    w += tile('컬러 생산', prA('C'), prP('C') * td, '오늘까지 목표', prP('C'), '월 계획(판생)', 'color_actual.html');
+    const shA = S((x) => x.ship.act), shP = S((x) => x.ship.plan);
+    w += tile('출하 · 도금 + 컬러', shA, shP * td, '오늘까지 목표', shP, '판매계획', 'integrated.html');
+    const stN = S((x) => (x.stockAll || {}).now), stC = S((x) => (x.stockAll || {}).cap);
+    w += tile('창고 재고 · 소재 + 제품', stN, stC, '상한', stC, '상한', 'integrated.html', 1);
+    w += tile('주문 · 실적 + 확정', S((x) => x.sales.act), S((x) => x.sales.plan), '판매계획', S((x) => x.sales.plan), '판매계획', 'hy.html', 0, 1);
+    const mA = PS.reduce((a, p) => a + (mat(p).act || 0), 0), mP = PS.reduce((a, p) => a + (mat(p).plan || 0), 0);
+    w += tile('소재 입고', mA, mP * td, '오늘까지 목표', mP, '입고 계획', 'matcal.html') + '</div>';
+    // 확인할 것: 규칙에 걸린 것만(출하 · 생산 늦음 5% 넘게, 재고 상한 초과, 작업 가능 7일 미만, 소재 입고 늦음 5% 넘게)
+    const C = [];
+    for (const p of PS) { const v = H[p].ship, t = v.plan * td, d = v.act - t; if (t && d < -t * 0.05) C.push([1, `${PN[p]} 출하`, `${n0(v.act)} / 목표 ${n0(t)}톤`, `${sg(d)}톤`, 'integrated.html', '출하 화면']); }
+    for (const p of PS) { const t = prP(p) * td, d = prA(p) - t; if (t && d < -t * 0.05) C.push([1, `${PN[p]} 생산`, `${n0(prA(p))} / 목표 ${n0(t)}톤`, `${sg(d)}톤`, p === 'G' ? 'plating_actual.html' : 'color_actual.html', '실적 화면']); }
+    for (const p of PS) for (const [k, nm, hf] of [['stockMat', '소재 재고', 'matcal.html'], ['stockPdt', '제품 재고', 'integrated.html']]) { const x = H[p][k]; if (x && x.cap && x.now > x.cap) C.push([2, `${PN[p]} ${nm}`, `${n0(x.now)} / 상한 ${n0(x.cap)}톤`, `초과 ${n0(x.now - x.cap)}톤`, hf, nm.replace(' 재고', '') + ' 화면']); }
+    const cov = PS.flatMap((p) => (H[p].cover || []).map((x) => (WDY && WDY[x.line] ? Object.assign({}, x, { days: WDY[x.line].days }) : x))).filter((x) => x.days != null && x.days < 7);
+    if (cov.length) C.push([2, `${cov.map((x) => x.line).join(' · ')} 작업 가능 주문`, `${cov.map((x) => x.days).join(' · ')}일치 / 기준 7일`, '부족', 'pyeonseong.html', '편성 화면']);
+    for (const p of PS) { const m = mat(p), t = (m.plan || 0) * td, d = (m.act || 0) - t; if (t && d < -t * 0.05) C.push([3, `${PN[p]} 소재 입고`, `${n0(m.act)} / 목표 ${n0(t)}톤`, `${sg(d)}톤`, 'matcal.html', '발주 화면']); }
+    const chk = C.length ? `<div class="hb-chk" style="--n:${C.length}"><b class="hb-h">확인할 것 ${C.length}</b><div class="hb-cs">${C.map(([lv, t, d1, d2, hf, go]) => `<a class="hb-c l${lv}" href="${hf}"><span class="t">${t}</span><span class="d1">${d1}</span><span class="rw"><b>${d2}</b><span class="go">${go} →</span></span></a>`).join('')}</div></div>` : '';
+    return w + chk;
+  }
   function render() {
     const ds = daysOf(mon), M = +mon.slice(5), CH = chain();
     const si = Math.min(CH.length - 1, vSel[mon] != null ? vSel[mon] : CH.length - 1), V = CH[si], P = si > 0 ? CH[0] : null;   // ◥ = 월차 대비 바뀐 칸
     const el = $('gk-plan');
-    let h = `<section class="card gk-card"><h2>${M}월 일별 가동계획<span class="unit">톤</span></h2>`;
+    let h = hub() + `<section class="card gk-card"><h2>${M}월 일별 가동계획<span class="unit">톤</span></h2>`;
     /* 12/6 사용자 '판생 본받아라'(검토 A: '12월 월차 채우나'가 둘째 장 맨 아래): 판생처럼 표 위 결론 숫자 칸 — 공장별 지금 계획 · 월차 대비 · 라인별 차이 */
     h += (() => { const last = CH[CH.length - 1], first = CH[0], SRm = D.SR && D.SR.m === ds[0].slice(0, 7) && Object.keys(D.SR.v || {}).length ? D.SR.v : null;
       const tile = (pc) => { const ls = LINES[pc], now = ls.reduce((q, l) => q + lineSum(last, l, ds), 0), base = ls.reduce((q, l) => q + lineSum(first, l, ds), 0), df = Math.round(now - base);
@@ -332,7 +383,7 @@
     try {
       await load(pw);
       $('lock').hidden = true; $('main').hidden = false;
-      bar(); render(); leadTable(); setTab(location.hash === '#mat' ? 'mat' : 'plan');
+      bar(); render(); leadTable(); setTab(location.hash === '#mat' ? 'mat' : 'plan'); hubLoad(pw);
       if (UI.v2) $('gk-tab').hidden = true;                              // 새 양식: 하위 탭(일별 가동계획 · 소재)은 공통 머리(shell) 탭 막대가 그림
       UI.onScope(() => { if (D) render(); if (D && tab === 'mat') matDash(); });
     } catch (e) { console.error(e); } finally { busy = false; }

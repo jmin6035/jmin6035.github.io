@@ -75,3 +75,41 @@ html:root body main table.gk.stk-js thead { z-index: 9; }
 /* 11/19 수정 방: 소재 캘린더(table.gk.tcal)는 첫 칸이 소재 이름('외부FH(STS)')이라 64px 에 안 들어감 → 이 표만 첫 칸 100px */
 table.gk.tcal { min-width: 1600px; } table.gk.tcal col.c0 { width: 100px; } html:root body main table.gk.gk.tcal th.c1 { left: 100px; }
 table.gk.sjc col.c0 { width: 84px; } html:root body main table.gk.gk.sjc th.c1 { left: 84px; }   /* 수주 관제 '건재 주문재' 잘림 */
+/* ══ 12/19 새 양식(table.gk.nv — 01 일별 가동계획 · 월간 가동): 사용자 '더 단순하게 · 색 화려하지 않게 · 날짜별 선 · M/C 다른 색 · 정지 · 휴지 노랑 가운데 · 도금 | 컬러 굵은 선' ══
+   강종마다 옅은 바탕 + 진한 글자 한 가지(톤으로 진하기를 바꾸지 않음) · 오늘 뒤 계획 = 같은 색 더 옅게(지난 날 회색 덮개 대신) · M/C 남색 · 청소 회색 글자 · S/D 빨강 글자 */
+.gk-wrap:has(table.gk.nv) { border-color: #dde3ea; border-radius: 10px; }
+.gk-wrap:has(table.gk.nv) .gk-past { display: none; }
+html:root body main table.gk.gk.nv :is(td, th) { border-right: 1px solid #dde3ea !important; border-bottom: 1px solid #dde3ea !important; color: #0f1720; }
+html:root body main table.gk.gk.nv :is(td, th).mon { border-left: 2px solid #8a99ab !important; }
+html:root body main table.gk.gk.nv thead :is(th, td) { background: #f7f9fc !important; color: #0f1720 !important; }
+html:root body main table.gk.gk.nv thead :is(th, td).we { background: #f7f9fc !important; color: #d4572a !important; }
+html:root body main table.gk.gk.nv thead :is(th, td).tdy { background: #0f1720 !important; color: #fff !important; }
+html:root body main table.gk.gk.nv :is(th.c0, th.c1) { background: #f7f9fc !important; color: #0f1720 !important; }
+html:root body main table.gk.gk.nv th.c1.kAZ { color: #9a3d06 !important; font-weight: 800; } html:root body main table.gk.gk.nv th.c1.kAL { color: #1c4a96 !important; font-weight: 800; }
+html:root body main table.gk.gk.nv th.c1.kMAC { color: #4a2a9c !important; font-weight: 800; } html:root body main table.gk.gk.nv th.c1.kC { color: #1e6a40 !important; font-weight: 800; }
+html:root body main table.gk.gk.nv :is(td.kAZ, td.kAZ.a) { background: #fde2cc !important; color: #9a3d06 !important; font-weight: 700; }
+html:root body main table.gk.gk.nv :is(td.kAL, td.kAL.a) { background: #dce8fb !important; color: #1c4a96 !important; font-weight: 700; }
+html:root body main table.gk.gk.nv :is(td.kSTS, td.kSTS.a) { background: #d2eff4 !important; color: #0d6475 !important; font-weight: 700; }
+html:root body main table.gk.gk.nv :is(td.kMAC, td.kMAC.a) { background: #e7defb !important; color: #4a2a9c !important; font-weight: 700; }
+html:root body main table.gk.gk.nv :is(td.kC, td.kC.a) { background: #e1f1e6 !important; color: #1e6a40 !important; font-weight: 700; }
+html:root body main table.gk.gk.nv td.kAZ:not(.a) { background: #fef0e5 !important; color: #c06a37 !important; font-weight: 600; }
+html:root body main table.gk.gk.nv td.kAL:not(.a) { background: #edf3fd !important; color: #5a7fb9 !important; font-weight: 600; }
+html:root body main table.gk.gk.nv td.kSTS:not(.a) { background: #e8f7fa !important; color: #4a919f !important; font-weight: 600; }
+html:root body main table.gk.gk.nv td.kMAC:not(.a) { background: #f2edfd !important; color: #7a63bd !important; font-weight: 600; }
+html:root body main table.gk.gk.nv td.kC:not(.a) { background: #f0f8f2 !important; color: #5b9675 !important; font-weight: 600; }
+html:root body main table.gk.gk.nv :is(td, th).sp, html:root body main table.gk.gk.nv td.sp span { background: #ffd43b !important; color: #1a1300 !important; font-weight: 800; }
+html:root body main table.gk.gk.nv :is(td, th).y { background: #fff !important; color: #7c8896 !important; font-weight: 600; }
+html:root body main table.gk.gk.nv :is(td, th).y.ymc { background: #1b2b45 !important; color: #fff !important; font-weight: 800; }
+html:root body main table.gk.gk.nv :is(td, th).y.ysd { color: #b4322a !important; font-weight: 800; }
+html:root body main table.gk.gk.nv tr.hr > * { color: #7c8896 !important; }
+html:root body main table.gk.gk.nv tr.hr > th.c1 { background: #f7f9fc !important; }
+html:root body main table.gk.gk.nv tr.le > :is(td, th), html:root body main table.gk.gk.nv th.c0:is(.lnG, .lnC, .le) { border-bottom: 2px solid #5b6b7f !important; }
+html:root body main table.gk.gk.nv tr.sum > :is(td, th) { background: #f2f5f9 !important; border-top: 2px solid #5b6b7f !important; border-bottom: 2px solid #5b6b7f !important; }
+html:root body main table.gk.gk.nv tr.sum.sumG > :is(td, th) { border-bottom: 5px solid #0f1720 !important; }   /* 도금 | 컬러 굵은 선 */
+html:root body main table.gk.gk.nv :is(th.tot, td.tot) { background: #f2f5f9 !important; border-left: 2px solid #5b6b7f !important; }
+html:root body main table.gk.gk.nv td.chg::after { display: none; }
+html:root body main table.gk.gk.nv td.d:hover { filter: none; box-shadow: inset 0 0 0 2px #1f5fae; }
+.gk-lg.nv i.kAZ { background: #fde2cc; box-shadow: inset 0 0 0 1px #9a3d06; } .gk-lg.nv i.kAL { background: #dce8fb; box-shadow: inset 0 0 0 1px #1c4a96; } .gk-lg.nv i.kSTS { background: #d2eff4; box-shadow: inset 0 0 0 1px #0d6475; }
+.gk-lg.nv i.kMAC { background: #e7defb; box-shadow: inset 0 0 0 1px #4a2a9c; } .gk-lg.nv i.kC { background: #e1f1e6; box-shadow: inset 0 0 0 1px #1e6a40; }
+.gk-lg.nv i.ymc { background: #1b2b45; } .gk-lg.nv i.sp { background: #ffd43b; } .gk-lg.nv i.fut { background: #edf3fd; box-shadow: inset 0 0 0 1px #9fb6dc; } .gk-lg.nv i.tdy { box-shadow: inset 0 0 0 2px #0f1720 !important; }
+.gk-wrap:has(table.gk.nv) .gk-tdy { box-shadow: inset 0 0 0 2px #0f1720 !important; }
