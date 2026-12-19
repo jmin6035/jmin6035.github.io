@@ -211,17 +211,20 @@ ${false && (LF.length || ST.length) ? `<div class="k-ask">${LF.length ? `<div cl
     const seg = `<div class="k-seg">${VW.map(([k, t]) => `<button type="button" data-v="${k}" class="${VIEW === k ? 'on' : ''}">${t}</button>`).join('')}</div>`;
     const pull0 = PLANS.reduce((a_, P) => a_ + P.st.filter((s_) => !s_.k).reduce((b_, s_) => b_ + s_.tt, 0), 0);
     const NOP = T.p < 0.5 && T.o < 0.5;   // 11/17 검토: 판매재 계획 없는 주 = 한 줄만
-    const body = NOP && VIEW !== 'c' ? kpi : VIEW === 'a' ? `${kpi}<div style="margin:14px 0">${dtab}</div>${ask.replace('@@PULL@@', pull0 > 0.5 ? ` · 이 중 ${n0(pull0)}t은 이 주 부족분에 당김` : '')}`   /* 12/6 사용자 '라인별 생산계획은 다시 위로': 주 숫자 → 라인별 표 → 할 일 카드(원래 순서), 표 양식만 바뀜 */
+    /* 12/19 사용자 '아예 새로 만들어봐라': 준비 현황 = 라인별 준비 흐름 + 8주 판(주 고르기) → 확인할 것 → 할 일 카드 → 상세 표(접음) → 이달 진도율 */
+    const NEWA = VIEW === 'a' && !NOP;
+    const body = NOP && VIEW !== 'c' ? kpi : VIEW === 'a' ? `<div class="wkb wkb-host"><p class="wkt-note">주간 자료를 받는 중</p></div>${ask.replace('@@PULL@@', pull0 > 0.5 ? ` · 이 중 ${n0(pull0)}t은 이 주 부족분에 당김` : '')}<details class="wkd"><summary>라인 · 부서별 상세 표<small>부서마다 계획 · 주문 · 편성 · 진행 단계 · 납기 지연</small></summary>${dtab}</details>${prog}`   /* 12/6 사용자 '라인별 생산계획은 다시 위로': 주 숫자 → 라인별 표 → 할 일 카드(원래 순서), 표 양식만 바뀜 */
       : VIEW === 'b' ? `${sumHtml}<div class="k-h">그룹·라인별 상세</div>${swHtml}`
       : `<div class="k-h">수리·M/C·휴지 지연 대비<b class="dt">${md(w.from)}~${md(W[Math.min(SEL + 3, W.length - 1)].to)}</b></div><div class="k-card k-side">${dlHtml}</div>`;
     m.innerHTML = `<div class="k-top"><span class="as">기준 <b class="dt">${md(K.today)}</b>${K.planAt ? ` · 계획 <b class="dt">${md(K.planAt)}</b>` : ''}</span>${seg}</div>
-${chips}${prog}${body}`;
+${NEWA ? '' : chips + prog}${body}`;
     /* 12/6: 라인별 표에서 값이 하나도 없는 칸(전부 '–')은 숨기고 표 밑에 이름만 — 예외 먼저(docs/60 ⑩) */
     m.querySelectorAll('table.k-dl').forEach((t) => { if (!t.tHead || t.tHead.rows.length < 2) return; const hr = t.tHead.rows[1], n = hr.cells.length, B = [...t.tBodies[0].rows].map((r) => [...r.cells].slice(-n)), E = [];   /* 줄마다 끝 n칸 = 숫자 칸(앞 칸은 합친 라인 칸 · 부서 칸) */
       for (let c = 0; c < n; c++) if (B.length && B.every((r) => /^[–\-]?$/.test(r[c].innerText.trim()))) E.push(c);
       if (!E.length) return; let p = 0; const G = [...t.tHead.rows[0].cells].slice(1).map((g) => { const a_ = p; p += g.colSpan; return [g, a_, p]; });
       E.forEach((c) => { hr.cells[c].hidden = true; B.forEach((r) => { r[c].hidden = true; }); const g = G.find(([, a_, b_]) => c >= a_ && c < b_); if (g) { if (g[0].colSpan > 1) g[0].colSpan -= 1; else g[0].hidden = true; } });
       const nm = E.map((c) => hr.cells[c].childNodes[0].textContent.trim()).join(' · '), lg = t.closest('.k-card') && t.closest('.k-card').querySelector('.k-lg'); if (lg) { const hn = nm.split(' · '); lg.querySelectorAll('span').forEach((sp) => { const r = (sp.textContent.split('=')[1] || '').split('·').map((x) => x.trim()).filter(Boolean); if (r.length && r.every((x) => hn.includes(x))) sp.remove(); }); lg.insertAdjacentHTML('afterbegin', `<span class="k-emp">값 없는 칸 숨김: ${esc(nm)}</span>`); } });
+    if (window.WKC) WKC.onPick = (i) => { SEL = i; const y = scrollY; render(D); scrollTo(0, y); };
     if (window.WKC) { if (!WKC._m) { WKC._m = 1; WKC.mount('wk', () => SEL, () => render(D)); } else WKC.redraw(); }   /* 12/6: 생산 편성 흐름 띠(주간 관제 → 주간 편성 → 대상재 편성 → 작업 순서, 같은 주 · 같은 계획) */
     m.querySelectorAll('[data-v]').forEach((e) => e.addEventListener('click', () => { VIEW = e.dataset.v; try { sessionStorage.setItem('wk-v', VIEW); } catch (x) { /* 무시 */ } render(D); }));
     m.querySelectorAll('[data-i]').forEach((e) => e.addEventListener('click', () => { SEL = +e.dataset.i; render(D); }));

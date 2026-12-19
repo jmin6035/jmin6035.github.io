@@ -191,6 +191,75 @@
     return prodCard + (mc ? `<div class="r3" style="grid-template-columns:minmax(0,1fr) minmax(0,1.5fr)">${mc}${mon}</div>` : mon);
   }
 
+  /* 12/19 사용자 '아예 새로 만들어봐라': 첫 화면 새 틀 — ① 큰 누적 그래프(이달 진도 · 월말 예상) + 라인 순위(월차 대비 늦은 라인부터) ② 라인 × 날짜 판(달력 대신 라인을 한 판에) */
+  const allRows = (m) => { const Ld = DSEL; DSEL = 'all'; const r = dailyRows(m); DSEL = Ld; return r; };
+  function hero(m) {
+    const { R, asOf } = allRows(m), k = PK[m.p], T = m.tot; if (!m.SJ || R.length < 2) return '';
+    const n = R.length, A = [], P = [], Q = []; let ca = 0, cp = 0, cq = null;
+    R.forEach((x, i) => { cp += x.p || 0; P.push([i, cp]); if (x.a != null) { ca += x.a; A.push([i, ca]); } else { cq = (cq == null ? ca : cq) + (x.q || 0); Q.push([i, cq]); } });
+    const MP = cp, rq = R.filter((x) => x.a == null).reduce((a, x) => a + (x.q || 0), 0), act = T.act != null ? T.act : ca, fc = act + rq;
+    const lastA = A[A.length - 1], p0 = lastA ? P[lastA[0]][1] : 0, gap = lastA ? lastA[1] - p0 : 0, late = gap < -p0 * 0.02;
+    const Wd = 760, H = 270, l0 = 56, r0 = 92, t0 = 16, b0 = 30, mx = Math.max(MP, fc, ca) * 1.05 || 1;
+    const X = (i) => l0 + i / (n - 1) * (Wd - l0 - r0), Y = (v) => H - b0 - (H - b0 - t0) * v / mx, pt = (L) => L.map(([i, v]) => `${X(i).toFixed(1)},${Y(v).toFixed(1)}`).join(' ');
+    const stp = Math.pow(10, Math.floor(Math.log10(mx / 4))), st = [1, 2, 2.5, 5, 10].map((s) => s * stp).find((s) => mx / s <= 5);
+    let g = ''; for (let v = 0; v <= mx; v += st) g += `<line x1="${l0}" x2="${Wd - r0}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}" stroke="var(--grid)"/><text class="ax" x="${l0 - 8}" y="${(Y(v) + 4).toFixed(1)}" text-anchor="end">${n0(v)}</text>`;
+    const cl = late ? 'var(--bad)' : `var(--${k})`;
+    if (A.length) g += `<polygon points="${X(0).toFixed(1)},${Y(0)} ${pt(A)} ${X(lastA[0]).toFixed(1)},${Y(0)}" fill="var(--${k}-t)" opacity=".75"/>`;
+    g += `<polyline points="${pt(P)}" fill="none" stroke="var(--ink3)" stroke-width="2" stroke-dasharray="6 5"/>`;
+    if (Q.length && lastA) g += `<polyline points="${pt([lastA, ...Q])}" fill="none" stroke="var(--${k})" stroke-opacity=".55" stroke-width="2.6" stroke-dasharray="3 4"/>`;
+    if (A.length) g += `<polyline points="${pt(A)}" fill="none" stroke="${cl}" stroke-width="3.4" stroke-linejoin="round"/>`;
+    if (lastA) { const x = X(lastA[0]); g += `<line x1="${x.toFixed(1)}" x2="${x.toFixed(1)}" y1="${t0}" y2="${H - b0}" stroke="var(--ink2)" stroke-width="1"/><circle cx="${x.toFixed(1)}" cy="${Y(lastA[1]).toFixed(1)}" r="6" fill="var(--sf)" stroke="${cl}" stroke-width="3"/>`
+      + `<text class="hv" x="${(x - 10).toFixed(1)}" y="${(Y(lastA[1]) - 14).toFixed(1)}" text-anchor="end" fill="${late ? 'var(--bad)' : 'var(--good)'}">${gap >= 0 ? '+' : '−'}${n0(Math.abs(gap))}톤</text>`
+      + `<text class="ax" x="${x.toFixed(1)}" y="${H - 10}" text-anchor="middle">${md(R[lastA[0]].d)}</text>`; }
+    const ye = (v) => Y(v).toFixed(1), xe = Wd - r0 + 8, y1 = +ye(MP), y2 = +ye(fc), sep = Math.abs(y1 - y2) < 18 ? (y1 < y2 ? [-9, 9] : [9, -9]) : [0, 0];
+    g += `<text class="hl" x="${xe}" y="${(y1 + 4 + sep[0]).toFixed(1)}">월차 ${n0(MP)}</text>${Q.length ? `<text class="hl" x="${xe}" y="${(y2 + 4 + sep[1]).toFixed(1)}" fill="var(--${k})">예상 ${n0(fc)}</text>` : ''}`;
+    g += `<line x1="${l0}" x2="${Wd - r0}" y1="${H - b0}" y2="${H - b0}" stroke="var(--line)" stroke-width="1.4"/><text class="ax" x="${l0}" y="${H - 10}">${md(R[0].d)}</text><text class="ax" x="${Wd - r0}" y="${H - 10}" text-anchor="end">${md(R[n - 1].d)}</text>`;
+    const pv = T.m0 ? Math.round(act / T.m0 * 100) : null, dv = T.m0 ? Math.round(act) - Math.round(T.m0) : null, de = fc - MP;
+    const fig = (t, v, u, sub, c) => `<div class="hf"><span class="t">${t}</span><b class="${c || ''}">${v}<small>${u}</small></b><span class="s">${sub}</span></div>`;
+    const figs = fig(`${m.MON}월 실적 · ${md(asOf)}까지`, n0(act), '톤', T.m0 ? `월차 누계 ${n0(T.m0)}톤 대비 <b class="${dv < 0 ? 'bad' : 'good'}">${dv < 0 ? '−' : '+'}${n0(Math.abs(dv))} · ${pv}%</b>` : '월차 없음')
+      + fig('월말 예상', n0(fc), '톤', `월차 ${n0(MP)}톤 대비 <b class="${de < 0 ? 'bad' : 'good'}">${de < 0 ? '−' : '+'}${n0(Math.abs(de))}</b>`)
+      + fig(`남은 ${R.filter((x) => x.a == null).length}일 계획`, n0(rq), '톤', `하루 ${n0(rq / Math.max(1, R.filter((x) => x.a == null).length))}톤 · 지난주 하루 ${n0(T.w1.tpd)}톤`);
+    const lg = `<div class="hlg"><span><i class="ln" style="background:${cl}"></i>누적 실적</span><span><i class="ln dsh"></i>누적 월차</span><span><i class="ln dot" style="border-color:var(--${k})"></i>남은 계획 더한 예상</span></div>`;
+    return `<section class="card hero-c"><div class="hfs">${figs}</div>${lg}<svg class="hsv" viewBox="0 0 ${Wd} ${H}" role="img" aria-label="이달 누적 생산">${g}</svg></section>`;
+  }
+  // 라인 순위: 월차 누계 대비 늦은 라인부터 — 가운데 0, 왼쪽 빨강 = 늦음, 오른쪽 = 앞섬
+  function rank(m, C) {
+    const P = LD.portal, nx = (l) => { const x = ((P && P.lines) || []).find((y) => y.line === l); return x && x.next; }, SJ = m.SJ;
+    const fcL = (l) => { const D = (SJ && SJ.daily[l]) || []; return { mp: D.reduce((a, r) => a + (r[1] || 0), 0), rq: D.filter((r) => r[0] > SJ.asOf).reduce((a, r) => a + Math.round(r[2] || 0), 0) }; };
+    const L = m.lines.map((x) => ({ x, d: x.m0 ? (x.act || 0) - x.m0 : null, r: x.m0 ? (x.act || 0) / x.m0 * 100 : null })).sort((a, b) => (a.r == null) - (b.r == null) || (a.r || 0) - (b.r || 0));
+    const S = Math.max(1, ...L.map((o) => Math.abs(o.d || 0)));
+    const row = ({ x, d, r }) => {
+      const nP = !x.mp || (!x.m0 && x.mp - (x.act || 0) < 1), cg = chg(x.w1.tpd, x.w0.tpd), w = d == null ? 0 : Math.abs(d) / S * 50, bad = r != null && r < 95, nt = nx(x.line), F = fcL(x.line), fe = (x.act || 0) + F.rq - F.mp;
+      return `<div class="rk${bad ? ' bad' : ''}"><div class="rn"><b>${esc(x.line)}</b></div>`
+        + `<div class="rb">${d == null ? `<span class="na">${nP ? (nt ? `${md(nt[0])} ${esc(nt[1])}` : '이달 계획 없음') : '월차 없음'}</span>` : `<span class="ax0"></span><i class="${d < 0 ? 'neg' : 'pos'}" style="${d < 0 ? 'right:50%' : 'left:50%'};width:${w.toFixed(1)}%"></i>`}</div>`
+        + `<div class="rkv">${d == null ? '–' : `<b class="${d < 0 ? 'bad' : 'good'}">${d < 0 ? '−' : '+'}${n0(Math.abs(d))}</b><span>${Math.round(r)}%</span>`}</div>`
+        + `<div class="rd"><span>실적 <b>${n0(x.act)}</b>톤${x.m0 ? ` / 월차 누계 ${n0(x.m0)}` : ''}</span>${F.mp >= 0.5 ? `<span>월말 예상 <b>${n0((x.act || 0) + F.rq)}</b> · 월차 ${n0(F.mp)} 대비 <b class="${fe < 0 ? 'bad' : 'good'}">${fe < 0 ? '−' : '+'}${n0(Math.abs(fe))}</b></span>` : ''}<span>${x.off ? '지난주 휴지' : `지난주 하루 ${n0(x.w1.tpd)}톤 ${dl(cg)} · 속도 ${n1(x.w1.tph)}톤/시간`}</span></div></div>`;
+    };
+    // 확인할 것(규칙에 걸린 것만) — 같은 판 아래에 목록으로
+    const ck = (C || []).length ? `<div class="rc"><h3>확인할 것 <b>${C.length}</b></h3>${C.map(([lv, t, d1, d2, href, go]) => `<a class="ri l${lv}" href="javascript:void 0" data-go="${href.slice(1)}"><span class="t">${esc(t)}</span><span class="d">${d1}</span><b>${d2}</b><span class="g">${esc(go)} →</span></a>`).join('')}</div>` : '<div class="rc"><h3>확인할 것 <b>0</b></h3><p class="ok0">규칙에 걸린 것 없음</p></div>';
+    return `<section class="card rk-c"><h2>라인별 월차 대비 <small>누계 차이 · 늦은 라인부터</small></h2><div class="rkh"><span>라인</span><span><em>늦음</em><em>앞섬</em></span><span>차이</span></div>${L.map(row).join('')}${ck}</section>`;
+  }
+  // 라인 × 날짜 판: 칸 = 그날 실적(색 = 월차 대비 100% 이상 · 90~100% · 90% 미만), 남은 날 = 계획(연하게)
+  function strip(m) {
+    const SJ = m.SJ; if (!SJ) return '';
+    const L = m.L.filter((l) => SJ.daily[l]), D0 = SJ.daily[L[0]] || [], dow = (d) => '일월화수목금토'[new Date(d + 'T00:00:00Z').getUTCDay()], nx = addD(SJ.asOf, 1);
+    const rowOf = (ls) => D0.map((r0, i) => { let p = 0, q = 0, a = 0, h = false; for (const l of ls) { const r = SJ.daily[l][i]; p += r[1] || 0; if (r[0] > SJ.asOf) q += Math.round(r[2] || 0); if (r[0] <= SJ.asOf && r[3] != null) { a += +r[3]; h = true; } } return { d: r0[0], p, q, a: h ? a : null }; });
+    const cell = (x, ln) => { const tip = `${ln} ${md(x.d)} ${x.a != null ? `실적 ${n0(x.a)}톤` : `계획 ${n0(x.q)}톤`} · 월차 ${n0(x.p)}톤`;
+      if (x.a == null) return `<td class="f${x.d === nx ? ' td' : ''}" title="${esc(tip)}">${x.q >= 0.5 ? n0(x.q) : '·'}</td>`;
+      if (x.a < 0.5 && x.p < 0.5) return `<td class="o" title="${esc(tip)}">휴지</td>`;
+      const r = x.p > 0 ? x.a / x.p : null, c = r == null ? '' : r >= 1 ? 'g' : r >= 0.9 ? 'y' : 'r';
+      return `<td class="${c}" title="${esc(tip)}${r == null ? '' : ` · ${Math.round(r * 100)}%`}">${x.a < 0.5 ? '0' : n0(x.a)}</td>`; };
+    const end = (R) => { const A = R.filter((x) => x.a != null), a = A.reduce((s, x) => s + x.a, 0), p = A.reduce((s, x) => s + x.p, 0), d = a - p; return `<td class="e"><b>${n0(a)}</b><span class="${d < 0 ? 'bad' : 'good'}">${d < 0 ? '−' : '+'}${n0(Math.abs(d))}</span></td>`; };
+    const rows = [...L.map((l) => [l, rowOf([l])]), [`${PN[m.p]} 계`, rowOf(L)]];
+    const cnt = { g: 0, y: 0, r: 0 }; rows[rows.length - 1][1].forEach((x) => { if (x.a != null && x.p > 0) { const r = x.a / x.p; cnt[r >= 1 ? 'g' : r >= 0.9 ? 'y' : 'r']++; } });
+    /* 좁은 창(1700 미만)은 한 달을 두 판(1~15일 · 16일~)으로 — 칸이 좁아 숫자가 잘리지 않게 */
+    const cut = innerWidth < 1700 ? [[0, 15], [15, D0.length]] : [[0, D0.length]];
+    const tb = ([a, b]) => { const hd = `<tr><th class="l">라인</th>${D0.slice(a, b).map((r) => { const w = dow(r[0]); return `<th class="${w === '토' || w === '일' ? 'we' : ''}${r[0] === nx ? ' td' : ''}">${+r[0].slice(8)}<small>${r[0] === nx ? '오늘' : w}</small></th>`; }).join('')}<th class="e">${cut.length > 1 ? `${+D0[a][0].slice(8)}~${+D0[b - 1][0].slice(8)}일 ` : ''}실적 · 월차 차이</th></tr>`;
+      const body = rows.map(([ln, R], i) => `<tr class="${i === rows.length - 1 ? 'tt' : ''}"><th class="l">${esc(ln)}</th>${R.slice(a, b).map((x) => cell(x, ln)).join('')}${end(R.slice(a, b))}</tr>`).join('');
+      return `<table class="dst">${'<colgroup><col class="l">' + D0.slice(a, b).map(() => '<col>').join('') + '<col class="e"></colgroup>'}<thead>${hd}</thead><tbody>${body}</tbody></table>`; };
+    const lg = `<div class="slg"><span><i class="g"></i>월차의 100% 이상 ${cnt.g}일</span><span><i class="y"></i>90~100% ${cnt.y}일</span><span><i class="r"></i>90% 미만 ${cnt.r}일</span><span><i class="f"></i>남은 날 = 계획</span><span class="z">일수 = ${PN[m.p]} 계 기준</span></div>`;
+    return `<div class="dsw">${cut.map(tb).join('')}</div>${lg}`;
+  }
   function viewProd(p) {
     const m = model(p); if (!m) return { html: '<div class="err">실적 자료가 아직 없습니다.</div>' };
     const P = LD.portal, nx = (l) => { const x = ((P && P.lines) || []).find((y) => y.line === l); return x && x.next; };
@@ -208,12 +277,15 @@
     for (const x of m.lines) { const cg = chg(x.w1.tpd, x.w0.tpd); if (!x.off && cg != null && cg < -10) C.push([3, `${x.line} 지난주 하루 생산`, `${n0(x.w1.tpd)} / 평균 ${n0(x.w0.tpd)}톤`, `−${Math.abs(cg).toFixed(1)}%`, '#a-wkc', '주간 추이']); }
     { const S = m.O.stops; if (S) { const tt = (w, l) => S.cats.reduce((a, c) => a + ((S[w][l] || {})[c] || 0), 0);
       for (const x of m.lines) { const a = tt('w1', x.line), b = tt('w0', x.line); if (!x.off && a > 4 && a > b * 2) C.push(a > 24 ? [2, `${x.line} 지난주 정지 기록`, `하루 ${n1(a)}시간 · 24시간 넘음`, '기록 확인', '#a-st', '휴지 구성'] : [2, `${x.line} 지난주 정지`, `하루 ${n1(a)} / 평균 ${n1(b)}시간`, `+${n1(a - b)}시간`, '#a-st', '휴지 구성']); } } }
-    const html = `<div class="kp" style="grid-template-columns:repeat(${ks.length},minmax(0,1fr))">${ks.join('')}</div>${V3.chk(C)}
-<section class="card"><h2>일별 생산 <small>톤</small>${ds}</h2><div class="ch" id="a-dy"></div></section>
+    const HE = hero(m), NEW = !!HE;
+    const top = NEW ? `<div class="hero">${HE}${rank(m, C)}</div>
+<section class="card" id="a-dy"><h2>라인별 날짜별 생산 <small>톤 · 칸 색 = 그날 월차 대비</small></h2>${strip(m)}</section>` : `<div class="kp" style="grid-template-columns:repeat(${ks.length},minmax(0,1fr))">${ks.join('')}</div>${V3.chk(C)}
+<section class="card"><h2>일별 생산 <small>톤</small>${ds}</h2><div class="ch" id="a-dy"></div></section>`;
+    const html = `${top}
 <div class="r2"><section class="card" id="a-wkc"><h2>라인별 주간 추이 <small>최근 10주 · ${WM ? '톤/시간' : '하루 평균 톤'} · 점선 = 앞 ${m.NW}주 평균</small>${V3.seg(['생산량', '속도'], WM, 'wm')}</h2><div class="sm ch" id="a-wk" style="grid-template-columns:repeat(${m.L.length},minmax(0,1fr))">${caps}</div></section>
 <section class="card" id="a-st"><h2>휴지 구성 <small>하루 평균 정지 시간${stAvg(m)}</small></h2>${stopsHtml(m)}</section></div>
 ${second(m)}`;
-    return { html, draw: () => { const a = document.getElementById('a-dy'), b = document.getElementById('a-wk'); if (a) drawDaily(a, m); if (b) drawWeekly(b, m); }, m };
+    return { html, draw: () => { const a = document.getElementById('a-dy'), b = document.getElementById('a-wk'); if (a && !NEW) drawDaily(a, m); if (b) drawWeekly(b, m); }, m };
   }
 
   /* ════════ 가동 · 휴지(옛 ct_prod.js #run) ════════ */
@@ -304,6 +376,7 @@ ${second(m)}`;
 
   /* ════════ 그리기 ════════ */
   let DRAW = null;
+  let WIDE = innerWidth >= 1700; addEventListener('resize', () => { const w = innerWidth >= 1700; if (w !== WIDE) { WIDE = w; if (LD) render(); } });
   function render() {
     const m = document.getElementById('ct-main');
     if (!LD || !LD.portal) { m.innerHTML = '<div class="err">실적 자료가 아직 없습니다.</div>'; return; }

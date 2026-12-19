@@ -5,7 +5,31 @@
    납기 지연 = wk8 byLn.dln. 자료 = suju.enc.json · cg_calendar.enc.json · cc_calendar.enc.json · 주문진도(CTORD.FILES) */
 (() => {
   const PW_KEY = 'cgl-analysis-pw';
-  const CSS = `table.wkt{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:15px}
+  const CSS = `.wkb{display:flex;flex-direction:column;gap:12px;margin:12px 0}.wkb .card{margin:0}
+.lanes{display:flex;flex-direction:column;gap:6px}.lsep{height:3px;background:var(--ink-2);border-radius:2px;margin:4px 0}
+.lane{display:grid;grid-template-columns:78px 104px repeat(4,minmax(0,1fr)) 80px;gap:6px;align-items:stretch}
+.lane>div{border-radius:10px;padding:6px 9px;background:var(--tint,#f4f7fa);display:flex;flex-direction:column;justify-content:center;min-width:0}
+.lane .lh{background:none;padding-left:2px}.lane .lh b{font-size:17px;font-weight:800}.lane .lh span{font-size:13.5px;color:var(--ink-2)}
+.lane .lp{background:none;border-right:2px solid var(--line);border-radius:0}.lane .lp b{font-size:20px;font-weight:800;font-variant-numeric:tabular-nums}.lane .lp span{font-size:13.5px;color:var(--ink-2)}
+.lane .stg{position:relative}.lane .stg+.stg::before{content:'';position:absolute;left:-6px;top:50%;margin-top:-6px;border:6px solid transparent;border-left-color:var(--line);border-right:0}
+.lane .sl{font-size:13.5px;font-weight:700;color:var(--ink-2)}.lane .stg>b,.lane .ldl>b{font-size:19px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.2}
+.lane .sb{position:relative;height:6px;border-radius:3px;background:var(--grid,#e1e7ee);margin:3px 0}.lane .sb i{position:absolute;left:0;top:0;bottom:0;border-radius:3px;background:var(--brand,#1f5fae)}.lane .sb u{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink)}
+.lane .ss{font-size:13.5px;color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}.lane .ss.e{color:var(--bad);font-weight:700}
+.lane .stg.bad{background:#fde8e3;box-shadow:inset 0 0 0 1.5px #ef9f8c}.lane .stg.bad>b{color:var(--bad)}.lane .stg.bad .sb i{background:var(--bad)}
+.lane .stg.na{opacity:.45}.lane .ldl{background:none}.lane .ldl.on{background:rgba(109,40,217,.09)}.lane .ldl.on>b{color:#6d28d9}.lane .ldl>b{color:var(--ink-3)}
+.lane.tt{border-top:2px solid var(--ink);padding-top:6px;margin-top:2px}.lane.tt .lh b{font-size:17px}
+.wkh{display:grid;gap:4px;font-variant-numeric:tabular-nums;align-items:stretch}
+.wkh .hh{all:unset;box-sizing:border-box;text-align:center;font-size:14px;font-weight:800;color:var(--ink);padding:4px 2px;border-radius:8px;cursor:pointer;white-space:nowrap}.wkh .hh small{display:block;font-size:13px;font-weight:600;color:var(--ink-3)}.wkh .hh.l{cursor:default;text-align:left;color:var(--ink-2)}.wkh .hh.on{background:var(--ink);color:#fff}.wkh .hh.on small{color:#dfe6ee}
+.wkh .hl{display:flex;align-items:center;font-size:15px;font-weight:800}
+.wkh .hc{all:unset;box-sizing:border-box;cursor:pointer;min-height:46px;border-radius:8px;text-align:center;background:var(--tint,#f1f5f9);display:flex;flex-direction:column;justify-content:center;padding:2px 3px;min-width:0}.wkh .hc b{font-size:16px;font-weight:800}.wkh .hc span{font-size:13px;color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wkh .hc.y{background:#fdf0d0}.wkh .hc.y b{color:#8a5a00}.wkh .hc.r{background:#f9d4cc}.wkh .hc.r b{color:var(--bad)}.wkh .hc.na{color:var(--ink-3);font-size:14px}.wkh .hc:hover{filter:brightness(.96)}
+.wkh .hc.on{box-shadow:inset 0 0 0 3px var(--ink)}.wkh .pc{margin-top:8px}.wkh .hl.pc{border-top:3px solid var(--ink-2);padding-top:4px}.wkh .tt{margin-top:6px}.wkh .hl.tt{border-top:2px solid var(--ink);padding-top:4px}.wkh .hc.tt b{font-size:17px}
+.hlg2{display:flex;gap:14px;font-size:13.5px;color:var(--ink-2);margin-top:8px}.hlg2 i{display:inline-block;width:13px;height:13px;border-radius:3px;margin-right:5px;vertical-align:-2px;background:var(--tint,#f4f7fa)}.hlg2 i.y{background:#fdf0d0}.hlg2 i.r{background:#f9d4cc}
+.wkb-kpi>div:not(.wkc-chk){display:none}.wkb-kpi{display:block!important}.wkb-kpi>.wkc-chk{margin:0;display:grid;grid-template-columns:92px minmax(0,1fr);gap:8px}
+details.wkd{margin:12px 0}details.wkd>summary{cursor:pointer;font-size:15.5px;font-weight:800;padding:10px 14px;background:var(--surface,#fff);border:1px solid var(--line);border-radius:12px;list-style:none}details.wkd>summary::before{content:'▸ ';color:var(--ink-3)}details.wkd[open]>summary::before{content:'▾ '}details.wkd>summary small{font-weight:500;color:var(--ink-2);margin-left:8px;font-size:13.5px}
+
+@media (max-width:1100px){.lane{grid-template-columns:70px 80px repeat(4,minmax(0,1fr))}.lane .ldl{display:none}}
+table.wkt{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:15px}
 table.wkt :is(th,td){border:1px solid var(--line);padding:6px 7px;text-align:center;white-space:nowrap}
 table.wkt thead th{background:var(--th,#0b3a75);color:var(--th-ink,#fff);font-weight:700;font-size:14px}
 table.wkt thead th small{display:block;font-weight:500;font-size:12px;opacity:.85}
@@ -106,12 +130,48 @@ table.wkt td.pgb{width:84px;min-width:64px;padding:6px 8px}table.wkt .sb3{displa
       + c('편성', cc ?? '–', '%', `${T.cal - T.p >= 0 ? '+' : '−'}${n0(Math.abs(T.cal - T.p))}톤`, `계획 ${n0(T.p)}톤 · 편성 ${n0(T.cal)}톤`, cc != null && cc < 95 ? 'bad' : '', mb(T.cal / S2 * 100, T.p / S2 * 100, cc != null && cc < 95))
       + c('소재 매치 전', k0 ?? '–', '%', `${n0(T.k0)}톤`, `편성 ${n0(T.cal)}톤 중 · 기준 20% · 작업지시 ${n0(T.wo)}톤`, k0 != null && k0 > 20 ? 'bad' : '', mb(k0 || 0, 20, k0 != null && k0 > 20));
   }
+  /* 12/19 사용자 '아예 새로 만들어봐라': 주간 관제 새 틀 — ① 라인 × 8주 판(칸 = 판매재 주문 확보율, 누르면 그 주) ② 고른 주 라인별 준비 흐름(계획 → 주문 → 편성 → 소재 매치 → 작업지시, 걸린 단계만 빨강) */
+  const lnSum = (o) => { let P = 0, sale = 0, gp = 0; const A = []; for (const [d, x] of Object.entries(o.G)) { A.push(x); P += x.p; if (d !== '자가재') { sale += x.p; gp += Math.max(0, x.p - x.o); } } const T = sum(A); return { ...T, P, sale, gp, own: sale - gp }; };
+  function board(wi) {
+    const W = SJ && SJ.wk8 && SJ.wk8.weeks; if (!W) return '';
+    const md = (s) => `${+s.slice(5, 7)}/${+s.slice(8)}`, pc = (a, b) => (b >= 0.5 ? Math.round(a / b * 100) : null);
+    const C = W.map((w, i) => calc(i)), LN = [...new Set(C.flatMap((x) => (x ? x.R.map((o) => o.ln) : [])))].sort((a, b) => (/CGL/.test(b) - /CGL/.test(a)) || a.localeCompare(b));
+    const hc = (r) => (r == null ? 'na' : r >= 90 ? 'ok' : r >= 70 ? 'y' : 'r');
+    const cellOf = (X, ln) => { const o = X && X.R.find((y) => y.ln === ln); if (!o) return null; return lnSum(o); };
+    const nb = (ln) => ln === LN.find((l) => !/CGL/.test(l));
+    const hm = `<div class="wkh" style="grid-template-columns:64px repeat(${W.length},minmax(0,1fr))"><span class="hh l">라인</span>${W.map((w, i) => `<button type="button" class="hh${i === wi ? ' on' : ''}" data-wbi="${i}">${md(w.from)}~${md(w.to)}<small>${i === 0 ? '이번 주' : i === 1 ? '다음 주' : `${i}주 뒤`}</small></button>`).join('')}`
+      + [...LN, '계'].map((ln) => `<span class="hl${ln === '계' ? ' tt' : ''}${nb(ln) ? ' pc' : ''}">${ln === '계' ? '합계' : esc(ln)}</span>${C.map((X, i) => {
+        const s = ln === '계' ? (X && X.R.length ? X.R.map(lnSum).reduce((a, x) => { for (const k of ['sale', 'own', 'P']) a[k] += x[k]; return a; }, { sale: 0, own: 0, P: 0 }) : null) : cellOf(X, ln);
+        const c2 = `${i === wi ? ' on' : ''}${ln === '계' ? ' tt' : ''}${nb(ln) ? ' pc' : ''}`;
+        if (!s || s.sale < 0.5) return `<button type="button" class="hc na${c2}" data-wbi="${i}">${s && s.P >= 0.5 ? `<span>자가재만 ${n0(s.P)}톤</span>` : '–'}</button>`;
+        const r = pc(s.own, s.sale); return `<button type="button" class="hc ${hc(r)}${c2}" data-wbi="${i}" title="${esc(ln)} ${md(W[i].from)}주 판매재 계획 ${n0(s.sale)}톤 · 주문 ${n0(s.own)}톤"><b>${r}%</b><span>계획 ${n0(s.sale)}</span></button>`; }).join('')}`).join('')
+      + '</div>';
+    const X = C[wi], w = W[wi];
+    let lanes = '<p class="wkt-note">이 주 생산 계획 없음</p>';
+    if (X && X.R.length) {
+      const st = (lab, r, th, main, sub, bad, na) => `<div class="stg${bad ? ' bad' : ''}${na ? ' na' : ''}"><span class="sl">${lab}</span><b>${r == null ? '–' : r + '%'}</b><span class="sb"><i style="width:${Math.min(100, r || 0)}%"></i>${th != null ? `<u style="left:${th}%"></u>` : ''}</span><span class="ss">${main}</span>${sub ? `<span class="ss e">${sub}</span>` : ''}</div>`;
+      const lane = (nm, run, s, tot) => {
+        const r1 = pc(s.own, s.sale), r2 = pc(s.cal, s.P), r3 = pc(s.mt + s.wo, s.cal), r4 = pc(s.wo, s.cal);
+        return `<div class="lane${tot ? ' tt' : ''}"><div class="lh"><b>${nm}</b>${run != null ? `<span>가동 ${run}일</span>` : ''}</div><div class="lp"><b>${n0(s.P)}</b><span>톤 계획</span>${s.P - s.sale >= 0.5 ? `<span class="ss">자가재 ${n0(s.P - s.sale)}</span>` : ''}</div>`
+          + st('주문 확보', r1, 90, `${n0(s.own)} / ${n0(s.sale)}톤`, s.gp >= 0.5 ? `부족 ${n0(s.gp)}톤` : '', r1 != null && r1 < 90, s.sale < 0.5)
+          + st('편성', r2, 95, `${n0(s.cal)} / ${n0(s.P)}톤`, s.cal < s.P - 0.5 ? `−${n0(s.P - s.cal)}톤` : '', r2 != null && r2 < 95, false)
+          + st('소재 매치', r3, 80, `매치 후 ${n0(s.mt + s.wo)}톤`, s.k0 >= 0.5 ? `매치 전 ${n0(s.k0)}톤` : '', r3 != null && r3 < 80, s.cal < 0.5)
+          + st('작업지시', r4, null, `${n0(s.wo)}톤`, '', false, s.cal < 0.5)
+          + `<div class="ldl${s.dln >= 0.5 ? ' on' : ''}"><span class="sl">납기 지연</span><b>${s.dln >= 0.5 ? n0(s.dln) : '–'}</b>${s.dln >= 0.5 ? '<span class="ss">톤 · 신규</span>' : ''}</div></div>`;
+      };
+      const S = X.R.map((o) => [o, lnSum(o)]), TT = S.reduce((a, [, x]) => { for (const k of Object.keys(a)) a[k] += x[k] || 0; return a; }, { P: 0, sale: 0, gp: 0, own: 0, cal: 0, k0: 0, mt: 0, wo: 0, dln: 0 });
+      lanes = S.map(([o, s], k) => (k && /CGL/.test(S[k - 1][0].ln) && !/CGL/.test(o.ln) ? '<div class="lsep"></div>' : '') + lane(esc(o.ln), o.run, s)).join('') + lane('합계', null, TT, true);
+    }
+    return `<section class="card wkb-h"><h2>8주 판매재 주문 확보율 <small>라인별 · 주문 ÷ 판매재 계획(톤) · 칸을 누르면 그 주 준비 흐름</small></h2>${hm}<div class="hlg2"><span><i class="ok"></i>90% 이상</span><span><i class="y"></i>70~90%</span><span><i class="r"></i>70% 미만</span><span>굵은 테두리 = 고른 주</span></div></section>`
+      + `<section class="card wkb-l"><h2>${md(w.from)}~${md(w.to)} 라인별 준비 흐름 <small>계획 → 주문 → 편성 → 소재 매치 → 작업지시 · 세로선 = 기준 · 기준 밑 단계만 빨강</small></h2><div class="lanes">${lanes}</div></section>`;
+  }
+  document.addEventListener('click', (e) => { const a = e.target.closest && e.target.closest('[data-wbi]'); if (!a || !WKC.onPick) return; WKC.onPick(+a.dataset.wbi); });
   document.addEventListener('click', (e) => { const a = e.target.closest && e.target.closest('[data-wgo]'); if (!a) return; e.preventDefault(); const t = document.querySelector('.wkt-w'); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
   async function mount(cur, wiFn, onReady) {
     if (!document.getElementById('wkt-css')) { const st = document.createElement('style'); st.id = 'wkt-css'; st.textContent = CSS; document.head.appendChild(st); }
     if (!(await load())) return;
-    const put = () => { document.querySelectorAll('.wkt-host').forEach((h) => { h.innerHTML = table(wiFn ? wiFn() : 1); }); document.querySelectorAll('.wkt-kpi').forEach((h) => { h.innerHTML = kpi(wiFn ? wiFn() : 1); }); };
+    const put = () => { document.querySelectorAll('.wkt-host').forEach((h) => { h.innerHTML = table(wiFn ? wiFn() : 1); }); document.querySelectorAll('.wkt-kpi').forEach((h) => { h.innerHTML = kpi(wiFn ? wiFn() : 1); }); document.querySelectorAll('.wkb-host').forEach((h) => { h.innerHTML = board(wiFn ? wiFn() : 1); }); };
     put(); WKC.redraw = put; if (window.UI && UI.onScope) UI.onScope(put); if (onReady) onReady();
   }
-  window.WKC = { load, calc, table, kpi, mount, redraw: () => {} };
+  window.WKC = { load, calc, table, kpi, board, mount, redraw: () => {}, onPick: null };
 })();
