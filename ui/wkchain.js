@@ -16,6 +16,7 @@ table.wkt tr.gp th{font-weight:600;color:var(--ink)}table.wkt tr.self td,table.w
 table.wkt tr.tt>*{background:var(--tint-2);font-weight:800;border-top:2px solid var(--ink)}
 table.wkt .neg{color:var(--bad)!important}table.wkt .dl{color:#6d28d9!important;font-weight:700}
 table.wkt td small{color:var(--ink-3);font-size:12.5px;margin-left:3px}
+table.wkt td.pgb{width:84px;min-width:64px;padding:6px 8px}table.wkt .sb3{display:flex;height:10px;border-radius:5px;overflow:hidden;background:var(--grid,#e9edf2);gap:1px}table.wkt .sb3 i{display:block;height:100%}table.wkt .sb3 .k0{background:#d4572a}table.wkt .sb3 .mt{background:#1f5fae}table.wkt .sb3 .wo{background:#1d7a46}
 .wkt-w{overflow-x:auto;scroll-margin-top:90px}table.wkt td.neg:not(.z){background:rgba(212,87,42,.09)}table.wkt td.dl:not(.z){background:rgba(109,40,217,.08)}
 .k-kpi>.wkc-chk{grid-column:1/-1;order:9;background:none;border:0;padding:0;display:grid;grid-template-columns:92px minmax(0,1fr);gap:8px}.wkc-chk .wh{display:flex;align-items:center;justify-content:center;text-align:center;background:#d4572a;color:#fff;border-radius:12px;font-size:15px;font-weight:800;padding:6px}.wkc-chk .wcs{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:8px}.wkc-chk .wc{display:flex;flex-direction:column;gap:2px;background:var(--surface,#fff);border:1.5px solid #f3c4b1;border-left:6px solid #e0533f;border-radius:12px;padding:7px 11px;text-decoration:none;color:var(--ink)}.wkc-chk .wc.l2{border-color:#f6d3b6;border-left-color:#f08a3c}.wkc-chk .wc:hover{box-shadow:0 2px 10px rgba(15,30,50,.08)}.wkc-chk .t{font-weight:800;font-size:15px}.wkc-chk .d1{font-size:13.5px;color:var(--ink-2)}.wkc-chk .rw{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:2px 6px;margin-top:auto}.wkc-chk .rw b{font-size:15px;font-weight:800;color:#b4430f}.wkc-chk .go{font-size:13.5px;color:#1f5fae;white-space:nowrap}table.wkt tr.ls.pc>*{border-top:4px solid var(--ink)}
 .wkt-kpi .kd{font-size:15px;font-weight:800;color:var(--ink-2);margin-left:10px;letter-spacing:0}.wkt-kpi .kd.bad{color:var(--bad)}
@@ -54,17 +55,19 @@ table.wkt td small{color:var(--ink-3);font-size:12.5px;margin-left:3px}
   const sum = (A) => A.reduce((a, x) => { for (const k of Object.keys(a)) a[k] += x[k] || 0; return a; }, { p: 0, o: 0, cal: 0, k0: 0, mt: 0, wo: 0, na: 0, dln: 0, gp: 0 });
   const v = (x, c) => (Math.abs(x) < 0.5 ? '<td class="n z">–</td>' : `<td class="n ${c || ''}">${n0(x)}</td>`);
   const sg = (x) => (Math.abs(x) < 0.5 ? '<td class="n z">–</td>' : `<td class="n ${x < 0 ? 'neg' : ''}">${x > 0 ? '+' : '−'}${n0(Math.abs(x))}</td>`);
+  // 12/19 '전체를 수정해라': 진행 단계 비율 막대(편성 = 막대 끝: 빨강 소재 매치 전 · 파랑 매치 후 · 초록 작업지시)
+  const stg3 = (x) => { const c = x.k0 + x.mt + x.wo; if (c < 0.5) return '<td class="pgb z">–</td>'; return `<td class="pgb" title="소재 매치 전 ${n0(x.k0)} · 매치 후 ${n0(x.mt)} · 작업지시 ${n0(x.wo)}톤"><span class="sb3">${[['k0', x.k0], ['mt', x.mt], ['wo', x.wo]].filter(([, t]) => t >= 0.5).map(([k, t]) => `<i class="${k}" style="width:${(t / c * 100).toFixed(1)}%"></i>`).join('')}</span></td>`; };
   const cells = (x, self) => {
     const gap = x.gp != null ? x.gp : Math.max(0, x.p - x.o), pc = x.p >= 0.5 ? Math.round(x.cal / x.p * 100) : null;
     return `${v(x.p)}${self ? '<td class="n z">–</td><td class="n z">–</td>' : `${v(x.o)}${v(gap, 'neg')}`}`
       + `<td class="n">${x.cal >= 0.5 ? `${n0(x.cal)}${pc != null ? `<small>${pc}%</small>` : ''}` : '<span class="z">–</span>'}</td>${sg(x.cal - x.p)}`
-      + `${v(x.k0, 'neg')}${v(x.mt)}${v(x.wo)}${self ? '<td class="n z">–</td>' : v(x.dln, 'dl')}`;
+      + `${v(x.k0, 'neg')}${v(x.mt)}${v(x.wo)}${stg3(x)}${self ? '<td class="n z">–</td>' : v(x.dln, 'dl')}`;
   };
   function table(wi) {
     const X = calc(wi); if (!X) return '<p class="wkt-note">주간 자료를 받는 중</p>';
     if (!X.R.length) return '<p class="wkt-note">이 주 생산 계획 없음</p>';
-    const hd = `<thead><tr><th rowspan="2" colspan="2">라인 · 부서</th><th rowspan="2">계획<small>톤</small></th><th colspan="2">주문<small>그 주 생산할 주문</small></th><th colspan="2">편성<small>달력에 깐 주문</small></th><th colspan="3">편성 주문 진행 단계<small>주문진도와 같은 단계</small></th><th rowspan="2">납기 지연<small>신규</small></th></tr>`
-      + '<tr><th>주문</th><th>주문 부족</th><th>톤 · 계획 대비</th><th>차이</th><th>소재 매치 전</th><th>소재 매치 후</th><th>작업지시</th></tr></thead>';
+    const hd = `<thead><tr><th rowspan="2" colspan="2">라인 · 부서</th><th rowspan="2">계획<small>톤</small></th><th colspan="2">주문<small>그 주 생산할 주문</small></th><th colspan="2">편성<small>달력에 깐 주문</small></th><th colspan="4">편성 주문 진행 단계<small>주문진도와 같은 단계</small></th><th rowspan="2">납기 지연<small>신규</small></th></tr>`
+      + '<tr><th>주문</th><th>주문 부족</th><th>톤 · 계획 대비</th><th>차이</th><th>소재 매치 전</th><th>소재 매치 후</th><th>작업지시</th><th>비율</th></tr></thead>';
     let body = ''; const ALL = [];
     let prevG = null;
     for (const o of X.R) {
@@ -76,7 +79,7 @@ table.wkt td small{color:var(--ink-3);font-size:12.5px;margin-left:3px}
         + deps.map((d) => `<tr class="gp${d === '자가재' ? ' self' : ''}"><th>${esc(d)}</th>${cells(o.G[d], d === '자가재')}</tr>`).join('');
     }
     body += `<tr class="tt"><th colspan="2">합계</th>${cells(sum(ALL))}</tr>`;
-    return `<div class="wkt-w"><table class="wkt">${hd}<tbody>${body}</tbody></table></div><p class="wkt-note">계획 = 주간 관제 판매재 + 자가재(01 일별 가동계획) · 주문 부족 = 계획 − 주문 · 편성 = 그 주 달력(01 일별 가동계획)에 깐 주문 · 진행 단계 = 편성 주문의 주문진도 단계 · 납기 지연 = 계획대로 만들면 납기를 넘기는 주문</p>`;
+    return `<div class="wkt-w"><table class="wkt">${hd}<tbody>${body}</tbody></table></div><p class="wkt-note">비율 막대 = 빨강 소재 매치 전 · 파랑 매치 후 · 초록 작업지시 · 계획 = 주간 관제 판매재 + 자가재(01 일별 가동계획) · 주문 부족 = 계획 − 주문 · 편성 = 그 주 달력(01 일별 가동계획)에 깐 주문 · 진행 단계 = 편성 주문의 주문진도 단계 · 납기 지연 = 계획대로 만들면 납기를 넘기는 주문</p>`;
   }
   /* 숫자 칸 4개 = 표 합계 그대로 */
   function kpi(wi) {

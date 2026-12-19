@@ -109,12 +109,28 @@
     h += R.map(cell).join('') + '</div>';
     const side = `<div class="dsum">`
       + (A.length ? `<div><small>${md(A[0].d)}~${+A[A.length - 1].d.slice(8, 10)} 실적</small><b class="t-${k}">${n0(sa)}톤</b><em style="color:${sa >= sp ? 'var(--ok, #1a7f4b)' : 'var(--bad)'}">월차보다 ${sa - sp >= 0 ? '+' : '−'}${n0(Math.abs(sa - sp))}톤</em><small>하루 평균 ${n0(sa / A.length)}톤</small></div>` : '')
+      + burn(R, k)
       + `<div class="dlg"><span><i class="dc-g"></i>월차의 100% 이상 ${cnt.g}일</span><span><i class="dc-y"></i>90~100% ${cnt.y}일</span><span><i class="dc-r"></i>90% 미만 ${cnt.r}일</span></div>`
       + (rem.length && rq > 0 ? `<div><small>${md(rem[0].d)}~${+rem[rem.length - 1].d.slice(8, 10)} 남은 계획</small><b>${n0(rq)}톤</b><small>하루 평균 ${n0(rq / rem.length)}톤</small></div>` : '')
       + '</div>';
     el.innerHTML = `<div class="dwrap">${h}${side}</div>`;
   }
 
+  // 12/19 '전체를 수정해라': 누적 그림 — 실선 = 누적 실적, 회색 점선 = 누적 월차, 옅은 점선 = 실적 + 남은 계획(월말 예상), 가로선 = 월차 합
+  function burn(R, k) {
+    const Wd = 230, H = 150, n = R.length; if (n < 2) return '';
+    let ca = 0, cp = 0, cq = 0; const A = [], P = [], Q = [];
+    R.forEach((x, i) => { cp += x.p || 0; P.push([i, cp]); if (x.a != null) { ca += x.a; A.push([i, ca]); } else { cq = (cq || ca) + (x.q || 0); Q.push([i, cq]); } });
+    const MP = cp, end = Q.length ? Q[Q.length - 1][1] : ca, mx = Math.max(MP, end, ca) * 1.06 || 1;
+    const X = (i) => 4 + i / (n - 1) * (Wd - 8), Y = (v) => H - 18 - (H - 30) * v / mx, pt = (L) => L.map(([i, v]) => `${X(i).toFixed(1)},${Y(v).toFixed(1)}`).join(' ');
+    const lastA = A[A.length - 1], late = lastA && P[lastA[0]] && lastA[1] < P[lastA[0]][1] * 0.98;
+    let g = `<line x1="4" x2="${Wd - 4}" y1="${Y(MP).toFixed(1)}" y2="${Y(MP).toFixed(1)}" stroke="var(--ink3)" stroke-dasharray="2 3"/><text class="ax" x="${Wd - 4}" y="${(Y(MP) - 5).toFixed(1)}" text-anchor="end">월차 ${n0(MP)}</text>`;
+    g += `<polyline points="${pt(P)}" fill="none" stroke="var(--ink3)" stroke-width="1.6" stroke-dasharray="5 4"/>`;
+    if (Q.length && lastA) g += `<polyline points="${pt([lastA, ...Q])}" fill="none" stroke="var(--${k})" stroke-opacity=".45" stroke-width="2" stroke-dasharray="4 3"/>`;
+    if (A.length) g += `<polyline points="${pt(A)}" fill="none" stroke="${late ? 'var(--bad)' : `var(--${k})`}" stroke-width="2.6"/><circle cx="${X(lastA[0]).toFixed(1)}" cy="${Y(lastA[1]).toFixed(1)}" r="4" fill="var(--sf)" stroke="${late ? 'var(--bad)' : `var(--${k})`}" stroke-width="2.4"/>`;
+    g += `<line class="bl" x1="4" x2="${Wd - 4}" y1="${H - 18}" y2="${H - 18}"/><text class="ax" x="4" y="${H - 3}">${md(R[0].d)}</text><text class="ax" x="${Wd - 4}" y="${H - 3}" text-anchor="end">${md(R[n - 1].d)}</text>`;
+    return `<div><small>누적 · 실선 실적 · 회색 점선 월차 · 옅은 점선 월말 예상 ${n0(end)}</small><svg width="${Wd}" height="${H}" viewBox="0 0 ${Wd} ${H}" role="img" aria-label="누적 생산">${g}</svg></div>`;
+  }
   // 라인별 주간 추이: 최근 10주 · 같은 눈금 · 점선 = 앞 N주 평균(옛 weekly 의 avg 식)
   function drawWeekly(el, m) {
     const Wk = m.O.weekly || [], last = Wk.length - 1, f = WM ? 'tph' : 'tpd', fmt = WM ? n1 : n0, show = Wk.slice(-10), k = PK[m.p];
@@ -125,7 +141,7 @@
     cells.forEach((c, j) => {
       const l = m.L[j], v = show.map((w) => (w[l] || {})[f]), Wd = Math.max(120, c.clientWidth), H = 150, bw = Wd / v.length, y = (q) => H - 24 - (H - 52) * q / all;
       let s = `<svg width="${Wd}" height="${H}" viewBox="0 0 ${Wd} ${H}" role="img" aria-label="${l} 주간 추이"><line class="bl" x1="0" x2="${Wd}" y1="${H - 24}" y2="${H - 24}"/>`;
-      v.forEach((q, i) => { const lt = i === v.length - 1; if (q > 0) s += `<rect class="f-${k}${lt ? '' : 'm'}" x="${i * bw + bw * 0.12}" y="${y(q)}" width="${bw * 0.76}" height="${H - 24 - y(q)}" rx="2.5"><title>${md(show[i].w)} 주 ${fmt(q)}${WM ? '톤/시간' : '톤/일'}</title></rect>`;
+      v.forEach((q, i) => { const lt = i === v.length - 1, lw = lt && AV[l] && q < AV[l] * 0.9; if (q > 0) s += `<rect class="${lw ? 'f-bad' : `f-${k}${lt ? '' : 'm'}`}" x="${i * bw + bw * 0.12}" y="${y(q)}" width="${bw * 0.76}" height="${H - 24 - y(q)}" rx="2.5"><title>${md(show[i].w)} 주 ${fmt(q)}${WM ? '톤/시간' : '톤/일'}</title></rect>`;
         if (lt) s += `<text class="lv" x="${Math.min(Wd - 4, i * bw + bw / 2 + 14)}" y="${y(q || 0) - 7}" text-anchor="end">${q ? fmt(q) : '휴지'}</text>`; });
       if (AV[l] != null) s += `<line class="mk" x1="0" x2="${Wd}" y1="${y(AV[l])}" y2="${y(AV[l])}" stroke-width="1.8" stroke-dasharray="5 4"/><text class="lv" x="3" y="${y(AV[l]) - 6}" style="font-weight:700">평균 ${fmt(AV[l])}</text>`;
       s += `<text class="ax" x="2" y="${H - 5}">${md(show[0].w)}</text><text class="ax" x="${Wd - 2}" y="${H - 5}" text-anchor="end">${md(show[show.length - 1].w)}</text>`;
@@ -149,7 +165,7 @@
       if (T0 > MX) o += '<span class="cut" style="left:calc(100% - 30px)"></span>';
       if (T0 > 24) o += '<em class="ov">하루 24시간 넘음</em>';   // 12/15: 색 · 자른 표시만으로 말하지 않게
       const tp = T0 > 24 ? why(l) : '';
-      return `<div class="st"${j ? ' style="margin-bottom:6px"' : ''}><span class="n">${j ? '' : l}</span><span class="w">${t}</span><div class="sg"${tp ? ` title="${esc(tp)}"` : ''}>${off ? '' : o}</div><span class="x">${off ? '휴지' : n1(T0) + '시간'}</span></div>`;
+      return `<div class="st"${j ? ' style="margin-bottom:6px"' : ''}><span class="n">${j ? '' : l}</span><span class="w">${t}</span><div class="sg"${tp ? ` title="${esc(tp)}"` : ''}>${off ? '' : o}</div><span class="x${!off && j && T0 > 4 && T0 > tot('w0', l) * 2 ? ' red' : ''}">${off ? '휴지' : n1(T0) + '시간'}</span></div>`;
     }).join('')).join('');
     const ax = `<div class="sx"><span></span><span></span><div>${sc.ticks.map((v, i) => `<span>${v}${i === sc.ticks.length - 1 ? '시간' : ''}</span>`).join('')}</div><span></span></div>`;
     return V3.lgd(C.map((c, i) => ['bar', c, `background:var(--k${i + 1})`])) + `<div style="margin-top:6px">${rows}</div>${ax}`;
@@ -164,13 +180,13 @@
     const prod = L.map((l) => { const P = (O.products || {})[l] || [], mx = Math.max(1, ...P.map((x) => x[1]));
       return `<div class="pc"><h3>${l}</h3>${P.length ? `<div class="scr"><table class="t"><thead><tr><th>${p === 'G' ? '제품 · 강종' : '품명'}</th><th>생산량</th><th>톤</th><th>속도</th><th>평균 두께</th></tr></thead><tbody>${P.map((x) => `<tr><td><b>${esc(x[0])}</b></td><td class="bw"><div class="hb"><i style="width:${W(x[1] / mx * 100)};background:var(--${k})"></i></div></td><td><b>${n0(x[1])}</b></td><td>${n1(x[2])}</td><td>${x[3] ? x[3].toFixed(2) : '–'}</td></tr>`).join('')}</tbody></table></div>` : '<div class="err">최근 4주 생산 없음</div>'}</div>`; }).join('');
     const prodCard = `<section class="card"><h2>${p === 'G' ? '제품 · 강종별 생산' : '품명별 생산'} <small>최근 4주 · 톤 · 속도 = 톤/시간 · 평균 두께 mm</small></h2><div class="r3" style="grid-template-columns:repeat(${L.length},minmax(0,1fr))">${prod}</div></section>`;
-    const mc = p === 'G' && O.mc && O.mc.length ? `<section class="card"><h2>강종 전환(M/C) 실적 <small>${md(O.from)} 이후 ${O.mc.length}회 · MES 휴지 시간</small></h2><div class="scr"><table class="t"><thead><tr><th>날짜</th><th>라인</th><th>전환</th><th>정지 시간</th><th>구분</th></tr></thead><tbody>${O.mc.slice().reverse().map((x) => `<tr><td>${md(x.d)}</td><td><b>${x.line}</b></td><td${x.from || x.to ? '' : ' style="white-space:normal"'}>${x.from || x.to ? `${esc(x.from || '?')} → ${esc(x.to || '?')}` : '<span class="mut">휴지 기록에 강종 없음</span>'}</td><td><b>${n1(x.h)}</b>시간</td><td>${x.sd ? '정기수리와 함께' : '단독'}</td></tr>`).join('')}</tbody></table></div></section>` : '';
+    const mc = p === 'G' && O.mc && O.mc.length ? `<section class="card"><h2>강종 전환(M/C) 실적 <small>${md(O.from)} 이후 ${O.mc.length}회 · MES 휴지 시간</small></h2><div class="scr"><table class="t"><thead><tr><th>날짜</th><th>라인</th><th>전환</th><th>정지 시간</th><th>구분</th></tr></thead><tbody>${O.mc.slice().reverse().map((x) => `<tr><td>${md(x.d)}</td><td><b>${x.line}</b></td><td${x.from || x.to ? '' : ' style="white-space:normal"'}>${x.from || x.to ? `${esc(x.from || '?')} → ${esc(x.to || '?')}` : '<span class="mut">휴지 기록에 강종 없음</span>'}</td><td><b class="${x.h > 20 ? 'red' : ''}">${n1(x.h)}</b>시간</td><td>${x.sd ? '정기수리와 함께' : '단독'}</td></tr>`).join('')}</tbody></table></div></section>` : '';
     const mL = (mm) => `${+mm.m.slice(5)}월${O.from && O.from.slice(0, 7) === mm.m && +O.from.slice(8) > 1 ? ` <small class="mut">(${+O.from.slice(8)}일~)</small>` : ''}${mm.m === O.asOf.slice(0, 7) ? ` <small class="mut">(${md(O.asOf)}까지)</small>` : ''}`;
     const sj = m.SJ && m.SJ.month; const MO = (O.monthly || []).map((x) => { if (x.m === sj) { const y = { ...x }; m.lines.forEach((l) => { if (l.act != null) y[l.line] = Math.round(l.act); }); return y; } return x; });   // 옛 syncSJ: 이달 줄 = 라인 실적
     const nm = (s) => (/^\d+$/.test(s) ? `기타(${s})` : s.replace(/그룹$/, '').replace(/^자동차강판(판매)?$/, '자동차').replace(/^도금판매$/, '도금국내').replace(/^컬러건재판매$/, '컬러건재'));
     const DP = O.dept || { names: [], rows: [] };
     const mon = `<section class="card"><h2>월별 생산 <small>라인 · 판매그룹 · 톤</small></h2><div class="r3" style="grid-template-columns:${p === 'G' ? 'minmax(0,1fr)' : 'minmax(0,1fr) minmax(0,1fr)'}">
-<div class="scr"><table class="t"><thead><tr><th>월</th>${L.map((l) => `<th>${l}</th>`).join('')}<th>합계</th></tr></thead><tbody>${MO.slice().reverse().map((x) => `<tr><td>${mL(x)}</td>${L.map((l) => `<td>${n0(x[l])}</td>`).join('')}<td><b>${n0(L.reduce((a, l) => a + (x[l] || 0), 0))}</b></td></tr>`).join('')}</tbody></table></div>
+<div class="scr"><table class="t"><thead><tr><th>월</th>${L.map((l) => `<th>${l}</th>`).join('')}<th>합계</th></tr></thead><tbody>${((mxM) => MO.slice().reverse().map((x) => { const t = L.reduce((a, l) => a + (x[l] || 0), 0); return `<tr><td>${mL(x)}</td>${L.map((l) => `<td>${n0(x[l])}</td>`).join('')}<td class="tb2"><span class="hb2"><i style="width:${W(t / mxM * 100)};background:var(--${k})"></i></span><b>${n0(t)}</b></td></tr>`; }).join(''))(Math.max(1, ...MO.map((x) => L.reduce((a, l) => a + (x[l] || 0), 0))))}</tbody></table></div>
 <div class="scr"><table class="t"><thead><tr><th>월</th>${DP.names.map((s) => `<th>${esc(nm(s))}</th>`).join('')}</tr></thead><tbody>${DP.rows.slice().reverse().map((x) => `<tr><td>${mL(x)}</td>${DP.names.map((s) => `<td>${n0(x[s])}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div></section>`;
     return prodCard + (mc ? `<div class="r3" style="grid-template-columns:minmax(0,1fr) minmax(0,1.5fr)">${mc}${mon}</div>` : mon);
   }
@@ -268,7 +284,10 @@ ${second(m)}`;
     const TY = Object.entries(ty).sort((a, b) => b[1].t - a[1].t || b[1].h - a[1].h), TX = Math.max(1, ...TY.map(([, y]) => y.t)), half = Math.ceil(TY.length / 2);
     const tyRow = ([c, y]) => `<div title="${esc(y.by.join(' · '))}"><span class="n">${esc(c)}</span><div class="hb"><i style="width:${W(y.t / TX * 100)}${y.t > 0 ? ';min-width:3px' : ''}"></i></div><span class="x"><b>${n0(y.t)}</b>톤 <small>${h1(y.h)}시간</small></span></div>`;
     const tyHtml = `<section class="card"><h2>휴지 유형별 손실 <small>최근 7일 · 막대 = 추정 손실 톤(비가동 시간 × 라인 속도) · ${R.length}라인 합</small></h2><div class="ty"><div class="tc">${TY.slice(0, half).map(tyRow).join('')}</div><div class="tc">${TY.slice(half).map(tyRow).join('')}</div></div></section>`;
-    return { html: kp + lst + tyHtml, X, R };
+    // 확인할 것: 정지 · 부분 정지 라인(기준일 비가동 4시간 이상) · 7일 추정 손실 1위
+    const Ck = R.filter((x) => x.st[1] === 'bad' || x.st[1] === 'wn').map((x) => [x.st[1] === 'bad' ? 1 : 2, `${x.l.line} ${x.st[0]}`, `${md(x.l.asOfL)} 비가동 ${h1(x.s1)}시간 · 생산 ${x.p1 == null ? '–' : n0(x.p1)}톤`, `7일 ${h1(x.s7)}시간`, '#r-ln', '라인 상태']);
+    if (top && top.t >= 1) Ck.push([3, '가장 큰 손실', `${top.l.line} ${esc(top.c)} · ${h1(top.h)}시간`, `${n0(top.t)}톤`, '#r-ty', '유형별 손실']);
+    return { html: kp + V3.chk(Ck) + lst.replace('<section class="card">', '<section class="card" id="r-ln">') + tyHtml.replace('<section class="card">', '<section class="card" id="r-ty">'), X, R };
   }
   function detail(X, x) {
     const C = Object.entries(x.cat).filter(([, h]) => h >= 0.05).sort((a, b) => b[1] - a[1]);

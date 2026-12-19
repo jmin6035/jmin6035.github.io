@@ -154,6 +154,15 @@ html body main table.k-dl.k-d tbody tr.gr th { font-weight: 600; color: var(--k-
 html body main table.k-dl.k-d tbody tr.lnh > :is(td, th):not(.lnm) { border-top: 2px solid var(--k-sub) !important; }
 html body main table.k-dl.k-d tbody tr.lnh > th.lnm { border-top: 2px solid var(--k-sub) !important; }
 html body main table.k-dl.k-d tr.tot > :is(th, td) { background: var(--tint-2) !important; border-top: 2px solid var(--k-ink) !important; }
+/* 12/19 사용자 '전체를 수정해라': 주 칸 = 주문 · 소재 확보 막대(세로선 = 기준 90% · 80%), 진도율 = 판매 · 생산 막대(세로선 = 날짜 경과), 요청 칸 = 물량 있는 칸만 따뜻한 윗선 */
+.k-wk button .mb2 { position: relative; height: 5px; border-radius: 3px; background: #e9edf2; margin-top: 4px; } .k-wk button .mb2 i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 3px; background: #1f5fae; } .k-wk button .mb2 i.bad { background: #d4572a; } .k-wk button .mb2 i.warn { background: #e0a128; }
+.k-wk button .mb2 u { position: absolute; top: -2px; bottom: -2px; width: 2px; margin-left: -1px; background: #33404f; }
+.k-pg .pg { flex-direction: column; align-items: stretch; gap: 3px; } .k-pg .pg b { text-align: center; } .k-pg .pg.hd { justify-content: center; align-items: center; white-space: normal; text-align: center; } .k-pg .pg.hd span { font-size: 13.5px; }
+.k-pg .pg .pr { display: grid; grid-template-columns: 30px minmax(40px, 1fr) 40px; align-items: center; gap: 6px; } .k-pg .pg .pr i { text-align: right; }
+.k-pg .pg .pb { position: relative; height: 7px; border-radius: 4px; background: #e9edf2; } .k-pg .pg .pb i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 4px; background: #1f5fae; } .k-pg .pg .pb i.bad { background: #d4572a; } .k-pg .pg .pb i.warn { background: #e0a128; }
+.k-pg .pg .pb u { position: absolute; top: -3px; bottom: -3px; width: 2px; margin-left: -1px; background: #33404f; }
+.k-pg { display: grid !important; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+.k-ask .k-card.hot { border-top: 4px solid #e0533f; } .k-ask .k-card.hot .tt { color: #b4430f; }
 </style>
 </head>
 <body>
@@ -164,7 +173,7 @@ html body main table.k-dl.k-d tr.tot > :is(th, td) { background: var(--tint-2) !
 <script src="engine/crypto.js?v=9400621833"></script>
 <script src="ui/ct.js?v=4141273268"></script>
 <script>window.CTORD_LIB = 1;</script><script src="ct_orders.js?v=1834135225"></script>
-<script src="ui/wkchain.js?v=9725285292"></script>
-<script src="wk.js?v=7544668360"></script>
+<script src="ui/wkchain.js?v=9725285294"></script>
+<script src="wk.js?v=7544668361"></script>
 </body>
 </html>
