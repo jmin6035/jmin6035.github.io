@@ -312,6 +312,18 @@ ${kt('창고 재고 · 지금', n0(whAll), `톤 <span class="pb">상한의 </spa
     return h + '</div>';
   }
 
+  // 그룹 줄 사이 가로선(12/19 사용자): 이름 칸(.nm) 사이 틈 한가운데 · 공장이 바뀌는 곳은 굵게
+  function sepRows() {
+    document.querySelectorAll('#ct-main .mx').forEach((m) => {
+      m.querySelectorAll('.rsep').forEach((x) => x.remove());
+      const N = [...m.querySelectorAll(':scope > .nm')], S = [...m.querySelectorAll(':scope > .sec')], mr = m.getBoundingClientRect();
+      const secTop = S.map((x) => x.getBoundingClientRect().top);
+      for (let k = 1; k < N.length; k++) { const a = N[k - 1].getBoundingClientRect(), b = N[k].getBoundingClientRect(), y = (a.bottom + b.top) / 2 - mr.top;
+        const pl = secTop.some((t) => Math.abs(t - b.top) < 2), d = document.createElement('div'); d.className = 'rsep' + (pl ? ' pl' : '');
+        const x0 = (pl ? S[0].getBoundingClientRect().left : a.left) - mr.left; d.style.cssText = `left:${x0}px;right:0;top:${(y - (pl ? 1.5 : 0.75)).toFixed(1)}px`; m.appendChild(d); }
+    });
+  }
+  window.addEventListener('resize', sepRows);
   function render() {
     const D = LD && LD.suju, H = D && D.hy, m = document.getElementById('ct-main');
     if (!H) { m.innerHTML = '<div class="err">현황 자료가 아직 없습니다 — 다음 2시간 갱신 때 만들어집니다.</div>'; return; }
@@ -324,7 +336,7 @@ ${kt('창고 재고 · 지금', n0(whAll), `톤 <span class="pb">상한의 </spa
     V3.top(`<h1>${mm}월 ${['판매 · 생산 현황', '판매그룹별 현황', '흐름'][TAB]}</h1>${TAB === 2 ? V3.seg(['전체', '도금', '컬러'], FG, 'fg') : V3.seg([`${mo}월`, ...MS.map((x) => `${+x.ym.slice(5)}월`)], MI, 'mi')}<span class="note">${TAB === 2 ? `실적 <b>${md(FG ? D.asOf : H.asOf)}</b>까지 · 고리 = 계획의 % · 검은 눈금 = 오늘까지 목표 · 늦거나 넘친 칸만 붉게` : note}</span>${V3.tabs(['현황', '그룹별', '흐름'], TAB, 'tab')}`);
     document.title = `${mm}월 ${['', '판매그룹별 ', ''][TAB]}${TAB === 2 ? '흐름' : '현황'}`;
     m.innerHTML = TAB === 2 ? viewFlow(D) : TAB ? (MI ? viewGrpNext(H, MI) : viewGrp(D)) : (MI ? viewNext(H, MI) : viewNow(H));
-    fixMk(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(fixMk);
+    fixMk(); sepRows(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { fixMk(); sepRows(); });
   }
 
   /* 옛 hy.js 와 같은 보조 자료(같은 함수 · 같은 입력) */

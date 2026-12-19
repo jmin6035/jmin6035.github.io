@@ -244,6 +244,25 @@
     const chk = C.length ? `<div class="hb-chk" style="--n:${C.length}"><b class="hb-h">확인할 것 ${C.length}</b><div class="hb-cs">${C.map(([lv, t, d1, d2, hf, go]) => `<a class="hb-c l${lv}" href="${hf}"><span class="t">${t}</span><span class="d1">${d1}</span><span class="rw"><b>${d2}</b><span class="go">${go} →</span></span></a>`).join('')}</div></div>` : '';
     return w + chk;
   }
+  /* 12/19 사용자 '이거 어디로 갔냐'(시안 2 아래 줄): 달력 밑 — 오늘 라인별(강종 · 톤 · 작업 가능 주문) · 도금 / 컬러 진도(막대 = 실적, 끝 = 월 계획, 선 = 오늘까지 목표) */
+  function hubLow(ds, V) {
+    const H = D && D.HY; if (!H || mon !== D.ms[0] || !H.G || !H.C || !ds.includes(today)) return '';
+    const td = H.day / H.nDays, KCOL = { AZ: '#e8650f', AL: '#2563c9', MAC: '#6c3fd0', 'AL-STS': '#0891b2', C: '#1e8e57' };
+    const cv = {}; ['G', 'C'].forEach((p) => (H[p].cover || []).forEach((x) => { cv[x.line] = WDY && WDY[x.line] ? WDY[x.line].days : x.days; }));
+    const dd = new Date(today + 'T00:00:00'), lab = `${dd.getMonth() + 1}/${dd.getDate()}(${'일월화수목금토'[dd.getDay()]})`;
+    const rows = ['G', 'C'].flatMap((p) => LINES[p]).map((l) => { const c = V.get(l, today), t = cellT(c), mx = Math.max(1, ...ds.map((d) => cellT(V.get(l, d)))), G = /CGL$/.test(l);
+      const st = c.mc ? 'M/C' : c.stop ? (KN[c.stop] || CK[c.stop] || c.stop) : t ? (G ? c.fam : '컬러') : '휴지', col = t ? KCOL[G ? c.fam : 'C'] || KCOL.AL : null, w = cv[l];
+      return `<div class="hl-r"><b>${l}</b><span class="hl-k"${col ? ` style="color:${col};background:${col}1a"` : ''}>${esc(st)}</span><span class="hl-b"><i style="width:${(t / mx * 100).toFixed(0)}%;${col ? `background:${col}` : ''}"></i></span><b class="hl-t">${t ? n0(t) + '톤' : '–'}</b><span class="hl-w${w != null && w < 7 ? ' lo' : ''}">${w == null ? '' : w + '일치'}</span></div>`; }).join('');
+    const mat = (p) => (NW && NW[p] ? { act: Math.round(NW[p].act), plan: Math.round(NW[p].plan) } : H[p].mat || {});
+    const pg = (p) => { const col = p === 'G' ? '#2563c9' : '#1e8e57';
+      return [['주문', H[p].sales, 'hy.html'], ['생산', H[p].prod, p === 'G' ? 'plating_actual.html' : 'color_actual.html'], ['소재 입고', mat(p), 'matcal.html'], ['출하', H[p].ship, 'integrated.html']].map(([n, v, hf]) => {
+        const a = (v && v.act) || 0, pl = (v && v.plan) || 0, tg = pl * td, late = n !== '주문' && pl && a < tg * 0.95, mx = Math.max(pl, a) || 1;
+        return `<a class="hl-p" href="${hf}"><span>${n}</span><span class="hl-b"><i style="width:${(a / mx * 100).toFixed(1)}%;background:${late ? '#d4572a' : col}"></i>${n === '주문' ? '' : `<u style="left:${(tg / mx * 100).toFixed(1)}%"></u>`}</span><span class="hl-v"><b${late ? ' class="bd"' : ''}>${n0(a)}</b> / ${n0(pl)}</span></a>`; }).join(''); };
+    return `<div class="hl"><div class="hl-c"><h3>${lab} 라인별<small>톤 · 작업 가능 주문(기준 7일)</small></h3>${rows}</div>
+      <div class="hl-c"><h3>도금<small>막대 = 실적 · 끝 = 월 계획 · 선 = 오늘까지 목표</small></h3>${pg('G')}</div>
+      <div class="hl-c"><h3>컬러<small>막대 = 실적 · 끝 = 월 계획 · 선 = 오늘까지 목표</small></h3>${pg('C')}</div></div>`;
+  }
+
   function render() {
     const ds = daysOf(mon), M = +mon.slice(5), CH = chain();
     const si = Math.min(CH.length - 1, vSel[mon] != null ? vSel[mon] : CH.length - 1), V = CH[si], P = si > 0 ? CH[0] : null;   // ◥ = 월차 대비 바뀐 칸
@@ -259,7 +278,7 @@
     if (CH.length > 1) h += `<div class="gk-ver" role="group" aria-label="판">${CH.map((x, i) => `${i ? '<i>→</i>' : ''}<button type="button" data-i="${i}" aria-pressed="${i === si}">${esc(x.lab)}</button>`).join('')}</div>`;
     if (V.toneOnly) h += '<p class="gk-none">월차 강종·M/C·정지 자료 없음: 톤만</p>';
     h += table(ds, V, P);
-    h += legend(V, P, ds) + '<div class="det gk-det" id="gk-det" hidden></div>';
+    h += legend(V, P, ds) + '<div class="det gk-det" id="gk-det" hidden></div>' + hubLow(ds, V);
     if (CH.length > 1) h += adjTable(CH, ds, si);
     h += '</section>';
     el.innerHTML = h;

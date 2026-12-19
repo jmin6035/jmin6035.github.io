@@ -94,7 +94,9 @@ a.lb:hover { background: var(--navy2); }
 .k .bar { background: var(--kbar); } .k .bar .f { background: var(--navy); }
 :root[data-theme="dark"] .k .bar .f { background: var(--st2); }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .k .bar .f { background: var(--st2); } }
-.mx { display: grid; grid-template-columns: 30px 150px minmax(0, 1.25fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, .8fr); gap: 5px 10px; flex: 1 0 auto; }
+.mx { position: relative; display: grid; grid-template-columns: 30px 150px minmax(0, 1.25fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, .8fr); gap: 11px 10px; flex: 1 0 auto; }
+/* 12/19 사용자 '그룹별 구분 가능하게 — 선으로': 그룹 줄 사이 가로선(두 줄을 잇는 합 칸 뒤로는 가려짐) · 도금 | 컬러 사이 굵은 선 */
+.mx > * { position: relative; z-index: 1; } .mx > .rsep { position: absolute; z-index: 0; height: 1.5px; background: #9eabba; pointer-events: none; } .mx > .rsep.pl { height: 3px; background: var(--ink); }
 .mx .hd { min-height: 32px; border-radius: 9px; background: var(--navy); color: #fff; font-weight: 800; font-size: 17px; display: flex; align-items: center; justify-content: center; gap: 8px; white-space: nowrap; }
 .mx .hd small { font-weight: 500; font-size: 14px; color: var(--navy-sub); }
 .mx .sec { border-radius: 9px; color: #fff; font-weight: 800; font-size: 17px; writing-mode: vertical-rl; display: flex; align-items: center; justify-content: center; letter-spacing: 4px; }
@@ -152,6 +154,6 @@ a.lb:hover { background: var(--navy2); }
 <script>window.CTORD_LIB = 1;</script><script src="ct_orders.js?v=2992745515"></script>
 <script src="ui/proccalc.js?v=7222817409"></script>
 <script src="v3/v3.js?v=1218p"></script>
-<script src="v3/hy.js?v=1219b"></script>
+<script src="v3/hy.js?v=1219c"></script>
 </body>
 </html>
