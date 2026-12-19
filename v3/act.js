@@ -184,10 +184,18 @@
     const ds = V3.seg([`${PN[p]} 전체`, ...m.L], DSEL === 'all' ? 0 : m.L.indexOf(DSEL) + 1, 'ds');
     const lg = `실적 · 톤`;
     const caps = m.lines.map((x) => `<div><div class="nm">${x.line}</div><div class="wkc"></div><div class="cap">${x.off ? '지난주 휴지' : `<span class="nw">지난주 <b>${WM ? n1(x.w1.tph) : n0(x.w1.tpd)}</b></span> <span class="nw">평균보다 ${dl(chg(WM ? x.w1.tph : x.w1.tpd, WM ? x.w0.tph : x.w0.tpd))}</span>`}</div><div class="cap"><span class="nw">가동 ${n1(x.w1.days).replace(/\.0$/, '')}일</span>${x.off ? '' : ` <span class="nw" style="margin-left:6px">${x.w0.thick ? x.w0.thick.toFixed(2) : '–'}→${x.w1.thick ? x.w1.thick.toFixed(2) : '–'}mm</span>`}</div></div>`).join('');
-    const html = `<div class="kp" style="grid-template-columns:repeat(${ks.length},minmax(0,1fr))">${ks.join('')}</div>
+    // 확인할 것(규칙에 걸린 것만): 월차 누계보다 5% 넘게 늦은 라인 · 월차의 90% 미만 날 · 지난주 하루 생산이 평균보다 10% 넘게 적은 라인 · 지난주 정지가 평균의 2배 넘고 하루 4시간 넘는 라인
+    const C = [];
+    for (const x of m.lines) if (!x.off && x.m0 && x.act != null && x.act < x.m0 * 0.95) C.push([1, `${x.line} 생산`, `${n0(x.act)} / 월차 누계 ${n0(x.m0)}톤`, `${n0(x.act - x.m0).replace(/^-/, '−')}톤`, '#a-dy', '일별 생산']);
+    { const Ld = DSEL; DSEL = 'all'; const { R } = dailyRows(m); DSEL = Ld; const low = R.filter((x) => x.a != null && x.p > 0 && x.a / x.p < 0.9);
+      if (low.length) { const w = low.reduce((a, x) => (x.a / x.p < a.a / a.p ? x : a)); C.push([2, '월차의 90% 미만 날', `${low.length}일 · 가장 낮은 ${md(w.d)} ${Math.round(w.a / w.p * 100)}%`, `${n0(low.reduce((a, x) => a + x.a - x.p, 0)).replace(/^-/, '−')}톤`, '#a-dy', '일별 생산']); } }
+    for (const x of m.lines) { const cg = chg(x.w1.tpd, x.w0.tpd); if (!x.off && cg != null && cg < -10) C.push([3, `${x.line} 지난주 하루 생산`, `${n0(x.w1.tpd)} / 평균 ${n0(x.w0.tpd)}톤`, `−${Math.abs(cg).toFixed(1)}%`, '#a-wkc', '주간 추이']); }
+    { const S = m.O.stops; if (S) { const tt = (w, l) => S.cats.reduce((a, c) => a + ((S[w][l] || {})[c] || 0), 0);
+      for (const x of m.lines) { const a = tt('w1', x.line), b = tt('w0', x.line); if (!x.off && a > 4 && a > b * 2) C.push(a > 24 ? [2, `${x.line} 지난주 정지 기록`, `하루 ${n1(a)}시간 · 24시간 넘음`, '기록 확인', '#a-st', '휴지 구성'] : [2, `${x.line} 지난주 정지`, `하루 ${n1(a)} / 평균 ${n1(b)}시간`, `+${n1(a - b)}시간`, '#a-st', '휴지 구성']); } } }
+    const html = `<div class="kp" style="grid-template-columns:repeat(${ks.length},minmax(0,1fr))">${ks.join('')}</div>${V3.chk(C)}
 <section class="card"><h2>일별 생산 <small>톤</small>${ds}</h2><div class="ch" id="a-dy"></div></section>
-<div class="r2"><section class="card"><h2>라인별 주간 추이 <small>최근 10주 · ${WM ? '톤/시간' : '하루 평균 톤'} · 점선 = 앞 ${m.NW}주 평균</small>${V3.seg(['생산량', '속도'], WM, 'wm')}</h2><div class="sm ch" id="a-wk" style="grid-template-columns:repeat(${m.L.length},minmax(0,1fr))">${caps}</div></section>
-<section class="card"><h2>휴지 구성 <small>하루 평균 정지 시간${stAvg(m)}</small></h2>${stopsHtml(m)}</section></div>
+<div class="r2"><section class="card" id="a-wkc"><h2>라인별 주간 추이 <small>최근 10주 · ${WM ? '톤/시간' : '하루 평균 톤'} · 점선 = 앞 ${m.NW}주 평균</small>${V3.seg(['생산량', '속도'], WM, 'wm')}</h2><div class="sm ch" id="a-wk" style="grid-template-columns:repeat(${m.L.length},minmax(0,1fr))">${caps}</div></section>
+<section class="card" id="a-st"><h2>휴지 구성 <small>하루 평균 정지 시간${stAvg(m)}</small></h2>${stopsHtml(m)}</section></div>
 ${second(m)}`;
     return { html, draw: () => { const a = document.getElementById('a-dy'), b = document.getElementById('a-wk'); if (a) drawDaily(a, m); if (b) drawWeekly(b, m); }, m };
   }

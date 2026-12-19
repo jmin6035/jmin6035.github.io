@@ -69,19 +69,25 @@
       + kpi('과잉 · 정체 재고', `${ovn}개 사양`, big(n0(K.ov), '톤', true) + pv(pc(K.ov, K.stock), true, '전체의'), `과잉 ${C.overM}개월치 이상 · 정체 6개월 판매 없음`)
       + kpi('생산 필요 사양', `계획재 ${O.n}개 사양 중`, big(need.length, '개'), `${M0} 생산 필요량 <b>${n0(sum(L, (x) => (x.prodP || [])[0]))}톤</b>`);
     const fN = (Tt.fcN || Tt.fc)[0], pN = (Tt.prodN || Tt.prod)[0];
-    const main = `<div class="card"><h2>계획재 재고 추이 <small>${O.n}개 사양 · 톤 · 실선 = 실적 · 점선 = 예상</small></h2>
+    const main = `<div class="card" id="s-tr"><h2>계획재 재고 추이 <small>${O.n}개 사양 · 톤 · 실선 = 실적 · 점선 = 예상</small></h2>
 ${chart('trend', chTrend)}
 <div class="pg"><div><span class="n">${M0} 생산</span>${trk({ c: 'cc', f: pc(Tt.prodM, pN) })}<span class="x">실적 <b>${n0(Tt.prodM)}</b> / 예상 ${n0(pN)}톤</span></div>
 <div><span class="n">${M0} 출하</span>${trk({ c: 'gy', f: pc(Tt.shipM, fN) })}<span class="x">실적 <b>${n0(Tt.shipM)}</b> / 예상 ${n0(fN)}톤</span></div></div></div>`;
     const top = C.top.rows.slice(0, 8), mxT = Math.max(...top.map((x) => Math.max(x[5], x[6] * C.overM))) * 1.04;
-    const ov = `<div class="card"><h2>과잉 · 정체 재고 큰 사양 <small>${n0(C.top.n)}개 중 재고 많은 순 ${top.length}개 · 세로선 = ${C.overM}개월치</small></h2><div class="lst">
+    const ov = `<div class="card" id="s-ov"><h2>과잉 · 정체 재고 큰 사양 <small>${n0(C.top.n)}개 중 재고 많은 순 ${top.length}개 · 세로선 = ${C.overM}개월치</small></h2><div class="lst">
 <div class="rk h"><span>두께×폭 · 상도색상</span><span>소재구분</span><span></span><span>재고 · 개월수</span></div>
 ${top.map((x) => `<div class="rk"><span class="n">${x[0]}×${x[1]} ${esc(x[2])}</span><span class="g">${esc(x[3])}</span>${trk({ c: 'gy', f: x[5] / mxT * 100, t: x[6] ? [[x[6] * C.overM / mxT * 100]] : [] }).replace('class="tr gy"', 'class="tr"')}<span class="x"><b>${n0(x[5])}톤</b> · ${x[8] != null ? x[8].toFixed(1) + '개월' : '판매 없음'}</span></div>`).join('')}</div></div>`;
     const nd = need.slice().sort((a, b) => b.day - a.day).slice(0, 8), mxN = Math.max(1, ...nd.map((x) => Math.max(x.stock, x.ss))) * 1.04;
-    const nl = `<div class="card"><h2>생산 필요 사양 <small>${need.length}개 중 월평균 출하 큰 순 ${nd.length}개 · 세로선 = 안전재고</small></h2><div class="lst">
+    const nl = `<div class="card" id="s-nl"><h2>생산 필요 사양 <small>${need.length}개 중 월평균 출하 큰 순 ${nd.length}개 · 세로선 = 안전재고</small></h2><div class="lst">
 <div class="rk h"><span>두께×폭 · 색상</span><span>소재</span><span></span><span>재고 / 안전재고</span></div>
 ${nd.map((x) => { const lo = x.stock < x.ss; return `<div class="rk${lo ? ' lo' : ''}"><span class="n">${esc(spec(x.sp))}</span><span class="g">${esc(x.mat || '')}</span>${trk({ f: x.stock / mxN * 100, t: [[x.ss / mxN * 100]] }).replace('<i ', lo ? '<i class="x" ' : '<i ')}<span class="x"><b>${n0(x.stock)}</b> / ${n0(x.ss)}${lo ? ` <b>−${n0(dR(x.ss, x.stock))}</b>` : '톤'}</span></div>`; }).join('')}</div></div>`;
-    return `<div class="kp">${kp}</div><div class="mid">${main}<div class="side">${ov}${nl}</div></div>`;
+    // 확인할 것(규칙에 걸린 것만): 계획재 · 월말 예상 적정의 150% 넘음(옛 tn 빨강 기준) · 안전재고 미만 사양 · 과잉 · 정체 재고
+    const Ck = [], lo = L.filter((x) => !TIDY.includes(x.act) && x.stock < x.ss);
+    if (tn(Tt.stock / tg)) Ck.push([1, '계획재 재고', `${n0(Tt.stock)} / 적정 ${n0(tg)}톤`, `초과 ${n0(Tt.stock - tg)}톤`, '#s-tr', '재고 추이']);
+    if (tn(e0 / tg)) Ck.push([2, `${M0} 말 예상`, `${n0(e0)} / 적정 ${n0(tg)}톤`, `초과 ${n0(e0 - tg)}톤`, '#s-tr', '재고 추이']);
+    if (lo.length) Ck.push([1, '안전재고 미만 사양', `${lo.length}개 · 재고 0 ${lo.filter((x) => x.stock <= 0.05).length}개`, `부족 ${n0(sum(lo, (x) => x.ss - x.stock))}톤`, '#s-nl', '생산 필요 사양']);
+    if (K.ov > 0.5) Ck.push([2, '과잉 · 정체 재고', `${ovn}개 사양 · 전체의 ${pc(K.ov, K.stock)}%`, `${n0(K.ov)}톤`, '#s-ov', '큰 사양']);
+    return `<div class="kp">${kp}</div>${V3.chk(Ck)}<div class="mid">${main}<div class="side">${ov}${nl}</div></div>`;
   }
   function chTrend(w, h) {
     const O = P(), D0 = O.daily, Tt = O.tot, tg = tgtOf(O), L = pat(O), ssT = sum(L, (x) => x.ss);

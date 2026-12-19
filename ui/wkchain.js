@@ -16,7 +16,8 @@ table.wkt tr.gp th{font-weight:600;color:var(--ink)}table.wkt tr.self td,table.w
 table.wkt tr.tt>*{background:var(--tint-2);font-weight:800;border-top:2px solid var(--ink)}
 table.wkt .neg{color:var(--bad)!important}table.wkt .dl{color:#6d28d9!important;font-weight:700}
 table.wkt td small{color:var(--ink-3);font-size:12.5px;margin-left:3px}
-.wkt-w{overflow-x:auto}table.wkt tr.ls.pc>*{border-top:4px solid var(--ink)}
+.wkt-w{overflow-x:auto;scroll-margin-top:90px}table.wkt td.neg:not(.z){background:rgba(212,87,42,.09)}table.wkt td.dl:not(.z){background:rgba(109,40,217,.08)}
+.k-kpi>.wkc-chk{grid-column:1/-1;order:9;background:none;border:0;padding:0;display:grid;grid-template-columns:92px minmax(0,1fr);gap:8px}.wkc-chk .wh{display:flex;align-items:center;justify-content:center;text-align:center;background:#d4572a;color:#fff;border-radius:12px;font-size:15px;font-weight:800;padding:6px}.wkc-chk .wcs{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:8px}.wkc-chk .wc{display:flex;flex-direction:column;gap:2px;background:var(--surface,#fff);border:1.5px solid #f3c4b1;border-left:6px solid #e0533f;border-radius:12px;padding:7px 11px;text-decoration:none;color:var(--ink)}.wkc-chk .wc.l2{border-color:#f6d3b6;border-left-color:#f08a3c}.wkc-chk .wc:hover{box-shadow:0 2px 10px rgba(15,30,50,.08)}.wkc-chk .t{font-weight:800;font-size:15px}.wkc-chk .d1{font-size:13.5px;color:var(--ink-2)}.wkc-chk .rw{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:2px 6px;margin-top:auto}.wkc-chk .rw b{font-size:15px;font-weight:800;color:#b4430f}.wkc-chk .go{font-size:13.5px;color:#1f5fae;white-space:nowrap}table.wkt tr.ls.pc>*{border-top:4px solid var(--ink)}
 .wkt-kpi .kd{font-size:15px;font-weight:800;color:var(--ink-2);margin-left:10px;letter-spacing:0}.wkt-kpi .kd.bad{color:var(--bad)}
 .wkt-kpi .kmb{position:relative;height:8px;border-radius:4px;background:var(--grid,#e9edf2);margin:6px 0 5px}.wkt-kpi .kmb i{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:var(--brand,#1f5fae)}.wkt-kpi .kmb i.bd{background:var(--bad)}.wkt-kpi .kmb u{position:absolute;top:-4px;bottom:-4px;width:2.5px;margin-left:-1px;background:var(--ink)}.wkt-note{font-size:13.5px;color:var(--ink-2);margin:6px 0 0}`;
   const n0 = (v) => Math.round(v || 0).toLocaleString('ko-KR');
@@ -87,11 +88,22 @@ table.wkt td small{color:var(--ink-3);font-size:12.5px;margin-left:3px}
     const mb = (f, tk, bad) => `<div class="kmb"><i style="width:${Math.max(0, Math.min(100, f)).toFixed(1)}%"${bad ? ' class="bd"' : ''}></i>${tk != null ? `<u style="left:${Math.min(100, tk).toFixed(1)}%"></u>` : ''}</div>`;
     const c = (l, v, u, d, s, cls, m) => `<div><div class="l">${l}</div><div class="v ${cls || ''}">${v}<small>${u}</small>${d ? `<b class="kd${cls === 'bad' ? ' bad' : ''}">${d}</b>` : ''}</div>${m || ''}<div class="s">${s}</div></div>`;
     const S2 = Math.max(T.p, T.cal) * 1.08 || 1;
-    return c('계획', n0(T.p), '톤', '', `판매재 ${n0(sale)} + 자가재 ${n0(self)}`, '', mb(sale / T.p * 100, null))
+    // 확인할 것(12/19 첫 화면 가동 관제와 같은 양식 — 규칙에 걸린 것만): 라인 판매재 주문 부족 · 편성이 계획보다 5% 넘게 적음 · 소재 매치 전이 편성의 20% 넘음 · 납기 지연
+    const Ck = [];
+    for (const o of X.R) { const G = Object.entries(o.G), sp = G.filter(([d]) => d !== '자가재'), lp = G.reduce((a, [, x]) => a + x.p, 0), lc = G.reduce((a, [, x]) => a + x.cal, 0), lk = G.reduce((a, [, x]) => a + x.k0, 0);
+      const lg = sp.reduce((a, [, x]) => a + Math.max(0, x.p - x.o), 0), ls = sp.reduce((a, [, x]) => a + x.p, 0);
+      if (lg >= 0.5) Ck.push([lg > ls * 0.3 ? 1 : 2, `${o.ln} 주문 부족`, `주문 ${n0(ls - lg)} / 판매재 계획 ${n0(ls)}톤`, `부족 ${n0(lg)}톤`]);
+      if (lp >= 0.5 && lc < lp * 0.95) Ck.push([2, `${o.ln} 편성`, `${n0(lc)} / 계획 ${n0(lp)}톤`, `−${n0(lp - lc)}톤`]);
+      if (lc >= 0.5 && lk > lc * 0.2) Ck.push([2, `${o.ln} 소재 매치 전`, `${n0(lk)} / 편성 ${n0(lc)}톤 · 기준 20%`, `${Math.round(lk / lc * 100)}%`]); }
+    if (T.dln >= 0.5) Ck.push([1, '납기 지연 · 신규', `계획대로 만들면 납기 넘김`, `${n0(T.dln)}톤`]);
+    Ck.sort((a, b) => a[0] - b[0]);
+    const chk = Ck.length ? `<div class="wkc-chk"><b class="wh">확인할 것 ${Ck.length}</b><div class="wcs">${Ck.map(([lv, t, d1, d2]) => `<a class="wc l${lv}" href="javascript:void 0" data-wgo="1"><span class="t">${esc(t)}</span><span class="d1">${d1}</span><span class="rw"><b>${d2}</b><span class="go">라인별 표 →</span></span></a>`).join('')}</div></div>` : '';
+    return chk + c('계획', n0(T.p), '톤', '', `판매재 ${n0(sale)} + 자가재 ${n0(self)}`, '', mb(sale / T.p * 100, null))
       + c('주문 확보율', oc ?? '–', '%', gp >= 0.5 ? `부족 ${n0(gp)}톤` : '', `판매재 계획 ${n0(sale)}톤 · 기준 90%`, oc != null && oc < 90 ? 'bad' : '', mb(oc || 0, 90, oc != null && oc < 90))
       + c('편성', cc ?? '–', '%', `${T.cal - T.p >= 0 ? '+' : '−'}${n0(Math.abs(T.cal - T.p))}톤`, `계획 ${n0(T.p)}톤 · 편성 ${n0(T.cal)}톤`, cc != null && cc < 95 ? 'bad' : '', mb(T.cal / S2 * 100, T.p / S2 * 100, cc != null && cc < 95))
       + c('소재 매치 전', k0 ?? '–', '%', `${n0(T.k0)}톤`, `편성 ${n0(T.cal)}톤 중 · 기준 20% · 작업지시 ${n0(T.wo)}톤`, k0 != null && k0 > 20 ? 'bad' : '', mb(k0 || 0, 20, k0 != null && k0 > 20));
   }
+  document.addEventListener('click', (e) => { const a = e.target.closest && e.target.closest('[data-wgo]'); if (!a) return; e.preventDefault(); const t = document.querySelector('.wkt-w'); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
   async function mount(cur, wiFn, onReady) {
     if (!document.getElementById('wkt-css')) { const st = document.createElement('style'); st.id = 'wkt-css'; st.textContent = CSS; document.head.appendChild(st); }
     if (!(await load())) return;

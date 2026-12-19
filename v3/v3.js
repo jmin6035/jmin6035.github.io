@@ -88,5 +88,9 @@
   }
   const lgd = (items) => `<div class="lgd">${items.map(([k, t, st]) => `<span><i class="k-${k}"${st ? ` style="${st}"` : ''}></i>${t}</span>`).join('')}</div>`;
 
-  window.V3 = { frame, top, seg, tabs, on, bar, lgd, n0, sg, pc, W, esc, MENU };
+  /* 12/19 '확인할 것' 띠(첫 화면 가동 관제와 같은 양식): 규칙에 걸린 것만 — [급(1 빨강 · 2 주황 · 3 노랑), 이름, 실적 / 기준, 차이, 갈 곳(#id 면 이 화면 안 · 아니면 주소), 갈 곳 이름] */
+  const chk = (C) => (C.length ? `<div class="chk"><b class="chk-h">확인할 것 ${C.length}</b><div class="chk-cs">${C.map(([lv, t, d1, d2, go, gl]) => `<a class="ck l${lv}" href="${go && go[0] === '#' ? 'javascript:void 0' : go || 'javascript:void 0'}"${go && go[0] === '#' ? ` data-go="${go.slice(1)}"` : ''}><span class="t">${t}</span><span class="d1">${d1}</span><span class="rw"><b>${d2}</b>${gl ? `<span class="go">${gl} →</span>` : ''}</span></a>`).join('')}</div></div>` : '');
+  document.addEventListener('click', (e) => { const a = e.target.closest && e.target.closest('[data-go]'); if (!a) return; e.preventDefault(); const t = document.getElementById(a.dataset.go); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+
+  window.V3 = { frame, top, seg, tabs, on, bar, lgd, chk, n0, sg, pc, W, esc, MENU };
 })();
