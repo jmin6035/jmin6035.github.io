@@ -37,7 +37,9 @@
   V3.on('sub', (i) => { SUB[TAB] = i; setHash(); render(); });
 
   /* ── 공통 부품 ── */
-  const kpi = (t, sub, v, s, cls = '') => `<div class="k ${cls}"><div class="t">${t}${sub ? `<small>${sub}</small>` : ''}</div><div class="v">${v}</div><div class="s">${s}</div></div>`;
+  const kpi = (t, sub, v, s, cls = '', m = '') => `<div class="k ${cls}"><div class="t">${t}${sub ? `<small>${sub}</small>` : ''}</div><div class="v">${v}</div>${m}<div class="s">${s}</div></div>`;
+  // 12/19 가동 관제 양식('목표도 같이'): 숫자 밑 막대 = 값, 세로선 = 기준(적정 · 계획), 넘친 몫 빨강
+  const mt = (v, tg, over) => { const S = Math.max(v, tg) * 1.12 || 1, ov = over && v > tg; return `<div class="km">${trk({ c: ov ? 'red' : '', f: (ov ? tg : v) / S * 100, x: ov ? [tg / S * 100, v / S * 100] : null, t: [[tg / S * 100]] })}</div>`; };
   const big = (v, u, red) => `<span${red ? ' class="red"' : ''}>${v}<small>${u}</small></span>`;
   const pv = (p, red, pre) => `<span class="p${red ? ' red' : ''}">${pre ? `<small class="pre">${pre}</small>` : ''}${p == null ? '–' : p}<small>%</small></span>`;
   const trk = (o) => `<div class="tr ${o.c || ''}">${o.f != null ? `<i style="width:${W0(o.f)}"></i>` : ''}${o.x ? `<i class="x" style="left:${W0(o.x[0])};width:${W0(o.x[1] - o.x[0])};border-radius:0 7px 7px 0"></i>` : ''}${(o.t || []).map((t) => `<span class="tk${t[1] ? ' ' + t[1] : ''}" style="left:${W0(t[0])}"></span>`).join('')}${o.dm != null ? `<span class="dm" style="left:${W0(o.dm)}"></span>` : ''}</div>`;
@@ -62,8 +64,8 @@
   function cbLevel() {
     const O = P(), C = CB(), K = C.kpi, Tt = O.tot, tg = tgtOf(O), L = pat(O), e0 = E0(O), M0 = mon(O.month);
     const ovn = sum(C.grp, (g) => g.ovn), need = L.filter((x) => x.act === '생산 필요');
-    const kp = kpi('컬러건재 재고', `${md(C.asof)} 아침 MES`, big(n0(K.stock), '톤') + `<span class="p">${K.mon.toFixed(1)}<small>개월</small></span>`, `월 판매 <b>${n0(K.m3)}톤</b> · 90일 넘은 재고 <b>${n0(K.o90)}톤</b>(${pc(K.o90, K.stock)}%)`)
-      + kpi('계획재 재고', `${O.n}개 사양 · ${md(O.asOf)}`, big(n0(Tt.stock), '톤', tn(Tt.stock / tg)) + pv(pc(Tt.stock, tg), tn(Tt.stock / tg), '적정의'), `적정 재고 <b>${n0(tg)}톤</b> · ${M0} 말 예상 <b>${n0(e0)}톤</b>`)
+    const kp = kpi('컬러건재 재고', `${md(C.asof)} 아침 MES`, big(n0(K.stock), '톤') + `<span class="p">${K.mon.toFixed(1)}<small>개월</small></span>`, `월 판매 <b>${n0(K.m3)}톤</b> · 90일 넘음 <b>${n0(K.o90)}톤</b>(${pc(K.o90, K.stock)}%)`)
+      + kpi('계획재 재고', `${O.n}개 사양 · ${md(O.asOf)}`, big(n0(Tt.stock), '톤', tn(Tt.stock / tg)) + pv(pc(Tt.stock, tg), tn(Tt.stock / tg), '적정의'), `적정 재고 <b>${n0(tg)}톤</b> · ${M0} 말 예상 <b>${n0(e0)}톤</b>`, '', mt(Tt.stock, tg, 1))
       + kpi('과잉 · 정체 재고', `${ovn}개 사양`, big(n0(K.ov), '톤', true) + pv(pc(K.ov, K.stock), true, '전체의'), `과잉 ${C.overM}개월치 이상 · 정체 6개월 판매 없음`)
       + kpi('생산 필요 사양', `계획재 ${O.n}개 사양 중`, big(need.length, '개'), `${M0} 생산 필요량 <b>${n0(sum(L, (x) => (x.prodP || [])[0]))}톤</b>`);
     const fN = (Tt.fcN || Tt.fc)[0], pN = (Tt.prodN || Tt.prod)[0];
@@ -125,10 +127,10 @@ ${nd.map((x) => { const lo = x.stock < x.ss; return `<div class="rk${lo ? ' lo' 
   function cbMonth() {
     const O = P(), Tt = O.tot, tg = tgtOf(O), M0 = mon(O.month), i0 = O.months.indexOf(O.month);
     const pN = (Tt.prodN || [])[0], fN = (Tt.fcN || [])[0], e0 = E0(O), EN = Tt.endN || [], kL = EN.length - 1, eL = EN[kL];
-    const kp = kpi(`${M0} 생산`, `계획재 ${O.n}개 사양`, big(n0(pN), '톤') + pv(pc(Tt.prodM, pN), false, '실적'), `실적 <b>${n0(Tt.prodM)}톤</b>(${md(O.asOf)}까지) · 남은 생산 <b>${n0(pN - Tt.prodM)}톤</b>`)
-      + kpi(`${M0} 출하 예상`, '최근 3달 출하 속도', big(n0(fN), '톤') + pv(pc(Tt.shipM, fN), false, '실적'), `실적 <b>${n0(Tt.shipM)}톤</b> · 남은 예상 <b>${n0(fN - Tt.shipM)}톤</b>`)
-      + kpi(`${M0} 말 재고 예상`, `지금 ${n0(Tt.stock)}톤`, big(n0(e0), '톤', tn(e0 / tg)) + pv(pc(e0, tg), tn(e0 / tg), '적정의'), `적정 재고 <b>${n0(tg)}톤</b> · 적정 대비 <b>${sg(e0 - tg)}톤</b>`)
-      + kpi(`${mon(O.months[i0 + kL])} 말 재고 예상`, '생산 · 출하 반영', big(n0(eL), '톤', tn(eL / tg)) + pv(pc(eL, tg), tn(eL / tg), '적정의'), `적정 대비 <b>${sg(eL - tg)}톤</b> · ${M0} 말보다 <b>${sg(eL - e0)}톤</b>`);
+    const kp = kpi(`${M0} 생산`, `계획재 ${O.n}개 사양`, big(n0(pN), '톤') + pv(pc(Tt.prodM, pN), false, '실적'), `실적 <b>${n0(Tt.prodM)}톤</b>(${md(O.asOf)}까지) · 남은 생산 <b>${n0(pN - Tt.prodM)}톤</b>`, '', mt(Tt.prodM, pN, 0))
+      + kpi(`${M0} 출하 예상`, '최근 3달 출하 속도', big(n0(fN), '톤') + pv(pc(Tt.shipM, fN), false, '실적'), `실적 <b>${n0(Tt.shipM)}톤</b> · 남은 예상 <b>${n0(fN - Tt.shipM)}톤</b>`, '', mt(Tt.shipM, fN, 0))
+      + kpi(`${M0} 말 재고 예상`, `지금 ${n0(Tt.stock)}톤`, big(n0(e0), '톤', tn(e0 / tg)) + pv(pc(e0, tg), tn(e0 / tg), '적정의'), `적정 재고 <b>${n0(tg)}톤</b> · 적정 대비 <b>${sg(e0 - tg)}톤</b>`, '', mt(e0, tg, 1))
+      + kpi(`${mon(O.months[i0 + kL])} 말 재고 예상`, '생산 · 출하 반영', big(n0(eL), '톤', tn(eL / tg)) + pv(pc(eL, tg), tn(eL / tg), '적정의'), `적정 대비 <b>${sg(eL - tg)}톤</b> · ${M0} 말보다 <b>${sg(eL - e0)}톤</b>`, '', mt(eL, tg, 1));
     const main = `<div class="card"><h2>월별 생산 · 출하와 월말 재고 <small>계획재 ${O.n}개 사양 · 톤</small></h2>${chart('months', chMonths)}</div>`;
     const cal = `<div class="card"><h2>${M0} 계획재 캘린더 <small>날짜별 생산 톤 · 소재 입고 필요 · 발주 마감</small>${lg([['sq', '생산 실적', 'background:var(--cc)'], ['sq', '생산 계획', 'background:var(--cc-t)']])}</h2>${calendar(O)}</div>`;
     const B = O.byMat.slice().sort((a, b) => b.stock - a.stock), S = (k) => sum(B, (b) => b[k]);
@@ -204,7 +206,7 @@ ${nd.map((x) => { const lo = x.stock < x.ss; return `<div class="rk${lo ? ' lo' 
     const O = P(), C = CB(), L = pat(O), tg = tgtOf(O), stock = sum(L, (x) => x.stock), ssT = sum(L, (x) => x.ss);
     const live = L.filter((x) => !TIDY.includes(x.act)), over = live.filter((x) => x.tgt > 0 && x.stock > x.tgt), lo = live.filter((x) => x.stock < x.ss), z = live.filter((x) => x.stock <= 0.05), ex = L.filter((x) => x.act === '재고 과다'), td = L.filter((x) => TIDY.includes(x.act));
     const nTd = (k) => L.filter((x) => x.act === k).length;
-    const kp = kpi('계획재 재고', `${O.n}개 사양 · ${md(O.asOf)}`, big(n0(stock), '톤', tn(stock / tg)) + pv(pc(stock, tg), tn(stock / tg), '적정의'), `적정 재고 <b>${n0(tg)}톤</b> · 안전재고 합 <b>${n0(ssT)}톤</b>`)
+    const kp = kpi('계획재 재고', `${O.n}개 사양 · ${md(O.asOf)}`, big(n0(stock), '톤', tn(stock / tg)) + pv(pc(stock, tg), tn(stock / tg), '적정의'), `적정 재고 <b>${n0(tg)}톤</b> · 안전재고 합 <b>${n0(ssT)}톤</b>`, '', mt(stock, tg, 1))
       + kpi('적정 넘는 사양', '재고 > 적정 재고', big(over.length, '개'), `재고 과다 판정 <b>${ex.length}개 · ${n0(sum(ex, (x) => x.stock))}톤</b>`)
       + kpi('안전재고 미만 사양', '재고 < 안전재고', big(lo.length, '개', lo.length > 0), `재고 0 <b>${z.length}개</b> · 생산 필요 판정 <b>${nTd('생산 필요')}개</b>`)
       + kpi('전환 검토 · 출하 중단', `${nTd('전환 검토')} + ${td.length - nTd('전환 검토')}개`, big(td.length, '개'), `재고 <b>${n0(sum(td, (x) => x.stock))}톤</b>`);

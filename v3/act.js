@@ -64,13 +64,17 @@
     if (noPlan) return `<div class="k"><div class="t">${esc(x.line)}</div><div class="v">${n0(x.act)}<small>톤</small></div>${bar({ p: PK[p], cls: 'na' })}<div class="s">${next ? `${md(next[0])} ${esc(next[1])}` : '이달 계획 없음'}</div><div class="s">${spd}</div></div>`;
     const q = pc(x.act, x.mp), v = x.m0 ? Math.round(x.act / x.m0 * 100) : null, dv = x.m0 ? Math.round(x.act || 0) - Math.round(x.m0) : null;
     // 12/15 '한눈에': 막대 끝 = 월 계획, 점선 = 월차 누계 — 이름 · 값 · 차이를 막대 바로 밑에(범례 없이 읽히게)
-    return `<div class="k"><div class="t">${esc(x.line)}</div><div class="v">${n0(x.act)}<small>톤</small></div>${bar({ p: PK[p], fill: x.act / x.mp * 100, tk: x.m0 != null ? x.m0 / x.mp * 100 : null })}
-<div class="s"><span class="nw">월 계획(막대 끝) ${n0(x.mp)}의 <b>${q}%</b></span></div><div class="s"><span class="nw">월차 누계(점선) ${n0(x.m0)}</span></div><div class="s">${v != null ? `<span class="nw">월차보다 <b class="${RC[UI.rate(v)] || ''}">${dv < 0 ? '−' : '+'}${n0(Math.abs(dv))}톤 · ${v}%</b></span>` : '월차 계획 없음'}</div><div class="s">${spd}</div>${ext || ''}</div>`;
+    // 12/19 가동 관제 양식(사용자 '목표도 같이'): 큰 숫자 옆 = 월차 대비 차이, 그 밑 = 목표(월차 누계) · 막대 끝 = 월 계획, 눈금 = 월차 누계
+    return `<div class="k"><div class="t">${esc(x.line)}</div><div class="v2"><span class="v">${n0(x.act)}<small>톤</small></span>${v != null ? `<b class="dv ${RC[UI.rate(v)] || ''}">${dv < 0 ? '−' : '+'}${n0(Math.abs(dv))}</b>` : ''}</div>
+<div class="s">${x.m0 != null ? `<span class="nw">월차 누계 <b>${n0(x.m0)}</b>톤${v != null ? ` · ${v}%` : ''}</span>` : '월차 계획 없음'}</div>${bar({ p: PK[p], fill: x.act / x.mp * 100, tk: x.m0 != null ? x.m0 / x.mp * 100 : null })}
+<div class="s"><span class="nw">월 계획 ${n0(x.mp)}톤 · ${q}%</span></div><div class="s">${spd}</div>${ext || ''}</div>`;
   }
   function kDay(m) {
     const { tot, lines, NW } = m, a = tot.w1.tpd, b = tot.w0.tpd, S = Math.max(a, b) * 1.15 || 1;
-    return `<div class="k"><div class="t">하루 생산 · 지난주</div><div class="v">${n0(a)}<small>톤/일</small></div>${bar({ p: PK[m.p], fill: a / S * 100, pl: b / S * 100 })}
-<div class="s"><span class="nw">앞 ${NW}주 평균(실선) ${n0(b)}</span></div><div class="s"><span class="nw">평균보다 ${dl(chg(a, b))}</span></div><div class="s">${lines.map((x) => `<span class="nw">${x.line} ${x.off ? '휴지' : `${n0(x.w1.tpd)} ${dl(chg(x.w1.tpd, x.w0.tpd))}`}</span>`).join(' · ')} <span class="nw">(각 라인 평균 대비)</span></div></div>`;
+    const cg = chg(a, b);
+    return `<div class="k"><div class="t">하루 생산 · 지난주</div><div class="v2"><span class="v">${n0(a)}<small>톤/일</small></span>${cg == null ? '' : `<b class="dv ${Math.abs(cg) < 3 ? '' : cg >= 0 ? 'up' : 'dn'}">${cg >= 0 ? '+' : '−'}${Math.abs(cg).toFixed(1)}%</b>`}</div>
+<div class="s"><span class="nw">앞 ${NW}주 평균 <b>${n0(b)}</b>톤/일</span></div>${bar({ p: PK[m.p], fill: a / S * 100, tk: b / S * 100 })}
+<div class="s">${lines.map((x) => `<span class="nw">${x.line} ${x.off ? '휴지' : `${n0(x.w1.tpd)} ${dl(chg(x.w1.tpd, x.w0.tpd))}`}</span>`).join(' · ')}</div></div>`;
   }
 
   // 일별: 막대 = 실적 · 계단선 = 월차 · 연한 막대 = 남은 계획(지금 계획)

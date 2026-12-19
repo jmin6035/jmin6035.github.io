@@ -16,7 +16,9 @@ table.wkt tr.gp th{font-weight:600;color:var(--ink)}table.wkt tr.self td,table.w
 table.wkt tr.tt>*{background:var(--tint-2);font-weight:800;border-top:2px solid var(--ink)}
 table.wkt .neg{color:var(--bad)!important}table.wkt .dl{color:#6d28d9!important;font-weight:700}
 table.wkt td small{color:var(--ink-3);font-size:12.5px;margin-left:3px}
-.wkt-w{overflow-x:auto}.wkt-note{font-size:13.5px;color:var(--ink-2);margin:6px 0 0}`;
+.wkt-w{overflow-x:auto}table.wkt tr.ls.pc>*{border-top:4px solid var(--ink)}
+.wkt-kpi .kd{font-size:15px;font-weight:800;color:var(--ink-2);margin-left:10px;letter-spacing:0}.wkt-kpi .kd.bad{color:var(--bad)}
+.wkt-kpi .kmb{position:relative;height:8px;border-radius:4px;background:var(--grid,#e9edf2);margin:6px 0 5px}.wkt-kpi .kmb i{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:var(--brand,#1f5fae)}.wkt-kpi .kmb i.bd{background:var(--bad)}.wkt-kpi .kmb u{position:absolute;top:-4px;bottom:-4px;width:2.5px;margin-left:-1px;background:var(--ink)}.wkt-note{font-size:13.5px;color:var(--ink-2);margin:6px 0 0}`;
   const n0 = (v) => Math.round(v || 0).toLocaleString('ko-KR');
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   let SJ = null, CG = null, CC = null, ready = null;
@@ -63,11 +65,13 @@ table.wkt td small{color:var(--ink-3);font-size:12.5px;margin-left:3px}
     const hd = `<thead><tr><th rowspan="2" colspan="2">라인 · 부서</th><th rowspan="2">계획<small>톤</small></th><th colspan="2">주문<small>그 주 생산할 주문</small></th><th colspan="2">편성<small>달력에 깐 주문</small></th><th colspan="3">편성 주문 진행 단계<small>주문진도와 같은 단계</small></th><th rowspan="2">납기 지연<small>신규</small></th></tr>`
       + '<tr><th>주문</th><th>주문 부족</th><th>톤 · 계획 대비</th><th>차이</th><th>소재 매치 전</th><th>소재 매치 후</th><th>작업지시</th></tr></thead>';
     let body = ''; const ALL = [];
+    let prevG = null;
     for (const o of X.R) {
+      const isG = /CGL/.test(o.ln), pcB = prevG === true && !isG; prevG = isG;
       const deps = ORDER.filter((d) => o.G[d] && (o.G[d].p + o.G[d].o + o.G[d].cal >= 0.5));
       deps.forEach((d) => { const x = o.G[d]; x.gp = d === '자가재' ? 0 : Math.max(0, x.p - x.o); });   /* 주문 부족 = 판매재 부서마다(계획 − 주문)의 합 — 자가재는 주문이 없어 뺌, 다른 부서 넘는 주문으로 메우지 않음 */
       const T = sum(deps.map((d) => o.G[d])); ALL.push(T);
-      body += `<tr class="ls"><th class="ln" rowspan="${deps.length + 1}">${esc(o.ln)}${o.run != null ? `<small>가동 ${o.run}일</small>` : ''}</th><th>계</th>${cells(T)}</tr>`
+      body += `<tr class="ls${pcB ? ' pc' : ''}"><th class="ln" rowspan="${deps.length + 1}">${esc(o.ln)}${o.run != null ? `<small>가동 ${o.run}일</small>` : ''}</th><th>계</th>${cells(T)}</tr>`
         + deps.map((d) => `<tr class="gp${d === '자가재' ? ' self' : ''}"><th>${esc(d)}</th>${cells(o.G[d], d === '자가재')}</tr>`).join('');
     }
     body += `<tr class="tt"><th colspan="2">합계</th>${cells(sum(ALL))}</tr>`;
@@ -79,11 +83,14 @@ table.wkt td small{color:var(--ink-3);font-size:12.5px;margin-left:3px}
     const A = []; let sale = 0, self = 0, gp = 0;
     for (const o of X.R) for (const [d, x] of Object.entries(o.G)) { A.push(x); if (d === '자가재') self += x.p; else { sale += x.p; gp += Math.max(0, x.p - x.o); } }
     const T = sum(A), pc = (a, b) => (b >= 0.5 ? Math.round(a / b * 100) : null), oc = pc(sale - gp, sale), cc = pc(T.cal, T.p), k0 = pc(T.k0, T.cal);
-    const c = (l, v, u, s, cls) => `<div><div class="l">${l}</div><div class="v ${cls || ''}">${v}<small>${u}</small></div><div class="s">${s}</div></div>`;
-    return c('계획', n0(T.p), '톤', `판매재 ${n0(sale)} + 자가재 ${n0(self)}`)
-      + c('주문 확보율', oc ?? '–', '%', `판매재 계획 ${n0(sale)}톤 중 주문 부족 ${n0(gp)}톤`, oc != null && oc < 90 ? 'bad' : '')
-      + c('편성', cc ?? '–', '%', `달력에 깐 주문 ${n0(T.cal)}톤 · 계획 대비 ${T.cal - T.p >= 0 ? '+' : '−'}${n0(Math.abs(T.cal - T.p))}톤`, cc != null && cc < 95 ? 'bad' : '')
-      + c('소재 매치 전', k0 ?? '–', '%', `편성 주문 중 ${n0(T.k0)}톤 · 작업지시 ${n0(T.wo)}톤`, k0 != null && k0 > 20 ? 'bad' : '');
+    /* 12/19 가동 관제 양식('목표도 같이 — 마이너스만 적으면 목표가 얼마길래'): 숫자 옆 = 기준 대비 차이, 밑 = 기준, 막대(세로선 = 기준) */
+    const mb = (f, tk, bad) => `<div class="kmb"><i style="width:${Math.max(0, Math.min(100, f)).toFixed(1)}%"${bad ? ' class="bd"' : ''}></i>${tk != null ? `<u style="left:${Math.min(100, tk).toFixed(1)}%"></u>` : ''}</div>`;
+    const c = (l, v, u, d, s, cls, m) => `<div><div class="l">${l}</div><div class="v ${cls || ''}">${v}<small>${u}</small>${d ? `<b class="kd${cls === 'bad' ? ' bad' : ''}">${d}</b>` : ''}</div>${m || ''}<div class="s">${s}</div></div>`;
+    const S2 = Math.max(T.p, T.cal) * 1.08 || 1;
+    return c('계획', n0(T.p), '톤', '', `판매재 ${n0(sale)} + 자가재 ${n0(self)}`, '', mb(sale / T.p * 100, null))
+      + c('주문 확보율', oc ?? '–', '%', gp >= 0.5 ? `부족 ${n0(gp)}톤` : '', `판매재 계획 ${n0(sale)}톤 · 기준 90%`, oc != null && oc < 90 ? 'bad' : '', mb(oc || 0, 90, oc != null && oc < 90))
+      + c('편성', cc ?? '–', '%', `${T.cal - T.p >= 0 ? '+' : '−'}${n0(Math.abs(T.cal - T.p))}톤`, `계획 ${n0(T.p)}톤 · 편성 ${n0(T.cal)}톤`, cc != null && cc < 95 ? 'bad' : '', mb(T.cal / S2 * 100, T.p / S2 * 100, cc != null && cc < 95))
+      + c('소재 매치 전', k0 ?? '–', '%', `${n0(T.k0)}톤`, `편성 ${n0(T.cal)}톤 중 · 기준 20% · 작업지시 ${n0(T.wo)}톤`, k0 != null && k0 > 20 ? 'bad' : '', mb(k0 || 0, 20, k0 != null && k0 > 20));
   }
   async function mount(cur, wiFn, onReady) {
     if (!document.getElementById('wkt-css')) { const st = document.createElement('style'); st.id = 'wkt-css'; st.textContent = CSS; document.head.appendChild(st); }
