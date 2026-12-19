@@ -45,8 +45,8 @@
 
   V3.frame({ page: 'hy', title: '현황' });
   let LD = null, WD = null, NW = null, MI = 0, TAB = 0, PV = '전일';
-  { const h = location.hash; TAB = /grp/.test(h) ? 1 : 0; const m = h.match(/m(\d)/); if (m) MI = +m[1]; else { try { MI = +sessionStorage.getItem('hy-mi') || 0; } catch (e) { /* 무시 */ } } }
-  const setHash = () => { try { history.replaceState(null, '', `#${TAB ? 'grp' : 'hy'}${MI ? '-m' + MI : ''}`); sessionStorage.setItem('hy-mi', MI); } catch (e) { /* 무시 */ } };
+  { const h = location.hash; TAB = /grp/.test(h) ? 1 : /flow/.test(h) ? 2 : 0; const m = h.match(/m(\d)/); if (m) MI = +m[1]; else { try { MI = +sessionStorage.getItem('hy-mi') || 0; } catch (e) { /* 무시 */ } } }
+  const setHash = () => { try { history.replaceState(null, '', `#${['hy', 'grp', 'flow'][TAB]}${MI ? '-m' + MI : ''}`); sessionStorage.setItem('hy-mi', MI); } catch (e) { /* 무시 */ } };
   V3.on('mi', (i) => { MI = i; setHash(); render(); });
   V3.on('tab', (i) => { TAB = i; setHash(); render(); });
 
@@ -256,6 +256,62 @@ ${kt('창고 재고 · 지금', n0(whAll), `톤 <span class="pb">상한의 </spa
     return `<div class="mx" style="grid-template-rows:32px repeat(${n}, auto)">${h}</div>`;   // 막대 끝 = 판매계획(머리) — 범례 없음
   }
 
+  /* ── 흐름 탭(12/19 사용자 시안 3 'ㄱㄱ' · '12월 흐름에 그룹별로 볼 수 있게 도금, 컬러 버튼') ──
+     물음: '주문 → 소재 입고 → 생산 → 출하 → 재고 중 어디가 막혔나' — 칸마다 고리 = 계획(상한)의 %, 검은 눈금 = 오늘까지 목표, 늦거나 넘친 칸만 붉게.
+     전체 = 현황 탭과 같은 값(H[p]) · 도금 / 컬러 = 그룹별 탭과 같은 값(D.groups · UI.grpMon) */
+  let FG = 0;
+  V3.on('fg', (i) => { FG = i; render(); });
+  const ring = (f, tk, bad, col, R = 30, sw = 8) => { const C = 2 * Math.PI * R, z = R + sw, a = tk == null ? null : -Math.PI / 2 + 2 * Math.PI * Math.min(1, Math.max(0, tk));
+    return `<svg class="rg" width="${2 * z}" height="${2 * z}" viewBox="0 0 ${2 * z} ${2 * z}" aria-hidden="true"><circle cx="${z}" cy="${z}" r="${R}" fill="none" stroke="var(--grid)" stroke-width="${sw}"/>${f > 0 ? `<circle cx="${z}" cy="${z}" r="${R}" fill="none" stroke="${bad ? 'var(--bad)' : col}" stroke-width="${sw}" stroke-linecap="round" stroke-dasharray="${(C * Math.min(1, f)).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 ${z} ${z})"/>` : ''}${a == null ? '' : `<line x1="${(z + (R - sw) * Math.cos(a)).toFixed(1)}" y1="${(z + (R - sw) * Math.sin(a)).toFixed(1)}" x2="${(z + (R + sw) * Math.cos(a)).toFixed(1)}" y2="${(z + (R + sw) * Math.sin(a)).toFixed(1)}" stroke="var(--ink)" stroke-width="2.5"/>`}</svg>`; };
+  // 칸 하나: 고리 · 큰 숫자 · 기준 줄 · 판정 줄(붉음 = 늦음 · 넘침)
+  const fc = (o) => `<div class="fc${o.bad ? ' bad' : ''}${o.na ? ' na' : ''}"${o.span ? ` style="grid-row:span ${o.span}"` : ''}>${o.na ? `<span class="fn">${o.na}</span>` : `<span class="fr">${ring(o.f, o.tk, o.bad, o.col, o.R || 30, o.R ? 10 : 8)}<b>${o.pct}</b></span><span class="ft3"><b class="fv">${o.big}</b><span>${o.l2}</span><b class="fj ${o.bad ? 'red' : o.ok ? 'ok' : ''}">${o.l3}</b></span>`}</div>`;
+  const COL = { G: 'var(--dg)', C: 'var(--cc)' };
+  function viewFlow(D) {
+    const H = D.hy, td = H.day / H.nDays, ST = ['주문', '소재 입고', '생산', '출하', '제품 재고'];
+    const prg = (p, v, base, std) => { const a = v.act || 0, pl = v.plan || 0, tg = pl * (std == null ? td : std), d = a - tg, bad = pl > 0 && d < 0 && -d > tg * 0.05;
+      return { col: COL[p], f: pl ? a / pl : 0, tk: pl ? tg / pl : null, pct: pl ? Math.round(a / pl * 100) + '%' : '–', big: `${n0(a)}톤`, l2: `${base} ${n0(pl)}톤`, l3: pl ? `오늘까지 목표 대비 ${sg(d)}톤` : '', bad, ok: pl > 0 && !bad }; };
+    const inv = (p, v) => { if (!v || v.now == null || !v.cap) return { na: '자료 없음' }; const ov = v.now - v.cap, bad = ov > 0;
+      return { col: COL[p], f: v.now / v.cap, tk: null, pct: Math.round(v.now / v.cap * 100) + '%', big: `${n0(v.now)}톤`, l2: `상한 ${n0(v.cap)}톤${v.end != null ? ` · 월말 ${n0(v.end)}` : ''}`, l3: bad ? `상한 초과 ${n0(ov)}톤` : `여유 ${n0(-ov)}톤`, bad, ok: !bad }; };
+    let h = '';
+    if (!FG) {
+      h = `<div class="fl"><span></span>${ST.map((t) => `<div class="fh">${t}</div>`).join('')}`;
+      for (const p of PS) { const X = H[p], mat = NW && NW[p] ? { act: Math.round(NW[p].act), plan: Math.round(NW[p].plan) } : X.mat || {};
+        const sl = X.sales || {}, so = prg(p, sl, '판매계획'); so.l3 = sl.plan ? `판매계획 대비 ${sg((sl.act || 0) - sl.plan)}톤` : ''; so.tk = null; so.bad = false; so.ok = false;   // 주문 = 앞당겨 받는 값이라 오늘까지 목표 없음(현황 탭과 같음)
+        h += `<div class="fn0 ${PK[p]}">${PN[p]}</div>` + [so, prg(p, mat, '입고 계획'), prg(p, X.prod || {}, '판생 계획'), prg(p, X.ship || {}, '판매계획'), inv(p, X.stockPdt)].map((o) => fc(Object.assign(o, { R: 40 }))).join('') + '';
+      }
+      h += '</div>';
+      // 아래: 오늘까지 목표 대비 — 출하 그룹 · 라인 생산(나쁜 것부터)
+      const rows = [];
+      for (const p of PS) { for (const x of (H[p].ship || {}).grp || []) if (x.plan) rows.push(['출하', x.g, x.act - x.plan * td, p]);
+        for (const x of (H[p].prod || {}).lines || []) if (x.plan) rows.push(['생산', x.g, x.act - x.plan * td, p]); }
+      const dv = (k, t) => { const R = rows.filter((r) => r[0] === k).sort((a, b) => a[2] - b[2]), m = Math.max(1, ...R.map((r) => Math.abs(r[2])));
+        return `<div class="fb"><h3>${t}<small>오늘까지 목표 대비 · 톤</small></h3>${R.map(([, g, v, p]) => `<div class="dvr"><span class="n">${esc(g)}</span><span class="dvb">${v < 0 ? `<i class="neg" style="right:50%;width:${(Math.abs(v) / m * 50).toFixed(1)}%"></i>` : `<i style="left:50%;width:${(v / m * 50).toFixed(1)}%;background:${COL[p]}"></i>`}</span><b class="${v < 0 ? 'red' : 'ok'}">${sg(v)}</b></div>`).join('')}</div>`; };
+      h += `<div class="fbs">${dv('출하', '출하 그룹')}${dv('생산', '라인 생산')}</div>`;
+      return h;
+    }
+    // 도금 / 컬러: 판매그룹별(그룹별 탭과 같은 값)
+    const p = FG === 1 ? 'G' : 'C', E = +String(D.asOf).slice(8, 10) / D.nDays, GM = (k) => UI.grpMon(D, k) || {};
+    const G = [...(D.groups || [])].filter((g) => g.plant === p).sort((a, b) => (GO.indexOf(a.key) + 1 || 99) - (GO.indexOf(b.key) + 1 || 99));
+    const S4 = ['주문 확정', '생산', '출하', '월말 재고'];
+    h = `<div class="fl g4"><span></span>${S4.map((t) => `<div class="fh">${t}</div>`).join('')}`;
+    const seen = new Set(), run = (i, k) => { let n = 0; for (let j = i; j < G.length && G[j][k] === G[i][k]; j++) n++; return n; };
+    G.forEach((g, i) => {
+      h += `<div class="fn0 g ${PK[p]}">${esc(g.name)}</div>`;
+      if (g.base == null) h += fc({ na: `주문 없음 · 판매계획 ${n0(g.sales)}톤` });
+      else { const chk = g.progSt === '확인', q = g.base ? g.orders / g.base : 0, bad = chk || q < 0.9;
+        h += fc({ col: COL[p], f: q, pct: Math.round(q * 100) + '%', big: `${n0(g.orders)}톤`, l2: `기준선 ${n0(g.base)}톤(${md(D.cut)}까지 편성)`, l3: chk ? '편성 부족 · 확정이 기준선의 150% 넘음' : g.gap > 0 ? `부족 ${n0(g.gap)}톤` : '기준선 채움', bad, ok: !bad }); }
+      { const x = GM(g.key); h += x.mon ? fc(Object.assign(prg(p, { act: x.act, plan: x.mon }, '월 계획', E), {})) : fc({ na: '–' }); }
+      const shp = (gg, span, nm) => { const o = prg(p, { act: gg.shipAct, plan: gg.shipMon }, nm ? `${nm.replace(/ 합$/, '')} 합 · 판매계획` : '판매계획', E); o.span = span; return fc(o); };
+      if (g.shipGrp) { if (!seen.has('s:' + g.shipGrp)) { seen.add('s:' + g.shipGrp); h += shp(g, run(i, 'shipGrp'), g.shipGrp); } }
+      else h += g.shipMon == null ? fc({ na: /자가재/.test(g.key) ? '출하 없음 · 자가재' : '–' }) : shp(g);
+      const stk = (gg, span) => { if (gg.end == null) return fc({ na: '–', span }); const dd = gg.endDays, hiD = gg.stockSt === '경고', lo = gg.stockSt === '부족';
+        return fc({ col: COL[p], f: dd != null && gg.cap ? dd / gg.cap : 0, pct: dd == null ? '–' : `${String(dd).replace('-', '−')}일`, big: `${n0(gg.end)}톤`, l2: dd == null ? '일치 없음' : `${dd}일치 · 상한 ${gg.cap}일`, l3: hiD ? `상한 ${(dd - gg.cap).toFixed(1)}일 넘음` : lo ? `안전재고 ${n0(gg.safety)}톤 미만` : dd == null ? '' : '상한 안', bad: hiD || lo, ok: !hiD && !lo && dd != null, span }); };
+      if (g.stockGrp) { if (!seen.has('k:' + g.stockGrp)) { seen.add('k:' + g.stockGrp); h += stk(g, run(i, 'stockGrp')); } }
+      else h += stk(g);
+    });
+    return h + '</div>';
+  }
+
   function render() {
     const D = LD && LD.suju, H = D && D.hy, m = document.getElementById('ct-main');
     if (!H) { m.innerHTML = '<div class="err">현황 자료가 아직 없습니다 — 다음 2시간 갱신 때 만들어집니다.</div>'; return; }
@@ -264,9 +320,10 @@ ${kt('창고 재고 · 지금', n0(whAll), `톤 <span class="pb">상한의 </spa
     { const y = new Date(H.asOf); y.setDate(y.getDate() - 1); const ys = y.toISOString().slice(0, 10); PV = !H.prevAsOf || H.prevAsOf === ys ? '전일' : `${md(H.prevAsOf)} 대비`; }
     const mo = +H.asOf.slice(5, 7), mm = MI ? +MS[MI - 1].ym.slice(5) : mo;
     const note = MI ? `주문 <b>${md(H.asOf)}</b> 기준 · 생산 · 재고는 계획값` : `실적 <b>${md(TAB ? D.asOf : H.asOf)}</b>까지`;
-    V3.top(`<h1>${mm}월 ${TAB ? '판매그룹별' : '판매 · 생산'} 현황</h1>${V3.seg([`${mo}월`, ...MS.map((x) => `${+x.ym.slice(5)}월`)], MI, 'mi')}<span class="note">${note}</span>${V3.tabs(['현황', '그룹별'], TAB, 'tab')}`);
-    document.title = `${mm}월 ${TAB ? '판매그룹별 ' : ''}현황`;
-    m.innerHTML = TAB ? (MI ? viewGrpNext(H, MI) : viewGrp(D)) : (MI ? viewNext(H, MI) : viewNow(H));
+    if (TAB === 2) MI = 0;   // 흐름 = 이번 달 실적 기준(다음 달은 실적이 없음)
+    V3.top(`<h1>${mm}월 ${['판매 · 생산 현황', '판매그룹별 현황', '흐름'][TAB]}</h1>${TAB === 2 ? V3.seg(['전체', '도금', '컬러'], FG, 'fg') : V3.seg([`${mo}월`, ...MS.map((x) => `${+x.ym.slice(5)}월`)], MI, 'mi')}<span class="note">${TAB === 2 ? `실적 <b>${md(FG ? D.asOf : H.asOf)}</b>까지 · 고리 = 계획의 % · 검은 눈금 = 오늘까지 목표 · 늦거나 넘친 칸만 붉게` : note}</span>${V3.tabs(['현황', '그룹별', '흐름'], TAB, 'tab')}`);
+    document.title = `${mm}월 ${['', '판매그룹별 ', ''][TAB]}${TAB === 2 ? '흐름' : '현황'}`;
+    m.innerHTML = TAB === 2 ? viewFlow(D) : TAB ? (MI ? viewGrpNext(H, MI) : viewGrp(D)) : (MI ? viewNext(H, MI) : viewNow(H));
     fixMk(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(fixMk);
   }
 
