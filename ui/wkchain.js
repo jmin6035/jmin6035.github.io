@@ -178,8 +178,8 @@ table.wkt td.pgb{width:84px;min-width:64px;padding:6px 8px}table.wkt .sb3{displa
         return `<div class="lb${pcx}"><div class="lbn"><b>${esc(o.ln)}</b>${o.run != null ? `<span>가동 ${o.run}일</span>` : ''}</div><div class="lbr">${row(one ? `계 · ${esc(one)}` : '계', s, 'ls')}${gs.map((d) => row(esc(d), gSum(d, o.G[d]), d === '자가재' ? 'gp self' : 'gp')).join('')}</div></div>`; }).join('')
         + `<div class="lb tt"><div class="lbn"><b>합계</b></div><div class="lbr">${row('', TT, 'ls')}</div></div>`;
     }
-    return `<section class="card wkb-h"><h2>8주 판매재 주문 확보율 <small>라인 → 그룹 · 주문 ÷ 판매재 계획(톤) · 칸을 누르면 그 주 준비 흐름</small>${nH || ALLG ? `<button type="button" class="wfold" data-wfold="1">${ALLG ? '기준 맞는 그룹 접기' : `8주 내내 90% 이상인 그룹 ${nH}줄 펼치기`}</button>` : ''}</h2>${hm}<div class="hlg2"><span><i class="ok"></i>90% 이상</span><span><i class="y"></i>70~90%</span><span><i class="r"></i>70% 미만</span><span>굵은 테두리 = 고른 주 · 자가재는 주문이 없어 뺌</span></div></section>`
-      + `<section class="card wkb-l"><h2>${md(w.from)}~${md(w.to)} 라인 · 그룹별 준비 흐름 <small>톤 · 계획 → 주문 → 편성 → 소재 매치 → 작업지시 · 기준 밑 칸만 빨강</small>${nF || ALLG ? `<button type="button" class="wfold" data-wfold="1">${ALLG ? '기준 맞는 그룹 접기' : `기준에 다 맞는 그룹 ${nF}줄 펼치기`}</button>` : ''}</h2><div class="lanes">${lanes}</div></section>`;
+    /* 12/20 사용자 '8주 빼라': 8주 판 없앰 — 주 고르기는 위 주 칸 줄, 여기는 고른 주 라인 → 그룹 준비만 */
+    return ``      + `<section class="card wkb-l"><h2>${md(w.from)}~${md(w.to)} 라인 · 그룹별 준비 흐름 <small>톤 · 계획 → 주문 → 편성 → 소재 매치 → 작업지시 · 기준 밑 칸만 빨강</small>${nF || ALLG ? `<button type="button" class="wfold" data-wfold="1">${ALLG ? '기준 맞는 그룹 접기' : `기준에 다 맞는 그룹 ${nF}줄 펼치기`}</button>` : ''}</h2><div class="lanes">${lanes}</div></section>`;
   }
   document.addEventListener('click', (e) => { const a = e.target.closest && e.target.closest('[data-wfold]'); if (!a) return; ALLG = !ALLG; const y = scrollY; WKC.redraw(); scrollTo(0, y); });
   document.addEventListener('click', (e) => { const a = e.target.closest && e.target.closest('[data-wbi]'); if (!a || !WKC.onPick) return; WKC.onPick(+a.dataset.wbi); });
