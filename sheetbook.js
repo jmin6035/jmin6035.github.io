@@ -288,7 +288,7 @@
   async function loadVers() {
     const r = await fetch(`${API}?select=id,at,who,skey,state,payload&skey=like.sb:${BID}:*&order=id.desc&limit=200`, { headers: HD });
     const L = await r.json(), out = [];
-    for (const x of L) { if (x.state === 'delete') continue; try { const p = await GP.decryptJSON(JSON.parse(x.payload), PW); if (p.src && p.src !== B.src) p.old = true; out.push(Object.assign({ key: x.skey, at: x.at, who: x.who }, p)); } catch (e) { /* 다른 암호 */ } }
+    const seenK = new Set(); for (const x of L) { if (seenK.has(x.skey)) continue; seenK.add(x.skey); if (x.state === 'delete') continue;   /* 12/20 같은 판의 지움 표시(최신 줄)가 있으면 그 판은 건너뜀 — 전엔 지운 12/16 시험 판을 계속 불러옴 */ try { const p = await GP.decryptJSON(JSON.parse(x.payload), PW); if (p.src && p.src !== B.src) p.old = true; out.push(Object.assign({ key: x.skey, at: x.at, who: x.who }, p)); } catch (e) { /* 다른 암호 */ } }
     VERS = out;
     $('sb-ver').innerHTML = `<option value="">저장한 판 ${VERS.length}개</option>` + VERS.map((v, i) => `<option value="${i}">${kst(v.at)}${v.who ? ' · ' + esc(v.who) : ''} · ${Object.keys(v.edits || {}).length}칸${v.note ? ' · ' + esc(v.note) : ''}${v.old ? ' (옛 기준)' : ''}${i === 0 ? ' — 최신' : ''}</option>`).join('');
   }

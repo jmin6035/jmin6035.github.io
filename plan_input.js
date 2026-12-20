@@ -48,7 +48,7 @@
     try {
       const r = await fetch(`${API}?select=id,at,who,skey,state,payload&skey=like.sb:${o.id}:*&order=id.desc&limit=200`, { headers: HD });
       const L = await r.json(), out = [];
-      for (const x of L) { if (x.state === 'delete') continue; try { const p = await GP.decryptJSON(JSON.parse(x.payload), PW); out.push(Object.assign({ key: x.skey, at: x.at, who: x.who }, p)); } catch (e) { /* 다른 암호 */ } }
+      const seenK = new Set(); for (const x of L) { if (seenK.has(x.skey)) continue; seenK.add(x.skey); if (x.state === 'delete') continue;   /* 12/20 같은 판의 지움 표시(최신 줄)가 있으면 그 판은 건너뜀 — 전엔 지운 12/16 시험 판을 계속 불러옴 */ try { const p = await GP.decryptJSON(JSON.parse(x.payload), PW); out.push(Object.assign({ key: x.skey, at: x.at, who: x.who }, p)); } catch (e) { /* 다른 암호 */ } }
       o.VERS = out;
     } catch (e) { o.VERS = []; o.netErr = true; }
   }
