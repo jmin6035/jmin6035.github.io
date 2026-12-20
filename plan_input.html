@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>계획 입력</title>
+<meta name="description" content="선행관리 회의 · 세부판매계획 — 생산 · 판매를 고치면 월말 재고 · 계가 엑셀 수식 그대로 바로 다시 계산">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'><defs><clipPath id='c'><rect width='40' height='40' rx='11'/></clipPath></defs><g clip-path='url(%23c)'><rect width='40' height='40' fill='%231b3f5f'/><path d='M-6 30 30-6h9L3 30z' fill='%233774a1'/><path d='M4 40 40 4v9L13 40z' fill='%236cb1d8'/><path d='M17 40 40 17v8L25 40z' fill='%23fff'/></g></svg>">
+<link rel="stylesheet" href="ui/theme.css?v=9912153486">
+<style>
+/* 12/20 사용자 '왜 구분하는데 · 한번에 · 선행관리 엑셀 수식대로 입력하면 바뀌게' — 회의 시트 한 화면 · 시안 B(짙은 남색 · 금색 · 베이지) */
+:root { --bx-h: #14233a; --bx-h2: #1b2d48; --bx-ink: #16202b; --bx-ink2: #5b6776; --bx-ln: #edf0f4; --bx-gold: #b08a3c; --bx-gi: #7a5c1e; --bx-be: #f6f3ec; --bx-bel: #e8e1d2; --bx-bad: #b8362c; }
+main.wrap { max-width: none; }
+.pi-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 0 0 12px; }
+.pi-meta { font-size: 13.5px; color: var(--bx-ink2); width: 100%; }
+.pi-chg { font-size: 14px; color: var(--bx-ink); } .pi-chg b { color: var(--bx-gi); font-size: 16px; } .pi-chg span { color: var(--bx-ink2); }
+.pi-bar input[type=text] { font: inherit; font-size: 14px; padding: 7px 10px; border: 1px solid #dfe4ea; border-radius: 9px; width: 230px; }
+.pi-bar button, .pi-bar a.pi-x { font: inherit; font-size: 14px; font-weight: 700; border-radius: 10px; padding: 8px 14px; border: 1px solid #dfe4ea; background: #fff; color: var(--bx-ink); cursor: pointer; text-decoration: none; }
+.pi-bar #pi-save { background: var(--bx-h); color: #fff; border-color: var(--bx-h); min-width: 90px; } .pi-bar button:disabled { opacity: .45; cursor: default; }
+.pi-bar a.pi-x { font-weight: 500; color: var(--bx-ink2); }
+.pi-msg { font-size: 13.5px; font-weight: 700; color: var(--bx-h); }
+.pi-card { background: #fff; border-radius: 16px; box-shadow: 0 2px 4px rgba(10, 20, 35, .06), 0 18px 40px -20px rgba(10, 20, 35, .28); overflow: auto; max-height: calc(100vh - 210px); }
+html body main table.pi-t { width: 100%; border-collapse: separate; border-spacing: 0; font-variant-numeric: tabular-nums; color: var(--bx-ink); }
+html.v2:not(#v3a):not(#v3b):not(#lx) body main table.pi-t thead th, html body main table.pi-t thead th { background: var(--bx-h) !important; color: #fff !important; font-weight: 600 !important; padding: 8px 4px !important; font-size: 13.5px !important; border: 0 !important; border-bottom: 1px solid #22344f !important; position: sticky; top: 0; z-index: 3; text-align: center !important; }
+html.v2:not(#v3a):not(#v3b):not(#lx) body main table.pi-t thead tr + tr th, html body main table.pi-t thead tr + tr th { top: 37px; background: var(--bx-h2) !important; color: #c9d4e3 !important; font-weight: 500 !important; }
+html.v2:not(#v3a):not(#v3b):not(#lx) body main table.pi-t thead th { border-radius: 0 !important; }
+html body main table.pi-t thead th small { display: block; color: #93a3b8 !important; font-weight: 400; font-size: 12px; }
+html.v2:not(#v3a):not(#v3b):not(#lx) body main table.pi-t thead th.l, html body main table.pi-t thead th.l { text-align: left !important; padding-left: 14px !important; left: 0; z-index: 4; }
+html body main table.pi-t td.sep { border-left: 1px solid #c9d1db !important; }
+html.v2:not(#v3a):not(#v3b):not(#lx) body main table.pi-t thead th.sep { border-left: 1px solid #2c3f5c !important; }
+html.v2:not(#v3a):not(#v3b):not(#lx) body main table.pi-t td, html.v2:not(#v3a):not(#v3b):not(#lx) body main table.pi-t tbody th, html body main table.pi-t td, html body main table.pi-t tbody th { border: 0 !important; border-bottom: 1px solid var(--bx-ln) !important; padding: 3px 5px !important; height: 34px; font-size: 14px; text-align: right; white-space: nowrap; }
+html.v2:not(#v3a):not(#v3b):not(#lx) body main table.pi-t tbody th, html body main table.pi-t tbody th { text-align: left !important; font-weight: 500; color: #3a4654; min-width: 128px; background: #fff; position: sticky; left: 0; z-index: 2; }
+html.v2:not(#v3a):not(#v3b):not(#lx) body main table.pi-t tbody th.lv0 { padding-left: 12px !important; } html.v2:not(#v3a):not(#v3b):not(#lx) body main table.pi-t tbody th.lv1 { padding-left: 30px !important; } html.v2:not(#v3a):not(#v3b):not(#lx) body main table.pi-t tbody th.lv2 { padding-left: 44px !important; font-size: 13.5px; color: var(--bx-ink2); }
+html body main table.pi-t td.ro { color: #8591a0; background: #fafbfc; }
+html body main table.pi-t td.stk { background: #f7f8fa; font-weight: 600; }
+html body main table.pi-t td.mv { background: #fdf9ef !important; } html body main table.pi-t tr.pi-tt td.mv { background: #22344f !important; }
+html body main table.pi-t tr.pi-tt td small { color: #e9d7ad; }
+html body main table.pi-t td.neg { color: var(--bx-bad) !important; font-weight: 700; }
+html body main table.pi-t tr.pi-s > * { background: #f2f4f7 !important; font-weight: 700 !important; color: var(--bx-ink) !important; }
+html body main table.pi-t tr.pi-g > * { background: var(--bx-be) !important; color: var(--bx-gi) !important; font-weight: 700 !important; font-size: 14.5px !important; border-top: 2px solid var(--bx-bel) !important; border-bottom: 1px solid var(--bx-bel) !important; }
+html body main table.pi-t tr.pi-g .pl { font-size: 12px; color: #fff; background: var(--bx-gold); border-radius: 6px; padding: 1px 6px; margin-right: 8px; font-weight: 600; }
+html body main table.pi-t tr.pi-tt > * { background: var(--bx-h) !important; color: #fff !important; font-weight: 700 !important; font-size: 14.5px !important; border: 0 !important; }
+html.v2:not(#v3a):not(#v3b):not(#lx) body main table.pi-t td.in { width: 70px; padding: 3px 3px !important; }
+html body main table.pi-t td.in input { width: 100%; min-width: 50px; box-sizing: border-box; border: 1px solid #dde3ea; border-radius: 7px; padding: 4px 6px; text-align: right; font: inherit; font-weight: 600; background: #fff; color: var(--bx-ink); font-variant-numeric: tabular-nums; }
+html body main table.pi-t td.in input:focus { outline: 2px solid var(--bx-gold); outline-offset: -1px; border-color: transparent; }
+html body main table.pi-t td.ed input { border: 2px solid var(--bx-gold); background: #fdf9ef; }
+html body main table.pi-t td small { display: block; font-size: 11.5px; color: var(--bx-gi); line-height: 1.1; }
+html body main table.pi-t td.lk button { font: inherit; font-weight: 600; width: 100%; min-width: 62px; text-align: right; border: 1px dashed #cdb98a; background: #fcfaf4; border-radius: 7px; padding: 4px 7px; cursor: pointer; color: var(--bx-ink); }
+html body main table.pi-t td.lk button i { font-style: normal; color: var(--bx-gold); margin-left: 5px; font-size: 13px; }
+html body main table.pi-t td.lk.ed button { border: 2px solid var(--bx-gold); background: #fdf9ef; }
+html.v2:not(#v3a):not(#v3b):not(#lx) body main table.pi-t tr.pi-dh th { background: #fdf9ef !important; color: var(--bx-gi) !important; font-size: 13px !important; font-weight: 600 !important; padding-left: 44px !important; position: static; }
+html body main table.pi-t tr.pi-d > * { background: #fffdf8 !important; } html body main table.pi-t tr.pi-d.s > * { font-weight: 700 !important; }
+.pi-hist { padding: 14px 18px 18px; } .pi-hist h3 { margin: 0 0 8px; font-size: 15px; }
+html body main .pi-hist table { width: 100%; border-collapse: collapse; } html.v2:not(#v3a):not(#v3b):not(#lx) body main .pi-hist th { font-size: 13px; color: var(--bx-ink2) !important; font-weight: 600; border-bottom: 1px solid #dfe4ea; padding: 6px; background: none !important; text-align: center; }
+html body main .pi-hist td { text-align: center; padding: 7px 6px; border-bottom: 1px solid var(--bx-ln); font-size: 14px; } html body main .pi-hist td.l { text-align: left; } .pi-hist .pos { color: var(--bx-gi); font-weight: 700; } .pi-hist .neg { color: var(--bx-bad); font-weight: 700; }
+.pi-idle { color: #8591a0; font-size: 13.5px; margin: 10px 0; }
+.pi-hc { background: #fff; border-radius: 16px; margin-top: 14px; box-shadow: 0 2px 4px rgba(10, 20, 35, .06); }
+.pi-lock { padding: 24px; }
+</style>
+</head>
+<body>
+<header id="shell" data-page="sheetbook" data-crumb="계획" data-title="계획 입력" data-sub="선행관리 회의 · 세부판매계획 — 생산 · 판매를 고치면 월말 재고 · 계가 엑셀 수식 그대로 바로 다시 계산"></header>
+<main class="wrap">
+  <section class="card pi-lock" id="pi-lock">
+    <h2 style="margin:0 0 8px">불러오는 중…</h2>
+    <form id="pi-form" hidden><input type="password" id="pi-pw" placeholder="분석 암호" autocomplete="current-password" aria-label="분석 암호"> <button type="submit" class="btn">열기</button></form>
+    <p class="pi-meta" id="pi-lmsg"></p>
+  </section>
+  <div id="pi-main" hidden>
+    <div class="pi-bar">
+      <span class="pi-meta" id="pi-meta"></span>
+      <span class="pi-chg" id="pi-chg"></span>
+      <input type="text" id="pi-note" maxlength="60" placeholder="메모(예: 판생 회의 추가 수주)" aria-label="저장 메모">
+      <button type="button" id="pi-save" disabled>저장</button>
+      <button type="button" id="pi-undo" disabled>되돌리기</button>
+      <a class="pi-x" href="sheetbook.html#hoeui">엑셀 · 회의</a>
+      <a class="pi-x" href="sheetbook.html#sebu">엑셀 · 세부판매계획</a>
+      <span class="pi-msg" id="pi-msg"></span>
+    </div>
+    <div class="pi-card"><table class="pi-t" id="pi-tbl"></table></div>
+    <div class="pi-hc"><div class="pi-hist"><h3>조정 이력</h3><div id="pi-hist"></div></div></div>
+  </div>
+</main>
+<script src="ui/shell.js?v=3726990455"></script>
+<script src="engine/crypto.js?v=9400621833"></script>
+<script src="vendor/hyperformula.full.min.js?v=7887744294"></script>
+<script src="plan_input.js?v=1220b7"></script>
+</body>
+</html>

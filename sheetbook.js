@@ -117,9 +117,24 @@
   const BW = { thin: 1, hair: 1, dotted: 1, dashed: 1, dashDot: 1, dashDotDot: 1, medium: 2, mediumDashed: 2, mediumDashDot: 2, mediumDashDotDot: 2, slantDashDot: 2, thick: 3, double: 3 };
   const BS = { dotted: 'dotted', dashed: 'dashed', mediumDashed: 'dashed', dashDot: 'dashed', dashDotDot: 'dashed', mediumDashDot: 'dashed', mediumDashDotDot: 'dashed', double: 'double', hair: 'dotted' };
   const SCSS = [];
-  function scss(i) {
-    if (SCSS[i] != null) return SCSS[i];
-    const s = B.styles[i] || {}; let bg = '', bd = '', tx = '';
+  /* 12/20 사용자 '선행관리 세부판매계획 시트 수정' — 표 양식 시안 B(짙은 남색 · 금색 · 옅은 베이지)로 다시 칠함.
+     칸 위치 · 병합 · 숫자 · 수식 · 줄 구분(색이 다른 칸은 다른 색 그대로 갈라짐)은 엑셀 그대로, 색만 바꿈. '엑셀 색' 단추 = 원래 엑셀 색(12/16 '양식 그대로'). */
+  let RAW = false; try { RAW = localStorage.getItem('cgl-sb-raw') === '1'; } catch (e) { /* 기본 */ }
+  const BXF = { FFFFFF: ['ffffff'], FFFF99: ['faf5e6'], FFFFCC: ['fcf9ef'], FFFF00: ['e4cf96', '3d2f14'], FFC000: ['e3c27c', '4a3408'],
+    D7E4BD: ['efe7d4', '3d2f14'], EBF1DE: ['f5f7f9'], CCFFCC: ['f1f4f1'], C6D9F1: ['d9e2ee'], DCE6F2: ['eef2f8'], B9CDE5: ['d3ddea'], CCECFF: ['e9eff7'], CCFFFF: ['eef3f8'],
+    B7DEE8: ['dfe6ef', '14233a'], '8EB4E3': ['d9c08a', '3d2f14'], DDD9C3: ['ece6d6', '3d2f14'], FDEADA: ['faf4ee'], FCD5B4: ['f4e3d0'], FCD5B5: ['f4e3d0'], FAC090: ['ecd2b4'], F2DCDB: ['f8eceb'], F2F2F2: ['f4f5f7'] };
+  const BXT = { '0000FF': '1f5fae', FF0000: 'b8362c', C00000: 'b8362c' };
+  const BXB = (st, c) => { if (c !== '000000') return [st, c]; const w = BW[st] || 1; return w >= 2 ? ['thin', '44546a'] : st === 'dotted' || st === 'hair' ? ['dotted', 'd5dbe3'] : ['thin', 'd5dbe3']; };
+  const BXH = { '8EB4E3': 1, FFC000: 1, FFFF00: 1 }, BXN = { FAC090: 1, FCD5B4: 1, FCD5B5: 1, FDEADA: 1 };   // BXN = 입력 표시 칸(주황) — 머리 줄에 있어도 그대로   // 머리 줄에서 금색으로 띄울 칸(분기 · 강조)
+  let HDR_R = 0;   // 틀 고정 줄(표 머리) — 이 줄까지 색 칸은 남색 머리
+  function scss(i, hdr) {
+    const ck = i * 2 + (hdr ? 1 : 0);
+    if (SCSS[ck] != null) return SCSS[ck];
+    const s0 = B.styles[i] || {}; let bg = '', bd = '', tx = '';
+    let s = s0;
+    if (!RAW) { const ob = String(s0.bg || '').toUpperCase(), f = ob && BXF[ob]; s = Object.assign({}, s0); if (f) { s.bg = f[0]; if (f[1] && (!s0.c || s0.c === '000000')) s.c = f[1]; } if (s0.c && BXT[String(s0.c).toUpperCase()]) s.c = BXT[String(s0.c).toUpperCase()];
+      if (s0.bd) { s.bd = {}; Object.entries(s0.bd).forEach(([k, [st, c]]) => { s.bd[k] = BXB(st, String(c).toUpperCase()); }); }
+      if (hdr && ob && ob !== 'FFFFFF' && !BXN[ob]) { s.bg = BXH[ob] ? 'b08a3c' : '14233a'; s.c = 'ffffff'; s.b = true; if (s.bd) Object.keys(s.bd).forEach((k) => { s.bd[k] = ['thin', '2c3f5c']; }); } }
     if (s.bg) bg += `background:#${s.bg};`;
     if (s.bd) Object.entries(s.bd).forEach(([k, [st, c]]) => { const side = { l: 'left', r: 'right', t: 'top', b: 'bottom' }[k]; bd += `border-${side}:${Math.max(1, Math.round((BW[st] || 1) * Math.min(1, Z + 0.15)))}px ${BS[st] || 'solid'} #${c};`; });
     tx += `font-size:${((s.sz || 11) * 4 / 3 * Z).toFixed(1)}px;`;
@@ -127,8 +142,8 @@
     if (s.c) tx += `color:#${s.c};`;
     tx += `align-items:${s.v === 'top' ? 'flex-start' : s.v === 'center' ? 'center' : 'flex-end'};`;
     if (s.ind) tx += `padding-left:${3 + s.ind * 9 * Z}px;`;
-    SCSS[i] = { bg, bd, tx, h: s.h, wrap: !!s.wrap };
-    return SCSS[i];
+    SCSS[ck] = { bg, bd, tx, h: s.h, wrap: !!s.wrap };
+    return SCSS[ck];
   }
 
   // ───── 그리기: 줄 번호 · 열 머리 · 고정 칸(왼쪽 위) · 고정 줄 · 고정 열 · 본문 4 구역
@@ -137,7 +152,7 @@
   function draw() {
     const sc = $('sb-scroll'), W = sc.clientWidth, H = sc.clientHeight, sl = sc.scrollLeft, st = sc.scrollTop;
     const stage = $('sb-stage'); stage.style.width = W + 'px'; stage.style.height = H + 'px';
-    const fr = Math.min(B.freeze[0], B.R), fc = Math.min(B.freeze[1], B.C);
+    const fr = Math.min(B.freeze[0], B.R), fc = Math.min(B.freeze[1], B.C); HDR_R = fr;
     const fw = CX[fc + 1], fh = RY[fr + 1];
     // 보이는 범위
     const c0 = bsearch(CX, fw + sl, B.C), c1 = bsearch(CX, fw + sl + W - HW, B.C);
@@ -156,7 +171,7 @@
       const put = (r, c, rr2, cc2) => {
         const x = CX[c] - z.ox, y = RY[r] - z.oy, w = CX[cc2 + 1] - CX[c], h = RY[rr2 + 1] - RY[r];
         if (w <= 0 || h <= 0) return;
-        const k = r * 20000 + c, cell = CELL.get(k), s = cell ? scss(cell[0]) : null;
+        const k = r * 20000 + c, cell = CELL.get(k), s = cell ? scss(cell[0], r <= HDR_R) : null;
         const v = VAL(r, c), ed = ED[A(r, c)] != null;
         bg += `<div class="gl" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px;${s ? s.bg + s.bd : ''}"></div>`;
         if (v !== null && v !== '' && v !== undefined) {
@@ -202,8 +217,8 @@
     html += `<div class="sb-ly" style="left:0;top:0;width:${HW}px;height:${HH}px"><div class="hd" style="left:0;top:0;width:${HW}px;height:${HH}px"></div></div>`;
     html += `<div class="sb-ly" style="left:${HW}px;top:0;width:${fw}px;height:${HH}px">${ch0}</div><div class="sb-ly" style="left:${HW + fw}px;top:0;width:${W - HW - fw}px;height:${HH}px">${chs}</div>`;
     html += `<div class="sb-ly" style="left:0;top:${HH}px;width:${HW}px;height:${fh}px">${rh0}</div><div class="sb-ly" style="left:0;top:${HH + fh}px;width:${HW}px;height:${H - HH - fh}px">${rh}</div>`;
-    if (fw) html += `<div class="sb-ly" style="left:${HW + fw - 1}px;top:0;width:2px;height:${H}px;background:#8a93a3"></div>`;
-    if (fh) html += `<div class="sb-ly" style="left:0;top:${HH + fh - 1}px;width:${W}px;height:2px;background:#8a93a3"></div>`;
+    if (fw) html += `<div class="sb-ly" style="left:${HW + fw - 1}px;top:0;width:2px;height:${H}px;background:var(--sb-frz,#8a93a3)"></div>`;
+    if (fh) html += `<div class="sb-ly" style="left:0;top:${HH + fh - 1}px;width:${W}px;height:2px;background:var(--sb-frz,#8a93a3)"></div>`;
     stage.innerHTML = html;
   }
   let raf = 0; const redraw = () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; draw(); }); };
@@ -452,6 +467,8 @@
     if (e.key === 'Escape') { $('sb-in').value = raw(SEL[0], SEL[1]); $('sb-scroll').focus(); }
   });
   $('sb-ad').addEventListener('keydown', (e) => { if (e.key !== 'Enter') return; e.preventDefault(); const m = $('sb-ad').value.trim().toUpperCase().match(/^([A-Z]{1,3})(\d+)$/); if (!m) { $('sb-ad').value = A(SEL[0], SEL[1]); return; } pick(+m[2], m[1].split('').reduce((n, ch) => n * 26 + ch.charCodeAt(0) - 64, 0)); $('sb-scroll').focus(); });
+  const rawBtn = $('sb-raw'); if (rawBtn) { const lab = () => { rawBtn.textContent = RAW ? '새 색' : '엑셀 색'; rawBtn.title = RAW ? '시안 B 색으로 보기' : '원래 엑셀 색으로 보기(칸 · 숫자는 같음)'; document.body.classList.toggle('sb-rawc', RAW); }; lab();
+    rawBtn.addEventListener('click', () => { RAW = !RAW; try { localStorage.setItem('cgl-sb-raw', RAW ? '1' : '0'); } catch (e) { /* 무시 */ } lab(); SCSS.length = 0; redraw(); }); }
   $('sb-zoom').addEventListener('change', () => { Z = +$('sb-zoom').value; try { localStorage.setItem('cgl-sb-zoom', String(Z)); } catch (e) { /* 무시 */ } SCSS.length = 0; geom(); ensureVisible(); redraw(); });
   $('sb-hlist').addEventListener('click', (e) => { const a = e.target.closest('a[data-a]'); if (!a) return; e.preventDefault(); const m = a.dataset.a.match(/([A-Z]+)(\d+)/); pick(+m[2], m[1].split('').reduce((n, ch) => n * 26 + ch.charCodeAt(0) - 64, 0)); });
   $('sb-form').addEventListener('submit', (e) => { e.preventDefault(); open($('sb-pw').value); });

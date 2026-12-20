@@ -42,6 +42,17 @@ main.wrap { max-width: none; padding-bottom: 0; }
 .sb-hist { margin: 8px 0 0; font-size: 13.5px; }
 .sb-hist summary { cursor: pointer; font-weight: 700; }
 .sb-hist ul { margin: 6px 0 0; padding: 0 0 0 18px; max-height: 160px; overflow: auto; }
+/* 12/20 표 양식 시안 B — 열 · 줄 머리 짙은 남색 · 고른 칸 금색 · 틀 고정 선 금색 · 둥근 판. '엑셀 색' 단추(body.sb-rawc)면 원래 엑셀 모양 */
+body:not(.sb-rawc) { --sb-frz: #b08a3c; }
+body:not(.sb-rawc) .sb-wrap { border: 0; border-radius: 14px; overflow: hidden; box-shadow: 0 2px 4px rgba(10, 20, 35, .06), 0 18px 40px -20px rgba(10, 20, 35, .28); }
+body:not(.sb-rawc) .sb-fx { border: 0; border-radius: 10px; box-shadow: 0 0 0 1px #dfe4ea; }
+body:not(.sb-rawc) .sb-fx .ad { background: #14233a; color: #fff; border-right: 0; }
+body:not(.sb-rawc) .sb-fx .fx { color: #b08a3c; border-right: 1px solid #e6e9ee; }
+body:not(.sb-rawc) .sb-ly .hd { background: #14233a; color: #c9d4e3; font-weight: 500; border-right: 1px solid #22344f; border-bottom: 1px solid #22344f; }
+body:not(.sb-rawc) .sb-ly .hd.on { background: #b08a3c; color: #fff; font-weight: 700; }
+body:not(.sb-rawc) .sb-ly .sel { border-color: #b08a3c; background: rgba(176, 138, 60, .10); }
+body:not(.sb-rawc) .sb-ly .gl { border-right-color: #eef1f4; border-bottom-color: #eef1f4; }
+body:not(.sb-rawc) .sb-stage { color: #16202b; }
 </style>
 </head>
 <body>
@@ -54,6 +65,7 @@ main.wrap { max-width: none; padding-bottom: 0; }
   </section>
   <div id="sb-main" hidden>
     <div class="sb-bar">
+      <a class="btn" href="plan_input.html" style="text-decoration:none">← 계획 입력</a>
       <nav class="sb-tabs" id="sb-tabs"></nav>
       <label class="sb-meta">배율 <select id="sb-zoom"><option value="0.6">60%</option><option value="0.7">70%</option><option value="0.8">80%</option><option value="0.85">85%</option><option value="1">100%</option></select></label>
       <input type="text" id="sb-note" maxlength="60" placeholder="저장 메모(예: 12월 판생 반영)" aria-label="저장 메모" style="width:220px">
@@ -63,6 +75,7 @@ main.wrap { max-width: none; padding-bottom: 0; }
       <button type="button" class="btn" id="sb-reset" title="이 창에서 저장하지 않은 고침을 버리고 마지막 저장 판으로">저장 판으로</button>
       <button type="button" class="btn" id="sb-pastehelp" title="엑셀에서 복사한 시트를 통째로 붙여 넣어 입력 칸 값을 바꿈(수식 칸은 수식 유지)">엑셀 붙여넣기</button>
       <button type="button" class="btn" id="sb-xls">엑셀</button>
+      <button type="button" class="btn" id="sb-raw">엑셀 색</button>
       <span class="sb-msg" id="sb-msg"></span>
       <span class="sb-meta" id="sb-meta" style="margin-left:auto"></span>
     </div>
@@ -77,6 +90,6 @@ main.wrap { max-width: none; padding-bottom: 0; }
 <script src="ui/shell.js?v=3726990455"></script>
 <script src="engine/crypto.js?v=9400621833"></script>
 <script src="vendor/hyperformula.full.min.js?v=7887744294"></script>
-<script src="sheetbook.js?v=7858041866"></script>
+<script src="sheetbook.js?v=1220x5"></script>
 </body>
 </html>
