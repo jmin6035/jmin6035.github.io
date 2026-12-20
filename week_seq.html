@@ -42,7 +42,6 @@ main.wrap { max-width: none; }
 .pl-body { max-height: 420px; overflow-y: auto; }
 table.ws { width: 100%; border-collapse: collapse; font-size: 14.5px; table-layout: fixed; }
 html body table.ws td { padding: 5px 8px; border-bottom: 1px solid var(--line); vertical-align: middle; line-height: 1.5; text-align: left !important; white-space: normal; }
-table.ws tr.dh { cursor: pointer; } table.ws tr.dh .dtg { font-style: normal; color: var(--ink-3, #7c8896); margin-right: 6px; } table.ws tr.dh.dfold td { opacity: .92; }
 table.ws tr.dh td { background: var(--sub); border-top: 2px solid var(--line); padding: 10px 12px; }
 html:root body main .cp.al.sts { background: #8ccbc1 !important; color: #000 !important; }   /* AL-STS 작업(11/13) */
 .dhh span.stsc { background: #8ccbc1; color: #000; font-weight: 700; border-radius: 5px; padding: 0 7px; }   /* AL-STS(11/13: 01 가동 캘린더 청록) */
@@ -295,7 +294,16 @@ table.ws-tr { width: auto; } table.ws-tr td, table.ws-tr th { padding: 6px 10px 
 #wo-main .stk-box table.stk thead :is(th, td) { top: 0 !important; } #wo-main .stk-box table.stk-js thead { transform: none !important; }
 #wo-main .stk-box table thead :is(th, td) { position: sticky; top: 0; z-index: 3; background: var(--surface); }
 @media print { #wo-main .stk-box { max-height: none; overflow: visible !important; } }
+/* 12/20 사용자 '해당 표 자체를 바꾸라고': 03 · 05 와 같은 표 양식 — 날짜 머리 줄 = 남색 띠(날 · 건 · 톤 · 생산 · 휴지 크게, 24시간 띠 굵게), 작업 줄 = 줄무늬 · 시간 칸 굵게, 규칙 위반 줄 = 빨강 왼쪽 띠, 전환 휴지 줄 = 옅은 노랑 */
+html body table.ws { border-collapse: separate; border-spacing: 0; border: 1px solid #c9d3df; border-radius: 14px; overflow: hidden; }
+html body table.ws tr.dh td { background: #24557f !important; color: #fff; border-top: 3px solid #0f1720 !important; padding: 9px 14px !important; box-shadow: none !important; }
+html body table.ws tr.dh .dhh { display: flex; align-items: baseline; gap: 18px; flex-wrap: wrap; } html body table.ws tr.dh .dhh b { font-size: 18px; } html body table.ws tr.dh .dhh span { font-size: 15px; font-weight: 700; color: #e6eef7; } html body table.ws tr.dh .dhh em { color: #ffd3cc; font-weight: 800; }
+html body table.ws tr.dh .dbar { height: 16px; background: rgba(255, 255, 255, .22); max-width: none; border-radius: 4px; } html body table.ws tr.dh .dbar .r { background: #9cc3ea; } html body table.ws tr.dh .dbar .d { background: #f0b429; } html body table.ws tr.dh .dbar .p { background: #c9d3df; }
+html body table.ws tr.j td { border-bottom: 1px solid #e3e8ee; } html body table.ws tr.j:nth-of-type(even) td { background: #f7f9fb; } html body table.ws tr.j:hover td { background: #eef4fb; }
+html body table.ws tr.j .tm b { font-size: 16px; color: #24557f; } html body table.ws tr.j.bad td { background: #fdebe8 !important; } html body table.ws tr.j.bad td:first-child { box-shadow: inset 5px 0 0 #c2362b; }
+html body table.ws tr.ch td { background: #fdf6e3 !important; color: #8a5a00; font-weight: 600; border-bottom: 1px solid #f0e2b8; }
 </style>
+<link rel="stylesheet" href="ui/lux.css?v=1220b5">
 </head>
 <body>
 <header id="shell" data-page="weekseq" data-crumb="생산계획" data-title="작업 순서" data-sub="라인별 작업 순서: 수정·저장·확정"></header>
@@ -339,6 +347,6 @@ table.ws-tr { width: auto; } table.ws-tr td, table.ws-tr th { padding: 6px 10px 
 <footer class="foot"><div class="wrap"><span>POSCO STEELEON 도금·컬러 가동계획</span></div></footer>
 <script src="ui/shell.js?v=3726990455"></script>
 <script src="engine/crypto.js?v=9400621833"></script>
-<script src="week_seq.js?v=1220q2"></script>
+<script src="week_seq.js?v=1220q5"></script>
 </body>
 </html>

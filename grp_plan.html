@@ -44,7 +44,16 @@ html body main #gp-cal table.gp-cal td.we:not(.off), html.v2 body main #gp-cal t
 .gp-it { grid-template-columns: minmax(0, 1fr) auto 34px !important; } .gp-it .fm { color: var(--pc) !important; font-weight: 700; white-space: nowrap; font-size: 13px; } .gp-it .tt { font-size: 13.5px; }
 .gp-dt { font-size: 17px !important; color: #0b2e59; } .gp-none { color: var(--ink-3, #9aa9b8) !important; }
 .gp-it .ds { white-space: normal !important; overflow: visible !important; text-overflow: clip !important; word-break: keep-all; line-height: 1.2; }   /* 12/10 작업 방: 1366 창 도착지 말줄임 14곳 → 줄바꿈 */
+td.gp-wk { background: color-mix(in srgb, var(--brand, #1f5fae) 6%, var(--surface, #fff)); vertical-align: top; text-align: center; border-left: 2px solid var(--ink-2, #4a5563) !important; } td.gp-wk b { display: block; font-size: 18px; font-weight: 800; color: #0b2e59; } td.gp-wk b small { font-size: 13px; } td.gp-wk span { display: block; font-size: 13.5px; color: var(--ink-2); } td.gp-wk .gp-wd { text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; } td.gp-wk .gp-wd em { font-style: normal; font-weight: 700; color: var(--ink); }
+/* 12/20 사용자 '해당 표 자체를 바꾸라고': 03 · 05 와 같은 표 양식 — 남색 머리(토 · 일 글자만 빨강), 날짜 칸 위 띠 = 그날 합계 톤(진하기 = 많을수록), 오늘 칸 굵은 테두리, 주 계 칸 */
+html body main table.gp-cal { border-collapse: separate !important; border-spacing: 0; border: 1px solid #c9d3df; border-radius: 14px; overflow: hidden; }
+html body main table.gp-cal thead th { background: #24557f !important; color: #fff !important; font-size: 15px !important; padding: 8px 4px !important; border-color: #3b6a93 !important; } html body main table.gp-cal thead th.we { color: #ffc9c2 !important; }
+html body main table.gp-cal td { border-color: #dbe2ea !important; } html body main table.gp-cal td.we { background: #fff8f7; } html body main table.gp-cal td.today { box-shadow: inset 0 0 0 3px #24557f; }
+html body main table.gp-cal .gp-dh { background: #eef3f8; margin: -4px -4px 4px !important; padding: 4px 6px; border-bottom: 1px solid #dbe2ea; } html body main table.gp-cal .gp-dt { color: #0b2e59 !important; }
+html body main table.gp-cal .gp-it .ds { white-space: nowrap !important; overflow: hidden; text-overflow: ellipsis; min-width: 0; word-break: keep-all; }
+html body main table.gp-cal tbody tr + tr td { border-top: 2px solid #c9d3df !important; }
 </style>
+<link rel="stylesheet" href="ui/lux.css?v=1220b5">
 </head>
 <body>
 <header id="shell" data-page="grpplan" data-crumb="그룹별 가동계획" data-title="그룹별 가동계획"></header>
@@ -65,6 +74,6 @@ html body main #gp-cal table.gp-cal td.we:not(.off), html.v2 body main #gp-cal t
 <script src="ui/shell.js?v=3726990455"></script>
 <script src="engine/crypto.js?v=9400621833"></script>
 <script src="ui/ct.js?v=4141273268"></script>
-<script src="grp_plan.js?v=0123002320"></script>
+<script src="grp_plan.js?v=1220p3"></script>
 </body>
 </html>

@@ -56,23 +56,26 @@
     const byD = {}; rows.forEach((r) => { const d = (byD[r.d] = byD[r.d] || {}), k = r.dst + '|' + r.pdt, c = (d[k] = d[k] || { dst: r.dst, pdt: r.pdt, tip: r.tip || '', t: 0 }); c.t += r.t; });
     const y = +MON.slice(0, 4), m0 = mo - 1, first = new Date(y, m0, 1), last = new Date(y, m0 + 1, 0), ds = (x) => `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`;
     const st = new Date(first); st.setDate(1 - ((first.getDay() + 6) % 7));
-    let h = '<table class="gp-cal"><thead><tr>' + [...WD].map((w, i) => `<th class="${i > 4 ? 'we' : ''}" style="text-align:center !important${i > 4 ? ';background:#c92a2a !important;color:#fff !important' : ''}">${w}</th>`).join('') + '</tr></thead><tbody>';
+    let h = `<table class="gp-cal${order.length === 1 ? ' one' : ''}"><thead><tr>` + [...WD].map((w, i) => `<th class="${i > 4 ? 'we' : ''}" style="text-align:center !important">${w}</th>`).join('') + '<th class="gp-wkh" style="text-align:center !important">주 계</th></tr></thead><tbody>';
     for (let c = new Date(st); c <= last; c.setDate(c.getDate() + 7)) {
-      const e = new Date(c); e.setDate(c.getDate() + 6); h += `<tr${ds(e) < TODAY ? ' class="past"' : ''}>`;
+      const e = new Date(c); e.setDate(c.getDate() + 6); h += `<tr${ds(e) < TODAY ? ' class="past"' : ''}>`; let WT = 0; const WD9 = {};
       for (let i = 0; i < 7; i++) {
         const x = new Date(c); x.setDate(c.getDate() + i); const s = ds(x);
         if (x < first || x > last) { h += '<td class="off"></td>'; continue; }
         if (s < TODAY) { h += `<td class="off"><div class="gp-dn" title="지난 날짜 — 실적은 생산 실적 화면">${md(s)}</div></td>`; continue; }
-        const L = Object.values(byD[s] || {}).sort((a, b) => b.t - a.t), T = L.reduce((q, v) => q + v.t, 0);
+        const L = Object.values(byD[s] || {}).sort((a, b) => b.t - a.t), T = L.reduce((q, v) => q + v.t, 0); WT += T; L.forEach((v) => { WD9[v.dst] = (WD9[v.dst] || 0) + v.t; });
         h += `<td class="${s === TODAY ? 'today' : ''}${i > 4 ? ' we' : ''}"><div class="gp-dh"><span class="gp-dn">${md(s)}(${WD[(x.getDay() + 6) % 7]})</span>${T ? `<b class="gp-dt">${n0(T)}<small>t</small></b>` : ''}</div>`;
         L.slice(0, 4).forEach((v) => { h += `<div class="gp-it" style="--pc:${col[v.pdt] || '#495057'}" title="${esc(`${v.dst} · ${v.pdt} · ${n0(v.t)}t${v.tip ? '\n' + v.tip : ''}`)}"><span class="ds">${esc(sh(v.dst))}</span><span class="fm">${esc(v.pdt)}</span><span class="tt">${n0(v.t)}</span></div>`; });
         if (L.length > 4) h += `<div class="gp-more" title="${esc(L.slice(4).map((v) => `${v.dst} ${v.pdt} ${n0(v.t)}t`).join('\n'))}">외 ${L.length - 4}건 · ${n0(L.slice(4).reduce((q, v) => q + v.t, 0))}t</div>`;
         if (!L.length) h += '<div class="gp-none">생산 없음</div>';
         h += '</td>';
       }
+      { const tp = Object.entries(WD9).sort((a, b) => b[1] - a[1]); h += `<td class="gp-wk">${WT >= 0.5 ? `<b>${n0(WT)}<small>t</small></b><span>${tp.length}곳</span>${tp.slice(0, 3).map(([d9, t9]) => `<span class="gp-wd"><em>${esc(sh(d9))}</em> ${n0(t9)}</span>`).join('')}` : ''}</td>`; }
       h += '</tr>';
     }
     $('gp-cal').innerHTML = h + '</tbody></table>';
+    /* 12/20 사용자 '해당 표 자체를 바꾸라고': 달력 오른쪽 '주 계' 칸(톤 · 곳 · 많은 목적지 3) */
+    { const el = document.getElementById('gp-dst'); if (el) el.remove(); }
     const tb = $('gp-cal').querySelector('table'); tb.dataset.v2 = String(tb.rows.length); tb.dataset.tidy = String(tb.tBodies[0].rows.length);
   }
   document.addEventListener('click', (e) => {

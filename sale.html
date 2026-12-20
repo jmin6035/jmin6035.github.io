@@ -40,7 +40,18 @@ html body main table.xs :is(td, th) { font-size: 15.5px !important; padding: 4px
 html body main table.xs th { font-size: 15px !important; } html body main table.xs th small { font-size: 12.5px !important; }
 html body main table.xs tr.sp-gr td { font-size: 16px !important; } html body main table.xs td.sp-c0 { min-width: 0 !important; }
 html body main table.xs td em { font-size: 13.5px; margin-left: 4px; } html body main table.xs tr.sp-po td.sp-c0 { padding-left: 18px !important; }
+/* 12/20 사용자 '해당 표 자체를 바꾸라고': 03 · 05 와 같은 표 양식 — 남색 머리 · 14px · 칸 안 막대 · 생산 순 진하기 · 입항 자료 없음 칸 빨강 · 강종 묶음 굵은 선 */
+.sp-xw { border-radius: 14px; overflow: hidden; border: 1px solid #c9d3df; }
+table.xs { font-size: 14px !important; } table.xs th { background: #24557f !important; border-color: #3b6a93 !important; font-size: 14px !important; padding: 7px 6px !important; } table.xs thead tr + tr th { background: #3a6b96 !important; } table.xs th small { font-size: 12.5px !important; }
+table.xs td { padding: 5px 8px !important; text-align: center !important; } table.xs td.sp-c0 { text-align: left !important; } table.xs td small, table.xs td em { font-size: 12.5px !important; }
+table.xs td.sp-pb { background: linear-gradient(90deg, rgba(36, 85, 127, .26) var(--w, 0%), transparent var(--w, 0%)) !important; } table.xs td.sp-pb.po { background: linear-gradient(90deg, rgba(36, 85, 127, .15) var(--w, 0%), transparent var(--w, 0%)) !important; }
+table.xs td.sp-hb { background: rgba(0, 145, 127, calc(var(--h, 0) * .42)) !important; font-weight: 700; }
+table.xs td.sp-nac { background: #fbe1de !important; } table.xs .sp-na { color: #b4232a; font-weight: 800; }
+table.xs tr.sp-gr td { background: #24557f !important; color: #fff !important; font-size: 15px !important; letter-spacing: 2px; border-top: 3px solid #0f1720 !important; }
+table.xs tr.sp-rg td { background: #eef3f8; font-weight: 800; border-top: 1.5px solid #9fb3c8 !important; } table.xs tr.sp-rg td.sp-c0 { font-size: 15px; }
+table.xs tr.sp-st td { background: #dce6f1 !important; border-top: 2px solid #24557f !important; border-bottom: 2px solid #24557f !important; } table.xs tr.sp-tt td { background: #24557f !important; color: #fff !important; font-size: 15px; border-top: 3px solid #0f1720 !important; } table.xs tr.sp-tt td.sp-pb { background: #24557f !important; }
 </style>
+<link rel="stylesheet" href="ui/lux.css?v=1220b5">
 </head>
 <body>
 <header id="shell" data-page="sale" data-crumb="계획" data-title="세부판매계획" data-sub="수출 판매계획을 포트별로 · 입항일 −최대 재고 일수 ~ −1일 안에 생산"></header>
@@ -48,6 +59,6 @@ html body main table.xs td em { font-size: 13.5px; margin-left: 4px; } html body
 <script src="ui/shell.js?v=3726990455"></script>
 <script src="engine/crypto.js?v=9400621833"></script>
 <script src="ui/ct.js?v=4141273268"></script>
-<script src="sale.js?v=1220s1"></script>
+<script src="sale.js?v=1220s5"></script>
 </body>
 </html>

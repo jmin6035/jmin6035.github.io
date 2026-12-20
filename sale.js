@@ -11,6 +11,9 @@
   const REG = ['중국', '유럽', '북미', '서남아', '중남미', '중동', '일본', '동남아', '대양주', '아프리카', '기타', '그 밖'];
   const GRADE = [['MAC', 'MAC'], ['AZ', 'A Z'], ['AL', '일반 AL']];
   const SHUT = new Set();   // 접은 지역
+  let PMX = 1, BMX = 1;   /* 12/20 사용자 '해당 표 자체를 바꾸라고': 표 칸 안 막대(판매계획 = 가장 큰 지역 달 대비) · 생산 상중하순 칸 진하기(가장 큰 지역 순 대비) */
+  const GM = {}, pb = (v, mx) => (v >= 0.5 ? ` style="--w:${Math.min(100, v / (mx || 1) * 100).toFixed(1)}%"` : '');   // 막대 = 지역 줄은 같은 강종 안 가장 큰 칸, 포트 줄은 같은 지역 안 가장 큰 칸 대비
+  const hb = (v) => (v >= 0.5 ? ` style="--h:${Math.min(1, v / BMX).toFixed(2)}"` : '');
   let S;
   const win = (m, a, b, N) => {
     const [y, mo] = m.split('-').map(Number), d = (x) => new Date(y, mo - 1, x), f = (x) => `${x.getMonth() + 1}/${x.getDate()}`;
@@ -38,15 +41,16 @@
     const ban = [0, 0, 0];
     for (const p of g.ports) { const b = prod(p, g.N); if (b) b.forEach((x, i) => { ban[i] += x; }); }
     let h = `<tr class="sp-rg" data-k="${esc(key)}"><td class="sp-c0"${g.fb ? ` title="포트 비율: ${esc(g.fb)}"` : ''}><span class="sp-tg">${shut ? '▸' : '▾'}</span>${esc(g.reg)}<em>${g.ports.length}곳</em>${g.fb ? '<sup class="sp-fb">*</sup>' : ''}</td><td></td>`
-      + M.map((m) => `<td class="sp-n">${t0(g.plan[m])}</td>`).join('') + '<td></td>' + ban.map((x) => `<td class="sp-n">${t0(x)}</td>`).join('')
+      + M.map((m) => `<td class="sp-n sp-pb"${pb(g.plan[m] || 0, GM[side + '|' + g.grade])}>${t0(g.plan[m])}</td>`).join('') + '<td></td>' + ban.map((x) => `<td class="sp-n sp-hb"${hb(x)}>${t0(x)}</td>`).join('')
       + M.map(() => '<td></td>').join('') + `<td class="sp-n">${g.N}</td></tr>`;
     if (shut) return h;
+    const PM = Math.max(1, ...g.ports.flatMap((p) => M.map((m) => p.t[m] || 0)));
     const big = g.ports.filter((p) => p.share / tot >= 0.05).sort((a, b) => b.share - a.share), small = g.ports.filter((p) => p.share / tot < 0.05);
     for (const p of big) {
       const a = p.arr, bt = prod(p, g.N);
       const arr = a ? `${a.a === a.b ? a.a + '일' : a.a + '~' + a.b + '일'} <em>${esc(a.src)}${a.n ? ' ' + a.n + '척' : ''}</em>` : '<span class="sp-na">자료 없음</span>';
-      h += `<tr class="sp-po"><td class="sp-c0">${esc(p.port)}</td><td class="sp-n">${Math.round(p.share / tot * 100)}%</td>` + M.map((m) => `<td class="sp-n">${t0(p.t[m])}</td>`).join('')
-        + `<td>${arr}</td>` + [0, 1, 2].map((i) => `<td class="sp-n">${bt ? t0(bt[i]) : '–'}</td>`).join('')
+      h += `<tr class="sp-po"><td class="sp-c0">${esc(p.port)}</td><td class="sp-n">${Math.round(p.share / tot * 100)}%</td>` + M.map((m) => `<td class="sp-n sp-pb po"${pb(p.t[m] || 0, PM)}>${t0(p.t[m])}</td>`).join('')
+        + `<td${a ? '' : ' class="sp-nac"'}>${arr}</td>` + [0, 1, 2].map((i) => `<td class="sp-n sp-hb"${bt ? hb(bt[i]) : ''}>${bt ? t0(bt[i]) : '–'}</td>`).join('')
         + M.map((m) => `<td class="sp-w">${a && (p.t[m] || 0) >= 0.5 ? win(m, a.a, a.b, g.N) : '–'}</td>`).join('') + '<td></td></tr>';
     }
     if (small.length) {
@@ -87,13 +91,12 @@
     document.querySelectorAll('tr.sp-rg').forEach((r) => { r.onclick = () => { const k = r.dataset.k; if (SHUT.has(k)) SHUT.delete(k); else SHUT.add(k); draw(); }; });
     $('fold').onclick = () => {
       if (SHUT.size) SHUT.clear(); else for (const s of ['cg', 'cc']) for (const g of S[s] || []) SHUT.add(s + '|' + g.reg + '|' + g.grade);
-      try { sessionStorage.setItem('sale-open', SHUT.size ? '0' : '1'); } catch (e) { /* 무시 */ }
       draw();
     };
     scrollTo(0, y);
   }
   CT.boot(['pan_sale.enc.json'], (D) => { S = D.pan_sale; if (!S) { $('ct-main').innerHTML = '<p>자료 없음</p>'; return; }
-    if (!S.__f) { S.__f = 1; let o = null; try { o = sessionStorage.getItem('sale-open'); } catch (e) { /* 무시 */ } if (o !== '1') for (const k of ['cg', 'cc']) for (const g of S[k] || []) SHUT.add(k + '|' + g.reg + '|' + g.grade); }   /* 12/20 사용자 '전부 진행'(길이 5.5장): 처음엔 지역 줄만(포트는 접음) — 지역 줄을 누르거나 '포트 모두 펴기' */
+    PMX = 0; BMX = 0; for (const k of ['cg', 'cc']) for (const g of S[k] || []) { for (const m of S.months) { PMX = Math.max(PMX, g.plan[m] || 0); GM[k + '|' + g.grade] = Math.max(GM[k + '|' + g.grade] || 1, g.plan[m] || 0); } const bn = [0, 0, 0]; for (const p of g.ports) { const b = prod(p, g.N); if (b) b.forEach((x, i2) => { bn[i2] += x; }); } BMX = Math.max(BMX, ...bn); }
     /* 12/6 사용자 '들어올 때부터 전부 펼치기' — 처음 접던 것(검수 0000 어긋남 2) 되돌림 */
     draw(); if (window.UI && UI.onScope) UI.onScope(() => draw()); });
 })();
