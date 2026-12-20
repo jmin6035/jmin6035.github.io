@@ -6,7 +6,7 @@
 (() => {
   const PW_KEY = 'cgl-analysis-pw';
   const CSS = `.wkb{display:flex;flex-direction:column;gap:12px;margin:12px 0}.wkb .card{margin:0}
-.lanes{display:flex;flex-direction:column}
+.lanes{display:flex;flex-direction:column}.wfold{all:unset;cursor:pointer;margin-left:auto;font-size:13.5px;font-weight:700;color:var(--brand,#1f5fae);border:1px solid var(--line);border-radius:8px;padding:4px 10px;background:var(--surface,#fff)}.wkb-h h2,.wkb-l h2{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
 .lb{display:grid;grid-template-columns:86px minmax(0,1fr);border-top:1px solid var(--line)}.lb.pc{border-top:3px solid var(--ink-2)}.lb.tt{border-top:2px solid var(--ink)}.lb.lbh{border-top:0}
 .lbn{display:flex;flex-direction:column;justify-content:center;padding:4px 6px;background:var(--tint-2,#eef2f6)}.lbn b{font-size:17px;font-weight:800}.lbn span{font-size:13.5px;color:var(--ink-2)}.lbh .lbn{background:none;font-size:13.5px;font-weight:700;color:var(--ink-2)}
 .lr{display:grid;grid-template-columns:84px 76px repeat(4,minmax(0,1fr)) 70px;gap:4px;align-items:stretch;padding:2px 0 2px 6px}
@@ -136,6 +136,7 @@ table.wkt td.pgb{width:84px;min-width:64px;padding:6px 8px}table.wkt .sb3{displa
   /* 12/19 사용자 '아예 새로 만들어봐라': 주간 관제 새 틀 — ① 라인 × 8주 판(칸 = 판매재 주문 확보율, 누르면 그 주) ② 고른 주 라인별 준비 흐름(계획 → 주문 → 편성 → 소재 매치 → 작업지시, 걸린 단계만 빨강) */
   const lnSum = (o) => { let P = 0, sale = 0, gp = 0; const A = []; for (const [d, x] of Object.entries(o.G)) { A.push(x); P += x.p; if (d !== '자가재') { sale += x.p; gp += Math.max(0, x.p - x.o); } } const T = sum(A); return { ...T, P, sale, gp, own: sale - gp }; };
   /* 12/20 사용자 '주간 관제는 라인 - 그룹별로 하라고': 8주 판 · 준비 흐름 모두 라인 계 줄 → 그 라인에서 만드는 그룹 줄(도금수출 · 도금국내 · 자동차 · 자가재 · 컬러수출 · 컬러건재 · 수요개발 순) */
+  let ALLG = false;   /* 12/20 'ㄱㄱ': 기준에 다 맞는 그룹 줄은 접음(예외 먼저) — 단추로 펼침 */
   const gSum = (d, x) => { const sale = d === '자가재' ? 0 : x.p, gp = d === '자가재' ? 0 : Math.max(0, x.p - x.o); return { ...x, P: x.p, sale, gp, own: sale - gp }; };
   function board(wi) {
     const W = SJ && SJ.wk8 && SJ.wk8.weeks; if (!W) return '';
@@ -150,12 +151,15 @@ table.wkt td.pgb{width:84px;min-width:64px;padding:6px 8px}table.wkt .sb3{displa
       if (!s || s.sale < 0.5) return `<button type="button" class="hc na${c2}" data-wbi="${i}">${!d && s && s.P >= 0.5 ? `<span>자가재만</span>` : '–'}</button>`;
       const r = pc(s.own, s.sale); return `<button type="button" class="hc ${hc(r)}${c2}" data-wbi="${i}" title="${esc(ln)}${d ? ' ' + esc(d) : ''} ${md(W[i].from)}주 판매재 계획 ${n0(s.sale)}톤 · 주문 ${n0(s.own)}톤"><b>${r}%</b><span>${cls.includes('gp') ? '' : '계획 '}${n0(s.sale)}</span></button>`; };
     let hm = `<div class="wkh" style="grid-template-columns:62px 80px repeat(${W.length},minmax(0,1fr))"><span class="hh l">라인</span><span class="hh l">그룹</span>${W.map((w, i) => `<button type="button" class="hh${i === wi ? ' on' : ''}" data-wbi="${i}">${md(w.from)}~${w.from.slice(5, 7) === w.to.slice(5, 7) ? +w.to.slice(8) : md(w.to)}<small>${i === 0 ? '이번 주' : i === 1 ? '다음 주' : `${i}주 뒤`}</small></button>`).join('')}`;
-    for (const ln of LN) { const gs = DG[ln].filter((d) => d !== '자가재'), pcx = nb(ln) ? ' pc' : '';
+    const okG = (ln, d) => C.every((X) => { const v = get(X, ln, d); return !v || v.sale < 0.5 || v.own / v.sale >= 0.895; });
+    let nH = 0;
+    for (const ln of LN) { const g0 = DG[ln].filter((d) => d !== '자가재'), gs = ALLG ? g0 : g0.filter((d) => !okG(ln, d)), pcx = nb(ln) ? ' pc' : ''; nH += g0.length - gs.length;
       hm += `<span class="hl ls${pcx}" style="grid-row:span ${gs.length + 1}">${esc(ln)}</span><span class="hg ls${pcx}">계</span>${C.map((X, i) => hcell(X, i, ln, null, ' ls' + pcx)).join('')}`
         + gs.map((d) => `<span class="hg">${esc(d)}</span>${C.map((X, i) => hcell(X, i, ln, d, ' gp')).join('')}`).join(''); }
     hm += `<span class="hl tt" style="grid-column:span 2">합계</span>${C.map((X, i) => hcell(X, i, '계', null, ' tt')).join('')}</div>`;
     const X = C[wi], w = W[wi];
-    let lanes = '<p class="wkt-note">이 주 생산 계획 없음</p>';
+    let lanes = '<p class="wkt-note">이 주 생산 계획 없음</p>', nF = 0;
+    const isBad = (s) => { const q = (a, b) => (b >= 0.5 ? a / b * 100 : null), r1 = q(s.own, s.sale), r2 = q(s.cal, s.P), r3 = q(s.mt + s.wo, s.cal); return (r1 != null && r1 < 89.5) || (r2 != null && r2 < 94.5) || (r3 != null && r3 < 79.5) || s.dln >= 0.5; };
     if (X && X.R.length) {
       const st = (r, th, main, sub, bad, na) => (na ? '<div class="stg na">–</div>' : `<div class="stg${bad ? ' bad' : ''}"><div class="sv"><b>${r == null ? '–' : r + '%'}</b><span class="sb"><i style="width:${Math.min(100, r || 0)}%"></i>${th != null ? `<u style="left:${th}%"></u>` : ''}</span></div><span class="ss">${main}${main && sub ? ' · ' : ''}${sub ? `<em>${sub}</em>` : ''}</span></div>`);
       const row = (nm, s, cls) => {
@@ -170,13 +174,14 @@ table.wkt td.pgb{width:84px;min-width:64px;padding:6px 8px}table.wkt .sb3{displa
       const hd = '<div class="lr lhd"><div class="lg">그룹</div><div class="lp">계획</div><div>주문 확보<small>기준 90%</small></div><div>편성<small>기준 95%</small></div><div>소재 매치<small>기준 80%</small></div><div>작업지시</div><div>납기 지연</div></div>';
       const S = X.R.map((o) => [o, lnSum(o)]), TT = S.reduce((a, [, x]) => { for (const k of Object.keys(a)) a[k] += x[k] || 0; return a; }, { P: 0, sale: 0, gp: 0, own: 0, cal: 0, k0: 0, mt: 0, wo: 0, dln: 0 });
       lanes = `<div class="lb lbh"><div class="lbn">라인</div><div class="lbr">${hd}</div></div>` + S.map(([o, s], k) => { const pcx = k && /CGL/.test(S[k - 1][0].ln) && !/CGL/.test(o.ln) ? ' pc' : '';
-        const gs = ORDER.filter((d) => has(o.G[d]));
-        return `<div class="lb${pcx}"><div class="lbn"><b>${esc(o.ln)}</b>${o.run != null ? `<span>가동 ${o.run}일</span>` : ''}</div><div class="lbr">${row('계', s, 'ls')}${gs.map((d) => row(esc(d), gSum(d, o.G[d]), d === '자가재' ? 'gp self' : 'gp')).join('')}</div></div>`; }).join('')
+        const g0 = ORDER.filter((d) => has(o.G[d])), gs = ALLG ? g0 : g0.filter((d) => isBad(gSum(d, o.G[d]))); nF += g0.length - gs.length; const one = g0.length === 1 ? g0[0] : null; if (one) { nF -= g0.length - gs.length; gs.length = 0; }   /* 그룹이 하나뿐인 라인은 계 줄 = 그 그룹 줄 → 한 줄로(중복 없이) */
+        return `<div class="lb${pcx}"><div class="lbn"><b>${esc(o.ln)}</b>${o.run != null ? `<span>가동 ${o.run}일</span>` : ''}</div><div class="lbr">${row(one ? `계 · ${esc(one)}` : '계', s, 'ls')}${gs.map((d) => row(esc(d), gSum(d, o.G[d]), d === '자가재' ? 'gp self' : 'gp')).join('')}</div></div>`; }).join('')
         + `<div class="lb tt"><div class="lbn"><b>합계</b></div><div class="lbr">${row('', TT, 'ls')}</div></div>`;
     }
-    return `<section class="card wkb-h"><h2>8주 판매재 주문 확보율 <small>라인 → 그룹 · 주문 ÷ 판매재 계획(톤) · 칸을 누르면 그 주 준비 흐름</small></h2>${hm}<div class="hlg2"><span><i class="ok"></i>90% 이상</span><span><i class="y"></i>70~90%</span><span><i class="r"></i>70% 미만</span><span>굵은 테두리 = 고른 주 · 자가재는 주문이 없어 뺌</span></div></section>`
-      + `<section class="card wkb-l"><h2>${md(w.from)}~${md(w.to)} 라인 · 그룹별 준비 흐름 <small>톤 · 계획 → 주문 → 편성 → 소재 매치 → 작업지시 · 기준 밑 칸만 빨강</small></h2><div class="lanes">${lanes}</div></section>`;
+    return `<section class="card wkb-h"><h2>8주 판매재 주문 확보율 <small>라인 → 그룹 · 주문 ÷ 판매재 계획(톤) · 칸을 누르면 그 주 준비 흐름</small>${nH || ALLG ? `<button type="button" class="wfold" data-wfold="1">${ALLG ? '기준 맞는 그룹 접기' : `8주 내내 90% 이상인 그룹 ${nH}줄 펼치기`}</button>` : ''}</h2>${hm}<div class="hlg2"><span><i class="ok"></i>90% 이상</span><span><i class="y"></i>70~90%</span><span><i class="r"></i>70% 미만</span><span>굵은 테두리 = 고른 주 · 자가재는 주문이 없어 뺌</span></div></section>`
+      + `<section class="card wkb-l"><h2>${md(w.from)}~${md(w.to)} 라인 · 그룹별 준비 흐름 <small>톤 · 계획 → 주문 → 편성 → 소재 매치 → 작업지시 · 기준 밑 칸만 빨강</small>${nF || ALLG ? `<button type="button" class="wfold" data-wfold="1">${ALLG ? '기준 맞는 그룹 접기' : `기준에 다 맞는 그룹 ${nF}줄 펼치기`}</button>` : ''}</h2><div class="lanes">${lanes}</div></section>`;
   }
+  document.addEventListener('click', (e) => { const a = e.target.closest && e.target.closest('[data-wfold]'); if (!a) return; ALLG = !ALLG; const y = scrollY; WKC.redraw(); scrollTo(0, y); });
   document.addEventListener('click', (e) => { const a = e.target.closest && e.target.closest('[data-wbi]'); if (!a || !WKC.onPick) return; WKC.onPick(+a.dataset.wbi); });
   document.addEventListener('click', (e) => { const a = e.target.closest && e.target.closest('[data-wgo]'); if (!a) return; e.preventDefault(); const t = document.querySelector('.wkt-w'); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
   async function mount(cur, wiFn, onReady) {
