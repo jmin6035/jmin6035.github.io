@@ -331,10 +331,26 @@
     days.filter((x) => !shown.has(x)).forEach((x) => { h += dayHead(x); });
     if (!ev.length) h += `<tr><td colspan="7" class="muted">이 라인에 기간 안 작업이 없습니다${D.lines[line].stop ? ': ' + esc(D.lines[line].stop.note || '') : ''}. 오른쪽 빠진 작업에서 넣을 수 있습니다.</td></tr>`;
     $('ws-tbl').innerHTML = `<colgroup><col style="width:30px"><col style="width:44px"><col style="width:118px"><col style="width:196px"><col><col style="width:${plant === 'cc' ? 150 : 170}px"><col style="width:${plant === 'cc' ? 224 : 280}px"></colgroup>` + h;
-    drawPool(); drawCk(); bind(); fit(); find();
+    drawPool(); drawCk(); bind(); fit(); find(); dayFold();
   }
+  /* 12/20 사용자 '전부 진행'(길이 9.2장): 첫날(오늘)만 펴고 그 뒤 날은 머리 줄(작업 n건 · 톤 · 생산 · 휴지)만 — 머리 줄을 누르면 펼침, 검색 중엔 전부 폄 */
+  const DOPEN = new Set(), DSHUT = new Set();
+  function dayFold() {
+    const q = ($('ws-find') && $('ws-find').value || '').trim(), H = [...document.querySelectorAll('#ws-tbl tr.dh')];
+    let cur = null, k = 0;
+    for (const r of $('ws-tbl').querySelectorAll('tr')) {
+      if (r.classList.contains('dh')) { const d = r.dataset.d; cur = q ? false : DOPEN.has(d) ? false : DSHUT.has(d) ? true : k >= 1; k++; r.classList.toggle('dfold', !!cur);
+        let n = 0, x = r.nextElementSibling; while (x && !x.classList.contains('dh')) { n++; x = x.nextElementSibling; }
+        const t = r.querySelector('.dhh'); if (t) { let g = t.querySelector('.dtg'); if (!g) { g = document.createElement('i'); g.className = 'dtg'; t.prepend(g); } g.textContent = n ? (cur ? '▸' : '▾') : ''; }
+        if (!r.dataset.fb) { r.dataset.fb = 1; r.addEventListener('click', (e) => { if (e.target.closest('input,button,select,a')) return; const d = r.dataset.d, sh = r.classList.contains('dfold'); if (sh) { DOPEN.add(d); DSHUT.delete(d); } else { DSHUT.add(d); DOPEN.delete(d); } dayFold(); }); }
+        continue; }
+      if (cur != null) r.hidden = !!cur;
+    }
+  }
+
   // 11/15 사용자 '담당자나 계약번호 검색': 표 줄은 노란 칠, 미편성 목록은 맞는 것만, 다른 라인에 있으면 라인 단추
   function find(go) {
+    if (typeof dayFold === 'function' && $('ws-tbl') && $('ws-tbl').querySelector('tr.dh') ) setTimeout(dayFold, 0);
     const q = ($('ws-find').value || '').trim().toLowerCase(), out = $('ws-fres');
     document.querySelectorAll('tr.j.fd').forEach((r) => r.classList.remove('fd'));
     document.querySelectorAll('.pl-i.nf').forEach((r) => r.classList.remove('nf'));

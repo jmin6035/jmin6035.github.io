@@ -290,11 +290,13 @@
       ${topH}
       ${shipH}
       ${plants ? `<h3 class="st-sec">공장별 전체 재고 <small>숫자 = 천t · 초록 = 실제(판매생산속보, 일별) · 파랑 = 계획(주말 예측)</small></h3><div class="dc-grid st-charts st-plant">${plants}</div>` : ''}
-      <h3 class="st-sec">판매그룹별 재고 <small>숫자 = 주말 재고(천t) · 목표 = TF 목표 일수 × 다음 달 하루 판매 · 자가재 = 도금 → 컬러 소재(목표 없음, 부족해지지 않게)</small></h3>
+      <details class="tv st-fold"><summary>판매그룹별 재고 그림 <small>그룹마다 주말 재고 · 목표 · 정상 범위 — 숫자는 맨 위 표와 같음</small></summary>
+      <h3 class="st-sec" hidden>판매그룹별 재고 <small>숫자 = 주말 재고(천t) · 목표 = TF 목표 일수 × 다음 달 하루 판매 · 자가재 = 도금 → 컬러 소재(목표 없음, 부족해지지 않게)</small></h3>
       <div class="legend"><span><i style="background:var(--brand)"></i>주말 재고(계획)</span><span><i style="background:var(--s3)"></i>실제(속보, 일별)</span><span><i class="dash" style="background:var(--ink-2)"></i>목표</span><span><i class="box" style="background:color-mix(in srgb, var(--good) 18%, transparent)"></i>정상 범위(목표의 90~130%)</span><span><i class="dash" style="background:var(--bad)"></i>안전재고</span></div>
       ${['G', 'C'].filter((pl) => inS(pl)).map((pl) => { const R9 = rows.filter((r) => (/자가재/.test(r.k) ? 'G' : plOf(r.k)) === pl); return R9.length ? `<h4 class="st-sub">${pl === 'G' ? '도금' : '컬러'}</h4><div class="dc-grid st-charts st-big">${R9.map(mini).join('')}</div>` : ''; }).join('')}   <!-- 12/6 사용자 '판매그룹별 재고 표가 너무 작다 — 구분해서 크게': 도금 · 컬러로 나눠 한 줄 2개 -->
+      </details>
       ${shipP ? `<h3 class="st-sec">공장별 출하 <small>이달 출하 누계(천t) · 초록 = 실제(MES 일별 출하) · 점선 = 기준선(오늘까지 기준 → 월 출하계획)</small></h3><div class="dc-grid st-charts st-plant">${shipP}</div>` : ''}
-      ${shipG ? `<h3 class="st-sec">판매그룹별 출하</h3>${shipG}` : ''}
+      ${shipG ? `<details class="tv st-fold"><summary>판매그룹별 출하 그림 <small>그룹마다 이달 출하 누계 · 기준선 — 숫자는 맨 위 출하 표와 같음</small></summary>${shipG}</details>` : ''}   <!-- 12/20 사용자 '전부 진행'(길이 3.9장 → 줄임): 판매그룹별 그림은 맨 위 표와 같은 숫자라 접음, 공장별 그림은 펴 둠 -->
       <details class="tv"><summary>주별 표로 보기 (단위 천t)</summary><div class="scroll"><table class="t heat"><thead>${head}</thead><tbody>${body}</tbody></table></div></details>
 `) };
   }

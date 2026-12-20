@@ -87,11 +87,13 @@
     document.querySelectorAll('tr.sp-rg').forEach((r) => { r.onclick = () => { const k = r.dataset.k; if (SHUT.has(k)) SHUT.delete(k); else SHUT.add(k); draw(); }; });
     $('fold').onclick = () => {
       if (SHUT.size) SHUT.clear(); else for (const s of ['cg', 'cc']) for (const g of S[s] || []) SHUT.add(s + '|' + g.reg + '|' + g.grade);
+      try { sessionStorage.setItem('sale-open', SHUT.size ? '0' : '1'); } catch (e) { /* 무시 */ }
       draw();
     };
     scrollTo(0, y);
   }
   CT.boot(['pan_sale.enc.json'], (D) => { S = D.pan_sale; if (!S) { $('ct-main').innerHTML = '<p>자료 없음</p>'; return; }
+    if (!S.__f) { S.__f = 1; let o = null; try { o = sessionStorage.getItem('sale-open'); } catch (e) { /* 무시 */ } if (o !== '1') for (const k of ['cg', 'cc']) for (const g of S[k] || []) SHUT.add(k + '|' + g.reg + '|' + g.grade); }   /* 12/20 사용자 '전부 진행'(길이 5.5장): 처음엔 지역 줄만(포트는 접음) — 지역 줄을 누르거나 '포트 모두 펴기' */
     /* 12/6 사용자 '들어올 때부터 전부 펼치기' — 처음 접던 것(검수 0000 어긋남 2) 되돌림 */
     draw(); if (window.UI && UI.onScope) UI.onScope(() => draw()); });
 })();

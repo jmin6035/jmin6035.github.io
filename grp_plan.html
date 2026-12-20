@@ -24,10 +24,10 @@ table.gp-cal { width: 100%; border-collapse: separate; border-spacing: 4px; tabl
 table.gp-cal td { background: var(--surface, #fff); border: 1px solid var(--line, #d6dbe3); border-radius: 8px; vertical-align: top; padding: 5px 6px !important; height: 122px; text-align: left; }
 table.gp-cal tr.past td { height: 30px; } table.gp-cal td.off { background: var(--surface-2, #eef2f7); color: var(--ink-3, #9aa9b8); } table.gp-cal td.today { border: 2px solid var(--brand, #1f5fae); }
 .gp-dh { display: flex; justify-content: space-between; align-items: baseline; margin: 0 0 3px; } .gp-dn { font-size: 12.5px; color: var(--ink-2); } .gp-dt { font-size: 16px; font-weight: 800; font-variant-numeric: tabular-nums; } .gp-dt small { font-size: 12px; margin-left: 1px; }
-.gp-it { display: grid; grid-template-columns: 1fr 34px 34px; gap: 3px; align-items: center; font-size: 12px; padding: 2px 4px; border-left: 4px solid; margin: 2px 0; background: color-mix(in srgb, var(--brand, #1f5fae) 8%, #fff); border-radius: 2px; }
-.gp-it .ds { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .gp-it .fm { color: var(--ink-2); font-size: 12px; } .gp-it .tt { text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; }
+.gp-it { display: grid; grid-template-columns: 1fr 34px 34px; gap: 3px; align-items: center; font-size: 13.5px; padding: 2px 4px; border-left: 4px solid; margin: 2px 0; background: color-mix(in srgb, var(--brand, #1f5fae) 8%, #fff); border-radius: 2px; }
+.gp-it .ds { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .gp-it .fm { color: var(--ink-2); font-size: 13px; } .gp-it .tt { text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; }
 .gp-it.k1 { border-color: #174f86; } .gp-it.k2 { border-color: #3d8ad1; } .gp-it.k3 { border-color: #a9c9ea; border-left-style: dashed; background: #f7fafd; }
-.gp-more, .gp-none { font-size: 12px; color: var(--ink-2); padding: 2px 4px; }
+.gp-more, .gp-none { font-size: 13.5px; color: var(--ink-2); padding: 2px 4px; }
 .gp-gi b { font-weight: 700; color: var(--ink-2); } .gp-gi.on b { color: #fff; }
 html body main #gp-cal table.gp-cal thead th, html.v2 body main #gp-cal table.gp-cal thead th { text-align: center !important; font-size: 13.5px !important; height: auto !important; padding: 6px 2px !important; }
 html body main #gp-cal table.gp-cal td, html.v2 body main #gp-cal table.gp-cal td, html.v2 body main #gp-cal table.gp-cal tbody tr td { text-align: left !important; vertical-align: top !important; padding: 5px 6px !important; border: 1px solid var(--line, #d6dbe3) !important; border-radius: 8px; }
@@ -41,7 +41,7 @@ html.v2 body main #gp-cal table.gp-cal tr.past td, html body main #gp-cal table.
 html body main #gp-cal table.gp-cal td:not(.off), html.v2 body main #gp-cal table.gp-cal tbody tr td:not(.off) { background: #fff !important; }
 html body main #gp-cal table.gp-cal td.we:not(.off), html.v2 body main #gp-cal table.gp-cal tbody tr td.we:not(.off) { background: #fff1f1 !important; border-color: #f1a5a5 !important; } #gp-cal td.we .gp-dn { color: #c92a2a !important; font-weight: 800; } html body main #gp-cal table.gp-cal thead tr th.we, html.v2 body main #gp-cal table.gp-cal thead tr th.we, html.v2 body main #gp-cal table.gp-cal thead tr th.we.stk-bg { background: #c92a2a !important; color: #fff !important; }
 .gp-it { border-left: 5px solid var(--pc) !important; background: color-mix(in srgb, var(--pc) 16%, #fff) !important; border-radius: 3px; }
-.gp-it { grid-template-columns: minmax(0, 1fr) auto 34px !important; } .gp-it .fm { color: var(--pc) !important; font-weight: 700; white-space: nowrap; font-size: 12px; } .gp-it .tt { font-size: 12.5px; }
+.gp-it { grid-template-columns: minmax(0, 1fr) auto 34px !important; } .gp-it .fm { color: var(--pc) !important; font-weight: 700; white-space: nowrap; font-size: 13px; } .gp-it .tt { font-size: 13.5px; }
 .gp-dt { font-size: 17px !important; color: #0b2e59; } .gp-none { color: var(--ink-3, #9aa9b8) !important; }
 .gp-it .ds { white-space: normal !important; overflow: visible !important; text-overflow: clip !important; word-break: keep-all; line-height: 1.2; }   /* 12/10 작업 방: 1366 창 도착지 말줄임 14곳 → 줄바꿈 */
 </style>
