@@ -73,6 +73,33 @@ table.dt-t select { font: inherit; font-size: 14px; padding: 2px 4px; }
 .cc-bats li.off { opacity: .55; } .cc-bats li .bn { flex: 1; font: inherit; font-weight: 700; border: 0; background: transparent; min-width: 0; }
 .cc-bats li small { color: var(--ink-2); white-space: nowrap; } .cc-bats li .bx { font: inherit; font-size: 13px; padding: 2px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); cursor: pointer; }
 .cc-saves li .adb { font: inherit; font-size: 13px; font-weight: 700; padding: 2px 10px; margin: auto 6px; border: 1px solid var(--brand-2); border-radius: 6px; background: var(--tint-2); color: var(--ink); cursor: pointer; white-space: nowrap; }
+/* 12/20 사용자 '생산가능일계산 개선' — 시안 B(짙은 남색 머리 · 금색 강조 · 빨강은 점검만) */
+.cc-ans { border: 0 !important; background: #fff !important; border-radius: 16px; box-shadow: 0 2px 4px rgba(10, 20, 35, .06), 0 18px 40px -20px rgba(10, 20, 35, .28); }
+.cc-ans .ans-n { color: #14233a; } .cc-ans .bar i.p, .cc-ans .leg i.p { background: #14233a; } .cc-ans .bar i.d, .cc-ans .leg i.d { background: #b08a3c; }
+html:root body main .cc-ans table.ln thead th, html:root body main .cc-ans table.ln tbody th { background: #f6f3ec !important; color: #7a5c1e !important; }
+.cc-line { border-radius: 16px; } .cc-line h3 { padding-right: 96px; }   /* 오른쪽 위 '엑셀' 단추와 겹치지 않게 */
+.cc-line h3 .who { font-size: 14px; font-weight: 700; color: #7a5c1e; background: #f6f3ec; border: 1px solid #e8e1d2; border-radius: 8px; padding: 2px 10px; }
+.cc-kpi { display: flex; flex-wrap: wrap; align-items: stretch; gap: 0; margin: 0 0 10px; border: 1px solid #e6e9ee; border-radius: 12px; overflow: hidden; }
+.cc-kpi span { display: flex; flex-direction: column; justify-content: center; padding: 8px 18px; border-right: 1px solid #edf0f4; font-size: 13px; color: #5b6776; min-width: 96px; }
+.cc-kpi span b { font-size: 19px; color: #16202b; font-variant-numeric: tabular-nums; }
+.cc-kpi span:first-child { background: #14233a; color: #c9d4e3; } .cc-kpi span:first-child b { color: #fff; font-size: 22px; }
+.cc-kpi span.dd b { color: #7a5c1e; } .cc-kpi span.bad { background: #fbf1f0; } .cc-kpi span.bad b { color: #b8362c; }
+.cc-kpi em { font-style: normal; font-size: 13px; color: #5b6776; align-self: center; padding: 0 14px; margin-left: auto; }
+.cc-tl { position: relative; display: flex; height: 22px; margin: 0 0 22px; border-radius: 6px; overflow: visible; background: #edf0f4; }
+.cc-tl i { display: block; height: 100%; } .cc-tl i.p { background: #14233a; box-shadow: inset -1px 0 0 rgba(255, 255, 255, .55); } .cc-tl i.p.w { background: #b8362c; } .cc-tl i.d { background: #b08a3c; }
+.cc-tl i:first-child { border-radius: 6px 0 0 6px; } .cc-tl i:last-of-type { border-radius: 0 6px 6px 0; }
+.cc-tl u { position: absolute; top: -3px; bottom: -3px; width: 2px; background: #b08a3c; text-decoration: none; } .cc-tl u b { position: absolute; top: 26px; left: -12px; font-size: 12px; color: #7a5c1e; white-space: nowrap; }
+html.v2:not(#v3a):not(#v3b):not(#lx) body main table.dt-t thead th { background: #14233a !important; color: #fff !important; font-weight: 600 !important; border-right: 1px solid #22344f !important; border-radius: 0 !important; }
+html body main table.dt-t thead th small { display: block; color: #93a3b8 !important; font-weight: 400 !important; font-size: 12px; }
+html:root body main table.dt-t.dt-t :is(td, th) { border-right: 0 !important; border-bottom: 1px solid #edf0f4 !important; }
+@media (min-width: 1601px) { html:root body main table.dt-t.dt-t :is(td, th) { padding: 7px 8px !important; } }
+@media (max-width: 1600px) { html:root body main table.dt-t.dt-t :is(td, th) { padding: 6px 4px !important; } }
+@media (max-width: 1440px) { html:root body main table.dt-t.dt-t :is(td, th) { font-size: 12.5px !important; padding: 5px 2px !important; } html:root body main table.dt-t td.ck .warn { white-space: normal; padding: 1px 6px; } html:root body main table.dt-t select { font-size: 12.5px; } html:root body main table.dt-t td.cn { font-size: 12.5px !important; } html:root body main table.dt-t select.cls { max-width: 88px; } html:root body main table.dt-t select[data-id] { max-width: 70px; } }
+html:root body main table.dt-t tr.wr > td { background: #fbf1f0 !important; } html:root body main table.dt-t tr.wr > td:first-child { box-shadow: inset 3px 0 0 #b8362c; }
+html:root body main table.dt-t td.ck .warn { display: inline-block; font-size: 12.5px; font-weight: 700; color: #b8362c; background: #f6dcd9; border-radius: 999px; padding: 2px 10px; white-space: nowrap; }
+html:root body main table.dt-t td.tw b { font-size: 15px; }
+html:root body main table.dt-t.dt-t td.dz { white-space: nowrap !important; max-width: none !important; } html:root body main table.dt-t td.dz small.why { font-size: 12px; color: #7a5c1e; white-space: nowrap; }
+html:root body main table.dt-t select.cls { margin: 0 auto !important; } html:root body main table.dt-t .zn { color: #5b6776; font-weight: 500; }
 </style>
 </head>
 <body>
@@ -107,6 +134,6 @@ table.dt-t select { font: inherit; font-size: 14px; padding: 2px 4px; }
 </main>
 <script src="ui/shell.js?v=3726990455"></script>
 <script src="engine/crypto.js?v=9400621833"></script>
-<script src="capcalc.js?v=8339496569"></script>
+<script src="capcalc.js?v=1220c7"></script>
 </body>
 </html>
