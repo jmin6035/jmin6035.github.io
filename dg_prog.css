@@ -20,3 +20,4 @@ html:root:not(#q1):not(#q2):not(#q3) body .dp table.dp-t thead th{font-size:12.5
 html:root:not(#q1):not(#q2):not(#q3) body .dp table.dp-t tbody td{font-size:12.5px !important;padding:3px 2px !important;letter-spacing:-.3px}
 html:root:not(#q1):not(#q2):not(#q3) body .dp table.dp-t tbody td small{font-size:12px !important;font-weight:500}
 html:root:not(#q1):not(#q2):not(#q3) body .dp table.dp-t tbody th.dp-n{font-size:12.5px !important;padding:3px 4px !important}
+/* 도금 생산 · 주문 진행 표(12/21) */
