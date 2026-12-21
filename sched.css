@@ -425,3 +425,4 @@ html:root:not(#q1):not(#q2):not(#q3) body .sc table.g-c tr.c-h th.c-off{color:#c
 .sc u.nb{text-decoration:none;display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;padding:0 5px;border-radius:10px;color:#fff;font-size:12.5px;font-weight:800;line-height:1;box-shadow:0 0 0 1.5px #fff;box-sizing:border-box}
 .sc .ck .kn{flex:0 0 100%;display:flex;flex-wrap:wrap;gap:3px;align-items:center;margin-top:3px}.sc .ck .kn small{font-size:12px;font-weight:700}
 .sc .ck.in u.nb{margin-right:2px;align-self:center}
+.sc .ck .kn{gap:2px 8px}.sc .ck .kv{display:inline-flex;align-items:center;gap:3px;font-size:12.5px;font-weight:700;white-space:nowrap}.sc .ck .kv.uk{text-decoration:underline dotted}.sc .g-c.dense .ck .kn{margin-top:1px}
