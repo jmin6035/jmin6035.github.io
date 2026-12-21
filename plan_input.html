@@ -56,6 +56,29 @@ html body main .pi-hist td { text-align: center; padding: 7px 6px; border-bottom
 .pi-idle { color: #8591a0; font-size: 13.5px; margin: 10px 0; }
 .pi-hc { background: #fff; border-radius: 16px; margin-top: 14px; box-shadow: 0 2px 4px rgba(10, 20, 35, .06); }
 .pi-lock { padding: 24px; }
+/* 12/20 열 너비 끌기 · 이전 달(실적) */
+html body main table.pi-t { table-layout: fixed; width: auto; }
+html body main table.pi-t thead th { overflow: hidden; }
+html body main table.pi-t thead th[data-ck] { position: sticky; }
+html body main table.pi-t i.rz { position: absolute; top: 0; right: -1px; width: 7px; height: 100%; cursor: col-resize; z-index: 5; }
+html body main table.pi-t i.rz:hover, body.pi-drag table.pi-t i.rz { background: rgba(176, 138, 60, .55); }
+body.pi-drag, body.pi-drag * { cursor: col-resize !important; user-select: none !important; }
+html body main table.pi-t td, html body main table.pi-t tbody th { overflow: hidden; text-overflow: ellipsis; }
+html body main table.pi-t td.in { width: auto !important; } html body main table.pi-t td.in input { min-width: 0 !important; }
+html.v2:not(#v3a):not(#v3b):not(#lx) body main table.pi-t thead th.past { background: #3a4a60 !important; color: #dfe6ef !important; }
+html body main table.pi-t td.past { color: #6b7686; background: #f7f8fa; }
+html body main table.pi-t tr.pi-g td.past, html body main table.pi-t tr.pi-s td.past { color: inherit; }
+.pi-mon { font-size: 14px; color: var(--bx-ink2); display: inline-flex; align-items: center; gap: 6px; } .pi-mon select { font: inherit; font-size: 14px; padding: 5px 6px; border: 1px solid #dfe4ea; border-radius: 8px; }
+.pi-mon button { font: inherit; font-size: 13px; font-weight: 500; border: 1px solid #dfe4ea; background: #fff; border-radius: 8px; padding: 5px 10px; cursor: pointer; color: var(--bx-ink2); }
+/* 12/20 수식 줄 */
+.pi-fx { display: flex; align-items: stretch; margin: 0 0 10px; border-radius: 10px; overflow: hidden; box-shadow: 0 0 0 1px #dfe4ea; background: #fff; }
+.pi-fx .ad { flex: 0 0 auto; max-width: 42%; padding: 7px 12px; background: #14233a; color: #fff; font-size: 13.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pi-fx .fxl { padding: 7px 10px; font: italic 700 14px/1.4 serif; color: #b08a3c; border-right: 1px solid #edf0f4; }
+.pi-fx input { flex: 1; min-width: 0; border: 0; outline: none; font: 14px/1.4 Consolas, '맑은 고딕', monospace; padding: 7px 10px; color: #16202b; }
+.pi-fx input[readonly] { color: #5b6776; background: #fafbfc; }
+.pi-fx .rd { flex: 0 0 auto; max-width: 30%; padding: 7px 12px; font-size: 12.5px; color: #7a5c1e; background: #fdf9ef; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; border-left: 1px solid #edf0f4; }
+html body main table.pi-t td.fx { position: relative; } html body main table.pi-t td.fx::after { content: ''; position: absolute; top: 3px; right: 3px; border-top: 6px solid #b08a3c; border-left: 6px solid transparent; }
+html body main table.pi-t td[data-fa] { cursor: pointer; } html body main table.pi-t td[data-fa]:hover { box-shadow: inset 0 0 0 1px #b08a3c; }
 </style>
 </head>
 <body>
@@ -69,6 +92,7 @@ html body main .pi-hist td { text-align: center; padding: 7px 6px; border-bottom
   <div id="pi-main" hidden>
     <div class="pi-bar">
       <span class="pi-meta" id="pi-meta"></span>
+      <span class="pi-mon" id="pi-mon"></span>
       <span class="pi-chg" id="pi-chg"></span>
       <input type="text" id="pi-note" maxlength="60" placeholder="메모(예: 판생 회의 추가 수주)" aria-label="저장 메모">
       <button type="button" id="pi-save" disabled>저장</button>
@@ -77,6 +101,7 @@ html body main .pi-hist td { text-align: center; padding: 7px 6px; border-bottom
       <a class="pi-x" href="sheetbook.html#sebu">엑셀 · 세부판매계획</a>
       <span class="pi-msg" id="pi-msg"></span>
     </div>
+    <div class="pi-fx"><span class="ad" id="pi-fa">칸을 누르면 이름 · 입력값 · 수식이 여기 나옵니다</span><span class="fxl">fx</span><input type="text" id="pi-fi" spellcheck="false" aria-label="입력값 · 수식"><span class="rd" id="pi-fr"></span></div>
     <div class="pi-card"><table class="pi-t" id="pi-tbl"></table></div>
     <div class="pi-hc"><div class="pi-hist"><h3>조정 이력</h3><div id="pi-hist"></div></div></div>
   </div>
@@ -84,6 +109,6 @@ html body main .pi-hist td { text-align: center; padding: 7px 6px; border-bottom
 <script src="ui/shell.js?v=3726990455"></script>
 <script src="engine/crypto.js?v=9400621833"></script>
 <script src="vendor/hyperformula.full.min.js?v=7887744294"></script>
-<script src="plan_input.js?v=1220b8"></script>
+<script src="plan_input.js?v=1220d1"></script>
 </body>
 </html>

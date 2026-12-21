@@ -404,12 +404,13 @@
     $('cc-ans').hidden = false; $('cc-wait').hidden = true;
     // 12/20 사용자 '생산가능일계산 개선' — 표 자체를 바꿈: 줄마다 같은 그룹 · 담당자는 제목으로 올리고(다를 때만 칸), 점검(두께 한도 · 폭 넓어짐)은 따로 칸 + 줄 붉게,
     //   표 위에 작업 순서 띠(생산 = 남색 · 전환 = 금색 · 점검 = 빨강, 칸 길이 = 시간, 눈금 = 하루) · 한 줄 한 칸(색 · t/hr 두 줄 → 한 줄)
+    LAST = res;
     $('cc-lines').innerHTML = Ls.map((l) => { const r = res[l], cg = isCG(l);
       const uniq = (f) => [...new Set(r.tl.map((z) => f(z.x)))], gU = uniq((o) => o.grp), mU = uniq((o) => o.man);
       const showG = !cg || gU.length > 1, showM = mU.length > 1, nW = r.tl.filter((z) => z.warn).length;
       const tot = r.tl.reduce((s, z) => s + z.run + (z.dm || 0), 0) || 1, cap = capOf(l);
       const strip = `<div class="cc-tl" role="img" aria-label="작업 순서 띠">${r.tl.map((z, i) => `${z.dm > 0.5 ? `<i class="d" style="width:${(z.dm / tot * 100).toFixed(3)}%" title="${i + 1}번 앞 전환 ${hm(z.dm)}"></i>` : ''}<i class="p${z.warn ? ' w' : ''}" style="width:${(z.run / tot * 100).toFixed(3)}%" title="${i + 1}번 ${esc(z.x.con)} ${z.x.thk.toFixed(2)}×${n0(z.x.wdt)} · ${hm(z.run)}${z.warn ? ' · ' + esc(z.warn) : ''}"></i>`).join('')}${Array.from({ length: Math.floor(tot / cap) }, (_, k) => `<u style="left:${((k + 1) * cap / tot * 100).toFixed(2)}%"><b>${k + 1}일</b></u>`).join('')}</div>`;
-      return `<section class="card cc-line"><h3>${cg ? '도금 ' : '컬러 '}${LNO[l]} 작업 순서${gU.length === 1 || !showM ? `<span class="who">${gU.length === 1 ? esc(gU[0]) : ''}${gU.length === 1 && !showM ? ' · ' : ''}${!showM ? esc(mU[0]) : ''}</span>` : ''}<small class="srch">${SEARCH[l] === -1 ? '8건 이하 · 모든 경우 중 최소' : SEARCH[l] ? `출발점 ${n0(SEARCH[l])}개 중 최선` : ''}</small><span class="mvall">이 라인 전부 → <select data-all="${l}" aria-label="이 라인 전부 옮기기"><option value="">라인 고르기</option>${(cg ? CGL : LINES).filter((k) => k !== l).map((k) => `<option value="${k}">${LNO[k]}</option>`).join('')}</select></span></h3>
+      return `<section class="card cc-line" data-noexport><button type="button" class="xbtn noprint" data-xl="${l}">⤓ 엑셀</button><h3>${cg ? '도금 ' : '컬러 '}${LNO[l]} 작업 순서${gU.length === 1 || !showM ? `<span class="who">${gU.length === 1 ? esc(gU[0]) : ''}${gU.length === 1 && !showM ? ' · ' : ''}${!showM ? esc(mU[0]) : ''}</span>` : ''}<small class="srch">${SEARCH[l] === -1 ? '8건 이하 · 모든 경우 중 최소' : SEARCH[l] ? `출발점 ${n0(SEARCH[l])}개 중 최선` : ''}</small><span class="mvall">이 라인 전부 → <select data-all="${l}" aria-label="이 라인 전부 옮기기"><option value="">라인 고르기</option>${(cg ? CGL : LINES).filter((k) => k !== l).map((k) => `<option value="${k}">${LNO[k]}</option>`).join('')}</select></span></h3>
       <div class="cc-kpi"><span><b>${n1(r.days)}일</b>${hm(r.run + r.dm)}</span><span><b>${r.tl.length}건</b>${n0(r.t)}t</span><span><b>${n1(r.tph)}</b>평균 t/hr</span><span><b>${hm(r.run)}</b>생산</span><span class="${r.dm > 0.5 ? 'dd' : ''}"><b>${r.dm > 0.5 ? hm(r.dm) : '0분'}</b>전환 휴지</span><span class="${nW ? 'bad' : ''}"><b>${nW}건</b>점검</span>${cg ? `<em>하루 ${n0(cap)}분(설비정지 ${n1(B.cg.equip[l])} · 비강종 더미 ${n1(B.cg.nonfam[l])}분 뺌)</em>` : ''}</div>
       ${strip}
       <div class="scroll"><table class="dt-t v2-grid"><thead><tr><th>순서</th>${showG ? `<th>${gU.length > 1 ? '그룹' : '캘린더 부서'}</th>` : ''}${showM ? '<th>담당자</th>' : ''}<th>계약번호 · 행번</th><th>품명</th><th>두께 × 폭</th>${cg ? '<th>강종 · 도금량</th>' : '<th>색<small>앞면 / 뒷면</small></th><th>필름 · 슬리브</th>'}<th>요청량(t)</th><th>t/hr${cg ? '' : '<small>L/S m/분</small>'}</th><th>생산 시간</th><th>전환 휴지</th><th>누계(일)</th><th>점검</th><th>라인</th></tr></thead><tbody>
@@ -422,6 +423,51 @@
     $('cc-lines').insertAdjacentHTML('beforeend', `<p class="cc-def">${CHG ? '' : '<b>전환 휴지 끔</b> — 작업 사이 휴지를 0으로 보고 순수 생산 시간만 셈(순서는 그대로) · '}<b>필름</b> = 보호필름(PF): 도장한 면 위에 붙여 출하하는 비닐 필름 · 주문 '보호필름' 칸이 00이 아니면 붙임 · <b>슬리브</b> = 코일 안쪽(내경)에 끼우는 원통(지관) · 주문 'SLEEVE' 칸이 0 · 빈칸이 아니면 넣음 — 둘 다 붙으면 라인 속도(L/S)가 그 조건 실적으로 바뀜</p>`);
     $('cc-res').hidden = false; fillBulk(); shareCal(res);
   }
+
+
+  // ───── 작업 순서 엑셀(12/20 사용자 '엑셀 서식 봐라 · t/hr 랑 L/S 같은 열 · 색 · 가운데 맞춤') — 전엔 화면 글자를 CSV 로(두 줄 칸이 한 열에 붙음)
+  let LAST = null, xlsP = null;
+  const needXls = () => xlsP || (xlsP = new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'vendor/exceljs.min.js?v=2611120206'; s.onload = () => ok(window.ExcelJS); s.onerror = no; document.head.appendChild(s); }));
+  async function xlLine(l) {
+    const r = LAST && LAST[l]; if (!r) return;
+    const XL = await needXls(), wb = new XL.Workbook(), cg = isCG(l), nm = `${cg ? '도금 ' : '컬러 '}${LNO[l]}`;
+    const ws = wb.addWorksheet(nm, { views: [{ state: 'frozen', ySplit: 3 }] });
+    const H = ['순서', '그룹', ...(cg ? [] : ['캘린더 부서']), '담당자', '계약번호-행번', '품명', '두께', '폭', ...(cg ? ['강종', '도금량'] : ['앞면 색', '뒷면 색', '필름', '슬리브']), '요청량(t)', 't/hr', ...(cg ? [] : ['L/S(m/분)']), '생산 시간(분)', '전환 휴지(분)', '전환 사유', '누계(일)', '점검', '라인'];
+    const W = { '순서': 6, '그룹': 12, '캘린더 부서': 13, '담당자': 10, '계약번호-행번': 22, '품명': 8, '두께': 8, '폭': 8, '강종': 7, '도금량': 8, '앞면 색': 12, '뒷면 색': 12, '필름': 6, '슬리브': 7, '요청량(t)': 10, 't/hr': 8, 'L/S(m/분)': 10, '생산 시간(분)': 12, '전환 휴지(분)': 12, '전환 사유': 44, '누계(일)': 9, '점검': 26, '라인': 8 };
+    const F = { '두께': '0.00', '폭': '#,##0', '요청량(t)': '#,##0.0', 't/hr': '0.0', 'L/S(m/분)': '0', '생산 시간(분)': '#,##0', '전환 휴지(분)': '#,##0', '누계(일)': '0.0' };
+    ws.columns = H.map((h) => ({ key: h, width: W[h] || 10 }));
+    const NAVY = 'FF14233A', GOLD = 'FFB08A3C', BEIGE = 'FFF6F3EC', RED = 'FFB8362C', REDT = 'FFFBF1F0', LINE = 'FFD5DBE3';
+    const bd = { top: { style: 'thin', color: { argb: LINE } }, bottom: { style: 'thin', color: { argb: LINE } }, left: { style: 'thin', color: { argb: LINE } }, right: { style: 'thin', color: { argb: LINE } } };
+    ws.mergeCells(1, 1, 1, H.length);
+    const t1 = ws.getCell(1, 1); t1.value = `${nm} 작업 순서 — ${r.tl.length}건 · ${n0(r.t)}t · 평균 ${n1(r.tph)} t/hr · 생산 ${hm(r.run)} + 전환 휴지 ${hm(r.dm)} = ${n1(r.days)}일`;
+    t1.font = { bold: true, size: 13, color: { argb: NAVY } }; t1.alignment = { vertical: 'middle', horizontal: 'left' }; ws.getRow(1).height = 24;
+    ws.mergeCells(2, 1, 2, H.length);
+    const t2 = ws.getCell(2, 1); t2.value = `생산 가능일 계산 ${TODAY}${cg ? ` · 하루 ${n0(capOf(l))}분(설비정지 ${n1(B.cg.equip[l])} · 비강종 더미 ${n1(B.cg.nonfam[l])}분 뺌)` : ''} · t/hr = 60 × 두께 × 폭 × L/S × 7.87 · 점검 = 두께 한도 넘음 · 같은 묶음에서 폭 넓어짐`;
+    t2.font = { size: 10, color: { argb: 'FF5B6776' } };
+    const hr = ws.getRow(3); hr.values = H; hr.height = 22;
+    hr.eachCell((c) => { c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: NAVY } }; c.font = { bold: true, color: { argb: 'FFFFFFFF' } }; c.alignment = { horizontal: 'center', vertical: 'middle', wrapText: true }; c.border = bd; });
+    r.tl.forEach((z, i) => {
+      const o = z.x, why = z.dz.slice().sort((a, b) => b[1] - a[1]).map((q) => `${(B.names[q[0]] || [q[0]])[0]} ${Math.round(q[1])}분`).join(' · ');
+      const v = { '순서': i + 1, '그룹': o.grp, '캘린더 부서': o.cls, '담당자': o.man, '계약번호-행번': o.con + (o.ln ? '-' + o.ln : ''), '품명': o.label || '', '두께': o.thk, '폭': o.wdt, '강종': o.item, '도금량': o.zn || '', '앞면 색': o.top || '', '뒷면 색': o.back || '', '필름': o.pf ? '필름' : '', '슬리브': o.sl ? '슬리브' : '',
+        '요청량(t)': o.t, 't/hr': Math.round(z.th * 10) / 10, 'L/S(m/분)': z.ls, '생산 시간(분)': Math.round(z.run), '전환 휴지(분)': i ? Math.round(z.dm) : '', '전환 사유': i && z.dm > 0.5 ? why : '', '누계(일)': Math.round(z.cum / capOf(l) * 10) / 10, '점검': z.warn || '', '라인': LNO[l] };
+      const row = ws.addRow(H.map((h) => v[h])); row.height = Math.max(18, 15 * Math.ceil(String(v['전환 사유'] || '').length / 30));   // 전환 사유가 길면 줄 높이를 늘려 겹치지 않게
+      row.eachCell({ includeEmpty: true }, (c, k) => { const h = H[k - 1]; c.alignment = { horizontal: h === '전환 사유' ? 'left' : 'center', vertical: 'middle', wrapText: h === '전환 사유' }; c.border = bd; if (F[h]) c.numFmt = F[h];
+        if (z.warn) c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: REDT } }; else if (i % 2) c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF8F9FB' } };
+        if (h === '점검' && z.warn) c.font = { bold: true, color: { argb: RED } };
+        if (h === '전환 휴지(분)' && z.dm > 0.5) c.font = { bold: true, color: { argb: 'FF7A5C1E' } };
+        if (h === '두께' || h === '계약번호-행번') c.font = Object.assign({}, c.font || {}, { bold: true }); });
+    });
+    const sumRow = ws.addRow(H.map((h) => ({ '순서': '계', '요청량(t)': r.t, '생산 시간(분)': Math.round(r.run), '전환 휴지(분)': Math.round(r.dm), '누계(일)': Math.round(r.days * 10) / 10, 't/hr': Math.round(r.tph * 10) / 10 }[h] ?? '')));
+    sumRow.height = 20;
+    sumRow.eachCell({ includeEmpty: true }, (c, k) => { const h = H[k - 1]; c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: BEIGE } }; c.font = { bold: true, color: { argb: 'FF7A5C1E' } }; c.alignment = { horizontal: 'center', vertical: 'middle' }; c.border = Object.assign({}, bd, { top: { style: 'medium', color: { argb: GOLD } } }); if (F[h]) c.numFmt = F[h]; });
+    ws.eachRow((row) => row.eachCell({ includeEmpty: true }, (c) => { c.font = Object.assign({ name: '맑은 고딕', size: 10 }, c.font || {}, { name: '맑은 고딕' }); }));
+    ws.autoFilter = { from: { row: 3, column: 1 }, to: { row: 3, column: H.length } };
+    ws.pageSetup = { orientation: 'landscape', fitToPage: true, fitToWidth: 1, fitToHeight: 0, printTitlesRow: '3:3' };
+    const buf = await wb.xlsx.writeBuffer(), a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
+    a.download = `생산가능일_${nm.replace(/\s/g, '')}_작업순서_${TODAY}.xlsx`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  }
+  document.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('[data-xl]'); if (b) { e.preventDefault(); b.disabled = true; xlLine(b.dataset.xl).catch((err) => alert('엑셀 실패: ' + (err.message || err))).finally(() => { b.disabled = false; }); } });
 
   // 12/16 사용자 '따로따로 넣어야 되는데 엎쳐서 적용 · 넣고 빼고': 묶음 = 한 번에 붙여 넣은 표. 넣은 묶음(켜진 것) + 지금 입력 칸을 합쳐 계산
   let BATS = [], DRAFT = '';

@@ -374,6 +374,7 @@
     const t0 = performance.now();
     HF = HyperFormula.buildFromSheets(sheets, { licenseKey: 'gpl-v3', useColumnIndex: true, smartRounding: true });
     SID = HF.getSheetId(B.sheet);
+    B.colw0 = Object.assign({}, B.colw); try { Object.entries(JSON.parse(localStorage.getItem(CWK()) || '{}')).forEach(([c, w]) => { B.colw[c] = +w; }); } catch (e) { /* 기본 */ }
     geom();
     $('sb-lock').hidden = true; $('sb-main').hidden = false;
     $('sb-zoom').value = String(Z);
@@ -389,8 +390,22 @@
   window.addEventListener('beforeunload', (e) => { if (B && JSON.stringify(ED) !== JSON.stringify(SAVED)) { e.preventDefault(); e.returnValue = ''; } });
   $('sb-scroll').addEventListener('scroll', redraw);
   window.addEventListener('resize', redraw);
-  $('sb-scroll').addEventListener('mousedown', (e) => { const p = cellAt(e); if (p) { pick(p[0], p[1]); $('sb-scroll').focus(); } });
-  $('sb-scroll').addEventListener('dblclick', (e) => { const p = cellAt(e); if (p) { pick(p[0], p[1]); const i = $('sb-in'); i.focus(); i.setSelectionRange(i.value.length, i.value.length); } });
+  // 12/20 사용자 '열 조정 가능하게': 열 머리(A · B · C …) 경계를 끌면 그 열 너비가 바뀜(이 브라우저에 기억, 두 번 누르면 원래대로) — 엑셀 원본 · 저장 값은 그대로
+  const CWK = () => 'cgl-sb-cw-' + BID;
+  const colEdge = (e) => { const sc = $('sb-scroll'), rc = sc.getBoundingClientRect(), x = e.clientX - rc.left, y = e.clientY - rc.top; if (!B || y < 0 || y > HH || x < HW) return 0;
+    const fc = B.freeze[1], fw = CX[fc + 1], gx = x - HW < fw ? x - HW : x - HW + sc.scrollLeft; const c = bsearch(CX, gx, B.C); const R = CX[c + 1];
+    if (Math.abs(gx - R) <= 5 && CWs[c]) return c; if (c > 1 && Math.abs(gx - CX[c]) <= 5) { let k = c - 1; while (k > 0 && !CWs[k]) k--; return k; } return 0; };
+  $('sb-scroll').addEventListener('mousemove', (e) => { if (!e.buttons) $('sb-scroll').style.cursor = colEdge(e) ? 'col-resize' : ''; });
+  $('sb-scroll').addEventListener('mousedown', (e) => {
+    const c = colEdge(e);
+    if (c) { e.preventDefault(); const x0 = e.clientX, w0 = (B.colw[c] || B.dcw);
+      const mv = (ev) => { B.colw[c] = Math.max(2, w0 + (ev.clientX - x0) / Z); geom(); redraw(); };
+      const up = () => { document.removeEventListener('mousemove', mv); document.removeEventListener('mouseup', up); try { const m = JSON.parse(localStorage.getItem(CWK()) || '{}'); m[c] = B.colw[c]; localStorage.setItem(CWK(), JSON.stringify(m)); } catch (err) { /* 무시 */ } };
+      document.addEventListener('mousemove', mv); document.addEventListener('mouseup', up); return; }
+    const p = cellAt(e); if (p) { pick(p[0], p[1]); $('sb-scroll').focus(); }
+  });
+  $('sb-scroll').addEventListener('dblclick', (e) => { const ce = colEdge(e); if (ce) { if (B.colw0[ce] != null) B.colw[ce] = B.colw0[ce]; else delete B.colw[ce]; try { const m = JSON.parse(localStorage.getItem(CWK()) || '{}'); delete m[ce]; localStorage.setItem(CWK(), JSON.stringify(m)); } catch (err) { /* 무시 */ } geom(); redraw(); return; }
+ const p = cellAt(e); if (p) { pick(p[0], p[1]); const i = $('sb-in'); i.focus(); i.setSelectionRange(i.value.length, i.value.length); } });
   $('sb-scroll').addEventListener('keydown', (e) => {
     if (!B) return;
     const k = e.key;
