@@ -348,3 +348,15 @@ table.ed tr.lkd td{background:#f8fafc}table.ed tr.mv td{background:#fffaeb}
 .sc .g-t td.g-an.one span{letter-spacing:-.8px}
 .sc .g-t td.g-an.vt{height:auto;padding:3px 0}.sc .g-t td.g-an.vt span{writing-mode:vertical-rl;text-orientation:upright;letter-spacing:0;margin:0 auto;line-height:14px;display:inline-block}
 .sc .g-t td.g-an.one:not(.vt) span{letter-spacing:-1.6px;font-size:12px}
+/* 소재 흐름별 */
+.sc .g-t.flow .g-c1{width:128px}.sc .g-t.flow .g-c2{width:92px}
+.sc .g-t.flow tbody th.g-c1.g-m b{font-size:14px;color:var(--ink)}.sc .g-t.flow tbody th.g-c1.g-m small.stl{font-size:13.5px;font-weight:800;color:#7a5a00}
+.sc .g-t.flow tbody th.g-c2{line-height:15px}.sc .g-t.flow tbody th.g-c2 b{display:block;font-size:13px}.sc .g-t.flow tbody th.g-c2 small{display:block;font-size:12px;font-weight:600;opacity:.92;letter-spacing:-.4px}
+.sc .g-t.flow tbody th.g-c2.in{background:#fdf8ec;color:#7a5a00;font-weight:700}
+.sc .g-t.flow tr.g-r3 td.g-p,.sc .g-t.flow td.g-p{height:32px}
+@media (max-width:1400px){.sc .g-t.flow .g-c1{width:112px}.sc .g-t.flow .g-c2{width:80px}}
+.sc .g-top{row-gap:8px}.sc .g-lg{flex-basis:100%;order:3;flex-wrap:wrap;gap:6px 16px}.sc .g-lg span{white-space:nowrap}.sc .g-top>b{flex:1}
+.sc .g-t.flow td.g-a{letter-spacing:-.6px}.sc .g-t.flow td.g-a.k4{letter-spacing:-1.4px;font-size:12px}
+.sc .g-t.flow th.g-s{width:58px}.sc .g-t.flow td.g-a.k4,.sc .g-t td.g-a.k4{letter-spacing:-1.5px;font-size:12px;padding:0}
+@media (max-width:1400px){.sc .g-card{padding-right:16px}.sc .g-t.flow .g-c1{width:98px}.sc .g-t.flow .g-c2{width:64px}.sc .g-t.flow th.g-s{width:44px}.sc .g-t.flow td.g-p,.sc .g-t.flow thead th{letter-spacing:-.8px;font-size:12px}.sc .g-t.flow td.g-s b{font-size:12px;letter-spacing:-.6px}.sc .g-t.flow td.g-s small{letter-spacing:-.6px}.sc .g-t.flow tbody th.g-c1.g-m b{font-size:12.5px;letter-spacing:-.5px}.sc .g-t.flow tbody th.g-c1 small{letter-spacing:-.6px}}
+.sc .g-t.flow td.g-a{overflow:visible;position:relative;z-index:1}
