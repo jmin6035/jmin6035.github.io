@@ -470,3 +470,10 @@ html:root:not(#q1):not(#q2):not(#q3) body .sc table.g-m thead th.m-td{background
 .sc .m-det table.d-t{table-layout:fixed;width:100%}.sc .m-det table.d-t td{overflow-wrap:anywhere;word-break:keep-all}.sc .m-det .d-k b{overflow-wrap:anywhere;word-break:break-all}
 .sc .m-det table.d-t td small,.sc .m-det table.d-t td div,.sc .m-det table.d-t td span:not(.m-c){white-space:normal !important;overflow:visible}
 .sc #sc-grid.m-dim .m-det table.d-t tbody tr{opacity:1 !important}
+.sc .m-det table.d-t td{vertical-align:top}.sc .m-det .d-kd{white-space:nowrap !important;margin:2px 0}.sc .m-det .d-kd span{white-space:nowrap !important}
+.sc .m-det .d-kd{white-space:normal !important;display:block;line-height:1.7}.sc .m-det table.d-t td{overflow:hidden}
+.sc .m-det table.d-t td,.sc .m-det table.d-t td *{overflow-wrap:anywhere}.sc .m-det table.d-t td .m-c{white-space:nowrap;overflow-wrap:normal}
+@media (max-width:1550px){.sc .m-det table.d-t td{font-size:12.5px;padding:5px 5px}.sc .m-det .d-t td small{font-size:12px}.sc .m-det .m-c{font-size:12px;padding:2px 5px}.sc .m-det .d-k b{font-size:12.5px;letter-spacing:-.4px}}
+.sc .m-det table.d-t{table-layout:auto !important}.sc .m-det table.d-t td{overflow:visible !important}
+.sc .m-det table.d-t td:nth-child(1),.sc .m-det table.d-t td:nth-child(3),.sc .m-det table.d-t td:nth-child(4){white-space:nowrap !important}.sc .m-det table.d-t td:nth-child(1) *{overflow-wrap:normal !important;word-break:normal !important}
+.sc .m-det table.d-t td:nth-child(8) b{display:block;white-space:nowrap}
