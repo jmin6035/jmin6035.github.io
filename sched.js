@@ -254,7 +254,9 @@
   function grid() {
     const el = $('sc-grid'), js = Object.values(J);
     if (!js.length) { el.innerHTML = '<div class="g-empty">계약번호-행번을 넣으면 라인별 소재입고 · 생산 일정이 표로 나옵니다</div>'; return; }
-    if (!GSET) GMODE = js.some((o) => o.pgKey && J[o.pgKey]) ? 'mat' : 'line';   // 자가재 컬러가 있으면 소재 흐름별이 기본
+    if (!GSET) GMODE = 'mat';   // 자가재 컬러가 있으면 소재 흐름별이 기본
+    const top = (leg, sw2) => `<div class="g-top"><b>${GMODE === 'line' ? '라인별 소재입고 · 생산' : '소재 흐름 · 업체 → 입고 → 도금 → 컬러'}</b>${leg}<span class="g-sw"><span class="g-seg">${[['mat', '소재 흐름'], ['line', '라인 달력']].map(([v, t]) => `<button type="button" data-gm="${v}" class="${GMODE === v ? 'on' : ''}">${t}</button>`).join('')}</span>${sw2}</span></div>`;
+    if (GMODE !== 'line') { el.innerHTML = top('', '') + flowTable(); return; }
     const { u, B, at } = buckets(), nb = B.length;
     const wk = (d) => /[토일]/.test(wd(d));
     const head = `<tr><th class="g-c1" rowspan="2">${GMODE === 'line' ? '라인' : '업체 · 강종 · 입고'}</th><th class="g-c2" rowspan="2">${GMODE === 'line' ? '구분' : '공정'}</th>${B.map((b) => `<th class="g-d${b.d === TODAY ? ' td' : ''}${u === 'd' && wk(b.d) ? ' we' : ''}">${b.i0 === 0 || b.d.slice(8) === '01' ? `<small>${+b.d.slice(5, 7)}월</small>` : ''}${u === 'w' ? md(b.d) : +b.d.slice(8, 10)}</th>`).join('')}${GMODE === 'line' ? '' : '<th class="g-s" rowspan="2">계(t)</th><th class="g-s" rowspan="2" title="납기 경과 예상 건수 · 최대 경과일">경과<br>예상</th><th class="g-s" rowspan="2">이미<br>경과</th>'}</tr><tr>${B.map((b) => `<th class="g-w${u === 'd' && wk(b.d) ? ' we' : ''}">${u === 'd' ? wd(b.d) : `~${+addD(ST.start, b.i1 - 1).slice(8, 10)}`}</th>`).join('')}</tr>`;
@@ -298,10 +300,30 @@
     }
     const tot = B.map((b) => js.reduce((a, o) => a + tonIn(o.key, b), 0));
     const foot = Object.keys(R.lines).length > 1 || GMODE !== 'line' ? `<tr class="g-ft"><th colspan="2">생산 계(t)</th>${tot.map((t) => `<td>${t > 0.5 ? n0(t) : ''}</td>`).join('')}${GMODE === 'line' ? '' : `<td class="g-s"><b>${n0(tot.reduce((a, b) => a + b, 0))}</b></td><td class="g-s">${sums().late || '-'}</td><td class="g-s">${sums().past || '-'}</td>`}</tr>` : '';
-    el.innerHTML = `<div class="g-top"><b>${GMODE === 'line' ? '라인별 소재입고 · 생산' : '소재 흐름별 · 입고 → 도금 → 컬러'}</b>
-      <span class="g-lg"><span><i class="n"></i>납기 내</span><span><i class="l"></i>납기 경과 예상</span><span><i class="p"></i>이미 납기 경과</span><span><i class="w"></i>대기</span><span><em>123</em>생산 칸 = 납기 경과 예상 톤</span><span><em>123</em>입고예정 칸 = 입고 예정일 경과</span>${GMODE === 'line' ? '' : '<span><i class="h"></i>입고 전</span>'}</span>
-      <span class="g-sw"><span class="g-seg">${[['line', '라인별'], ['mat', '소재 흐름별']].map(([v, t]) => `<button type="button" data-gm="${v}" class="${GMODE === v ? 'on' : ''}">${t}</button>`).join('')}</span><span class="g-seg">${[['auto', '자동'], ['d', '일'], ['w', '주']].map(([v, t]) => `<button type="button" data-un="${v}" class="${UNIT === v ? 'on' : ''}">${t}</button>`).join('')}</span></span></div>
+    el.innerHTML = top(`<span class="g-lg"><span><i class="n"></i>납기 내</span><span><i class="l"></i>납기 경과 예상</span><span><i class="p"></i>이미 납기 경과</span><span><i class="w"></i>대기</span><span><em>123</em>생산 칸 = 납기 경과 예상 톤</span><span><em>123</em>입고예정 칸 = 입고 예정일 경과</span></span>`, `<span class="g-seg">${[['auto', '자동'], ['d', '일'], ['w', '주']].map(([v, t]) => `<button type="button" data-un="${v}" class="${UNIT === v ? 'on' : ''}">${t}</button>`).join('')}</span>`) + `
       <div class="g-wrap"><table class="g-t${GMODE === 'line' ? '' : ' flow'}${u === 'w' ? ' wk' : ''}${nb > 24 ? ' dense' : ''}" data-v3="off"><thead>${head}</thead><tbody>${rows}</tbody>${foot ? `<tfoot>${foot}</tfoot>` : ''}</table></div>`;
+  }
+  /* ── 소재 흐름(12/21 사용자 '하나도 못 알아먹겠다'): 공정 단계가 칸 — 한 줄 = 업체 · 강종 → 소재 입고 → 도금 → 컬러 → 완료 → 납기 */
+  function flowTable() {
+    const js = Object.values(J), G = new Map();
+    js.forEach((o) => { const src = o.pgKey && J[o.pgKey] ? J[o.pgKey] : o, L = src.mat ? src.mat.L : [], pend = L.filter((z) => !z.done);
+      const d = pend.length ? src.mat.d : '', sup = [...new Set((pend.length ? pend : L).map((z) => supS(z.P.sup)))].join(' · ') || '발주 미연결', stl = steelTxt(src) || (L[0] && L[0].P.kind ? String(L[0].P.kind).replace(/\(.*\)/, '') : '') || '-';
+      const k = `${d || '0'}|${sup}|${stl}`, g = G.get(k) || { d, sup, stl, ks: [], mt: 0, ids: new Set(), late: false, od: '' }; G.set(k, g); g.ks.push(o.key);
+      pend.forEach((z) => { if (!g.ids.has(z.id)) { g.ids.add(z.id); g.mt += z.t; if (z.late) { g.late = true; g.od = z.d; } } }); });
+    const dr = (a, b) => (a === b ? `${md(a)}(${wd(a)})` : `${md(a)}~${md(b)}`);
+    const stage = (ks, cg) => { const byL = {}; ks.forEach((k) => { (byL[R.job[k].l] || (byL[R.job[k].l] = [])).push(k); });
+      return Object.keys(byL).sort().map((l) => { const a = byL[l], s0 = a.map((k) => R.job[k].sD).sort()[0], e0 = a.map((k) => R.job[k].eD).sort().pop(), t = a.reduce((x, k) => x + J[k].t, 0), its = [...new Set(a.map((k) => itemTxt(J[k])))];
+        return `<div class="fs ${cg ? 'cg' : 'cc'}" title="${esc(a.map((k) => { const o = J[k], r = R.job[k]; return `${itemTxt(o)} ${o.thk}×${o.wdt} ${n0(o.t)}t · ${md(r.sD)}~${md(r.eD)} · 납기 ${md(o.due)}`; }).join('\n'))}"><b>${l}</b><span>${dr(s0, e0)}</span>${cg ? '' : `<em>${esc(its.slice(0, 2).join(' · '))}${its.length > 2 ? ` 외 ${its.length - 2}` : ''}</em>`}<i>${n0(t)}t</i></div>`; }).join(''); };
+    const rows = [...G.values()].map((g) => {
+      const cgK = g.ks.filter((k) => J[k].proc === 'cg'), ccK = g.ks.filter((k) => J[k].proc !== 'cg'), fin = g.ks.filter((k) => !J[k].auto);
+      const end = g.ks.map((k) => R.job[k].eD).sort().pop(), late = fin.filter((k) => st3(k) === 'l'), past = fin.filter((k) => st3(k) === 'p');
+      const dues = fin.map((k) => J[k].due).filter(Boolean).sort(), worst = late.length ? Math.max(...late.map((k) => -R.job[k].slack)) : 0;
+      const slackMin = fin.map((k) => R.job[k].slack).filter((v) => v != null && v >= 0).sort((a, b) => a - b)[0];
+      const first = (cgK.length ? cgK : ccK).map((k) => R.job[k].sD).sort()[0], wait = g.d ? Math.max(0, dIdx(g.late ? ST.start : g.d, first)) : 0;
+      const stt = late.length ? `<b class="bd">납기 경과 예상 ${late.length}건</b><small>최대 ${worst}일</small>` : past.length === fin.length ? `<b class="pd">이미 납기 경과 ${past.length}건</b>` : `<b class="okc">납기 내</b>${slackMin != null ? `<span>여유 ${slackMin}일 이상</span>` : ''}${past.length ? `<small class="pd">이미 경과 ${past.length}건</small>` : ''}`;
+      return { ord: late.length ? 0 : past.length === fin.length ? 2 : 1, key: `${g.d || '0'}${g.sup}`, h: `<tr class="${late.length ? 'r-l' : ''}"><td class="f-sup"><b>${esc(g.sup)}</b></td><td class="f-stl">${esc(g.stl)}</td><td class="f-in">${g.d ? `<b class="${g.late ? 'bd' : ''}">${g.late ? `${md(g.od)} 예정 경과` : `${md(g.d)}(${wd(g.d)})`}</b><span>${n0(g.mt)}t 입고 예정</span>${wait >= 1 ? `<small>입고 후 ${wait}일 대기</small>` : ''}` : '<b class="stk">재고</b><span>입고 완료</span>'}</td><td class="f-ar">→</td><td class="f-st">${cgK.length ? stage(cgK, true) : '<span class="f-no">도금 없음</span>'}</td><td class="f-ar">→</td><td class="f-st">${ccK.length ? stage(ccK, false) : '<span class="f-no">컬러 없음(도금 판매)</span>'}</td><td class="f-end"><b>${md(end)}</b><span>${fin.length}건 · ${n0(fin.reduce((a, k) => a + J[k].t, 0))}t</span></td><td class="f-due"><span>납기 ${dues.length ? (dues[0] === dues[dues.length - 1] ? md(dues[0]) : `${md(dues[0])}~${md(dues[dues.length - 1])}`) : '-'}</span>${stt}</td></tr>` };
+    }).sort((a, b) => a.ord - b.ord || a.key.localeCompare(b.key));
+    return `<div class="g-wrap"><table class="g-f" data-v3="off"><thead><tr><th>업체</th><th>강종</th><th>소재 입고</th><th></th><th>도금</th><th></th><th>컬러</th><th>생산 완료</th><th>납기</th></tr></thead><tbody>${rows.map((r) => r.h).join('')}</tbody></table></div>`;
   }
   function lateTable() {
     const el = $('sc-late'), js = Object.values(J).filter((o) => !o.auto), late = js.filter((o) => st3(o.key) === 'l');
