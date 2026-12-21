@@ -8,17 +8,17 @@
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'><defs><clipPath id='c'><rect width='40' height='40' rx='11'/></clipPath></defs><g clip-path='url(%23c)'><rect width='40' height='40' fill='%231b3f5f'/><path d='M-6 30 30-6h9L3 30z' fill='%233774a1'/><path d='M4 40 40 4v9L13 40z' fill='%236cb1d8'/><path d='M17 40 40 17v8L25 40z' fill='%23fff'/></g></svg>">
 <link rel="stylesheet" href="ui/theme.css?v=9912153486">
 <link rel="stylesheet" href="sched.css?v=1967100183">
-<link rel="stylesheet" href="runcal.css?v=6270151744">
+<link rel="stylesheet" href="runcal.css?v=7793025652">
 </head>
 <body>
-<header id="shell" data-page="runcal" data-crumb="생산 편성" data-title="가동 일정" data-sub="엑셀 가동계획을 붙여 넣으면 라인 · 날짜별 가동시간 · 생산량 · 정지가 저장됩니다(시뮬레이션에 바로 반영)"></header>
+<header id="shell" data-page="runcal" data-crumb="생산 편성" data-title="가동 일정" data-sub="엑셀 가동계획을 붙여 넣으면 라인 · 날짜별 가동시간 · 강종 구간 · 정지가 저장됩니다(시뮬레이션에 바로 반영)"></header>
 <main class="wrap sc rc">
   <section class="card lock" id="rc-lock"><h2 style="margin:0 0 8px">불러오는 중…</h2>
     <form id="rc-form" hidden><input type="password" id="rc-pw" placeholder="분석 암호" aria-label="분석 암호"> <button type="submit" class="btn">열기</button></form><p id="rc-lmsg"></p></section>
   <div id="rc-main" hidden>
     <div class="band"><div class="r1"><span class="sub" id="rc-sub"></span><span class="sp"></span><span class="upd" id="rc-upd"></span><button type="button" class="btn pri" id="rc-save">저장</button></div>
       <div class="kp" id="rc-kpi"></div></div>
-    <section class="card rc-in" data-noexport><div class="rc-h"><b>엑셀 가동계획 붙여 넣기</b><span>도금가동 · 컬러가동 시트에서 제목부터 가동시간 · 생산량 줄까지 복사해 붙여 넣습니다. 여러 달을 한 번에 붙여도 됩니다.</span></div>
+    <section class="card rc-in" data-noexport><div class="rc-h"><b>엑셀 가동계획 붙여 넣기</b><span>도금가동 · 컬러가동 시트에서 제목부터 가동시간 줄까지 복사해 붙여 넣습니다. 여러 달을 한 번에 붙여도 됩니다. 톤수는 읽지 않고 가동시간 · 강종 구간 · 정지만 씁니다.</span></div>
       <textarea id="rc-txt" rows="4" placeholder="엑셀에서 복사한 가동계획을 여기에 붙여 넣기" aria-label="엑셀 가동계획"></textarea>
       <div class="rc-b"><button type="button" class="btn pri" id="rc-read">읽기</button><span id="rc-note"></span></div>
       <div id="rc-prev"></div></section>
@@ -29,6 +29,6 @@
 <script src="ui/shell.js?v=3795648702"></script>
 <script src="engine/crypto.js?v=9400621833"></script>
 <script src="runcal_parse.js?v=7684632237"></script>
-<script src="runcal.js?v=3051746165"></script>
+<script src="runcal.js?v=0481597803"></script>
 </body>
 </html>

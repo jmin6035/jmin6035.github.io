@@ -29,8 +29,8 @@
   function drawPrev() {
     if (!PREV) { $('rc-prev').innerHTML = ''; return; }
     const opts = (b) => { const t = new Date(TODAY + 'T00:00:00Z'), o = []; for (let k = -14; k <= 14; k++) { const d = new Date(Date.UTC(t.getUTCFullYear(), t.getUTCMonth() + k, 1)), ym = `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}`; if (dim(ym) === b.n) o.push(ym); } if (b.ym && !o.includes(b.ym)) o.push(b.ym); return o.sort(); };
-    $('rc-prev').innerHTML = `<table class="pv" data-v3="off"><thead><tr><th>달</th><th>공장</th><th>라인</th><th>가동시간 계</th><th>생산량 계(t)</th><th>정지 · 표시</th><th>바뀌는 칸</th><th></th></tr></thead><tbody>${PREV.map((b, i) => { const ls = Object.keys(b.lines), all = ls.flatMap((l) => Object.values(b.lines[l]));
-      return `<tr><td><select data-pm="${i}">${opts(b).map((ym) => `<option${ym === b.ym ? ' selected' : ''}>${ym}</option>`).join('')}</select>${b.sure ? '' : `<div class="warn">${b.titleYm ? `제목은 ${b.titleYm} · 요일로 맞춤` : '요일로 맞춤'}</div>`}</td><td>${b.kind === 'cg' ? '도금' : '컬러'}</td><td>${ls.join(' · ')}</td><td>${n0(all.reduce((a, e) => a + (e.h || 0), 0))}</td><td>${n0(all.reduce((a, e) => a + e.t, 0))}</td><td>${all.reduce((a, e) => a + (e.m.length ? 1 : 0), 0)}일</td><td>${b.ym ? diffOf(b) : '-'}</td><td><button type="button" class="btn pri" data-ap="${i}"${b.ym ? '' : ' disabled'}>적용</button></td></tr>`; }).join('')}</tbody></table>`;
+    $('rc-prev').innerHTML = `<table class="pv" data-v3="off"><thead><tr><th>달</th><th>공장</th><th>라인</th><th>가동시간 계</th><th>정지</th><th>표시</th><th>바뀌는 칸</th><th></th></tr></thead><tbody>${PREV.map((b, i) => { const ls = Object.keys(b.lines), all = ls.flatMap((l) => Object.values(b.lines[l]));
+      return `<tr><td><select data-pm="${i}">${opts(b).map((ym) => `<option${ym === b.ym ? ' selected' : ''}>${ym}</option>`).join('')}</select>${b.sure ? '' : `<div class="warn">${b.titleYm ? `제목은 ${b.titleYm} · 요일로 맞춤` : '요일로 맞춤'}</div>`}</td><td>${b.kind === 'cg' ? '도금' : '컬러'}</td><td>${ls.join(' · ')}</td><td>${n0(all.reduce((a, e) => a + (e.h || 0), 0))}</td><td>${all.filter((e) => e.h === 0).length}일</td><td>${all.reduce((a, e) => a + (e.m.length ? 1 : 0), 0)}일</td><td>${b.ym ? diffOf(b) : '-'}</td><td><button type="button" class="btn pri" data-ap="${i}"${b.ym ? '' : ' disabled'}>적용</button></td></tr>`; }).join('')}</tbody></table>`;
   }
   function apply(i) {
     const b = PREV[i]; if (!b || !b.ym) return; let n = 0;
@@ -50,10 +50,9 @@
     const ls = linesIn(MON, KIND), N = dim(MON), ds = [...Array(N)].map((_, i) => i + 1), we = (d) => [0, 6].includes(wdOf(`${MON}-${pad(d)}`));
     const E = (l, d) => CAL.d[key(l, MON, d)] || { h: null, t: 0, f: {}, m: [] };
     const td = (l, d, f, cls, v) => `<td class="ed ${cls}${we(d) ? ' we' : ''}${CHG.has(key(l, MON, d)) ? ' chg' : ''}" data-l="${l}" data-d="${d}" data-f="${f}"${v && String(v).length > 3 ? ` title="${esc(v)}"` : ''}>${esc(v)}</td>`;
-    const body = ls.map((l) => { const cg = /CGL/.test(l), fams = cg ? FAMS.filter((f) => ds.some((d) => E(l, d).f[f] > 0)) : [], rows = [];
+    const body = ls.map((l) => { const cg = /CGL/.test(l), fams = cg ? FAMS.filter((f) => (l === '1CGL' ? ['AZ', 'AL'] : ['AL', 'MAC']).includes(f) || ds.some((d) => E(l, d).f[f] > 0)) : [], rows = [];
       rows.push(['표시', (d) => { const m = E(l, d).m.join(' '); return td(l, d, 'm', m ? (/휴지|보수|수리/.test(m) ? 'off' : /M\/C|S\/D/i.test(m) ? 'mk' : 'mk s') : '', m.replace(/\(.*$/, '')); }, '']);
-      fams.forEach((f) => rows.push([f === 'MAC' ? 'MACOSTA' : f, (d) => { const v = E(l, d).f[f]; return td(l, d, 'f:' + f, v > 0 ? 'f-' + f : '', v > 0 ? String(Math.round(v)) : ''); }, n0(ds.reduce((a, d) => a + (E(l, d).f[f] || 0), 0))]));
-      if (!cg) rows.push(['생산량', (d) => { const v = E(l, d).t; return td(l, d, 't', '', v > 0 ? String(Math.round(v)) : ''); }, n0(ds.reduce((a, d) => a + E(l, d).t, 0))]);
+      fams.forEach((f) => rows.push([f === 'MAC' ? 'MACOSTA' : f, (d) => { const v = E(l, d).f[f]; return td(l, d, 'f:' + f, v > 0 ? 'f-' + f : '', ''); }, `${ds.filter((d) => E(l, d).f[f] > 0).length}일`]));
       rows.push(['가동시간', (d) => { const h = E(l, d).h; return td(l, d, 'h', h === 0 ? 'h0' : h != null && h < 23 ? 'hp' : '', h == null ? '' : String(Math.round(h * 10) / 10)); }, n0(ds.reduce((a, d) => a + (E(l, d).h || 0), 0))]);
       return rows.map(([lab, fn, sum], i) => `<tr class="${i === rows.length - 1 ? 'last' : ''}">${i === 0 ? `<th class="ln" rowspan="${rows.length}">${l}</th>` : ''}<th class="lb">${lab}</th>${ds.map(fn).join('')}<td class="sum">${sum}</td></tr>`).join(''); }).join('');
     el.innerHTML = `<div class="rc-top"><b>${+MON.slice(0, 4)}년 ${+MON.slice(5, 7)}월 ${KIND === 'cg' ? '도금' : '컬러'}공장 가동 일정</b><span class="sp"></span>
@@ -64,6 +63,7 @@
   function edit(tdEl) {
     if (tdEl.querySelector('input')) return;
     const l = tdEl.dataset.l, d = +tdEl.dataset.d, f = tdEl.dataset.f, k = key(l, MON, d), e = CAL.d[k] || { h: null, t: 0, f: {}, m: [] };
+    if (f.startsWith('f:')) { const fm = f.slice(2), e2 = JSON.parse(JSON.stringify(e)), on = !(e2.f[fm] > 0); if (on) e2.f[fm] = 1; else delete e2.f[fm]; CAL.d[k] = e2; CHG.add(k); log(`${l} ${+MON.slice(5, 7)}/${d} ${fm === 'MAC' ? 'MACOSTA' : fm} ${on ? '넣음' : '뺌'}`); render(); return; }
     const cur = f === 'm' ? e.m.join(' ') : f === 'h' ? (e.h == null ? '' : e.h) : f === 't' ? (e.t || '') : (e.f[f.slice(2)] || '');
     tdEl.innerHTML = `<input value="${esc(cur)}" aria-label="${l} ${d}일">`; const inp = tdEl.firstChild; inp.focus(); inp.select();
     let done = false; const end = (ok) => { if (done) return; done = true; const v = inp.value.trim();
@@ -83,7 +83,7 @@
     $('rc-save').classList.toggle('dirty', !!DIRTY); $('rc-save').textContent = DIRTY ? '저장(바뀐 것 있음)' : '저장';
     const cur = TODAY.slice(0, 7), inM = (l) => ks.filter((k) => k.startsWith(`${l}|${MON || cur}`)).map((k) => CAL.d[k]);
     $('rc-kpi').innerHTML = LINES.map((l) => { const a = inM(l); if (!a.length) return ''; const off = a.filter((e) => e.h === 0).length, part = a.filter((e) => e.h > 0 && e.h < 23).length;
-      return `<div class="k"><span class="kl">${l}</span><b>${n0(a.reduce((x, e) => x + (e.h || 0), 0))}<small>시간</small></b><span class="ks">${n0(a.reduce((x, e) => x + e.t, 0))}t · 정지 ${off}일 · 단축 ${part}일</span></div>`; }).join('');
+      return `<div class="k"><span class="kl">${l}</span><b>${n0(a.reduce((x, e) => x + (e.h || 0), 0))}<small>시간</small></b><span class="ks">정지 ${off}일 · 단축 ${part}일</span></div>`; }).join('');
     drawPrev(); cal();
     $('rc-hist').innerHTML = `<b>조정 이력</b>${CAL.hist.length ? `<ul>${CAL.hist.slice(0, 60).map((h) => `<li><span>${kst(h.at)}${h.who ? ' · ' + esc(h.who) : ''}</span>${esc(h.what)}</li>`).join('')}</ul>` : '<ul><li>없음</li></ul>'}`;
   }

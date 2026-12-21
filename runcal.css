@@ -31,3 +31,4 @@ html:root:not(#q1):not(#q2):not(#q3) body .rc table.rt td.sum{font-size:12.5px !
 .rc .rt col.c2{width:76px}.rc .rt th.lb{left:52px;letter-spacing:-.3px}
 .rc .kp{display:flex;flex-wrap:wrap;gap:0}.rc .kp .k{flex:1 1 150px;display:flex;flex-direction:column;gap:2px;padding:0 16px;border-left:1px solid rgba(255,255,255,.14)}.rc .kp .k:first-child{border-left:0;padding-left:0}
 .rc .kp .kl{font-size:13.5px;font-weight:700;color:#c9d4e5}.rc .kp b{font-size:22px;font-weight:800;color:#fff}.rc .kp b small{font-size:13px;font-weight:600;margin-left:3px;color:#c9d4e5}.rc .kp .ks{font-size:13px;color:#b9c6da}
+.rc table.rt{min-width:980px}
