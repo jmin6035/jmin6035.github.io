@@ -345,12 +345,15 @@
     const firstBy = (L) => { const m = new Map(); L.slice().sort((x, y) => x.dataset.i - y.dataset.i).forEach((e) => { const l = e.querySelector('b').textContent; if (!m.has(l)) m.set(l, e); }); return [...m.values()]; };
     Object.entries(by).forEach(([g, v]) => { const f1 = firstBy(v.cg.length ? v.cg : v.cc); v.in.forEach((a) => f1.forEach((b) => add(a, b, g, 'a')));
       if (v.cg.length && v.cc.length) firstBy(v.cc).forEach((b) => { const src = v.cg.filter((e) => +e.dataset.i <= +b.dataset.i).sort((x, y) => y.dataset.i - x.dataset.i)[0] || v.cg[0]; add(src, b, g, 'b'); }); });
+    t.classList.toggle('dense', t.querySelectorAll('.ck').length > 45);
+    const many = E.size > 12, lateG = new Set(); t.querySelectorAll('.ck.lt').forEach((e) => e.dataset.g.split(' ').forEach((g) => lateG.add(g)));
+    const lg = document.querySelector('#sc-grid .c-leg em'); if (lg) lg.textContent = many ? `화살표는 납기 경과 예상 소재만 표시(전체 ${E.size}개) · 칸에 마우스를 올리면 그 소재가 가는 길` : '화살표 = 같은 소재가 가는 길(입고 → 도금 → 컬러)';
     const P = [...E.values()].map((e, n2) => { const a = box(e.a), b = box(e.b), ta = e.a.closest('td'), tb = e.b.closest('td'), ra = box(e.a.closest('tr')); let d;
       const straight = Math.abs(a.x - b.x) < 3 && e.a === ta.lastElementChild && e.b === tb.firstElementChild && e.b.closest('tr').previousElementSibling === e.a.closest('tr');
       if (straight) d = `M${a.x + a.w / 2},${a.y + a.h} V${b.y - 6}`;
       else { const o = (n2 % 3) * 3, g1 = a.x + a.w + 4 + o / 2, yb = ra.y + ra.h - 3 - o, g2 = b.x - 6 - o / 2, y1 = a.y + a.h / 2, y2 = b.y + Math.min(14, b.h / 2);
         d = `M${a.x + a.w},${y1} H${g1} V${yb} H${g2} V${y2} H${b.x - 5}`; }
-      return `<path class="${e.c}" data-g="${[...e.g].join(' ')}" d="${d}" marker-end="url(#c-ar-${e.c})"/>`; }).join('');
+      return `<path class="${e.c}${many && ![...e.g].some((g) => lateG.has(g)) ? ' q' : ''}" data-g="${[...e.g].join(' ')}" d="${d}" marker-end="url(#c-ar-${e.c})"/>`; }).join('');
     const mk = (id, col) => `<marker id="c-ar-${id}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="${col}"/></marker>`;
     w.insertAdjacentHTML('beforeend', `<svg class="c-ln" width="${w.scrollWidth}" height="${w.scrollHeight}"><defs>${mk('a', '#b7791f')}${mk('b', '#1d2939')}</defs>${P}</svg>`);
   }

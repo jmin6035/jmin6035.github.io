@@ -415,3 +415,5 @@ html:root:not(#q1):not(#q2):not(#q3) body .sc table.g-c tr.c-h th.c-off{color:#c
 .sc svg.c-ln.dim path[data-g]{opacity:.12}.sc svg.c-ln.dim path.hl{opacity:1;stroke-width:3.2}
 .sc .g-c .ck{position:relative;z-index:2}.sc .g-c tr.c-r td{padding:8px 10px 12px}
 .sc svg.c-ln path[data-g]{stroke-linejoin:round;stroke-width:2}
+.sc svg.c-ln path.q{display:none}.sc svg.c-ln path.q.hl{display:inline}
+.sc .g-c.dense .ck.cg .ks,.sc .g-c.dense .ck.cc .ks{display:none}.sc .g-c.dense .ck{padding:3px 7px;margin:1px 0}
