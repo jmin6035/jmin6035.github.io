@@ -254,9 +254,10 @@
   function grid() {
     const el = $('sc-grid'), js = Object.values(J);
     if (!js.length) { el.innerHTML = '<div class="g-empty">계약번호-행번을 넣으면 라인별 소재입고 · 생산 일정이 표로 나옵니다</div>'; return; }
-    if (!GSET) GMODE = 'mat';   // 자가재 컬러가 있으면 소재 흐름별이 기본
-    const top = (leg, sw2) => `<div class="g-top"><b>${GMODE === 'line' ? '라인별 소재입고 · 생산' : '소재 흐름 · 업체 → 입고 → 도금 → 컬러'}</b>${leg}<span class="g-sw"><span class="g-seg">${[['mat', '소재 흐름'], ['line', '라인 달력']].map(([v, t]) => `<button type="button" data-gm="${v}" class="${GMODE === v ? 'on' : ''}">${t}</button>`).join('')}</span>${sw2}</span></div>`;
-    if (GMODE !== 'line') { el.innerHTML = top('', '') + flowTable(); return; }
+    if (!GSET) GMODE = 'cal';   // 자가재 컬러가 있으면 소재 흐름별이 기본
+    const top = (leg, sw2) => `<div class="g-top"><b>${GMODE === 'line' ? '라인별 소재입고 · 생산' : GMODE === 'mat' ? '소재 흐름 · 업체 → 입고 → 도금 → 컬러' : '생산 일정 달력'}</b>${leg}<span class="g-sw"><span class="g-seg">${[['cal', '달력'], ['mat', '소재 흐름'], ['line', '라인별']].map(([v, t]) => `<button type="button" data-gm="${v}" class="${GMODE === v ? 'on' : ''}">${t}</button>`).join('')}</span>${sw2}</span></div>`;
+    if (GMODE === 'cal') { el.innerHTML = top('<span class="c-leg"><span class="ck in">소재 입고</span><span class="ck cg">도금</span><span class="ck cc">컬러</span><span class="ck cg lt">납기 경과 예상</span><em>입고 표시가 없는 생산은 재고 소재</em></span>', '') + calTable(); return; }
+    if (GMODE === 'mat') { el.innerHTML = top('', '') + flowTable(); return; }
     const { u, B, at } = buckets(), nb = B.length;
     const wk = (d) => /[토일]/.test(wd(d));
     const head = `<tr><th class="g-c1" rowspan="2">${GMODE === 'line' ? '라인' : '업체 · 강종 · 입고'}</th><th class="g-c2" rowspan="2">${GMODE === 'line' ? '구분' : '공정'}</th>${B.map((b) => `<th class="g-d${b.d === TODAY ? ' td' : ''}${u === 'd' && wk(b.d) ? ' we' : ''}">${b.i0 === 0 || b.d.slice(8) === '01' ? `<small>${+b.d.slice(5, 7)}월</small>` : ''}${u === 'w' ? md(b.d) : +b.d.slice(8, 10)}</th>`).join('')}${GMODE === 'line' ? '' : '<th class="g-s" rowspan="2">계(t)</th><th class="g-s" rowspan="2" title="납기 경과 예상 건수 · 최대 경과일">경과<br>예상</th><th class="g-s" rowspan="2">이미<br>경과</th>'}</tr><tr>${B.map((b) => `<th class="g-w${u === 'd' && wk(b.d) ? ' we' : ''}">${u === 'd' ? wd(b.d) : `~${+addD(ST.start, b.i1 - 1).slice(8, 10)}`}</th>`).join('')}</tr>`;
@@ -304,12 +305,33 @@
       <div class="g-wrap"><table class="g-t${GMODE === 'line' ? '' : ' flow'}${u === 'w' ? ' wk' : ''}${nb > 24 ? ' dense' : ''}" data-v3="off"><thead>${head}</thead><tbody>${rows}</tbody>${foot ? `<tfoot>${foot}</tfoot>` : ''}</table></div>`;
   }
   /* ── 소재 흐름(12/21 사용자 '하나도 못 알아먹겠다'): 공정 단계가 칸 — 한 줄 = 업체 · 강종 → 소재 입고 → 도금 → 컬러 → 완료 → 납기 */
-  function flowTable() {
+  function flowGroups() {
     const js = Object.values(J), G = new Map();
     js.forEach((o) => { const src = o.pgKey && J[o.pgKey] ? J[o.pgKey] : o, L = src.mat ? src.mat.L : [], pend = L.filter((z) => !z.done);
       const d = pend.length ? src.mat.d : '', sup = [...new Set((pend.length ? pend : L).map((z) => supS(z.P.sup)))].join(' · ') || '발주 미연결', stl = steelTxt(src) || (L[0] && L[0].P.kind ? String(L[0].P.kind).replace(/\(.*\)/, '') : '') || '-';
       const k = `${d || '0'}|${sup}|${stl}`, g = G.get(k) || { d, sup, stl, ks: [], mt: 0, ids: new Set(), late: false, od: '' }; G.set(k, g); g.ks.push(o.key);
       pend.forEach((z) => { if (!g.ids.has(z.id)) { g.ids.add(z.id); g.mt += z.t; if (z.late) { g.late = true; g.od = z.d; } } }); });
+    return [...G.values()];
+  }
+  function calTable() {   // 달력: 주마다 소재 입고 · 도금 · 컬러 세 줄 — 같은 날을 세로로, 흐름은 오른쪽 아래로 읽는다
+    const GS = flowGroups(), gOf = {}; GS.forEach((g, gi) => g.ks.forEach((k) => { gOf[k] = gi; }));
+    const N = buckets().N, D = { in: {}, cg: {}, cc: {} };
+    const put = (ln, i, key, a, bq, t, gi, late) => { const L = D[ln][i] || (D[ln][i] = new Map()), c = L.get(key) || { a, b: bq, t: 0, lt: 0, g: new Set(), od: '' }; L.set(key, c); c.t += t; if (late) c.lt += t; c.g.add(gi); return c; };
+    GS.forEach((g, gi) => { if (!g.d) return; const c = put('in', Math.max(0, dIdx(ST.start, g.late ? ST.start : g.d)), g.sup + '|' + g.stl + '|' + (g.late ? 1 : 0), g.sup, g.stl, g.mt, gi, g.late); if (g.late) c.od = g.od; });
+    Object.values(J).forEach((o) => { const r = R.job[o.key], cg = o.proc === 'cg', nm = cg ? steelTxt(o) : [steelTxt(o), itemTxt(o)].filter(Boolean).join(' '), late = st3(o.key) === 'l';
+      Object.entries(r.seg).forEach(([i, t]) => { if (t > 0.05) put(cg ? 'cg' : 'cc', +i, r.l + '|' + nm, r.l, nm, t, gOf[o.key], late); }); });
+    const lanes = [['in', '소재 입고'], ['cg', '도금'], ['cc', '컬러']].filter(([ln]) => Object.keys(D[ln]).length);
+    const chip = (ln, c) => { const lt = ln !== 'in' && c.lt > c.t / 2, tip = ln === 'in' ? `${c.a} ${c.b} ${n0(c.t)}t 입고 예정${c.od ? ` · ${md(c.od)} 예정 경과` : ''}` : `${c.a} ${c.b} ${n0(c.t)}t 생산${c.lt > 0.5 ? ` · 납기 경과 예상 ${n0(c.lt)}t` : ''}`;
+      return `<div class="ck ${ln}${lt ? ' lt' : ''}${c.od ? ' od' : ''}" data-g="${[...c.g].join(' ')}" title="${esc(tip)}"><b>${esc(c.a)}</b><span>${esc(c.b || '-')}</span><i>${n0(c.t)}t</i>${c.od ? `<em>${md(c.od)} 예정 경과</em>` : lt ? '<em>납기 경과 예상</em>' : ''}</div>`; };
+    const off0 = (new Date(ST.start + 'T00:00:00Z').getUTCDay() + 6) % 7, W = Math.ceil((off0 + N) / 7); let h = '';
+    for (let w = 0; w < W; w++) { const ix = [...Array(7)].map((_, j) => w * 7 + j - off0), on = (i) => i >= 0 && i < N;
+      if (w > 0 && !ix.some((i) => on(i) && (D.in[i] || D.cg[i] || D.cc[i]))) { h += `<tr class="c-h c-z"><th class="c-l"></th><th colspan="7">${md(addD(ST.start, Math.max(0, ix[0])))}~${md(addD(ST.start, Math.min(N - 1, ix[6])))} 입고 · 생산 없음</th></tr>`; continue; }
+      h += `<tr class="c-h"><th class="c-l"></th>${ix.map((i, j) => { const d = addD(ST.start, i); return `<th class="${on(i) ? '' : 'c-off'}${j > 4 ? ' c-we' : ''}${d === TODAY ? ' c-td' : ''}">${i === 0 || d.slice(8) === '01' || (w === 0 && j === 0) ? `<small>${+d.slice(5, 7)}월</small>` : ''}${+d.slice(8, 10)}<u>${WD[(j + 1) % 7]}</u></th>`; }).join('')}</tr>`;
+      lanes.forEach(([ln, nm], li) => { h += `<tr class="c-r l-${ln}${li === lanes.length - 1 ? ' last' : ''}"><th class="c-l">${nm}</th>${ix.map((i, j) => `<td class="${on(i) ? '' : 'c-off'}${j > 4 ? ' c-we' : ''}">${on(i) && D[ln][i] ? [...D[ln][i].values()].sort((x, y) => y.t - x.t).map((c) => chip(ln, c)).join('') : ''}</td>`).join('')}</tr>`; }); }
+    return `<div class="g-wrap"><table class="g-c" data-v3="off"><colgroup><col class="cw0">${'<col>'.repeat(7)}</colgroup><tbody>${h}</tbody></table></div>`;
+  }
+  function flowTable() {
+    const G = new Map(flowGroups().map((g, i) => [i, g]));
     const dr = (a, b) => (a === b ? `${md(a)}(${wd(a)})` : `${md(a)}~${md(b)}`);
     const stage = (ks, cg) => { const byL = {}; ks.forEach((k) => { (byL[R.job[k].l] || (byL[R.job[k].l] = [])).push(k); });
       return Object.keys(byL).sort().map((l) => { const a = byL[l], s0 = a.map((k) => R.job[k].sD).sort()[0], e0 = a.map((k) => R.job[k].eD).sort().pop(), t = a.reduce((x, k) => x + J[k].t, 0), its = [...new Set(a.map((k) => itemTxt(J[k])))];
@@ -392,6 +414,7 @@
     document.querySelectorAll('.add .o').forEach((x) => x.addEventListener('change', () => document.querySelectorAll('.add .o').forEach((y) => y.classList.toggle('on', y.querySelector('input').checked))));
     $('sc-rule').onclick = (e) => { const b = e.target.closest('button'); if (!b || b.dataset.r === ST.rule) return; ST.rule = b.dataset.r; plan('reroll'); log(`추천 순서 ${RULES[ST.rule]} 재편성`); render(); };
     $('sc-start').onchange = (e) => { if (!e.target.value) return; ST.start = e.target.value; log(`시작일 ${md(ST.start)}`); render(); };
+    $('sc-grid').onmouseover = (e) => { const c = e.target.closest('.g-c .ck'), t = document.querySelector('#sc-grid .g-c'); if (!t) return; t.querySelectorAll('.ck.hl').forEach((x) => x.classList.remove('hl')); t.classList.toggle('dim', !!c); if (!c) return; const g = new Set(c.dataset.g.split(' ')); t.querySelectorAll('.ck').forEach((x) => { if (x.dataset.g.split(' ').some((v) => g.has(v))) x.classList.add('hl'); }); };
     $('sc-grid').onclick = (e) => { const g = e.target.closest('[data-gm]'), u2 = e.target.closest('[data-un]'); if (g) { GMODE = g.dataset.gm; GSET = true; grid(); } else if (u2) { UNIT = u2.dataset.un; grid(); } };
     const ed = $('sc-ed');
     ed.onclick = (e) => {
