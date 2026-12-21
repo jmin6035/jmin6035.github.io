@@ -457,3 +457,16 @@ html:root:not(#q1):not(#q2):not(#q3) body .sc table.g-m thead th.m-td{background
 .sc #sc-grid.m-dim .g-m td[data-g],.sc #sc-grid.m-dim .g-m .m-a,.sc #sc-grid.m-dim .m-f tbody tr{opacity:.28}.sc #sc-grid.m-dim .m-hl,.sc #sc-grid.m-dim td.m-hl,.sc #sc-grid.m-dim tr.m-hl{opacity:1 !important}.sc #sc-grid.m-dim .g-m td.m-hl{box-shadow:inset 0 0 0 2px #101828}
 .sc .pgn{font-size:13px;color:var(--ink2);margin:2px 0 8px}
 .sc .g-m td span.m-x{font-weight:500;opacity:.85}.sc .g-m td{height:58px}
+.sc .g-m td.m-p{cursor:pointer}.sc .g-m td.m-sel{outline:3px solid #101828;outline-offset:-3px}
+.sc .g-m u.m-sk{text-decoration:none;font-size:12px;font-weight:700;background:rgba(255,255,255,.75);color:#344054;border-radius:7px;padding:0 4px;line-height:16px;letter-spacing:-.5px}.sc .g-m u.m-sk.uk{color:#b54708}
+.sc .g-m .m-n{flex-wrap:wrap}.sc .g-m td.m-p{height:auto;padding-top:4px;padding-bottom:4px}
+.sc .m-hint{font-size:13px;color:var(--ink2);margin:8px 2px 0}
+.sc .m-det{margin-top:12px;border:2px solid #101828;border-radius:10px;overflow:hidden}.sc .m-det .d-h{display:flex;align-items:center;justify-content:space-between;background:#101828;color:#fff;padding:7px 12px}.sc .m-det .d-h b{font-size:14.5px}
+.sc .m-det .d-x{font:inherit;font-size:13px;font-weight:700;border:1px solid rgba(255,255,255,.5);background:transparent;color:#fff;border-radius:7px;padding:3px 10px;cursor:pointer}
+.sc .m-det .d-w{max-height:420px;overflow:auto}.sc .m-det table.d-t td{white-space:normal;font-size:13px;padding:6px 8px}.sc .m-det .d-t td small{display:block;font-size:12.5px;color:var(--ink2);margin-top:1px}
+.sc .m-det .d-t thead th{position:sticky;top:0;z-index:1}.sc .m-det .d-k b{font-size:13px;letter-spacing:-.2px}
+.sc .m-det .d-po{margin:1px 0}.sc .m-det .d-po i{font-style:normal;color:var(--ink3);font-size:12px}.sc .m-det .d-ok{color:#067647;font-weight:700}.sc .m-det .d-in{color:#7a5a00;font-weight:700}.sc .m-det .d-bd{color:var(--bad);font-weight:700}.sc .m-det .d-uk{color:#b54708;font-weight:700}
+.sc .m-det .d-t td div{margin:1px 0}
+.sc .m-det table.d-t{table-layout:fixed;width:100%}.sc .m-det table.d-t td{overflow-wrap:anywhere;word-break:keep-all}.sc .m-det .d-k b{overflow-wrap:anywhere;word-break:break-all}
+.sc .m-det table.d-t td small,.sc .m-det table.d-t td div,.sc .m-det table.d-t td span:not(.m-c){white-space:normal !important;overflow:visible}
+.sc #sc-grid.m-dim .m-det table.d-t tbody tr{opacity:1 !important}
