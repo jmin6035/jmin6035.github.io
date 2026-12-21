@@ -432,6 +432,10 @@
 
 
   // ───── 작업 순서 엑셀(12/20 사용자 '엑셀 서식 봐라 · t/hr 랑 L/S 같은 열 · 색 · 가운데 맞춤') — 전엔 화면 글자를 CSV 로(두 줄 칸이 한 열에 붙음)
+  // 12/21 생산 일정 시뮬레이션(sched.html)이 같은 계산(주문 읽기 · 품명 · 라인 · t/hr · 작업 순서 · 전환 휴지)을 쓰게 — 이 화면이 아니면 여기까지만
+  window.CCE = { setB: (b) => { B = b; }, getB: () => B, parse, fill, itemOf, linesOf, tph, speed, steps, order, improveSeq, parts, isCG, capOf, LNO, LINES, CGL, ALL,
+    assign: (rows) => { const keep = ROWS; ROWS = rows; assignRows(); ROWS = keep; return rows; }, setChg: (v) => { CHG = !!v; } };
+  if (!document.getElementById('cc-in')) return;
   let LAST = null, xlsP = null;
   const needXls = () => xlsP || (xlsP = new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'vendor/exceljs.min.js?v=2611120206'; s.onload = () => ok(window.ExcelJS); s.onerror = no; document.head.appendChild(s); }));
   async function xlLine(l) {
@@ -536,7 +540,7 @@
       const r = await fetch(`${API}?select=id,at,who,skey,state,payload&order=id.desc&limit=500`, { headers: HD });
       const L = await r.json(), seen = new Set(), out = [];
       for (const x of L) {
-        if (/^cal/.test(x.skey || '')) continue;   // 부서별 캘린더 저장 · 기본 틀(capcal)은 따로
+        if (/^(cal|sch:|sb:)/.test(x.skey || '')) continue;   // 부서별 캘린더(capcal) · 생산 일정 시뮬레이션(sched) · 엑셀 시트(sheetbook) 저장은 따로
         if (seen.has(x.skey)) continue; seen.add(x.skey);
         if (x.state === 'delete') continue;
         try { const p = await GP.decryptJSON(JSON.parse(x.payload), PW); out.push(Object.assign({ key: x.skey, at: x.at, who: x.who }, p)); } catch (e) { /* 암호 다른 판 */ }
