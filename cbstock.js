@@ -15,15 +15,26 @@
   const jd = (j) => (j ? `<span class="jg ${JC[j] || ''}">${esc(j)}</span>` : '');
   let O = null, tab = 'spec';
   const openG = new Set(), openB = new Set(['수입 FH', '서림 GI']), openT = new Set();
-  let onlyX = true;
+  let onlyX = false;   // 12/21 사용자 '전체로 바로 보이게'
   // 12/21 사용자 '머리행 필터 — 우리가 원하는 걸로 보게': 전체 사양 표 머리 아래 칸마다 거르기(엑셀 필터처럼). 값 = 칸 번호 → 고른 값 / 입력 글자 / 최소값
   const FL = {};
   const FCOL = [[0, 'sel'], [1, 'sel'], [2, 'txt'], [13, 'sel'], [3, 'sel'], [4, 'sel'], [5, 'min'], [6, 'min'], [7, 'min'], [8, 'min'], [9, 'min'], [10, 'min'], [11, 'sel']];
   const fval = (x, c) => (c === 13 ? String(x[13] || '').split(' · ') : [x[c] == null ? '-' : String(x[c])]);
   const fOn = () => Object.keys(FL).some((c) => FL[c] !== '' && FL[c] != null);
-  function pass(x) {
-    for (const [c, t] of FCOL) {
-      const v = FL[c]; if (v === '' || v == null) continue;
+  // 소재별 탭 두께×폭 표 거르기(12/21 사용자 '제안처럼 추가해'): 'k' = 두께×폭
+  const FL2 = {};
+  const FCOL2 = [['k', 'sel'], [2, 'txt'], [13, 'sel'], [3, 'sel'], [4, 'sel'], [5, 'min'], [6, 'min'], [7, 'min'], [8, 'min'], [9, 'min'], [11, 'sel'], [12, 'min'], [-1, ''], [-1, '']];
+  const fOn2 = () => Object.keys(FL2).some((c) => FL2[c] !== '' && FL2[c] != null);
+  const fcellOf = (F, uniq, at) => ([c, t]) => {
+    const v = F[c] == null ? '' : F[c];
+    if (!t) return '<th class="cb-fh"></th>';
+    if (t === 'sel') return `<th class="cb-fh"><select data-${at}="${c}" aria-label="거르기"><option value="">전체</option>${uniq(c).map((o) => `<option${o === v ? ' selected' : ''}>${esc(o)}</option>`).join('')}</select></th>`;
+    if (t === 'txt') return `<th class="cb-fh"><input data-${at}="${c}" type="search" placeholder="포함" value="${esc(v)}" aria-label="거르기"></th>`;
+    return `<th class="cb-fh"><input data-${at}="${c}" type="number" min="0" step="any" placeholder="≥" value="${esc(v)}" aria-label="이상만"></th>`;
+  };
+  function pass(x, F = FL, C = FCOL) {
+    for (const [c, t] of C) {
+      const v = F[c]; if (v === '' || v == null || c === 'k' || c === -1) continue;
       if (t === 'sel' && !fval(x, c).includes(v)) return false;
       if (t === 'txt' && !String(x[c] || '').toUpperCase().includes(String(v).toUpperCase())) return false;
       if (t === 'min' && !(x[c] != null && x[c] >= +v)) return false;
@@ -55,35 +66,24 @@
       `<div class="scroll"><table class="t cb-t"><thead><tr><th>구분</th><th>재고 있는 사양</th><th>현재 재고</th><th>재고 비중</th><th>월 판매<br><small>3개월</small></th><th>월 판매<br><small>6개월</small></th><th>재고 개월수</th><th>90일 넘은 재고</th><th>과잉 · 정체 재고</th><th>과잉 · 정체 사양</th></tr></thead><tbody>${G.map((g) => tr(g)).join('')}${tr(tot, 'sum')}</tbody></table></div>`);
   }
   const HS = '<th>두께</th><th>폭</th><th>상도색상</th><th>품명</th><th>소재구분</th><th>구분</th><th>현재 재고</th><th>월 판매<br><small>3개월</small></th><th>월 판매<br><small>6개월</small></th><th>재고 개월수</th><th>90일 넘은 재고</th><th>평균 재고일수</th><th>판정</th>';
-  const specTds = (x) => `<td>${x[0] != null ? x[0] : '-'}</td><td>${x[1] || '-'}</td><td>${esc(x[2])}</td><td>${esc(x[13] || '-')}</td><td class="${x[3] === 'MAC' ? 'mac' : ''}">${esc(x[3])}</td><td>${esc(x[4])}</td><td class="b">${n1(x[5])}</td><td>${n1(x[6])}</td><td>${n1(x[7])}</td>${tdMon(x)}<td>${n1(x[9])}</td><td>${x[10] != null ? x[10] : '-'}</td><td>${jd(x[11])}</td>`;
+  const specTds = (x) => `<td>${x[0] != null ? x[0] : '-'}</td><td>${x[1] || '-'}</td><td>${esc(x[2])}</td><td class="cb-nm">${esc(x[13] || '-')}</td><td class="${x[3] === 'MAC' ? 'mac' : ''}">${esc(x[3])}</td><td>${esc(x[4])}</td><td class="b">${n1(x[5])}</td><td>${n1(x[6])}</td><td>${n1(x[7])}</td>${tdMon(x)}<td>${n1(x[9])}</td><td>${x[10] != null ? x[10] : '-'}</td><td>${jd(x[11])}</td>`;
   function topCard() {
     const T = O.top, s15 = T.rows.reduce((a, x) => a + x[5], 0);
     return card('cb-top', `과잉 · 정체 재고 큰 사양 ${T.rows.length}개`, `전체 ${n0(T.n)}개 · ${n0(T.t)}t 중 ${n0(s15)}t · 재고 많은 순`,
       `<div class="scroll"><table class="t cb-t"><thead><tr><th>순번</th>${HS}</tr></thead><tbody>${T.rows.map((x, i) => `<tr><td>${i + 1}</td>${specTds(x)}</tr>`).join('')}</tbody></table></div>`);
   }
   function allCard() {
-    let body = '';
-    for (const g of O.specs) {
-      const rs = (onlyX ? g.rows.filter((x) => x[11]) : g.rows).filter(pass), op = openG.has(g.g) || fOn();
-      const c = g.cnt, cn = [`과잉 ${c['과잉']}`, `정체 ${c['정체']}`].concat(g.g !== '사양표 밖' ? [`재고 없음 ${c['재고 없음']}`] : []).join(' · ');
-      if (fOn() && !rs.length) continue;
-      body += `<tr class="grp cb-gx" data-g="${esc(g.g)}" aria-expanded="${op}"><td colspan="6" class="b">${op ? '▾' : '▸'} ${esc(g.lab)} <span class="cb-gs">${g.rows.length}사양 · ${cn}${fOn() ? ` · 거른 결과 ${rs.length}사양 ${n0(rs.reduce((a, x) => a + x[5], 0))}t` : ''}</span></td><td class="b">${n0(g.stock)}</td><td></td><td></td><td></td><td>${n0(g.o90)}</td><td></td><td></td></tr>`;   /* 월 판매 · 개월수는 '구분별' 표 한 곳에만(여기 합은 목록에 든 사양만이라 값이 달라 보임 — 한 숫자는 한 곳) */
-      if (op) body += rs.map((x) => `<tr>${specTds(x)}</tr>`).join('') || '<tr><td colspan="13" class="muted">해당 사양 없음</td></tr>';
-    }
-    const n = O.specs.reduce((a, g) => a + g.rows.length, 0);
-    if (fOn() && !body) body = '<tr><td colspan="13" class="muted">거른 조건에 맞는 사양 없음</td></tr>';
-    // 거르기 줄: 고를 값은 지금 보기(과잉 · 정체만 / 전체)의 줄에서 뽑음
-    const all = O.specs.flatMap((g) => (onlyX ? g.rows.filter((x) => x[11]) : g.rows));
-    const uniq = (c) => [...new Set(all.flatMap((x) => fval(x, c)))].sort((a, b) => (isNaN(+a) || isNaN(+b) ? a.localeCompare(b, 'ko') : +b - +a));
-    const fcell = ([c, t]) => {
-      const v = FL[c] == null ? '' : FL[c];
-      if (t === 'sel') return `<th class="cb-fh"><select data-fc="${c}" aria-label="거르기"><option value="">전체</option>${uniq(c).map((o) => `<option${o === v ? ' selected' : ''}>${esc(o)}</option>`).join('')}</select></th>`;
-      if (t === 'txt') return `<th class="cb-fh"><input data-fc="${c}" type="search" placeholder="포함" value="${esc(v)}" aria-label="거르기"></th>`;
-      return `<th class="cb-fh"><input data-fc="${c}" type="number" min="0" step="any" placeholder="≥" value="${esc(v)}" aria-label="이상만"></th>`;
-    };
-    return card('cb-all', '전체 사양', `재고 있는 사양 + 계획재인데 재고 없는 사양 ${n0(n)}개 · 구분 → 두께 → 폭 내림차순 · 구분 줄을 누르면 펼침 · 머리 아래 칸에서 거르기(숫자 칸 = 그 값 이상)`,
-      `<div class="seg cb-f" role="group" aria-label="보기"><button type="button" data-x="1" aria-pressed="${onlyX}">과잉 · 정체 · 재고 없음만</button><button type="button" data-x="0" aria-pressed="${!onlyX}">전체</button>${fOn() ? '<button type="button" class="cb-fx">거르기 모두 풀기</button>' : ''}</div>`
-      + `<div class="scroll cb-sc"><table class="t cb-t"><thead><tr>${HS}</tr><tr class="cb-fr">${FCOL.map(fcell).join('')}</tr></thead><tbody>${body}</tbody></table></div>`);
+    // 12/21 사용자 '공통 · 개별 · 사양표 밖으로 나누지 말고 전체로 바로 보이게' — 한 표, 두께 → 폭 내림차순(구분은 칸 · 거르기로)
+    const ALL = O.specs.flatMap((g) => g.rows).sort((a, b) => ((b[0] == null ? -1 : b[0]) - (a[0] == null ? -1 : a[0])) || ((b[1] || 0) - (a[1] || 0)) || String(a[2]).localeCompare(String(b[2])) || (b[5] - a[5]));
+    const base = onlyX ? ALL.filter((x) => x[11]) : ALL, rs = base.filter((x) => pass(x));
+    const sum = (k) => rs.reduce((a, x) => a + (x[k] || 0), 0), m3 = sum(6);
+    let body = `<tr class="sum"><td colspan="6">${fOn() || onlyX ? '거른 결과' : '전체'} ${n0(rs.length)}사양</td><td>${n0(sum(5))}</td><td>${n0(m3)}</td><td>${n0(sum(7))}</td><td>${n1(m3 ? sum(5) / m3 : null)}</td><td>${n0(sum(9))}</td><td></td><td></td></tr>`;
+    body += rs.map((x) => `<tr>${specTds(x)}</tr>`).join('') || '<tr><td colspan="13" class="muted">거른 조건에 맞는 사양 없음</td></tr>';
+    const uniq = (c) => [...new Set(base.flatMap((x) => fval(x, c)))].sort((a, b) => (isNaN(+a) || isNaN(+b) ? a.localeCompare(b, 'ko') : +b - +a));
+    const fcell = fcellOf(FL, uniq, 'fc');
+    return card('cb-all', '전체 사양', `재고 있는 사양 + 계획재인데 재고 없는 사양 ${n0(ALL.length)}개 · 두께 → 폭 내림차순 · 머리 아래 칸에서 거르기(숫자 칸 = 그 값 이상)`,
+      `<div class="seg cb-f" role="group" aria-label="보기"><button type="button" data-x="0" aria-pressed="${!onlyX}">전체</button><button type="button" data-x="1" aria-pressed="${onlyX}">과잉 · 정체 · 재고 없음만</button>${fOn() ? '<button type="button" class="cb-fx">거르기 모두 풀기</button>' : ''}</div>`
+      + `<div class="scroll cb-sc cb-frz"><table class="t cb-t"><thead><tr>${HS}</tr><tr class="cb-fr">${FCOL.map(fcell).join('')}</tr></thead><tbody>${body}</tbody></table></div>`);
   }
 
   // ② 소재별(엑셀 2시트)
@@ -109,18 +109,25 @@
     const BL = { '수입 FH': '수입 FH', '서림 GI': '서림 GI', '미표기': '미표기(포스코 GI · 자가재 F/H)', '사양표 밖': '사양표 밖(주문재만)' };
     let body = '';
     for (const b of Object.keys(BL)) {
-      const L = O.tw.filter((g) => g.buy === b); if (!L.length) continue;
-      const op = openB.has(b), S = (k) => L.reduce((a, g) => a + (g[k] || 0), 0), m3 = S('m3');
-      body += `<tr class="grp cb-bx" data-b="${esc(b)}" aria-expanded="${op}"><td colspan="4" class="b">${op ? '▾' : '▸'} ${esc(BL[b])} <span class="cb-gs">${L.length}개 두께×폭</span></td><td class="b">${n0(S('stock'))}</td><td>${n0(m3)}</td><td>${n0(S('m6'))}</td><td>${n1(m3 ? S('stock') / m3 : null)}</td><td>${n0(S('o90'))}</td><td></td><td>${n0(S('need'))}</td><td>${L.some((g) => g.mst != null) ? n0(S('mst')) : '-'}</td><td>${L.some((g) => g.mpo != null) ? n0(S('mpo')) : '-'}</td></tr>`;
+      const F = fOn2(), L0 = O.tw.filter((g) => g.buy === b);
+      const L = F ? L0.filter((g) => (!FL2.k || g.k === FL2.k) && g.rows.some((x) => pass(x, FL2, FCOL2))) : L0; if (!L.length) continue;
+      const op = openB.has(b) || F, S = (k) => L0.reduce((a, g) => a + (g[k] || 0), 0), m3 = S('m3');
+      const fr = F ? L.flatMap((g) => g.rows.filter((x) => pass(x, FL2, FCOL2))) : [];
+      body += `<tr class="grp cb-bx" data-b="${esc(b)}" aria-expanded="${op}"><td colspan="5" class="b cb-gw">${op ? '▾' : '▸'} ${esc(BL[b])} <span class="cb-gs">${L0.length}개 두께×폭${F ? ` · 거른 결과 ${L.length}개 두께×폭 ${fr.length}사양 ${n0(fr.reduce((a, x) => a + x[5], 0))}t` : ''}</span></td><td class="b">${n0(S('stock'))}</td><td>${n0(m3)}</td><td>${n0(S('m6'))}</td><td>${n1(m3 ? S('stock') / m3 : null)}</td><td>${n0(S('o90'))}</td><td></td><td>${n0(S('need'))}</td><td>${L.some((g) => g.mst != null) ? n0(S('mst')) : '-'}</td><td>${L.some((g) => g.mpo != null) ? n0(S('mpo')) : '-'}</td></tr>`;
       if (!op) continue;
       for (const g of L) {
-        const id = `${b}|${g.k}`, o2 = openT.has(id), gl = Object.entries(g.cnt).filter(([, n]) => n).map(([j, n]) => `${j} ${n}`).join(' · ');
-        body += `<tr class="cb-tx" data-t="${esc(id)}" aria-expanded="${o2}"><td class="b">${o2 ? '▾' : '▸'} ${esc(g.k)}</td><td colspan="2" class="cb-al">${g.alloy ? `적용 ${esc(g.alloy)}` : ''}</td><td>${g.rows.length}사양</td><td class="b">${n0(g.stock)}</td><td>${n0(g.m3)}</td><td>${n0(g.m6)}</td><td class="${g.mon != null && g.mon >= O.overM ? 'bad b' : ''}">${g.mon != null ? n1(g.mon) : (g.stock > 0.05 ? '판매 없음' : '-')}</td><td>${n0(g.o90)}</td><td class="cb-gl">${esc(gl)}</td><td>${n0(g.need)}</td><td>${g.mst != null ? n0(g.mst) : '-'}</td><td>${g.mpo != null ? n0(g.mpo) : '-'}</td></tr>`;
-        if (o2) body += g.rows.map((x) => `<tr class="cb-sp"><td>${esc(g.k)}</td><td>${esc(x[2])}</td><td class="${x[3] === 'MAC' ? 'mac' : ''}">${esc(x[3])}</td><td>${esc(x[4])}</td><td>${n1(x[5])}</td><td>${n1(x[6])}</td><td>${n1(x[7])}</td>${tdMon(x)}<td>${n1(x[9])}</td><td>${jd(x[11])}</td><td>${n1(x[12])}</td><td></td><td></td></tr>`).join('');
+        const id = `${b}|${g.k}`, o2 = openT.has(id) || F, gl = Object.entries(g.cnt).filter(([, n]) => n).map(([j, n]) => `${j} ${n}`).join(' · ');
+        body += `<tr class="cb-tx" data-t="${esc(id)}" aria-expanded="${o2}"><td class="b">${o2 ? '▾' : '▸'} ${esc(g.k)}</td><td colspan="3" class="cb-al">${g.alloy ? `적용 ${esc(g.alloy)}` : ''}</td><td>${g.rows.length}사양</td><td class="b">${n0(g.stock)}</td><td>${n0(g.m3)}</td><td>${n0(g.m6)}</td><td class="${g.mon != null && g.mon >= O.overM ? 'bad b' : ''}">${g.mon != null ? n1(g.mon) : (g.stock > 0.05 ? '판매 없음' : '-')}</td><td>${n0(g.o90)}</td><td class="cb-gl">${esc(gl)}</td><td>${n0(g.need)}</td><td>${g.mst != null ? n0(g.mst) : '-'}</td><td>${g.mpo != null ? n0(g.mpo) : '-'}</td></tr>`;
+        if (o2) body += (F ? g.rows.filter((x) => pass(x, FL2, FCOL2)) : g.rows).map((x) => `<tr class="cb-sp"><td>${esc(g.k)}</td><td>${esc(x[2])}</td><td class="cb-nm">${esc(x[13] || '-')}</td><td class="${x[3] === 'MAC' ? 'mac' : ''}">${esc(x[3])}</td><td>${esc(x[4])}</td><td>${n1(x[5])}</td><td>${n1(x[6])}</td><td>${n1(x[7])}</td>${tdMon(x)}<td>${n1(x[9])}</td><td>${jd(x[11])}</td><td>${n1(x[12])}</td><td></td><td></td></tr>`).join('');
       }
     }
-    return card('cb-tw', '두께×폭별', '구매구분 → 두께 → 폭 내림차순 · 구매구분 줄 · 두께×폭 줄을 누르면 펼침(사양 = 상도색상 × 소재구분)',
-      `<div class="scroll cb-sc"><table class="t cb-t"><thead><tr><th rowspan="2">두께×폭</th><th rowspan="2">상도색상</th><th rowspan="2">소재구분</th><th rowspan="2">구분</th><th rowspan="2">제품 재고</th><th colspan="2">월 판매</th><th rowspan="2">재고 개월수</th><th rowspan="2">90일 넘은 재고</th><th rowspan="2">판정</th><th rowspan="2">월 소재 필요</th><th rowspan="2">소재 재고</th><th rowspan="2">발주 후 미입고</th></tr><tr><th>3개월</th><th>6개월</th></tr></thead><tbody>${body}</tbody></table></div>`);
+    if (fOn2() && !body) body = '<tr><td colspan="14" class="muted">거른 조건에 맞는 사양 없음</td></tr>';
+    const all = O.tw.flatMap((g) => g.rows.map((x) => Object.assign([...x], { k: g.k })));
+    const uniq = (c) => [...new Set(c === 'k' ? O.tw.map((g) => g.k) : all.flatMap((x) => fval(x, c)))].sort((a, b) => { const na = parseFloat(a), nb = parseFloat(b); return isNaN(na) || isNaN(nb) ? a.localeCompare(b, 'ko') : (nb - na) || (parseInt(String(b).split('×')[1]) - parseInt(String(a).split('×')[1])); });
+    const fcell = fcellOf(FL2, uniq, 'fc2');
+    return card('cb-tw', '두께×폭별', '구매구분 → 두께 → 폭 내림차순 · 구매구분 줄 · 두께×폭 줄을 누르면 펼침(사양 = 상도색상 × 품명 × 소재구분) · 머리 아래 칸에서 거르기(숫자 칸 = 그 값 이상)',
+      (fOn2() ? '<div class="seg cb-f"><button type="button" class="cb-fx2">거르기 모두 풀기</button></div>' : '')
+      + `<div class="scroll cb-sc"><table class="t cb-t"><thead><tr><th rowspan="2">두께×폭</th><th rowspan="2">상도색상</th><th rowspan="2">품명</th><th rowspan="2">소재구분</th><th rowspan="2">구분</th><th rowspan="2">제품 재고</th><th colspan="2">월 판매</th><th rowspan="2">재고 개월수</th><th rowspan="2">90일 넘은 재고</th><th rowspan="2">판정</th><th rowspan="2">월 소재 필요</th><th rowspan="2">소재 재고</th><th rowspan="2">발주 후 미입고</th></tr><tr><th>3개월</th><th>6개월</th></tr><tr class="cb-fr">${FCOL2.map(fcell).join('')}</tr></thead><tbody>${body}</tbody></table></div>`);
   }
 
   function render() {
@@ -132,7 +139,20 @@
       + `<div data-tp="mat"${tab === 'mat' ? '' : ' hidden'}>${typCard()}${buyCard()}${twCard()}</div>`;
     wire();
   }
+  function freeze() {                                                   // 12/21 사용자 '틀 고정 똑바로' — 머리 줄 높이를 재어 겹치지 않게, 전체 사양은 왼쪽 3칸도
+    document.querySelectorAll('#ca-main .cb-sc table').forEach((t) => {
+      let y = 0;
+      t.querySelectorAll('thead tr').forEach((tr) => { tr.querySelectorAll('th').forEach((th) => { th.style.top = y + 'px'; }); y += tr.getBoundingClientRect().height; });
+      if (!t.closest('.cb-frz')) return;
+      const first = t.querySelector('tbody tr:not(.sum)') || t.querySelector('thead tr'); if (!first) return;
+      const w = [...first.children].slice(0, 3).map((c) => c.getBoundingClientRect().width);
+      const L = [0, w[0], w[0] + w[1]];
+      t.querySelectorAll('tr').forEach((tr) => { if (tr.classList.contains('sum')) { const c = tr.children[0]; c.style.left = '0px'; c.classList.add('cb-lk'); return; }
+        [...tr.children].slice(0, 3).forEach((c, i) => { c.style.left = L[i] + 'px'; c.classList.add('cb-lk'); }); });
+    });
+  }
   function wire() {
+    freeze();
     document.querySelectorAll('.ps-tabs button').forEach((b) => (b.onclick = () => { tab = b.dataset.tb; try { localStorage.setItem('cb-tab', tab); } catch (e) { /* 무시 */ } render(); }));
     document.querySelectorAll('#cb-all tr.cb-gx').forEach((t) => (t.onclick = () => { const k = t.dataset.g; openG.has(k) ? openG.delete(k) : openG.add(k); $('cb-all').outerHTML = allCard(); wire(); }));
     document.querySelectorAll('#cb-all .cb-f button[data-x]').forEach((b) => (b.onclick = () => { onlyX = b.dataset.x === '1'; $('cb-all').outerHTML = allCard(); wire(); }));
@@ -143,6 +163,13 @@
       else { let tm = null; e.oninput = () => { clearTimeout(tm); tm = setTimeout(() => { FL[c] = e.value; reAll(c); }, 350); }; }
     });
     const fx = document.querySelector('#cb-all .cb-fx'); if (fx) fx.onclick = () => { for (const k of Object.keys(FL)) delete FL[k]; reAll(); };
+    const reTw = (foc) => { $('cb-tw').outerHTML = twCard(); wire(); if (foc) { const e = document.querySelector(`#cb-tw [data-fc2="${foc}"]`); if (e) { e.focus(); if (e.setSelectionRange && e.type === 'search') e.setSelectionRange(e.value.length, e.value.length); } } };
+    document.querySelectorAll('#cb-tw [data-fc2]').forEach((e) => {
+      const c = e.dataset.fc2;
+      if (e.tagName === 'SELECT') e.onchange = () => { FL2[c] = e.value; reTw(c); };
+      else { let tm = null; e.oninput = () => { clearTimeout(tm); tm = setTimeout(() => { FL2[c] = e.value; reTw(c); }, 350); }; }
+    });
+    const fx2 = document.querySelector('#cb-tw .cb-fx2'); if (fx2) fx2.onclick = () => { for (const k of Object.keys(FL2)) delete FL2[k]; reTw(); };
     document.querySelectorAll('#cb-tw tr.cb-bx').forEach((t) => (t.onclick = () => { const k = t.dataset.b; openB.has(k) ? openB.delete(k) : openB.add(k); $('cb-tw').outerHTML = twCard(); wire(); }));
     document.querySelectorAll('#cb-tw tr.cb-tx').forEach((t) => (t.onclick = () => { const k = t.dataset.t; openT.has(k) ? openT.delete(k) : openT.add(k); $('cb-tw').outerHTML = twCard(); wire(); }));
   }
