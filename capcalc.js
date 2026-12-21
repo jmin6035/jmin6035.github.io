@@ -22,6 +22,7 @@
   const CLS = ['컬러건재', '컬러건재수출', '컬러가전'];
   let B = null, ROWS = [], OVR = {}, CLIP = '', PW = '', SAVES = [], CURK = '', DEEP = 0;
   const OCACHE = new Map(), SEARCH = {};   // 순서 기억(같은 라인 · 같은 주문 묶음이면 다시 안 짬) · 라인별 찾아본 출발점 수
+  const CGS = { '두께 1.1~1.2배': '두께', '두께 1.2~1.35배': '두께', '두께 1.35~1.6배': '두께', '두께 1.6배 초과': '두께', '폭 넓어짐 ~50mm': '폭 넓어짐', '폭 넓어짐 50~100mm': '폭 넓어짐', '폭 넓어짐 100~200mm': '폭 넓어짐', '폭 넓어짐 200mm 초과': '폭 넓어짐', '폭 좁아짐 200mm 초과': '폭 좁아짐', '도유 종류 바뀜': '도유', '도유 양만 바뀜': '도유' };   // 도금 더미 짧은 이름
   const SHORT = { '강종 전환': '강종 전환', '강종 전환(M/C)': '강종 전환', '새 주문(계약행번)': '새 주문', '프린트 새 주문': '새 주문', '상도만 바뀜': '상도 색', '이면만 바뀜': '이면 색', '상도+이면 바뀜': '상도 · 이면 색', '하도+상도 바뀜': '하도 · 상도', '하도+상도+이면 바뀜': '하도 · 상도 · 이면', '도료 종류 바뀜': '도료 종류', '프린트로 들어감': '프린트 준비', '프린트에서 나옴': '프린트 정리', '프린트끼리 색 바뀜': 'Ink 색', '폭 넓어짐 ~50mm': 'Roll(폭↑)', '폭 넓어짐 50~100mm': 'Roll(폭↑)', '폭 넓어짐 100mm 초과': 'Roll(폭↑)', '폭 좁아짐 100mm 초과': '폭↓', '두께 1.1~1.3배': '두께 Dummy', '두께 1.3~1.5배': '두께 Dummy', '두께 1.5배 초과': '두께 Dummy', 'Lami 들어가고 나옴': 'Lami', '블록 바뀜': '블록 전환' };   // 표 칸 짧은 이름(분 단위) — 전체 이름은 휴지 칸 머리 설명
 
   /* ── 붙여 넣은 표 읽기 */
@@ -215,10 +216,23 @@
   }
   const tph = (l, o) => (isCG(l) ? cgRate(l, o)[0] * 60 : 60 * o.thk / 1000 * o.wdt / 1000 * speed(l, o)[0] * B.grav);
 
+  /* 도금 더미(12/21): 앞 코일 대비 바뀐 사양마다 학습 방 1년 조건표의 예상 더미 분(B.cg.trans, tools/cg_wo_sequence.pfeats 와 같은 구간) 합.
+     하루 공제의 비강종 더미(평균)는 불량 · 설비 문제 등 순서와 상관없는 더미 몫으로 그대로 둠 */
+  function cgDummy(p, x, l) {
+    const T = (B.cg && B.cg.trans) || {}, out = [];
+    const r = Math.max(x.thk, p.thk) / Math.min(x.thk, p.thk);
+    const kt = r > 1.6 ? '두께 1.6배 초과' : r > 1.35 ? '두께 1.35~1.6배' : r > 1.2 ? '두께 1.2~1.35배' : r > 1.1 ? '두께 1.1~1.2배' : null;
+    if (kt) out.push(kt);
+    const dw = x.wdt - p.wdt;
+    const kw = dw > 200 ? '폭 넓어짐 200mm 초과' : dw > 100 ? '폭 넓어짐 100~200mm' : dw > 50 ? '폭 넓어짐 50~100mm' : dw > 5 ? '폭 넓어짐 ~50mm' : dw < -200 ? '폭 좁아짐 200mm 초과' : null;
+    if (kw) out.push(kw);
+    if (p.oil && x.oil && p.oil !== x.oil) out.push(String(p.oil)[0] !== String(x.oil)[0] ? '도유 종류 바뀜' : '도유 양만 바뀜');
+    return out.map((c) => [c, T[`${l}|${c}`] || 0]).filter((z) => z[1] > 0);
+  }
   /* ── 전환 휴지(tools/wo_cost.parts 그대로) */
   function parts(p, x, l) {
     if (!p) return [];
-    if (isCG(l)) return [];   // 도금: 전환 휴지 없음 — 강종별 순수 생산 시간만(12/15 사용자 '전환은 M/C 없이 순수 시간만 강종별로' · 12/16 '강종 전환 왜 나오냐')
+    if (isCG(l)) return cgDummy(p, x, l);   // 도금: M/C 는 없음(12/15 · 12/16 · 12/21 사용자 'M/C 없이') — 사양 바뀜 더미만(12/21 사용자 '전환휴지 아직도 0분 · 더미는 안 넣냐')
     const out = [];
     const ct = sk(p.top) !== sk(x.top), cb = !!(p.back && x.back && sk(p.back) !== sk(x.back));
     const pa = p.block === 'print', pb = x.block === 'print';
@@ -398,12 +412,12 @@
     const run = Ls.reduce((s, l) => s + res[l].run, 0), dm = Ls.reduce((s, l) => s + res[l].dm, 0), tT = Ls.reduce((s, l) => s + res[l].t, 0);
     const bigL = Ls.reduce((a, l) => (!a || res[l].days > res[a].days ? l : a), ''), big = res[bigL].run + res[bigL].dm;   // 라인마다 따로 돌면 가장 긴 라인이 생산 일수(도금 하루 = 1,440 − 설비정지 − 비강종 더미)
     const sumD = Ls.reduce((a, l) => a + res[l].days, 0);
-    const pr = run / (run + dm) * 100;
+    const pr = run / (run + dm) * 100, DL = Ls.every(isCG) ? '더미' : Ls.some(isCG) ? '전환 휴지 · 더미' : '전환 휴지';
     $('cc-ans').innerHTML = `<div class="ans-h">생산 일수</div>
       <div class="ans-n">${n1(res[bigL].days)}<small>일</small></div><div class="ans-s" style="margin:0">${hm(big)}</div>
       <div class="ans-s">${n0(tT)}t · ${ROWS.length}건${Ls.length > 1 ? ` · ${Ls.length}개 라인 동시(가장 긴 ${LNO[bigL]} 기준, 합치면 ${n1(sumD)}일)` : ''}</div>
-      <div class="bar" role="img" aria-label="생산 ${hm(run)}, 전환 휴지 ${hm(dm)}"><i class="p" style="width:${pr}%"></i><i class="d" style="width:${100 - pr}%"></i></div>
-      <div class="leg"><span><i class="p"></i>생산 <b>${hm(run)}</b></span><span><i class="d"></i>전환 휴지 <b>${hm(dm)}</b></span></div>
+      <div class="bar" role="img" aria-label="생산 ${hm(run)}, ${DL} ${hm(dm)}"><i class="p" style="width:${pr}%"></i><i class="d" style="width:${100 - pr}%"></i></div>
+      <div class="leg"><span><i class="p"></i>생산 <b>${hm(run)}</b></span><span><i class="d"></i>${DL} <b>${hm(dm)}</b></span></div>
       ${(() => { const G = {}; ROWS.forEach((o) => { const g = G[o.grp] || (G[o.grp] = { t: 0, n: 0, m: {} }); g.t += o.t; g.n += 1; g.m[o.man] = (g.m[o.man] || 0) + o.t; });
         return `<table class="ln gp v2-grid"><thead><tr><th>그룹</th><th>톤</th><th>건</th><th>담당자</th></tr></thead><tbody>${Object.entries(G).sort((a, b) => b[1].t - a[1].t).map(([g, v]) => `<tr><th>${esc(g)}</th><td><b>${n1(v.t)}t</b></td><td>${v.n}건</td><td>${Object.entries(v.m).sort((a, b) => b[1] - a[1]).map(([m, t]) => `${esc(m)} ${n1(t)}t`).join(' · ')}</td></tr>`).join('')}</tbody></table>`; })()}
       ${Ls.length > 1 ? `<table class="ln v2-grid"><tbody>${Ls.slice().sort((a, b) => res[b].days - res[a].days).map((l) => `<tr><th>${isCG(l) ? '도금 ' : '컬러 '}${LNO[l]}</th><td><b>${n1(res[l].days)}일</b></td><td>${hm(res[l].run + res[l].dm)}</td><td>${n0(res[l].t)}t</td><td>${res[l].tl.length}건</td></tr>`).join('')}</tbody></table>` : ''}`;
@@ -415,14 +429,14 @@
       const uniq = (f) => [...new Set(r.tl.map((z) => f(z.x)))], gU = uniq((o) => o.grp), mU = uniq((o) => o.man);
       const showG = !cg || gU.length > 1, showM = mU.length > 1, nW = r.tl.filter((z) => z.warn).length;
       const tot = r.tl.reduce((s, z) => s + z.run + (z.dm || 0), 0) || 1, cap = capOf(l);
-      const strip = `<div class="cc-tl" role="img" aria-label="작업 순서 띠">${r.tl.map((z, i) => `${z.dm > 0.5 ? `<i class="d" style="width:${(z.dm / tot * 100).toFixed(3)}%" title="${i + 1}번 앞 전환 ${hm(z.dm)}"></i>` : ''}<i class="p${z.warn ? ' w' : ''}" style="width:${(z.run / tot * 100).toFixed(3)}%" title="${i + 1}번 ${esc(z.x.con)} ${z.x.thk.toFixed(2)}×${n0(z.x.wdt)} · ${hm(z.run)}${z.warn ? ' · ' + esc(z.warn) : ''}"></i>`).join('')}${Array.from({ length: Math.floor(tot / cap) }, (_, k) => `<u style="left:${((k + 1) * cap / tot * 100).toFixed(2)}%"><b>${k + 1}일</b></u>`).join('')}</div>`;
+      const strip = `<div class="cc-tl" role="img" aria-label="작업 순서 띠">${r.tl.map((z, i) => `${z.dm > 0.5 ? `<i class="d" style="width:${(z.dm / tot * 100).toFixed(3)}%" title="${i + 1}번 앞 ${cg ? '더미' : '전환'} ${hm(z.dm)}"></i>` : ''}<i class="p${z.warn ? ' w' : ''}" style="width:${(z.run / tot * 100).toFixed(3)}%" title="${i + 1}번 ${esc(z.x.con)} ${z.x.thk.toFixed(2)}×${n0(z.x.wdt)} · ${hm(z.run)}${z.warn ? ' · ' + esc(z.warn) : ''}"></i>`).join('')}${Array.from({ length: Math.floor(tot / cap) }, (_, k) => `<u style="left:${((k + 1) * cap / tot * 100).toFixed(2)}%"><b>${k + 1}일</b></u>`).join('')}</div>`;
       return `<section class="card cc-line" data-noexport><button type="button" class="xbtn noprint" data-xl="${l}">⤓ 엑셀</button><h3>${cg ? '도금 ' : '컬러 '}${LNO[l]} 작업 순서${gU.length === 1 || !showM ? `<span class="who">${gU.length === 1 ? esc(gU[0]) : ''}${gU.length === 1 && !showM ? ' · ' : ''}${!showM ? esc(mU[0]) : ''}</span>` : ''}<small class="srch">${SEARCH[l] === -1 ? '8건 이하 · 모든 경우 중 최소' : SEARCH[l] ? `출발점 ${n0(SEARCH[l])}개 중 최선` : ''}</small><span class="mvall">이 라인 전부 → <select data-all="${l}" aria-label="이 라인 전부 옮기기"><option value="">라인 고르기</option>${(cg ? CGL : LINES).filter((k) => k !== l).map((k) => `<option value="${k}">${LNO[k]}</option>`).join('')}</select></span></h3>
-      <div class="cc-kpi"><span><b>${n1(r.days)}일</b>${hm(r.run + r.dm)}</span><span><b>${r.tl.length}건</b>${n0(r.t)}t</span><span><b>${n1(r.tph)}</b>평균 t/hr</span><span><b>${hm(r.run)}</b>생산</span><span class="${r.dm > 0.5 ? 'dd' : ''}"><b>${r.dm > 0.5 ? hm(r.dm) : '0분'}</b>전환 휴지</span><span class="${nW ? 'bad' : ''}"><b>${nW}건</b>점검</span>${cg ? `<em>하루 ${n0(cap)}분(설비정지 ${n1(B.cg.equip[l])} · 비강종 더미 ${n1(B.cg.nonfam[l])}분 뺌)</em>` : ''}</div>
+      <div class="cc-kpi"><span><b>${n1(r.days)}일</b>${hm(r.run + r.dm)}</span><span><b>${r.tl.length}건</b>${n0(r.t)}t</span><span><b>${n1(r.tph)}</b>평균 t/hr</span><span><b>${hm(r.run)}</b>생산</span><span class="${r.dm > 0.5 ? 'dd' : ''}"><b>${r.dm > 0.5 ? hm(r.dm) : '0분'}</b>${cg ? '순서 더미' : '전환 휴지'}</span><span class="${nW ? 'bad' : ''}"><b>${nW}건</b>점검</span>${cg ? `<em>하루 ${n0(cap)}분(설비정지 ${n1(B.cg.equip[l])} · 비강종 더미 ${n1(B.cg.nonfam[l])}분 뺌)</em>` : ''}</div>
       ${strip}
-      <div class="scroll"><table class="dt-t v2-grid"><thead><tr><th>순서</th>${showG ? `<th>${gU.length > 1 ? '그룹' : '캘린더 부서'}</th>` : ''}${showM ? '<th>담당자</th>' : ''}<th>계약번호 · 행번</th><th>품명</th><th>두께 × 폭</th>${cg ? '<th>강종 · 도금량</th>' : '<th>색<small>앞면 / 뒷면</small></th><th>필름 · 슬리브</th>'}<th>요청량(t)</th><th>t/hr${cg ? '' : '<small>L/S m/분</small>'}</th><th>생산 시간</th><th>전환 휴지</th><th>누계(일)</th><th>점검</th><th>라인</th></tr></thead><tbody>
+      <div class="scroll"><table class="dt-t v2-grid"><thead><tr><th>순서</th>${showG ? `<th>${gU.length > 1 ? '그룹' : '캘린더 부서'}</th>` : ''}${showM ? '<th>담당자</th>' : ''}<th>계약번호 · 행번</th><th>품명</th><th>두께 × 폭</th>${cg ? '<th>강종 · 도금량</th>' : '<th>색<small>앞면 / 뒷면</small></th><th>필름 · 슬리브</th>'}<th>요청량(t)</th><th>t/hr${cg ? '' : '<small>L/S m/분</small>'}</th><th>생산 시간</th><th>${cg ? '더미' : '전환 휴지'}</th><th>누계(일)</th><th>점검</th><th>라인</th></tr></thead><tbody>
       ${r.tl.map((z, i) => { const o = z.x; return `<tr class="${i % 2 ? 'z' : ''}${z.warn ? ' wr' : ''}"><td><b>${i + 1}</b></td>${showG ? `<td title="그룹 근거: ${esc(o.gsrc)}">${gU.length > 1 ? `<b>${esc(o.grp)}</b>` : ''}${cg ? '' : `<select class="cls${o.cls !== o.clsAuto ? ' set' : ''}" data-cls="${o.id}" aria-label="캘린더 부서">${CLS.map((k) => `<option${k === o.cls ? ' selected' : ''}>${k}</option>`).join('')}</select>`}</td>` : ''}${showM ? `<td>${esc(o.man)}</td>` : ''}<td class="cn">${esc(o.con)}${o.ln ? '-' + esc(o.ln) : ''}</td><td><b>${esc(o.label || '?')}</b></td><td class="tw"><b>${o.thk.toFixed(2)}</b> × ${n0(o.wdt)}</td>${cg ? `<td><b>${esc(o.item)}</b>${o.zn ? ` <span class="zn">${esc(o.zn)}</span>` : ''}</td>` : `<td>${esc(o.top)}<small>${esc(o.back)}</small></td><td>${o.pf ? '<b>필름</b>' : '–'}${o.sl ? '<small>슬리브</small>' : ''}</td>`}<td>${n1(o.t)}</td>
         <td title="속도 근거: ${esc(z.src)}"><b>${n1(z.th)}</b>${cg ? '' : `<small>${z.ls}</small>`}</td><td>${hm(z.run)}</td>
-        <td class="dz" title="${esc(z.dz.map((q) => `${(B.names[q[0]] || [q[0]])[0]} ${Math.round(q[1])}분`).join('\n'))}">${i && z.dm > 0.5 ? `<b>${hm(z.dm).replace('시간 ', '시간')}</b><small class="why">${esc(SHORT[z.dz.slice().sort((a, b) => b[1] - a[1])[0][0]] || z.dz.slice().sort((a, b) => b[1] - a[1])[0][0])}${z.dz.length > 1 ? ` 외 ${z.dz.length - 1}` : ''}</small>` : '–'}</td>
+        <td class="dz" title="${esc(z.dz.map((q) => `${(B.names[q[0]] || [q[0]])[0]} ${Math.round(q[1])}분`).join('\n'))}">${i && z.dm > 0.5 ? `<b>${hm(z.dm).replace('시간 ', '시간')}</b><small class="why">${esc((cg ? CGS : SHORT)[z.dz.slice().sort((a, b) => b[1] - a[1])[0][0]] || z.dz.slice().sort((a, b) => b[1] - a[1])[0][0])}${z.dz.length > 1 ? ` 외 ${z.dz.length - 1}` : ''}</small>` : '–'}</td>
         <td><b>${dd(z.cum, l)}</b></td><td class="ck">${z.warn ? `<span class="warn">${esc(z.warn.replace(' 한도 넘음', '').replace(' → ', '→').replace('같은 묶음에서 ', ''))}</span>` : ''}</td>
         <td title="${esc(o.lwhy + (o.filled && o.filled.length ? ` · MES 로 채움: ${o.filled.join(', ')}` : ''))}"><select data-id="${o.id}" aria-label="라인 바꾸기">${(cg ? CGL : LINES).map((k) => `<option value="${k}"${k === l ? ' selected' : ''}>${LNO[k]}${o.cands.includes(k) ? '' : ' ×'}</option>`).join('')}</select></td></tr>`; }).join('')}
       </tbody></table></div></section>`; }).join('');
@@ -449,12 +463,12 @@
     const NAVY = 'FF14233A', GOLD = 'FFB08A3C', BEIGE = 'FFF6F3EC', RED = 'FFB8362C', REDT = 'FFFBF1F0', LINE = 'FFD5DBE3';
     const bd = { top: { style: 'thin', color: { argb: LINE } }, bottom: { style: 'thin', color: { argb: LINE } }, left: { style: 'thin', color: { argb: LINE } }, right: { style: 'thin', color: { argb: LINE } } };
     ws.mergeCells(1, 1, 1, H.length);
-    const t1 = ws.getCell(1, 1); t1.value = `${nm} 작업 순서 — ${r.tl.length}건 · ${n0(r.t)}t · 평균 ${n1(r.tph)} t/hr · 생산 ${hm(r.run)} + 전환 휴지 ${hm(r.dm)} = ${n1(r.days)}일`;
+    const t1 = ws.getCell(1, 1); t1.value = `${nm} 작업 순서 — ${r.tl.length}건 · ${n0(r.t)}t · 평균 ${n1(r.tph)} t/hr · 생산 ${hm(r.run)} + ${cg ? '순서 더미' : '전환 휴지'} ${hm(r.dm)} = ${n1(r.days)}일`;
     t1.font = { bold: true, size: 13, color: { argb: NAVY } }; t1.alignment = { vertical: 'middle', horizontal: 'left' }; ws.getRow(1).height = 24;
     ws.mergeCells(2, 1, 2, H.length);
-    const t2 = ws.getCell(2, 1); t2.value = `생산 가능일 계산 ${TODAY}${cg ? ` · 하루 ${n0(capOf(l))}분(설비정지 ${n1(B.cg.equip[l])} · 비강종 더미 ${n1(B.cg.nonfam[l])}분 뺌)` : ''} · t/hr = 60 × 두께 × 폭 × L/S × 7.87 · 점검 = 두께 한도 넘음 · 같은 묶음에서 폭 넓어짐`;
+    const t2 = ws.getCell(2, 1); t2.value = `생산 가능일 계산 ${TODAY}${cg ? ` · 하루 ${n0(capOf(l))}분(설비정지 ${n1(B.cg.equip[l])} · 비강종 더미 ${n1(B.cg.nonfam[l])}분 뺌, 순서 더미 = 앞 코일 대비 두께 · 폭 · 도유가 바뀔 때 1년 실적 예상 분)` : ''} · t/hr = 60 × 두께 × 폭 × L/S × 7.87 · 점검 = 두께 한도 넘음 · 같은 묶음에서 폭 넓어짐`;
     t2.font = { size: 10, color: { argb: 'FF5B6776' } };
-    const hr = ws.getRow(3); hr.values = H; hr.height = 22;
+    const hr = ws.getRow(3); hr.values = H.map((h) => (cg ? { '전환 휴지(분)': '더미(분)', '전환 사유': '더미 사유' }[h] || h : h)); hr.height = 22;
     hr.eachCell((c) => { c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: NAVY } }; c.font = { bold: true, color: { argb: 'FFFFFFFF' } }; c.alignment = { horizontal: 'center', vertical: 'middle', wrapText: true }; c.border = bd; });
     r.tl.forEach((z, i) => {
       const o = z.x, why = z.dz.slice().sort((a, b) => b[1] - a[1]).map((q) => `${(B.names[q[0]] || [q[0]])[0]} ${Math.round(q[1])}분`).join(' · ');
