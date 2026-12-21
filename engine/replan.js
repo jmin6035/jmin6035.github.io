@@ -86,7 +86,7 @@
     const gapd = new Set(); for (const r of rets) for (let i = 0; i < (+rule.gap || 0); i++) gapd.add(GP.addDays(r, i));
     const made = {}; for (const [d, ln, a, c, t] of act.rows) if (ln === l && a === rule.alloy) made[d] = (made[d] || 0) + t;
     const slots = [];
-    for (const m of MR.months(rule.from, D1)) for (const [a, b] of rule.slots) {
+    for (const m of MR.months(rule.from, D1)) for (const [a, b] of ((rule.slotsOf || {})[m] || rule.slots)) {   // 12/21: 달별 칸(가동 일정 화면의 AL-STS 생산일)
       const s0 = `${m}-${String(a).padStart(2, '0')}`, s1 = `${m}-${String(b).padStart(2, '0')}`;
       const ds = GP.dateRange(s0, s1 < D1 ? s1 : D1).filter((d) => d > t0 && !gapd.has(d) && !GP.isBlackout(P, l, d));
       if (ds.length) slots.push({ from: s0, to: s1, days: ds, cap: Math.max(0, rule.cap - Object.entries(made).filter(([d]) => s0 <= d && d <= s1).reduce((p, [, v]) => p + v, 0)) });
