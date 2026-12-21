@@ -95,7 +95,11 @@
   }
 
   /* ── 일정 계산 */
-  const capDay = (l, i) => Math.max(0, C.capOf(l) - (ST.stops[`${l}|${addD(ST.start, i)}`] || 0) * 60);
+  let RC = null, RCAT = '', CURFAM = '';   // 가동 일정(runcal) — 라인|날짜 → { h 가동시간, f 강종별 톤, m 표시 }
+  const rcOf = (l, i) => (RC && ST.useCal !== false ? RC[`${l}|${addD(ST.start, i)}`] : null);
+  const capDay = (l, i) => { const e = rcOf(l, i), h = e && e.h != null ? e.h : 24;
+    if (e && ST.famWin && CURFAM && isCG(l) && Object.keys(e.f || {}).length && !(e.f[CURFAM] > 0 || (CURFAM === 'AL-STS' && e.f.AL > 0))) return 0;   // 도금 강종 구간 맞춤: 그날 계획 강종이 아니면 못 넣음
+    return Math.max(0, C.capOf(l) * h / 24 - (ST.stops[`${l}|${addD(ST.start, i)}`] || 0) * 60); };
   const xOf = (l, c) => { const cp = capDay(l, c.i); return c.i + (cp > 0 ? Math.min(1, c.u / cp) : 1); };
   function advance(l, clk, m, seg) {
     let guard = 0;
@@ -127,11 +131,12 @@
     if (clk.i < want) { idle = want - clk.i - (clk.u > 0 ? 1 : 0); clk.i = want; clk.u = 0; }
     if (E.fx != null && !conf && clk.i > E.fx) conf = `앞 작업이 ${md(addD(ST.start, clk.i))}까지 · ${md(ST.fix[o.key])} 고정 불가`;
     const ch = chMin(st.prev, o, l), run = o.t / C.tph(l, o) * 60;
+    CURFAM = o.proc === 'cg' ? o.item : '';
     advance(l, clk, ch);
     if (capDay(l, clk.i) - clk.u <= 1e-6) { clk.i++; clk.u = 0; }
     const s = { i: clk.i, u: clk.u }, seg = {};
     advance(l, clk, run, (i, m) => { seg[i] = (seg[i] || 0) + m / run * o.t; });
-    const e = { i: clk.i, u: clk.u };
+    const e = { i: clk.i, u: clk.u }; CURFAM = '';
     const endD = addD(ST.start, e.u <= 1e-6 && e.i > s.i ? e.i - 1 : e.i), slack = o.due ? dIdx(endD, o.due) : null;
     const r = { l, s, e, x0: xOf(l, s), x1: xOf(l, e), seg, ch, run, idle: Math.max(0, idle), E, conf, sD: addD(ST.start, s.i), eD: endD, slack };
     R.job[o.key] = r; st.prev = o;
@@ -201,6 +206,7 @@
     const js = Object.values(J);
     $('sc-note').innerHTML = NOTE ? `<b>읽지 못함</b> · ${esc(NOTE)}` : js.length ? `<b>${js.filter((o) => !o.auto).length}건</b> · 컬러 ${js.filter((o) => o.proc !== 'cg').length} · 도금 ${js.filter((o) => o.proc === 'cg' && !o.auto).length}${js.some((o) => o.auto) ? ` · 자가재 도금 자동 ${js.filter((o) => o.auto).length}` : ''}` : '계약번호-행번 입력 후 <b>편성</b>';
     document.querySelectorAll('#sc-rule button').forEach((b) => b.classList.toggle('on', b.dataset.r === ST.rule));
+    const uc = $('sc-usecal'), fw = $('sc-famwin'); if (uc) { uc.checked = ST.useCal !== false; uc.disabled = !RC; fw.checked = !!ST.famWin; fw.disabled = !RC || ST.useCal === false; $('sc-rcat').textContent = RC ? `저장 ${RCAT}` : '저장된 가동 일정 없음'; }
     document.querySelectorAll('#sc-part button').forEach((b) => b.classList.toggle('on', (b.dataset.p === '1') === !!ST.part));
     $('sc-start').value = ST.start;
     if (!EDL || !R.lines[EDL]) EDL = Object.keys(R.lines)[0] || '';
@@ -351,10 +357,11 @@
       return `<div class="kn">${it.join('')}</div>`; };
     const chip = (ln, c) => { const lt = ln !== 'in' && c.lt > c.t / 2, tip = ln === 'in' ? `${c.a} ${c.b} ${n0(c.t)}t 입고 예정${c.od ? ` · ${md(c.od)} 예정 경과` : ''}` : `${c.a} ${c.b} ${n0(c.t)}t 생산${c.lt > 0.5 ? ` · 납기 경과 예상 ${n0(c.lt)}t` : ''}`;
       return `<div class="ck ${ln}${lt ? ' lt' : ''}${c.od ? ' od' : ''}" data-g="${[...c.g].join(' ')}" data-i="${c.i}" title="${esc(tip)}">${ln === 'in' ? [...c.g].map(bdg).join('') : ''}<b>${esc(c.a)}</b><span>${esc(c.b || '-')}</span><i>${n0(c.t)}t</i>${c.od ? `<em class="w">${md(c.od)} 예정 경과</em>` : lt ? '<em class="w">납기 경과 예상</em>' : ''}${ln === 'in' ? [...c.g].map(useOf).join('') : srcOf(c)}</div>`; };
+    const rcTag = (i) => { const a = []; Object.keys(R.lines).forEach((l) => { const e = rcOf(l, i); if (!e) return; const m = (e.m || []).filter((v) => !/^(샘플|test)$/i.test(v)).map((v) => v.replace(/\(.*$/, '')).join(' '); if (e.h === 0) a.push(`${l} ${m || '정지'}`); else if (m || e.h < 20) a.push(`${l} ${m ? m + ' ' : ''}${e.h}h`); }); return a.length ? `<em class="rcm">${a.map(esc).join('<br>')}</em>` : ''; };
     const off0 = (new Date(ST.start + 'T00:00:00Z').getUTCDay() + 6) % 7, W = Math.ceil((off0 + N) / 7); let h = '';
     for (let w = 0; w < W; w++) { const ix = [...Array(7)].map((_, j) => w * 7 + j - off0), on = (i) => i >= 0 && i < N;
       if (w > 0 && !ix.some((i) => on(i) && (D.in[i] || D.cg[i] || D.cc[i]))) { h += `<tr class="c-h c-z"><th class="c-l"></th><th colspan="7">${md(addD(ST.start, Math.max(0, ix[0])))}~${md(addD(ST.start, Math.min(N - 1, ix[6])))} 입고 · 생산 없음</th></tr>`; continue; }
-      h += `<tr class="c-h"><th class="c-l"></th>${ix.map((i, j) => { const d = addD(ST.start, i); return `<th class="${on(i) ? '' : 'c-off'}${j > 4 ? ' c-we' : ''}${d === TODAY ? ' c-td' : ''}">${i === 0 || d.slice(8) === '01' || (w === 0 && j === 0) ? `<small>${+d.slice(5, 7)}월</small>` : ''}${+d.slice(8, 10)}<u>${WD[(j + 1) % 7]}</u></th>`; }).join('')}</tr>`;
+      h += `<tr class="c-h"><th class="c-l"></th>${ix.map((i, j) => { const d = addD(ST.start, i); return `<th class="${on(i) ? '' : 'c-off'}${j > 4 ? ' c-we' : ''}${d === TODAY ? ' c-td' : ''}">${i === 0 || d.slice(8) === '01' || (w === 0 && j === 0) ? `<small>${+d.slice(5, 7)}월</small>` : ''}${+d.slice(8, 10)}<u>${WD[(j + 1) % 7]}</u>${on(i) ? rcTag(i) : ''}</th>`; }).join('')}</tr>`;
       lanes.forEach(([ln, nm], li) => { h += `<tr class="c-r l-${ln}${li === lanes.length - 1 ? ' last' : ''}"><th class="c-l">${nm}</th>${ix.map((i, j) => `<td class="${on(i) ? '' : 'c-off'}${j > 4 ? ' c-we' : ''}">${on(i) && D[ln][i] ? [...D[ln][i].values()].sort((x, y) => y.t - x.t).map((c) => chip(ln, c)).join('') : ''}</td>`).join('')}</tr>`; }); }
     const nck = Object.values(D).reduce((x, m) => x + Object.values(m).reduce((y, L) => y + L.size, 0), 0);
     return `${flt}<div class="g-wrap"><table class="g-c${nck > 45 ? ' dense' : ''}" data-v3="off"><colgroup><col class="cw0">${'<col>'.repeat(7)}</colgroup><tbody>${h}</tbody></table></div>`;
@@ -441,6 +448,8 @@
     $('sc-add').onclick = add;
     $('sc-clear').onclick = () => { if (!Object.keys(J).length || confirm('이 판의 일을 모두 비울까요? (저장한 판은 그대로)')) { const h = ST.hist; ST = fresh(); ST.hist = h; log("초기화"); build(); render(); } };
     document.querySelectorAll('.add .o').forEach((x) => x.addEventListener('change', () => document.querySelectorAll('.add .o').forEach((y) => y.classList.toggle('on', y.querySelector('input').checked))));
+    $('sc-usecal').onchange = (e) => { ST.useCal = e.target.checked; plan('reroll'); log(`가동 일정 ${ST.useCal ? '반영' : '반영 안 함'} 재편성`); render(); };
+    $('sc-famwin').onchange = (e) => { ST.famWin = e.target.checked; plan('reroll'); log(`도금 강종 구간 맞춤 ${ST.famWin ? '켬' : '끔'} 재편성`); render(); };
     $('sc-part').onclick = (e) => { const b = e.target.closest('button'); if (!b || (b.dataset.p === '1') === !!ST.part) return; ST.part = b.dataset.p === '1'; build(); plan('reroll'); log(`소재 입고 기준 ${ST.part ? '입고분 먼저 생산' : '전량 입고 후 생산'} 재편성`); render(); };
     $('sc-rule').onclick = (e) => { const b = e.target.closest('button'); if (!b || b.dataset.r === ST.rule) return; ST.rule = b.dataset.r; plan('reroll'); log(`추천 순서 ${RULES[ST.rule]} 재편성`); render(); };
     $('sc-start').onchange = (e) => { if (!e.target.value) return; ST.start = e.target.value; log(`시작일 ${md(ST.start)}`); render(); };
@@ -482,6 +491,11 @@
   const HD = { apikey: KEY, Authorization: `Bearer ${KEY}`, 'Content-Type': 'application/json' };
   const who = () => { try { return localStorage.getItem('cgl-who') || ''; } catch (e) { return ''; } };
   const kst = (iso) => { const d = new Date(new Date(iso).getTime() + 9 * 3600e3).toISOString(); return `${+d.slice(5, 7)}/${+d.slice(8, 10)} ${d.slice(11, 16)}`; };
+  async function loadRC() {   // 가동 일정 화면(runcal.html)에서 저장한 최신 값
+    try { const rk = (location.search.match(/[?&]rk=([a-z0-9]+)/) || [])[1], r = await fetch(`${API}?select=at,payload&skey=eq.${rk ? 'runcal:' + rk : 'runcal'}&state=eq.save&order=id.desc&limit=1`, { headers: HD }); if (!r.ok) return;
+      const a = await r.json(); if (!a.length) return; const p = await GP.decryptJSON(JSON.parse(a[0].payload), PW); RC = p.d || null; RCAT = kst(a[0].at);
+      render(); } catch (e) { /* 없으면 하루 24시간 */ }
+  }
   async function loadSaves() {
     try {
       const r = await fetch(`${API}?select=id,at,who,skey,state,payload&skey=like.sch:*&order=id.desc&limit=300`, { headers: HD });
@@ -548,7 +562,7 @@
       C.setB(B); C.setChg(true);
       try { localStorage.setItem(PW_KEY, pw); } catch (e) { /* 무시 */ }
       $('sc-lock').hidden = true; $('sc-main').hidden = false;
-      bind(); build(); render(); loadSaves();
+      bind(); build(); render(); loadSaves(); loadRC();
     } catch (e) {
       $('sc-lock').querySelector('h2').textContent = '분석 암호'; $('sc-form').hidden = false; $('sc-lmsg').textContent = PW_KEY && e.message === '자료 없음' ? '자료를 못 읽었습니다(네트워크)' : '암호가 맞지 않거나 자료를 못 읽었습니다';
     }

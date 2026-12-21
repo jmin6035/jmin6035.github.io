@@ -7,7 +7,7 @@
 <meta name="description" content="계약번호-행번을 넣으면 소재 입고 → 도금 자가재 → 컬러 생산이 이어진 일별 일정 · 가동일수를 캘린더로(가동계획과 별개)">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'><defs><clipPath id='c'><rect width='40' height='40' rx='11'/></clipPath></defs><g clip-path='url(%23c)'><rect width='40' height='40' fill='%231b3f5f'/><path d='M-6 30 30-6h9L3 30z' fill='%233774a1'/><path d='M4 40 40 4v9L13 40z' fill='%236cb1d8'/><path d='M17 40 40 17v8L25 40z' fill='%23fff'/></g></svg>">
 <link rel="stylesheet" href="ui/theme.css?v=9912153486">
-<link rel="stylesheet" href="sched.css?v=5269030534">
+<link rel="stylesheet" href="sched.css?v=1967100183">
 </head>
 <body>
 <header id="shell" data-page="sched" data-crumb="생산 편성" data-title="생산 일정 시뮬레이션" data-sub="계약번호-행번 → 소재 입고 · 도금 · 자가재 · 컬러 일정(가동계획과 별개)"></header>
@@ -20,7 +20,7 @@
       <div class="seg" id="sc-part" role="group" aria-label="소재 입고 기준" title="주문에 딸린 소재가 일부만 들어왔을 때: 전량 입고 후 = 다 들어온 뒤 한 번에 생산 · 입고분 먼저 = 들어온 톤은 바로, 남은 톤만 입고일 뒤"><button type="button" data-p="0" class="on">전량 입고 후 생산</button><button type="button" data-p="1">입고분 먼저 생산</button></div>
       <label class="st0">시작 <input type="date" id="sc-start"></label><span class="upd" id="sc-upd"></span></div>
       <div class="kp" id="sc-kpi"></div><div class="cause" id="sc-cause"></div></div>
-    <div class="tb"><div class="ver"><b>판</b><select id="sc-ver" aria-label="저장한 판"><option value="">새 판</option></select><input id="sc-name" placeholder="판 이름(예: 12월 4주 컬러 선행)" aria-label="판 이름"></div><span class="chg" id="sc-dirty" hidden></span><span class="sp"></span>
+    <div class="tb"><div class="ver"><b>판</b><select id="sc-ver" aria-label="저장한 판"><option value="">새 판</option></select><input id="sc-name" placeholder="판 이름(예: 12월 4주 컬러 선행)" aria-label="판 이름"></div><span class="chg" id="sc-dirty" hidden></span><span class="rcs"><label><input type="checkbox" id="sc-usecal"> 가동 일정 반영</label><label title="도금 라인은 가동 일정에 적힌 날짜별 강종(AZ · AL · MACOSTA) 구간에만 그 강종을 편성"><input type="checkbox" id="sc-famwin"> 도금 강종 구간 맞춤</label><a href="runcal.html">가동 일정 고치기</a><em id="sc-rcat"></em></span><span class="sp"></span>
       <label class="cmp"><input type="checkbox" id="sc-cmp"> 이전 판 비교</label><button type="button" class="btn gh" id="sc-xl">엑셀</button><button type="button" class="btn" id="sc-saveas">다른 이름으로 저장</button><button type="button" class="btn pri" id="sc-save">저장</button><span class="smsg" id="sc-smsg"></span></div>
     <div class="add"><div><textarea id="sc-in" spellcheck="false" placeholder="계약번호-행번을 한 줄에 하나씩(뒤에 요청량 t · kg 있으면) — 예: PXCXSC26C201-110 120&#10;컬러 계약을 넣으면 이어진 자가재 도금 계약과 소재 발주를 자동으로 불러옵니다"></textarea><div class="note" id="sc-note"></div></div>
       <div class="opt"><label class="o on"><input type="radio" name="mode" value="append" checked><i></i><div><b>추가 편성</b><span>기존 순서 유지 · 대기 구간 · 라인 끝에 편성</span></div></label>
@@ -32,9 +32,9 @@
     <p class="foot">소재 입고 = MES 소재 발주(SMATA1040 과 같은 발주 표) 인도기한 · 선박 입고 예정 · 포스코 진행 공정. 라인 · t/hr · 작업 순서 · 전환 휴지 = 생산 가능일 계산과 같은 계산. 자가재 = 도금 끝난 다음 날부터 컬러 투입. 하루 = 24시간 − 도금 휴지(설비정지 · 비강종 더미) − 직접 넣은 휴지 · S/D(라인 줄의 날짜 칸을 누름). 가동계획과 별개.</p>
   </div>
 </main>
-<script src="ui/shell.js?v=4729055758"></script>
+<script src="ui/shell.js?v=3795648702"></script>
 <script src="engine/crypto.js?v=9400621833"></script>
 <script src="capcalc.js?v=0181644843"></script>
-<script src="sched.js?v=8376308932"></script>
+<script src="sched.js?v=9785854522"></script>
 </body>
 </html>
