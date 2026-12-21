@@ -332,7 +332,7 @@
     js.forEach((o) => { const src = o.pgKey && J[o.pgKey] ? J[o.pgKey] : o, L = src.mat ? src.mat.L : [], pend = L.filter((z) => !z.done);
       const d = pend.length ? src.mat.d : '', sup = [...new Set((pend.length ? pend : L).map((z) => supS(z.P.sup)))].join(' · ') || ((o.cx || {}).mk === '자가재' ? '자가재' : (o.cx || {}).mk === '소재 발주' ? '소재 발주' : '재고 소재'), stl = steelTxt(src) || (L[0] && L[0].P.kind ? String(L[0].P.kind).replace(/\(.*\)/, '') : '') || '-';
       const cst = (o.cx || {}).cst || '', kind = pend.length ? 'in' : (L.length || (src.proc === 'cg' && (S.gx[`${src.con}|${src.ln}`] || {}).in)) ? 'ok' : /매치 완료|소재 있음/.test(cst) ? 'ok' : cst === '입고 대기' ? 'wait' : cst === '소재 없음' ? 'none' : cst === '생산 종료' ? 'end' : 'unk';
-      const k = `${d || '0'}|${sup}|${stl}|${kind}`, g = G.get(k) || { d, sup, stl, kind, ks: [], mt: 0, ids: new Set(), late: false, od: '' }; G.set(k, g); g.ks.push(o.key);
+      const od0 = pend.filter((z) => z.late).map((z) => z.d).sort().pop() || '', k = `${d || '0'}|${od0}|${sup}|${stl}|${kind}`, g = G.get(k) || { d, sup, stl, kind, ks: [], mt: 0, ids: new Set(), late: false, od: '' }; G.set(k, g); g.ks.push(o.key);
       pend.forEach((z) => { if (!g.ids.has(z.id)) { g.ids.add(z.id); g.mt += z.t; if (z.late) { g.late = true; g.od = z.d; } } }); });
     return [...G.values()];
   }
@@ -341,7 +341,7 @@
     const sups = [...new Set(GS.flatMap((g) => g.sup.split(' · ')))].sort(), stls = [...new Set(GS.map((g) => g.stl))].sort();
     if (!sups.includes(FSUP)) FSUP = ''; if (!stls.includes(FSTL)) FSTL = '';
     const hit = (g) => (!FSUP || g.sup.split(' · ').includes(FSUP)) && (!FSTL || g.stl === FSTL);
-    let nn = 0; GS.slice().map((g, gi) => [g, gi]).filter(([g]) => g.d).sort((x, y) => (x[0].late ? '0' : x[0].d).localeCompare(y[0].late ? '0' : y[0].d)).forEach(([g]) => { g.no = ++nn; });
+    let nn = 0; GS.slice().map((g, gi) => [g, gi]).filter(([g]) => g.d).sort((x, y) => (x[0].late ? x[0].od : x[0].d).localeCompare(y[0].late ? y[0].od : y[0].d) || y[0].mt - x[0].mt).forEach(([g]) => { g.no = ++nn; });
     const bdg = (gi) => (GS[gi].no ? `<u class="nb" style="background:${PAL[(GS[gi].no - 1) % PAL.length]}">${GS[gi].no}</u>` : '');
     const fb = (lab, cur, at, L) => `<span class="c-fg"><em>${lab}</em>${[''].concat(L).map((v) => `<button type="button" ${at}="${esc(v)}" class="${cur === v ? 'on' : ''}">${esc(v === '-' ? '미확인' : v || '전체')}</button>`).join('')}</span>`;
     const flt = `<div class="c-flt">${fb('업체', FSUP, 'data-fs', sups)}${fb('강종', FSTL, 'data-fl', stls)}</div>`;
