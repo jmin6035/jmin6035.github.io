@@ -220,3 +220,7 @@ table.ed tr.lkd td{background:#f8fafc}table.ed tr.mv td{background:#fffaeb}
 @media (max-width:1400px){.sc .info{grid-template-columns:1fr 1fr}.sc .info #sc-prog{grid-column:1/3}}
 .sc .hh{height:15px;bottom:3px}.sc .hh span{top:0;line-height:15px}
 .sc .zm button{padding:2px 5px;font-size:12px}.sc .head .nav{padding:0 4px 6px}
+
+.sc .gap{position:absolute;top:8px;bottom:8px;border-radius:6px;background:repeating-linear-gradient(135deg,#fef0c7 0 5px,#fffaeb 5px 10px);border:1px dashed #f79009;z-index:1;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.sc .gap span{font-size:12px;font-weight:700;color:#93370d;white-space:nowrap;padding:0 6px;background:rgba(255,250,235,.9);border-radius:4px}
+.sc .mt.sel{box-shadow:none}

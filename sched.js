@@ -72,10 +72,12 @@
   function matOf(o) {
     const L = [];
     let d = '';
+    const stock = o.proc === 'cg' && (S.gx[`${o.con}|${o.ln}`] || {}).in;   // 이 도금 계약 소재는 이미 다 들어옴(도금 주문진도와 같은 판단)
     o.pos.forEach((id) => {
       const P = S.po[id]; if (!P) return;
-      if (P.done || !P.arr.length) { L.push({ id, P, done: true }); return; }
-      const last = P.arr.reduce((a, z) => (z[0] > a[0] ? z : a), P.arr[0]);
+      if (stock || P.done || !P.arr.length) { L.push({ id, P, done: true }); return; }
+      const dz = P.arr.filter((z) => z[0]); if (!dz.length) { L.push({ id, P, done: true, nd: true }); return; }
+      const last = dz.reduce((a, z) => (z[0] > a[0] ? z : a), dz[0]);
       const late = last[0] < ST.start;
       L.push({ id, P, d: last[0], t: P.arr.reduce((s, z) => s + z[1], 0), stage: last[2], how: last[4], ship: last[3], late });
       const eff = late ? ST.start : last[0];
@@ -235,7 +237,7 @@
     const bgc = days.map((d) => `<div class="${we(d) ? 'we' : ''}"></div>`).join('');
     const wk = []; days.forEach((d, k) => { if (k === 0 || wd(d) === '월') wk.push([k, d]); });
     const head = `<div class="head"><div class="nav"><button type="button" class="btn gh sm" data-nav="-7" aria-label="한 주 앞">‹</button><button type="button" class="btn gh sm" data-nav="0">처음</button><button type="button" class="btn gh sm" data-nav="7" aria-label="한 주 뒤">›</button><span class="zm">${[['auto', '자동'], [3, '3일'], [7, '1주'], [14, '2주'], [28, '4주']].map(([n, t]) => `<button type="button" data-zm="${n}" class="${ZM === n ? 'on' : ''}">${t}</button>`).join('')}</span></div>
-      <div><div class="wk">${wk.map(([k, d], i) => `<div style="left:${pct(k)};width:${pct((wk[i + 1] ? wk[i + 1][0] : NDAY) - k)}">${+d.slice(5, 7)}월 ${wkOf(d)}주</div>`).join('')}</div>
+      <div><div class="wk">${wk.map(([k, d], i) => `<div style="left:${pct(k)};width:${pct((wk[i + 1] ? wk[i + 1][0] : NDAY) - k)}">${((wk[i + 1] ? wk[i + 1][0] : NDAY) - k) >= 2 || NDAY <= 7 ? `${+d.slice(5, 7)}월 ${wkOf(d)}주` : ''}</div>`).join('')}</div>
       <div class="dg" style="${gt}">${days.map((d) => `<div class="${we(d) ? 'we' : ''}${d === TODAY ? ' td' : ''}">${+d.slice(8, 10)}<small>${wd(d)}</small>${BAR && NDAY <= 3 ? '<i class="hh"><span>6시</span><span>12시</span><span>18시</span></i>' : ''}</div>`).join('')}</div></div></div>`;
     const now = tIdx >= 0 && tIdx < NDAY ? `<i class="now" style="left:${pct(tIdx)}"></i>` : '';
     const lane = (cls, lab, sub, inner, h, attr = '') => `<div class="row ${cls}"><div class="lb">${lab}${sub ? `<small>${sub}</small>` : ''}</div><div class="tr" style="height:${h}px"${attr}><div class="bg" style="${gt}">${bgc}</div>${now}${inner}</div></div>`;
@@ -263,6 +265,12 @@
     // 라인: 날짜 칸마다 그날 만드는 톤 · 강종 품명(하루 몇 시간짜리 일도 읽히게)
     const cells = (l) => {
       const v = R.lines[l]; if (!v) return '';
+      const waits = () => { let prev = 0; return v.keys.map((k) => {   // 12/21 사용자 '빈 날은 왜 있냐' — 라인이 비는 까닭을 그 자리에 적음
+        const r = R.job[k], a = prev, b = r.x0; prev = r.x1; if (b - a < 0.3) return '';
+        const A = Math.max(0, vx(a)), Bx = Math.min(NDAY, vx(b)); if (Bx - A <= 0.05) return '';
+        const why = r.E.why === '자가재' ? `도금 ${md(addD(ST.start, r.E.e - 1))} 끝 기다림` : r.E.why === '조건' ? `${md(ST.after[k])} 이후 조건` : r.E.why === '소재' ? `소재 ${md(J[k].mat.d)} 입고 기다림` : ST.lock[k] === '날짜' ? `${md(ST.fix[k])} 고정` : '빔';
+        return `<div class="gap" style="left:${pct(A)};width:${pct(Bx - A)}" title="${esc(`${md(addD(V0, Math.floor(A)))}~ 라인 빔 — 다음 일 ${nameOf(J[k])}: ${why}`)}"><span>${esc(why)}</span></div>`;
+      }).join(''); };
       if (BAR) {   // 짧은 판: 일마다 시간 그대로 막대(겹치지 않음) — 폭이 되는 만큼만 글자
         return v.keys.map((k) => {
           const o = J[k], r = R.job[k], a = Math.max(0, vx(r.x0)), b = Math.min(NDAY, vx(r.x1)); if (b <= 0 || a >= NDAY) return '';
@@ -271,7 +279,7 @@
           const tip = `${nameOf(o)} · ${steelTxt(o)}${o.proc === 'cg' ? '' : ' ' + (o.label || '')} · ${o.thk}×${o.wdt} · ${n1(o.t)}t\n${md(r.sD)} ~ ${md(r.eD)} · 생산 ${Math.round(r.run)}분${r.ch > 0.5 ? ` · 전환 ${Math.round(r.ch)}분` : ''}\n납기 ${md(o.due)}${r.slack != null ? (r.slack < 0 ? ` · ${-r.slack}일 지남` : ` · 여유 ${r.slack}일`) : ''}${r.conf ? '\n⚠ ' + r.conf : ''}`;
           const txt = px >= 74 ? `<b>${n0(o.t)}<small>t</small>${ST.lock[k] ? '<em>고정</em>' : ''}${r.conf ? '<em class="w">⚠</em>' : ''}</b><span>${esc(steelTxt(o))}${o.proc === 'cg' ? '' : '·' + esc(o.label || '')} ${o.thk}×${o.wdt}</span>` : px >= 30 ? `<b>${n0(o.t)}</b>` : '';
           return `<button type="button" class="cell bx ${late ? 'bad' : lateP ? 'pbad ' + cls : cls}${chain.has(k) ? ' sel' : ''}" data-k="${esc(k)}" data-ks="${esc(k)}" style="left:${pct(a)};width:calc(${pct(b - a)} - 2px)" title="${esc(tip)}">${txt}</button>`;
-        }).join('') + (CMP ? v.keys.map((k) => { const g = CMP[k]; return g && g[0] === l && g[1] !== R.job[k].sD ? ghost(g, l) : ''; }).join('') : '');
+        }).join('') + waits() + (CMP ? v.keys.map((k) => { const g = CMP[k]; return g && g[0] === l && g[1] !== R.job[k].sD ? ghost(g, l) : ''; }).join('') : '');
       }
       const D = {}; v.keys.forEach((k) => Object.entries(R.job[k].seg).forEach(([i, t]) => { const x = +i + off; (D[x] || (D[x] = [])).push([k, t]); }));
       let s = Object.entries(D).filter(([x]) => +x >= 0 && +x < NDAY).map(([x, L]) => {
@@ -284,6 +292,7 @@
         const tip = `${l} ${md(addD(V0, +x))} · ${n0(t)}t · ${ks.length}건\n` + ks.map((k) => { const q = J[k], r = R.job[k]; return `${nameOf(q)} ${steelTxt(q)}${q.proc === 'cg' ? '' : ' ' + (q.label || '')} ${q.thk}×${q.wdt} ${n1(q.t)}t · ${md(r.sD)}~${md(r.eD)} · 납기 ${md(q.due)}${r.slack != null && r.slack < 0 ? ` (${-r.slack}일 지남)` : ''}${r.conf ? ' ⚠ ' + r.conf : ''}`; }).join('\n');
         return `<button type="button" class="cell ${late ? 'bad' : lateP ? 'pbad ' + cls : cls}${sel ? ' sel' : ''}" data-k="${esc(top)}" data-ks="${esc(ks.join(' '))}" style="left:${pct(+x)};width:${pct(1)}" title="${esc(tip)}"><b>${n0(t)}<small>t</small>${cf ? '<em class="w">⚠</em>' : lk ? '<em>고정</em>' : ''}</b><span>${esc(steelTxt(o))}${o.proc === 'cg' ? '' : '·' + esc(o.label || '')}${ks.length > 1 ? ` +${ks.length - 1}` : ''}</span></button>`;
       }).join('');
+      s += waits();
       const after = v.keys.filter((k) => R.job[k].s.i + off >= NDAY);
       if (after.length) s += `<span class="more" title="${esc(after.map((k) => `${nameOf(J[k])} ${md(R.job[k].sD)}`).join('\n'))}">이후 ${after.length}건 ›</span>`;
       if (CMP) v.keys.forEach((k) => { const g = CMP[k]; if (g && (g[0] !== l ? false : g[1] !== R.job[k].sD)) s += ghost(g, l); });
@@ -333,7 +342,7 @@
       const r = R.job[o.key], ks = chainKeys(SEL), pg = J[ks[0]] && J[ks[0]].proc === 'cg' ? J[ks[0]] : null, cc = o.proc !== 'cg' ? o : null;
       const mats = (pg || o).mat ? (pg || o).mat.L : [];
       const st = [];
-      mats.forEach((z) => st.push(z.done ? ['', `소재 ${esc(z.P.sup)}`, `${z.P.cls} · 입고 끝(재고) · ${esc(z.P.kind || '')}`, 'f'] : [md(z.late ? ST.start : z.d), `소재 입고 · ${esc(z.P.sup)}`, `${z.P.cls} · ${n1(z.t)}t · ${esc(z.how || '')}${z.stage ? ' · 지금 ' + esc(z.stage) : ''}${z.late ? ` · 날짜 ${md(z.d)} 지남` : ''}`, z.late ? 'r' : '']));
+      mats.forEach((z) => st.push(z.done ? ['', `소재 ${esc(z.P.sup)}`, `${z.P.cls} · ${z.nd ? '입고일 없음(오늘 있는 것으로 침)' : '입고 끝(재고)'} · ${esc(z.P.kind || '')}`, 'f'] : [md(z.late ? ST.start : z.d), `소재 입고 · ${esc(z.P.sup)}`, `${z.P.cls} · ${n1(z.t)}t · ${esc(z.how || '')}${z.stage ? ' · 지금 ' + esc(z.stage) : ''}${z.late ? ` · 날짜 ${md(z.d)} 지남` : ''}`, z.late ? 'r' : '']));
       if (!mats.length) st.push(['', '소재', (pg || o).pos.length ? '발주 정보 없음' : o.proc === 'cg' || pg ? '이어진 소재 발주 없음 — 지금 있는 것으로 침' : '자가재 아님 · 소재 발주 없음 — 지금 있는 것으로 침', '']);
       if (pg) { const q = R.job[pg.key]; st.push([md(q.sD), `도금 ${q.l} ${esc(pg.item)} ${pg.thk}×${pg.wdt}`, `${n1(pg.t)}t · ${md(q.sD)}–${md(q.eD)}${pg.auto ? ' · 자가재 자동' : ''}${q.conf ? ` · ⚠ ${esc(q.conf)}` : ''}`, '']); }
       if (pg && cc) { const w = dIdx(R.job[pg.key].eD, r.sD) - 1; st.push([md(addD(R.job[pg.key].eD, 1)), '자가재 준비', w > 0 ? `도금 끝 다음 날부터 · 라인 차례 기다림 ${w}일` : '도금 끝 다음 날 투입', '']); }
