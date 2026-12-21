@@ -73,7 +73,7 @@
     const G = O.grp, S = (k) => G.reduce((a, g) => a + (g[k] || 0), 0), st = S('stock'), m3 = S('m3');
     const tr = (g, cls) => `<tr class="${cls || ''}"><td class="b">${esc(g.lab)}</td><td>${n0(g.n)}</td><td class="b">${n0(g.stock)}</td><td>${pct(g.share)}</td><td>${n0(g.m3)}</td><td>${n0(g.m6)}</td><td>${n1(g.mon)}</td><td>${n0(g.o90)}</td><td class="bad b">${n0(g.ov)}</td><td>${n0(g.ovn)}</td></tr>`;
     const tot = { lab: '합계', n: S('n'), stock: st, share: 1, m3, m6: S('m6'), mon: m3 ? st / m3 : null, o90: S('o90'), ov: S('ov'), ovn: S('ovn') };
-    return card('cb-grp', '구분별', '공통 · 개별 = 계획재 사양표(TF 구매 Guide) · 사양표 밖 = 주문재 등',
+    return card('cb-grp', '구분별', '공통 · 개별 = 계획재 사양표(TF 구매 Guide) · 주문재 = 사양표에 없는 사양',
       `<div class="scroll"><table class="t cb-t"><thead><tr><th>구분</th><th>재고 있는 사양</th><th>현재 재고</th><th>재고 비중</th><th>월 판매<br><small>3개월</small></th><th>월 판매<br><small>6개월</small></th><th>재고 개월수</th><th>90일 넘은 재고</th><th>과잉 · 정체 재고</th><th>과잉 · 정체 사양</th></tr></thead><tbody>${G.map((g) => tr(g)).join('')}${tr(tot, 'sum')}</tbody></table></div>`);
   }
   const HS = '<th>두께</th><th>폭</th><th>상도색상</th><th>품명</th><th>소재구분</th><th>구분</th><th>현재 재고</th><th>월 판매<br><small>3개월</small></th><th>월 판매<br><small>6개월</small></th><th>재고 개월수</th><th>90일 넘은 재고</th><th>평균 재고일수</th><th>판정</th>';
@@ -99,12 +99,12 @@
 
   // ② 소재별(엑셀 2시트)
   function typCard() {
-    const GL = ['공통', '개별', '사양표 밖'], T = O.typ;
+    const GL = ['공통', '개별', '사양표 밖'], GN = { '사양표 밖': '주문재' }, T = O.typ;
     const tot = { t: '합계', g: GL.map((_, i) => [T.reduce((a, r) => a + r.g[i][0], 0), T.reduce((a, r) => a + r.g[i][1], 0)]), stock: T.reduce((a, r) => a + r.stock, 0), m3: T.reduce((a, r) => a + r.m3, 0) };
     tot.mon = tot.m3 ? tot.stock / tot.m3 : null;
     const tr = (r, cls) => `<tr class="${cls || ''}"><td class="b">${esc(r.t)}</td>${r.g.map(([a, b]) => `<td>${n0(a)}</td><td>${n0(b)}</td>`).join('')}<td class="b">${n0(r.stock)}</td><td class="b">${n0(r.m3)}</td><td>${n1(r.mon)}</td></tr>`;
     return card('cb-typ', '소재구분별', '소재구분 = 주문규격(SGLCC · A792 = AZ, SGMCC = MAC, SGCC = GI) · 월 판매 = 최근 3개월 평균',
-      `<div class="scroll"><table class="t cb-t"><thead><tr><th rowspan="2">소재구분</th>${GL.map((g) => `<th colspan="2">${g}</th>`).join('')}<th colspan="3">계</th></tr><tr>${GL.map(() => '<th>재고</th><th>월 판매</th>').join('')}<th>재고</th><th>월 판매</th><th>재고 개월수</th></tr></thead><tbody>${T.map((r) => tr(r)).join('')}${tr(tot, 'sum')}</tbody></table></div>`);
+      `<div class="scroll"><table class="t cb-t"><thead><tr><th rowspan="2">소재구분</th>${GL.map((g) => `<th colspan="2">${GN[g] || g}</th>`).join('')}<th colspan="3">계</th></tr><tr>${GL.map(() => '<th>재고</th><th>월 판매</th>').join('')}<th>재고</th><th>월 판매</th><th>재고 개월수</th></tr></thead><tbody>${T.map((r) => tr(r)).join('')}${tr(tot, 'sum')}</tbody></table></div>`);
   }
   function buyCard() {
     const B = O.buy, S = (f) => B.reduce((a, b) => a + (f(b) || 0), 0);
@@ -117,7 +117,7 @@
       + '<p class="small">월 소재 필요 = 월 판매(3개월) × 컬러 수율(AZ · MAC 는 도금 수율도 곱함) · 소재 재고 · 발주 후 미입고 = MES 소재재고 · 소재 발주현황 합(수입 FH · 서림 GI 두께×폭만 — 계획재 탭 소재 재고 수준과 같은 값)</p>');
   }
   function twCard() {
-    const BL = { '수입 FH': '수입 FH', '서림 GI': '서림 GI', '미표기': '미표기(포스코 GI · 자가재 F/H)', '사양표 밖': '사양표 밖(주문재만)' };
+    const BL = { '수입 FH': '수입 FH', '서림 GI': '서림 GI', '미표기': '미표기(포스코 GI · 자가재 F/H)', '사양표 밖': '주문재만' };
     let body = '';
     for (const b of Object.keys(BL)) {
       const F = fOn2(), L0 = O.tw.filter((g) => g.buy === b);
