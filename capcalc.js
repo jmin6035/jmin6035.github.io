@@ -49,8 +49,9 @@
     row.push(cur.trim()); rows.push(row);
     return rows.map((r) => (sep === '|' ? r.filter((x, i) => !(x === '' && (i === 0 || i === r.length - 1))) : r)).filter((r) => r.some((x) => x));
   }
+  /* 12/21 사용자 '주문량이랑 요청량이 다르다 · 요청량으로': 수량 칸 = 요청량 > 주문잔량 > 주문량. 요청량 이름이 표마다 달라('요청량' · '생산요청량' · '요청량(t)' · 도금수출 '생산대상량') 모두 요청량으로 읽음 — 전엔 '생산대상량'을 못 읽어 주문량(또는 MES 잔량)으로 셈 */
   const COLS = [['con', /계약|CON_NO/i], ['ln', /행번|SEQ/i], ['thk', /두께|THK/i], ['wdt', /^폭|폭$|WDT/i], ['top', /TOP|상도|앞면/i], ['back', /BACK|이면|뒷면/i], ['zn', /^Zn|도금량|강종/i],
-    ['req', /요청량/], ['rem', /잔량/], ['ord', /주문량/], ['wgt', /중량|WGT|톤/i], ['man', /담당/], ['grp', /그룹|부서/], ['pf', /필름|PF|P\/F/i], ['sl', /SLEEVE|슬리브/i], ['spec', /규격/], ['aft', /후처리|AFT/i], ['oil', /도유|OIL/i], ['usg', /용도|USG/i]];
+    ['req', /요청량|생산요청(?!일)|대상량|편성량/], ['rem', /잔량/], ['ord', /주문량/], ['wgt', /중량|WGT|톤/i], ['man', /담당/], ['grp', /그룹|부서/], ['pf', /필름|PF|P\/F/i], ['sl', /SLEEVE|슬리브/i], ['spec', /규격/], ['aft', /후처리|AFT/i], ['oil', /도유|OIL/i], ['usg', /용도|USG/i]];
   const find = (M, o) => M[`${o.con}|${o.ln || ''}`] || Object.entries(M).find(([k]) => k.startsWith(o.con + '|'))?.[1];
   function fill(o) {   // 빈 칸은 MES 주문(계약 · 행번)에서: 두께 · 폭 · 도료 · 수량(요청량 없으면 잔량 → 주문량) · 슬리브 · 품명 · 예정 라인 — 도금 계약이면 도금 주문에서(강종 · 예정 CGL)
     const g = o.top ? null : find(B.cgord || {}, o);
@@ -84,14 +85,18 @@
     return ln;
   };
   function byHeader(txt) {
-    const R = cells(txt), hi = R.findIndex((r) => r.some((x) => /계약|CON_NO/i.test(x)) && r.some((x) => /두께|폭|THK|WDT/i.test(x)));
+    const R = cells(txt), isH = (r) => r.some((x) => /계약|CON_NO/i.test(x)) && r.some((x) => /두께|폭|THK|WDT/i.test(x));
+    // 12/21: 머리 줄이 두 줄로 나뉜 표(1줄 = 고객사 · 두께 · 폭 · 주문량, 2줄 = 계약번호 · 생산요청량 — 자동차 진행 표)는 두 줄을 칸마다 합쳐 읽음
+    let hi = R.findIndex(isH), two = false;
+    if (hi < 0) { hi = R.findIndex((r, i) => i + 1 < R.length && isH(r.map((x, k) => `${x || ''} ${R[i + 1][k] || ''}`))); two = hi >= 0; }
     if (hi < 0) return null;
-    const H = R[hi].map((h) => h.replace(/\s/g, '')), idx = {};
+    const H0 = two ? R[hi].map((x, k) => `${x || ''}${R[hi + 1][k] || ''}`).concat(R[hi + 1].slice(R[hi].length)) : R[hi];
+    const H = H0.map((h) => String(h).replace(/\s/g, '')), idx = {};
     COLS.forEach(([k, rx]) => { const i = H.findIndex((h, n) => rx.test(h) && !Object.values(idx).includes(n)); if (i >= 0) idx[k] = i; });
     if (idx.wdt == null && idx.thk != null && /두께.*폭|폭.*두께/.test(H[idx.thk])) idx.wdt = idx.thk;   // '규격(두께×폭)' 한 칸
     if (idx.con == null || idx.thk == null || idx.wdt == null) return null;
-    const out = [], bad = [];
-    for (const r of R.slice(hi + 1)) {
+    const out = [], bad = [], zero = [];
+    for (const r of R.slice(hi + (two ? 2 : 1))) {
       const g = (k) => (idx[k] == null ? '' : String(r[idx[k]] == null ? '' : r[idx[k]]).trim());
       let con = g('con').toUpperCase().replace(/\s/g, ''), ln = g('ln');
       const m = con.match(/^([A-Z0-9]{9,14})-([A-Z]?\d{2,4})$/); if (m) { con = m[1]; ln = ln || m[2]; }
@@ -100,13 +105,14 @@
       const o = { con, ln, thk: tw ? nv(tw[1]) : nv(g('thk')), wdt: tw ? nv(tw[2]) : nv(g('wdt')), top: g('top').toUpperCase(), back: g('back').toUpperCase(), zn: g('zn'), spec: g('spec'),
         pf: hasPF(g('pf')), sl: hasSL(g('sl')), pfRaw: g('pf'), slRaw: idx.sl == null ? undefined : g('sl'), pre: [g('man')].filter(Boolean), grpIn: g('grp'), aft: g('aft'), oil: g('oil'), usg: g('usg') };
       o.q = ['ord', 'rem', 'req'].map((k) => nv(g(k)));
+      if (idx.req != null && !(o.q[2] > 0)) { zero.push(con + (ln ? '-' + ln : '')); continue; }   // 12/21: 요청량 칸이 있는데 '-' · 0 이면 요청 없음 → 계산에서 뺌(전엔 잔량 · 주문량 · MES 로 채워 넣음)
       const w = nv(g('wgt'));
       o.qv = isFinite(o.q[2]) && o.q[2] > 0 ? o.q[2] : isFinite(o.q[1]) && o.q[1] > 0 ? o.q[1] : isFinite(o.q[0]) && o.q[0] > 0 ? o.q[0] : w;
       fill(o);
       if (!(o.thk > 0 && o.thk < 5) || !(o.wdt >= 300 && o.wdt <= 2000) || !(o.qv > 0)) { bad.push(con); continue; }
       out.push(o);
     }
-    return out.length ? { out, bad } : null;
+    return out.length ? { out, bad, zero } : null;
   }
   function byToken(txt) {
     const tk = txt.replace(/["']/g, ' ').split(/[\s|;]+/).flatMap((t) => { const m = t.match(/^([A-Za-z]{3,4}[A-Za-z0-9]{5,10})-([A-Za-z]?\d{2,4})$/); if (m) return [m[1], m[2]]; const x = t.match(/^(\d*\.\d+)[x×*X](\d{3,4}(?:\.\d+)?)$/); return x ? [x[1], x[2]] : [t]; }).map((t) => (RX_CON_I.test(t) || /^[a-z]{2}\d[a-z0-9]{5}$/i.test(t) ? t.toUpperCase() : t)).filter(Boolean);
@@ -141,13 +147,13 @@
   function parse(txt) {
     const c = cleanTxt(txt);
     const h = byHeader(c), t = byToken(c);
-    const pick = h && h.out.length >= t.out.length ? h : t;
+    const pick = h && h.out.length + (h.zero || []).length >= t.out.length ? h : t;   // 요청량 0 이라 뺀 줄도 머리 줄로 읽은 것으로 셈
     if (!pick.out.length) return { err: t.n ? `계약번호 ${t.n}건을 찾았지만 두께 · 폭 · 수량을 읽지 못했습니다.` : '계약번호(예: PXCXMC26A002)가 있는 줄을 찾지 못했습니다. 계약번호만 한 줄에 하나씩 적어도 됩니다(뒤에 행번 · 요청량 kg 은 있으면)' };
     const out = pick.out;
     const qs = out.filter((o) => !o.qvKg).map((o) => o.qv).sort((a, b) => a - b);
     const kg = qs.length > 0 && qs[Math.floor(qs.length / 2)] > 300;   // 메일 · 엑셀 표 = kg(22,180 = 22.2t) — 12/16 사용자 '안된다': 도금 진행 표는 톤(75 · 25 …)인데 한 줄이 300t 넘는다고 전부 kg 으로 봐 59건 12t · 0.0일 → 가운데 값으로 판단
     out.forEach((o, i) => { o.t = o.qv / (kg || o.qvKg ? 1000 : 1); o.id = i; o.ln = o.ln || ''; o.key = `${o.con}-${o.ln}`; o.tline = titleAt(c, o.con); });
-    return { rows: out, kg, bad: pick.bad, how: pick === h ? '머리 줄' : '계약번호 순서' };
+    return { rows: out, kg, bad: pick.bad, zero: pick.zero || [], how: pick === h ? '머리 줄' : '계약번호 순서' };
   }
 
   /* ── 품명 · 라인 · 속도 */
@@ -488,7 +494,7 @@
     CLIP = '';
     if (txt !== DRAFT) { dropOvr('d'); DRAFT = txt; }
     const p = txt.trim() ? rowsOf(txt, 'd') : null;
-    $('cc-err').textContent = p && p.err ? `${p.err} (붙여 넣은 글자 ${txt.length}자, 앞부분: ${txt.replace(/\s+/g, ' ').slice(0, 60)}…)` : (p && p.bad && p.bad.length ? `못 읽은 줄 ${p.bad.length}건: ${p.bad.join(', ')} — 두께 · 폭 · 도료 · 수량 칸을 확인해 주세요` : '');
+    $('cc-err').textContent = p && p.err ? `${p.err} (붙여 넣은 글자 ${txt.length}자, 앞부분: ${txt.replace(/\s+/g, ' ').slice(0, 60)}…)` : [p && p.rows ? (() => { const nm = p.rows.filter((o) => !((B.ord || {})[`${o.con}|${o.ln || ''}`] || (B.cgord || {})[`${o.con}|${o.ln || ''}`])); return nm.length ? `MES 주문에 없는 계약번호-행번 ${nm.length}건: ${nm.slice(0, 8).map((o) => o.con + (o.ln ? '-' + o.ln : '')).join(', ')}${nm.length > 8 ? ' 외' : ''} — 행번 · 새 주문인지 확인(같은 계약의 다른 행번 값으로 채웠을 수 있음)` : ''; })() : '', p && p.bad && p.bad.length ? `못 읽은 줄 ${p.bad.length}건: ${p.bad.join(', ')} — 두께 · 폭 · 도료 · 수량 칸을 확인해 주세요` : '', p && p.zero && p.zero.length ? `요청량이 비어 있어(– · 0) 뺀 줄 ${p.zero.length}건: ${p.zero.join(', ')}` : ''].filter(Boolean).join(' · ');
     const rows = [], on = BATS.filter((b) => b.on);
     on.forEach((b) => { const q = rowsOf(b.text, b.id); if (!q.err) rows.push(...q.rows); });
     const nb = rows.length, tb = rows.reduce((x, o) => x + o.t, 0);
