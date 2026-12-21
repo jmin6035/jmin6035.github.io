@@ -417,3 +417,11 @@ html:root:not(#q1):not(#q2):not(#q3) body .sc table.g-c tr.c-h th.c-off{color:#c
 .sc svg.c-ln path[data-g]{stroke-linejoin:round;stroke-width:2}
 .sc svg.c-ln path.q{display:none}.sc svg.c-ln path.q.hl{display:inline}
 .sc .g-c.dense .ck.cg .ks,.sc .g-c.dense .ck.cc .ks{display:none}.sc .g-c.dense .ck{padding:3px 7px;margin:1px 0}
+.sc .c-flt{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;margin:2px 0 10px}
+.sc .c-fg{display:inline-flex;flex-wrap:wrap;align-items:center;gap:5px}.sc .c-fg em{font-style:normal;font-size:13.5px;font-weight:700;color:var(--ink2);margin-right:3px}
+.sc .c-fg button{font:inherit;font-size:13.5px;font-weight:600;padding:4px 11px;border-radius:999px;border:1px solid #d0d5dd;background:#fff;color:var(--ink);cursor:pointer}
+.sc .c-fg button:hover{border-color:var(--navy)}.sc .c-fg button.on{background:var(--navy);border-color:var(--navy);color:#fff}
+.sc .c-fn{font-size:13.5px;color:var(--ink2);margin-left:auto;display:inline-flex;align-items:center;gap:6px}
+.sc u.nb{text-decoration:none;display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;padding:0 5px;border-radius:10px;color:#fff;font-size:12.5px;font-weight:800;line-height:1;box-shadow:0 0 0 1.5px #fff;box-sizing:border-box}
+.sc .ck .kn{flex:0 0 100%;display:flex;flex-wrap:wrap;gap:3px;align-items:center;margin-top:3px}.sc .ck .kn small{font-size:12px;font-weight:700}
+.sc .ck.in u.nb{margin-right:2px;align-self:center}
