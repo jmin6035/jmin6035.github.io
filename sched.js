@@ -382,7 +382,7 @@
       const d = addD(a, k), i = dIdx(ST.start, d), pre = i < 0, we = k % 7 >= 5;
       let body = '';
       if (arr[d]) body += `<div class="ar">${Object.entries(arr[d]).map(([c, t]) => `<span class="${MCLS2[c]}">◆ ${c} ${n0(t)}t 입고</span>`).join('')}</div>`;
-      const nAll = Ls.reduce((s2, l) => s2 + R.lines[l].keys.filter((x) => (R.job[x].seg[i] || 0) > 0.05).length, 0), dz = nAll > 6;   // 많은 날 = 한 줄(계약번호 · 톤), 규격은 마우스
+      const nAll = Ls.reduce((s2, l) => s2 + R.lines[l].keys.filter((x) => (R.job[x].seg[i] || 0) > 0.05).length, 0), dz = true;   // 12/21 사용자 '한눈에' — 칸마다 한 줄(강종 · 두께 × 폭 · 톤)   // 많은 날 = 한 줄(계약번호 · 톤), 규격은 마우스
       Ls.forEach((l) => {
         const ks = R.lines[l].keys.filter((x) => (R.job[x].seg[i] || 0) > 0.05);
         if (!ks.length) { if (gapOf[`${l}|${i}`]) body += `<div class="lg"><span class="ln">${l}</span></div><div class="gp2">${gapOf[`${l}|${i}`]}</div>`; return; }
@@ -390,13 +390,13 @@
         body += `<div class="lg"><span class="ln ${isCG(l) ? 'g' : 'c'}">${l}</span><b>${n0(tot)}t</b><small>${ks.length}건</small></div>` + ks.map((x) => {
           const o = J[x], r = R.job[x], late = r.slack != null && r.slack < 0, lateNew = late && o.due >= ST.start, t = r.seg[i];
           const cont = r.sD === r.eD ? '' : r.sD === d ? ` → ${md(r.eD)}` : ` ${md(r.sD)}~`;
-          if (dz) return `<div class="it dz${lateNew ? ' bd' : late ? ' pb' : ''}${x === SEL ? ' on' : ''}" data-k="${esc(x)}" title="${esc(`${nameOf(o)} · ${steelTxt(o)} ${o.thk}×${o.wdt} · ${n1(o.t)}t · ${md(r.sD)}~${md(r.eD)} · 납기 ${md(o.due)}`)}"><b>${esc(shortCon(o))}</b><em>${n0(t)}t</em></div>`;
-          return `<div class="it${lateNew ? ' bd' : late ? ' pb' : ''}${x === SEL ? ' on' : ''}" data-k="${esc(x)}" title="${esc(`${nameOf(o)} · ${n1(o.t)}t · ${md(r.sD)}~${md(r.eD)} · 납기 ${md(o.due)}${late ? (o.due < ST.start ? ' (투입 전 납기 경과)' : ` (${-r.slack}일 경과)`) : ''}`)}"><b>${esc(shortCon(o))}</b><span>${esc(steelTxt(o))}${pnB(o, 'pn2')} ${o.thk}×${o.wdt} · <em>${n0(t)}t</em>${cont}${lateNew ? ` · <i>${-r.slack}일 경과</i>` : ''}</span></div>`;
+          if (dz) return `<div class="it dz${lateNew ? ' bd' : late ? ' pb' : ''}${x === SEL ? ' on' : ''}" data-k="${esc(x)}" title="${esc(`${nameOf(o)} · ${steelTxt(o)} ${o.thk}×${o.wdt} · ${n1(o.t)}t · ${md(r.sD)}~${md(r.eD)} · 납기 ${md(o.due)}`)}"><b>${esc(steelTxt(o))}${o.proc === 'cg' ? '' : ' ' + esc(o.label || '')} ${o.thk}×${o.wdt}</b><em>${n0(t)}t${cont ? `<small>${cont}</small>` : ''}</em></div>`;
+          return `<div class="it${lateNew ? ' bd' : late ? ' pb' : ''}${x === SEL ? ' on' : ''}" data-k="${esc(x)}" title="${esc(`${nameOf(o)} · ${n1(o.t)}t · ${md(r.sD)}~${md(r.eD)} · 납기 ${md(o.due)}${late ? (o.due < ST.start ? ' (투입 전 납기 경과)' : ` (${-r.slack}일 경과)`) : ''}`)}"><b>${esc(steelTxt(o))}${pnB(o, 'pn2')} ${o.thk}×${o.wdt}</b><span><em>${n0(t)}t</em>${cont}${lateNew ? ` · <i>${-r.slack}일 경과</i>` : ''}</span></div>`;
         }).join('');
       });
       h += `<div class="wd${we ? ' we' : ''}${pre ? ' pre' : ''}${d === TODAY ? ' td' : ''}"><div class="dn2">${+d.slice(5, 7)}/${+d.slice(8, 10)}</div>${body}</div>`;
     }
-    el.innerHTML = `<div class="hd2 wt"><b>일별 생산계획</b><span>${md(a)} ~ ${md(b)} · 계약번호 앞 4자리(PGXX · PXCX) 생략 · 빨강 = 납기 경과 · 빗금 = 대기</span></div>${h}</div>`;
+    el.innerHTML = `<div class="hd2 wt"><b>일별 생산계획</b><span>${md(a)} ~ ${md(b)} · 강종 · 두께 × 폭 · 톤 · 빨강 = 납기 경과 · 빗금 = 대기</span></div>${h}</div>`;
   }
   function dayCard() {   // 12/21 사용자 '아무것도 모르는 사람이 봐도 이해하겠냐' — 고른 날 · 라인에 무엇을 만드는지 계약 단위로
     if (!Object.keys(J).length) return '';

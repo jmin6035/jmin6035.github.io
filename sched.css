@@ -283,3 +283,4 @@ table.ed tr.lkd td{background:#f8fafc}table.ed tr.mv td{background:#fffaeb}
 .sc table.ed td,.sc table.ed th{text-align:center}
 .sc .it b,.sc .it span{white-space:normal;overflow:visible;text-overflow:clip;word-break:keep-all;overflow-wrap:anywhere}.sc .it.dz{flex-wrap:wrap;row-gap:0}
 .sc .pn2{font-size:12px}.sc .hh span{font-size:12px}.sc .pg .hd2 span,.sc .rec .hd2 span{font-size:12.5px}.sc .mv{font-size:12px}
+.sc .it.dz em small{font-size:12px;font-weight:500;color:var(--ink3);margin-left:3px}
