@@ -21,7 +21,7 @@
   const CGL = ['1CGL', '2CGL'], CCL = ['1CCL', '2CCL', '3CCL', '4CCL'], LNO = { '1CCL': '1CCL', '2CCL': '2CCL', '3CCL': '3CCL', '4CCL': '4CCL', '1CGL': '1CGL', '2CGL': '2CGL' };
   const isCG = (l) => /CGL$/.test(l);
   const fam = (it) => (/^AL/.test(it || '') ? 'AL' : it || '');
-  let NDAY = 14; const RULES = { due: '납기 우선', chg: '전환 최소', mat: '소재 도착순' };
+  let NDAY = 14, ZM = 'auto'; const RULES = { due: '납기 우선', chg: '전환 최소', mat: '소재 도착순' };
   const MCLS = { POSCO: 'po', 외부: 'ex', 수입: 'im' };
 
   let B = null, S = null, PW = '', ST = fresh(), J = {}, R = null, V0 = TODAY, SEL = '', EDL = '', SAVES = [], CUR = { key: '', vers: [], vi: 0 }, CMP = null, DIRTY = 0, NOTE = '';
@@ -224,17 +224,22 @@
   function cal() {
     const el = $('sc-tl');
     if (!Object.keys(J).length) { el.innerHTML = '<div class="empty">계약번호-행번을 넣으면 소재 입고 → 도금 → 자가재 → 컬러 일정이 여기에 그려집니다</div>'; return; }
+    if (ZM === 'auto') {   // 12/21 사용자 '몇 개만 넣으면 다 겹쳐 보인다': 자동 = 이 판이 끝나는 날까지만 펼침(3~28일) — 짧은 판은 시간 단위 막대로
+      V0 = ST.start; const end = Math.max(0, ...Object.values(R.job).map((r) => r.x1));
+      NDAY = Math.max(3, Math.min(28, Math.ceil(end + 0.01)));
+    } else NDAY = ZM;
+    const BAR = NDAY <= 7, TW = Math.max(300, el.clientWidth - 150);
     const days = Array.from({ length: NDAY }, (_, k) => addD(V0, k));
     const off = dIdx(V0, ST.start), tIdx = dIdx(V0, TODAY);
     const we = (d) => /[토일]/.test(wd(d)), gt = `grid-template-columns:repeat(${NDAY},1fr)`;
     const bgc = days.map((d) => `<div class="${we(d) ? 'we' : ''}"></div>`).join('');
     const wk = []; days.forEach((d, k) => { if (k === 0 || wd(d) === '월') wk.push([k, d]); });
-    const head = `<div class="head"><div class="nav"><button type="button" class="btn gh sm" data-nav="-7" aria-label="한 주 앞">‹</button><button type="button" class="btn gh sm" data-nav="0">처음</button><button type="button" class="btn gh sm" data-nav="7" aria-label="한 주 뒤">›</button><span class="zm">${[14, 28].map((n) => `<button type="button" data-zm="${n}" class="${NDAY === n ? 'on' : ''}">${n / 7}주</button>`).join('')}</span></div>
+    const head = `<div class="head"><div class="nav"><button type="button" class="btn gh sm" data-nav="-7" aria-label="한 주 앞">‹</button><button type="button" class="btn gh sm" data-nav="0">처음</button><button type="button" class="btn gh sm" data-nav="7" aria-label="한 주 뒤">›</button><span class="zm">${[['auto', '자동'], [3, '3일'], [7, '1주'], [14, '2주'], [28, '4주']].map(([n, t]) => `<button type="button" data-zm="${n}" class="${ZM === n ? 'on' : ''}">${t}</button>`).join('')}</span></div>
       <div><div class="wk">${wk.map(([k, d], i) => `<div style="left:${pct(k)};width:${pct((wk[i + 1] ? wk[i + 1][0] : NDAY) - k)}">${+d.slice(5, 7)}월 ${wkOf(d)}주</div>`).join('')}</div>
-      <div class="dg" style="${gt}">${days.map((d) => `<div class="${we(d) ? 'we' : ''}${d === TODAY ? ' td' : ''}">${+d.slice(8, 10)}<small>${wd(d)}</small></div>`).join('')}</div></div></div>`;
+      <div class="dg" style="${gt}">${days.map((d) => `<div class="${we(d) ? 'we' : ''}${d === TODAY ? ' td' : ''}">${+d.slice(8, 10)}<small>${wd(d)}</small>${BAR && NDAY <= 3 ? '<i class="hh"><span>6시</span><span>12시</span><span>18시</span></i>' : ''}</div>`).join('')}</div></div></div>`;
     const now = tIdx >= 0 && tIdx < NDAY ? `<i class="now" style="left:${pct(tIdx)}"></i>` : '';
     const lane = (cls, lab, sub, inner, h, attr = '') => `<div class="row ${cls}"><div class="lb">${lab}${sub ? `<small>${sub}</small>` : ''}</div><div class="tr" style="height:${h}px"${attr}><div class="bg" style="${gt}">${bgc}</div>${now}${inner}</div></div>`;
-    const grp = (cls, t) => `<div class="grp ${cls}"><div>${t}</div><div></div></div>`;
+    const grp = (cls, t, note = '') => `<div class="grp ${cls}"><div>${t}</div><div class="gn">${note}</div></div>`;
     const chain = new Set(chainKeys(SEL));
     let html = head;
     // 소재 입고: 지금 → 입고일(◆) 점선, 같은 공급사 · 같은 날은 하나로
@@ -258,6 +263,16 @@
     // 라인: 날짜 칸마다 그날 만드는 톤 · 강종 품명(하루 몇 시간짜리 일도 읽히게)
     const cells = (l) => {
       const v = R.lines[l]; if (!v) return '';
+      if (BAR) {   // 짧은 판: 일마다 시간 그대로 막대(겹치지 않음) — 폭이 되는 만큼만 글자
+        return v.keys.map((k) => {
+          const o = J[k], r = R.job[k], a = Math.max(0, vx(r.x0)), b = Math.min(NDAY, vx(r.x1)); if (b <= 0 || a >= NDAY) return '';
+          const px = (b - a) / NDAY * TW, late = r.slack != null && r.slack < 0 && o.due >= ST.start, lateP = r.slack != null && r.slack < 0;
+          const cls = o.proc === 'cg' ? (o.auto ? 'cg2' : 'cg') : (o.pgKey ? 'cc' : 'cc2');
+          const tip = `${nameOf(o)} · ${steelTxt(o)}${o.proc === 'cg' ? '' : ' ' + (o.label || '')} · ${o.thk}×${o.wdt} · ${n1(o.t)}t\n${md(r.sD)} ~ ${md(r.eD)} · 생산 ${Math.round(r.run)}분${r.ch > 0.5 ? ` · 전환 ${Math.round(r.ch)}분` : ''}\n납기 ${md(o.due)}${r.slack != null ? (r.slack < 0 ? ` · ${-r.slack}일 지남` : ` · 여유 ${r.slack}일`) : ''}${r.conf ? '\n⚠ ' + r.conf : ''}`;
+          const txt = px >= 74 ? `<b>${n0(o.t)}<small>t</small>${ST.lock[k] ? '<em>고정</em>' : ''}${r.conf ? '<em class="w">⚠</em>' : ''}</b><span>${esc(steelTxt(o))}${o.proc === 'cg' ? '' : '·' + esc(o.label || '')} ${o.thk}×${o.wdt}</span>` : px >= 30 ? `<b>${n0(o.t)}</b>` : '';
+          return `<button type="button" class="cell bx ${late ? 'bad' : lateP ? 'pbad ' + cls : cls}${chain.has(k) ? ' sel' : ''}" data-k="${esc(k)}" data-ks="${esc(k)}" style="left:${pct(a)};width:calc(${pct(b - a)} - 2px)" title="${esc(tip)}">${txt}</button>`;
+        }).join('') + (CMP ? v.keys.map((k) => { const g = CMP[k]; return g && g[0] === l && g[1] !== R.job[k].sD ? ghost(g, l) : ''; }).join('') : '');
+      }
       const D = {}; v.keys.forEach((k) => Object.entries(R.job[k].seg).forEach(([i, t]) => { const x = +i + off; (D[x] || (D[x] = [])).push([k, t]); }));
       let s = Object.entries(D).filter(([x]) => +x >= 0 && +x < NDAY).map(([x, L]) => {
         const t = L.reduce((a, z) => a + z[1], 0), top = L.slice().sort((a, b) => b[1] - a[1])[0][0], o = J[top];
@@ -275,21 +290,22 @@
       return s;
     };
     const offs = (l) => days.map((d, k) => { const h = ST.stops[`${l}|${d}`]; return h ? `<div class="off" style="left:${pct(k)};width:${pct(1)}" title="${md(d)} 휴지 · S/D ${h}시간 — 눌러서 고침"><span>S/D ${h}h</span></div>` : ''; }).join('');
-    const lineLane = (l, gcls) => { const v = R.lines[l]; return lane(gcls, l, v ? `${v.keys.length}건 · ${n0(v.t)}t` : '없음', offs(l) + cells(l), 46, ` data-line="${l}"`); };
-    html += grp('s-cg', '도금');
-    CGL.forEach((l) => { html += lineLane(l, 's-cg'); });
+    const lineLane = (l, gcls) => { const v = R.lines[l]; return lane(gcls, l, v ? `${v.keys.length}건 · ${n0(v.t)}t` : '없음', offs(l) + cells(l), 56, ` data-line="${l}"`); };
+    const emp = (Ls) => { const e = Ls.filter((l) => !R.lines[l]); return e.length ? `${e.join(' · ')} 일 없음` : ''; };
+    html += grp('s-cg', '도금', emp(CGL));
+    CGL.filter((l) => R.lines[l]).forEach((l) => { html += lineLane(l, 's-cg'); });
     // 자가재 재고: 도금 끝난 다음 날 ~ 컬러 들어가기 전까지 쌓인 톤
     const WD2 = {};
     Object.values(J).forEach((o) => { if (!o.pgKey || !R.job[o.pgKey] || !R.job[o.key]) return; const a = R.job[o.pgKey].e.i + 1, b = R.job[o.key].s.i; for (let i = a; i <= b; i++) { const x = i + off; if (x < 0 || x >= NDAY) continue; const w = WD2[x] || (WD2[x] = { t: 0, ks: [] }); w.t += o.t; w.ks.push(o.key); } });
     html += lane('s-cg wt', '자가재 재고', '도금 끝 → 컬러', Object.entries(WD2).map(([x, w]) => `<button type="button" class="cell wait${w.ks.some((k) => chain.has(k)) ? ' sel' : ''}" data-k="${esc(w.ks[0])}" style="left:${pct(+x)};width:${pct(1)}" title="${esc(`${md(addD(V0, +x))} 자가재 ${n0(w.t)}t · 컬러 ${w.ks.length}건 기다림`)}"><b>${n0(w.t)}<small>t</small></b><span>${w.ks.length}건</span></button>`).join(''), 46);
-    html += grp('s-cc', '컬러');
-    CCL.forEach((l) => { html += lineLane(l, 's-cc'); });
+    html += grp('s-cc', '컬러', emp(CCL));
+    CCL.filter((l) => R.lines[l]).forEach((l) => { html += lineLane(l, 's-cc'); });
     const dayT = days.map((d, k) => { let g = 0, c = 0; Object.keys(J).forEach((key) => { const r = R.job[key], v = r.seg[k - off] || 0; if (isCG(r.l)) g += v; else c += v; }); return [g, c]; });
     const mx = Math.max(1, ...dayT.map(([g, c]) => g + c));
     html += `<div class="cap"><div class="lb">일별 생산<small>도금 · 컬러 t</small></div><div class="cb" style="${gt}">${dayT.map(([g, c], k) => `<div title="${md(days[k])} 도금 ${n0(g)}t · 컬러 ${n0(c)}t"><i class="c" style="height:${(c / mx * 100).toFixed(1)}%"></i><i class="g" style="height:${(g / mx * 100).toFixed(1)}%"></i></div>`).join('')}</div></div>`;
     html += `<div class="legend"><span><i style="background:var(--cg)"></i>도금</span><span><i style="background:var(--cg2)"></i>자가재 도금(자동)</span><span><i style="background:var(--cc)"></i>컬러(자가재)</span><span><i style="background:var(--cc2)"></i>컬러(외부 · 수입 소재)</span><span><i style="background:var(--bad)"></i>납기 넘김</span><span><i class="pb"></i>이미 납기 지난 주문</span><span><i class="hz"></i>휴지 · S/D(라인 줄 날짜를 눌러 넣음)</span>${CMP ? '<span><i class="gh"></i>앞 판 위치</span>' : ''}<span><i class="dm"></i>소재 입고일</span></div>`;
     el.innerHTML = html + '<svg class="ln" aria-hidden="true"></svg>';
-    el.classList.toggle('w4', NDAY > 14);
+    el.classList.toggle('w4', NDAY > 14); el.classList.toggle('hr', BAR);
     requestAnimationFrame(connect);
   }
   function ghost(g, l) { const a = vx(dIdx(ST.start, g[1]) + (g[2] - Math.floor(g[2]))), b = a + (g[3] - g[2]); return g[0] === l && b >= 0 && a <= NDAY ? `<i class="ghost" style="left:${pct(Math.max(0, a))};width:${pct(Math.max(0.3, Math.min(NDAY, b) - Math.max(0, a)))}"></i>` : ''; }
@@ -312,7 +328,7 @@
   }
   function side() {
     const el = $('sc-side'), o = J[SEL];
-    let h = '';
+    let h = '', h2 = '';
     if (o) {
       const r = R.job[o.key], ks = chainKeys(SEL), pg = J[ks[0]] && J[ks[0]].proc === 'cg' ? J[ks[0]] : null, cc = o.proc !== 'cg' ? o : null;
       const mats = (pg || o).mat ? (pg || o).mat.L : [];
@@ -326,10 +342,11 @@
       h += `<div class="t">고른 일</div><h3>${esc(nameOf(o))}</h3><div class="m">${o.proc === 'cg' ? '도금' : '컬러'} · ${esc(o.grp || '')}${o.man && o.man !== '-' ? ' · ' + esc(o.man) : ''}</div>${r.slack != null && r.slack < 0 ? `<span class="chip">납기 ${-r.slack}일 지남</span>` : r.slack != null ? `<span class="chip ok">여유 ${r.slack}일</span>` : ''}
         <div class="steps">${st.map(([d, b, s, c]) => `<div class="s ${c}"><div class="d">${d}</div><div class="dot"></div><div class="x"><b>${b}</b><span>${s}</span></div></div>`).join('')}</div>`;
       const l = r.l, keys = R.lines[l].keys;
-      h += `<div class="rec"><div class="hd2"><b>${l} 순서</b><span>${RULES[ST.rule]}</span></div>${keys.map((k, i) => { const x = J[k], q = R.job[k]; return `<button type="button" class="rl${k === SEL ? ' on' : ''}" data-k="${esc(k)}"><span class="n">${i + 1}</span><span>${esc(steelTxt(x))}${pnB(x, 'pn2')} ${x.thk}×${x.wdt} <small>${n0(x.t)}t</small></span><span class="${q.slack != null && q.slack < 0 ? 'bd' : ''}">${md(q.eD)}${q.slack != null && q.slack < 0 ? `<small>${-q.slack}일 지남</small>` : ''}</span></button>`; }).join('')}</div>`;
-    } else h += '<div class="t">고른 일</div><p class="m">달력의 막대를 누르면 소재 → 도금 → 컬러 이어진 일정이 여기에 나옵니다</p>';
-    h += prog();
+      h2 = `<div class="rec"><div class="hd2"><b>${l} 순서</b><span>${RULES[ST.rule]}</span></div>${keys.map((k, i) => { const x = J[k], q = R.job[k]; return `<button type="button" class="rl${k === SEL ? ' on' : ''}" data-k="${esc(k)}"><span class="n">${i + 1}</span><span>${esc(steelTxt(x))}${pnB(x, 'pn2')} ${x.thk}×${x.wdt} <small>${n0(x.t)}t</small></span><span class="${q.slack != null && q.slack < 0 ? 'bd' : ''}">${md(q.eD)}${q.slack != null && q.slack < 0 ? `<small>${-q.slack}일 지남</small>` : ''}</span></button>`; }).join('')}</div>`;
+    } else h += '<div class="t">고른 일</div><p class="m">달력 칸을 누르면 소재 → 도금 → 컬러 일정</p>';
     el.innerHTML = h;
+    $('sc-ord').innerHTML = h2 || '<div class="rec"><div class="hd2"><b>라인 순서</b></div><p class="m">달력 칸을 누르면 그 라인 순서</p></div>';
+    $('sc-prog').innerHTML = prog();
   }
   function prog() {   // 그룹별 진도율: 목표 · 실적(이번 달) + 이 판 물량(이번 달 안에 만드는 몫)
     const mon = ST.start.slice(0, 7), endM = addD(mon + '-01', 40).slice(0, 7) + '-01';
@@ -359,12 +376,12 @@
         <td>${md(r.sD)}${r.idle > 0 ? `<small class="idl" title="앞 일 끝나고 ${r.E.why || '소재'} 기다림">${r.idle}일 빔</small>` : ''}</td><td>${md(r.eD)}</td><td>${o.due ? md(o.due) : '-'}</td><td><span class="sl ${r.slack == null ? '' : r.slack < 0 ? 'b' : 'g'}">${r.slack == null ? '-' : r.slack < 0 ? `${-r.slack}일 지남` : `+${r.slack}`}</span></td>
         <td><select data-k="${esc(k)}" data-f="line" aria-label="라인">${o.cands.map((l) => `<option${l === o.line ? ' selected' : ''}>${l}</option>`).join('')}</select></td>
         <td><span class="tg" data-k="${esc(k)}">${['', '순서', '날짜'].map((v) => `<button type="button" data-lk="${v}" class="${lk === v ? 'on' : ''}">${v || '—'}</button>`).join('')}</span>${lk === '날짜' ? dIn(k, 'fix', ST.fix[k] || r.sD) : ''}</td>
-        <td class="cnd">${dIn(k, 'after', ST.after[k])}</td><td class="cnd">${dIn(k, 'due', ST.due[k] || '')}</td>
-        <td><button type="button" class="x" data-del="${esc(k)}" aria-label="빼기" title="이 일 빼기">×</button></td></tr>${r.conf ? `<tr class="cfm"><td colspan="15">⚠ ${esc(r.conf)}</td></tr>` : ''}`;
+        <td class="cnd"><label>이후${dIn(k, 'after', ST.after[k])}</label><label>납기${dIn(k, 'due', ST.due[k] || '')}</label></td>
+        <td><button type="button" class="x" data-del="${esc(k)}" aria-label="빼기" title="이 일 빼기">×</button></td></tr>${r.conf ? `<tr class="cfm"><td colspan="14">⚠ ${esc(r.conf)}</td></tr>` : ''}`;
     }).join('');
     const v = R.lines[EDL];
     el.innerHTML = `<div class="hd3"><b>작업 순서</b><div class="tabs">${tabs}</div><span>${n0(v.t)}t · 생산 ${n1(v.run / C.capOf(EDL))}일${v.ch > 0.5 ? ` · 전환 ${n1(v.ch / 60)}시간` : ''} · 끌어서 순서 · 고정 · 조건</span></div>
-      <div class="scroll"><table class="ed" data-v3="off"><thead><tr><th></th><th>순서</th><th>계약번호-행번</th><th>${isCG(EDL) ? '강종' : '강종 · 품명'}</th><th>두께 × 폭</th><th>톤</th><th>소재 입고</th><th>시작</th><th>끝</th><th>납기</th><th>여유</th><th>라인</th><th>고정</th><th>이후 시작</th><th>납기 바꿈</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>
+      <div class="scroll"><table class="ed" data-v3="off"><thead><tr><th></th><th>순서</th><th>계약번호-행번</th><th>${isCG(EDL) ? '강종' : '강종 · 품명'}</th><th>두께 × 폭</th><th>톤</th><th>소재 입고</th><th>시작</th><th>끝</th><th>납기</th><th>여유</th><th>라인</th><th>고정</th><th>조건</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>
       <div class="stp"><b>휴지 · S/D</b><select id="sc-sl" aria-label="라인">${[...CGL, ...CCL].map((l) => `<option${l === EDL ? ' selected' : ''}>${l}</option>`).join('')}</select><input type="date" id="sc-sd" value="${esc(ST.start)}" aria-label="날짜"><input type="number" id="sc-sh" min="0" max="24" step="0.5" placeholder="시간" aria-label="시간"><button type="button" class="btn sm" id="sc-sa">넣기</button>${Object.entries(ST.stops).sort().map(([k, h]) => `<span class="sp1">${k.split('|')[0]} ${md(k.split('|')[1])} ${h}시간<button type="button" data-sx="${esc(k)}" aria-label="지움">×</button></span>`).join('')}</div>
       <div class="hist"><b>조정 이력</b>${ST.hist.length ? ST.hist.slice(0, 8).map((x) => `<span>${kst(x.at)} ${esc(x.what)}</span>`).join('') : '<span>아직 없음</span>'}</div>`;
   }
@@ -391,8 +408,8 @@
     $('sc-rule').onclick = (e) => { const b = e.target.closest('button'); if (!b || b.dataset.r === ST.rule) return; ST.rule = b.dataset.r; plan('reroll'); log(`추천 순서 ${RULES[ST.rule]}로 다시 짬`); render(); };
     $('sc-start').onchange = (e) => { if (!e.target.value) return; ST.start = e.target.value; V0 = ST.start; log(`시작일 ${md(ST.start)}`); render(); };
     $('sc-tl').onclick = (e) => {
-      const nv = e.target.closest('[data-nav]'); if (nv) { V0 = +nv.dataset.nav ? addD(V0, +nv.dataset.nav) : ST.start; cal(); return; }
-      const zm = e.target.closest('[data-zm]'); if (zm) { NDAY = +zm.dataset.zm; cal(); return; }
+      const nv = e.target.closest('[data-nav]'); if (nv) { if (ZM === 'auto') ZM = NDAY; const st = Math.max(1, Math.min(7, Math.floor(NDAY / 2))); V0 = +nv.dataset.nav ? addD(V0, Math.sign(+nv.dataset.nav) * st) : ST.start; cal(); return; }
+      const zm = e.target.closest('[data-zm]'); if (zm) { ZM = zm.dataset.zm === 'auto' ? 'auto' : +zm.dataset.zm; if (ZM === 'auto') V0 = ST.start; cal(); return; }
       const b = e.target.closest('.cell[data-k]'); if (b) { SEL = b.dataset.k; if (J[SEL]) EDL = R.job[SEL].l; cal(); side(); edit(); return; }
       const tr = e.target.closest('.tr[data-line]');
       if (tr) {
@@ -403,6 +420,7 @@
         log(`${l} ${md(d)} 휴지 ${h ? h + '시간' : '지움'}`); render();
       }
     };
+    $('sc-ord').onclick = (e) => { const b = e.target.closest('[data-k]'); if (b) { SEL = b.dataset.k; cal(); side(); edit(); } };
     $('sc-side').onclick = (e) => { const b = e.target.closest('[data-k]'); if (b) { SEL = b.dataset.k; cal(); side(); edit(); } };
     const ed = $('sc-ed');
     ed.onclick = (e) => {
