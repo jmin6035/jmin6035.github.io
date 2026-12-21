@@ -486,3 +486,5 @@ html:root:not(#q1):not(#q2):not(#q3) body .sc table.g-m thead th.m-td{background
 .sc table.m-sf{table-layout:fixed;width:100%}.sc table.m-sf td{white-space:normal !important;overflow-wrap:anywhere;word-break:keep-all}.sc table.m-sf td .m-c{white-space:nowrap}
 .sc .g-m td em.m-mk{white-space:normal;overflow:visible;line-height:1.2}
 .sc .tk3{border-radius:4px 0 0 4px}.sc .pgs{font-size:13.5px}
+.sc .g-m th.m-pre,.sc .g-m td.m-pre{background:#f4f6f9;border-right:2px solid var(--ink3);min-width:92px;white-space:nowrap}.sc .g-m td.m-pre .m-a i{display:block;font-style:normal;font-size:12px}
+.sc .g-m col.m-cp{width:104px}
