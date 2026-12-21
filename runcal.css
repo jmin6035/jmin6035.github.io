@@ -34,3 +34,4 @@ html:root:not(#q1):not(#q2):not(#q3) body .rc table.rt td.x-sum{font-size:12.5px
 .rc table.rt{min-width:980px}
 .rc .rt td.x-ts{background:#e0eaff;color:#1d4ed8;font-weight:800}.rc .rt td span{display:block;overflow:hidden;white-space:nowrap;text-overflow:clip}
 .rc .rt tr{height:26px}.rc .rt td,.rc .rt th{height:26px;max-height:26px;line-height:18px;vertical-align:middle}
+.rc .rt td.x-sts{background:#bfe3d0;color:#064e3b;font-weight:800}

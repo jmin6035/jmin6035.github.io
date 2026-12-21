@@ -95,9 +95,10 @@
   }
 
   /* ── 일정 계산 */
-  let RC = null, RCAT = '', CURFAM = '';   // 가동 일정(runcal) — 라인|날짜 → { h 가동시간, f 강종별 톤, m 표시 }
+  let RC = null, RCAT = '', CURFAM = '', RCSTS = new Set();   // 가동 일정(runcal) — 라인|날짜 → { h 가동시간, f 강종별 톤, m 표시 }
   const rcOf = (l, i) => (RC && ST.useCal !== false ? RC[`${l}|${addD(ST.start, i)}`] : null);
   const capDay = (l, i) => { const e = rcOf(l, i), h = e && e.h != null ? e.h : 24;
+    if (e && CURFAM && isCG(l) && (CURFAM === 'AL-STS' ? (!e.s && RCSTS.has(`${l}|${addD(ST.start, i).slice(0, 7)}`)) : !!e.s)) return 0;   // 특기사항 고정: AL-STS 는 적힌 생산일에만, 그날은 AL-STS 만
     if (e && ST.famWin && CURFAM && isCG(l) && Object.keys(e.f || {}).length && !(e.f[CURFAM] > 0 || (CURFAM === 'AL-STS' && e.f.AL > 0))) return 0;   // 도금 강종 구간 맞춤: 그날 계획 강종이 아니면 못 넣음
     return Math.max(0, C.capOf(l) * h / 24 - (ST.stops[`${l}|${addD(ST.start, i)}`] || 0) * 60); };
   const xOf = (l, c) => { const cp = capDay(l, c.i); return c.i + (cp > 0 ? Math.min(1, c.u / cp) : 1); };
@@ -272,8 +273,9 @@
   function grid() {
     const el = $('sc-grid'), js = Object.values(J);
     if (!js.length) { el.innerHTML = '<div class="g-empty">계약번호-행번을 넣으면 라인별 소재입고 · 생산 일정이 표로 나옵니다</div>'; return; }
-    if (!GSET) GMODE = 'cal';   // 자가재 컬러가 있으면 소재 흐름별이 기본
-    const top = (leg, sw2) => `<div class="g-top"><b>${GMODE === 'line' ? '라인별 소재입고 · 생산' : GMODE === 'mat' ? '소재 흐름 · 업체 → 입고 → 도금 → 컬러' : '생산 일정 달력'}</b>${leg}<span class="g-sw"><span class="g-seg">${[['cal', '달력'], ['mat', '소재 흐름'], ['line', '라인별']].map(([v, t]) => `<button type="button" data-gm="${v}" class="${GMODE === v ? 'on' : ''}">${t}</button>`).join('')}</span>${sw2}</span></div>`;
+    if (!GSET) GMODE = 'mx';   // 자가재 컬러가 있으면 소재 흐름별이 기본
+    const top = (leg, sw2) => `<div class="g-top"><b>${GMODE === 'line' ? '라인별 소재입고 · 생산' : GMODE === 'mat' ? '소재 흐름 · 업체 → 입고 → 도금 → 컬러' : GMODE === 'mx' ? '생산 일정표' : '생산 일정 달력'}</b>${leg}<span class="g-sw"><span class="g-seg">${[['mx', '일정표'], ['cal', '주 달력'], ['mat', '소재 흐름']].map(([v, t]) => `<button type="button" data-gm="${v}" class="${GMODE === v ? 'on' : ''}">${t}</button>`).join('')}</span>${sw2}</span></div>`;
+    if (GMODE === 'mx') { el.innerHTML = top('<span class="c-leg"><span class="ck in">소재 입고</span><span class="ck cg">도금</span><span class="ck cc">컬러</span><span class="ck cg lt">납기 경과 예상</span><em>같은 번호 = 같은 입고분</em></span>', '') + matrix(); return; }
     if (GMODE === 'cal') { el.innerHTML = top('<span class="c-leg"><span class="ck in">소재 입고</span><span class="ck cg">도금</span><span class="ck cc">컬러</span><span class="ck cg lt">납기 경과 예상</span></span>', '') + calTable(); return; }
     if (GMODE === 'mat') { el.innerHTML = top('', '') + flowTable(); return; }
     const { u, B, at } = buckets(), nb = B.length;
@@ -333,7 +335,7 @@
       pend.forEach((z) => { if (!g.ids.has(z.id)) { g.ids.add(z.id); g.mt += z.t; if (z.late) { g.late = true; g.od = z.d; } } }); });
     return [...G.values()];
   }
-  function calTable() {   // 달력: 주마다 소재 입고 · 도금 · 컬러 세 줄 — 같은 날을 세로로, 흐름은 오른쪽 아래로 읽는다
+  function fctx() {   // 소재 묶음 · 번호 · 업체/강종 단추(달력 · 일정표가 같이 씀)
     const GS = flowGroups(), gOf = {}; GS.forEach((g, gi) => g.ks.forEach((k) => { gOf[k] = gi; }));
     const sups = [...new Set(GS.flatMap((g) => g.sup.split(' · ')))].sort(), stls = [...new Set(GS.map((g) => g.stl))].sort();
     if (!sups.includes(FSUP)) FSUP = ''; if (!stls.includes(FSTL)) FSTL = '';
@@ -341,7 +343,41 @@
     let nn = 0; GS.slice().map((g, gi) => [g, gi]).filter(([g]) => g.d).sort((x, y) => (x[0].late ? '0' : x[0].d).localeCompare(y[0].late ? '0' : y[0].d)).forEach(([g]) => { g.no = ++nn; });
     const bdg = (gi) => (GS[gi].no ? `<u class="nb" style="background:${PAL[(GS[gi].no - 1) % PAL.length]}">${GS[gi].no}</u>` : '');
     const fb = (lab, cur, at, L) => `<span class="c-fg"><em>${lab}</em>${[''].concat(L).map((v) => `<button type="button" ${at}="${esc(v)}" class="${cur === v ? 'on' : ''}">${esc(v === '-' ? '미확인' : v || '전체')}</button>`).join('')}</span>`;
-    const flt = `<div class="c-flt">${fb('업체', FSUP, 'data-fs', sups)}${fb('강종', FSTL, 'data-fl', stls)}<span class="c-fn"><u class="nb" style="background:${PAL[0]}">1</u> 같은 번호 = 같은 입고분 · 입고 완료 = 도금 주문진도 기준</span></div>`;
+    const flt = `<div class="c-flt">${fb('업체', FSUP, 'data-fs', sups)}${fb('강종', FSTL, 'data-fl', stls)}</div>`;
+    const rng = (ks) => { const s0 = ks.map((k) => R.job[k].sD).sort()[0], e0 = ks.map((k) => R.job[k].eD).sort().pop(); return s0 === e0 ? md(s0) : `${md(s0)}~${md(e0)}`; };
+    const lns = (ks) => [...new Set(ks.map((k) => R.job[k].l))].sort().join(' · ');
+    return { GS, gOf, hit, bdg, flt, rng, lns };
+  }
+  function matrix() {   // 일정표: 날짜 가로 · 라인 세로(엑셀 가동계획과 같은 모양) — 위에 소재 연결 줄, 아래에 날짜별 생산
+    const { GS, gOf, hit, bdg, flt, rng, lns } = fctx(), N = buckets().N, ds = [...Array(N)].map((_, i) => i);
+    const lines = Object.keys(R.lines).sort((a, b) => (isCG(b) - isCG(a)) || a.localeCompare(b));
+    const D = {}; lines.forEach((l) => { D[l] = {}; });
+    Object.values(J).forEach((o) => { const g = GS[gOf[o.key]]; if (!hit(g)) return; const r = R.job[o.key], late = st3(o.key) === 'l', nm = o.proc === 'cg' ? steelTxt(o) : itemTxt(o);
+      Object.entries(r.seg).forEach(([i, t]) => { if (t <= 0.05) return; const c = D[r.l][i] || (D[r.l][i] = { t: 0, lt: 0, it: {}, g: {}, ok: 0, unk: 0 }); c.t += t; if (late) c.lt += t; c.it[nm] = (c.it[nm] || 0) + t; if (g.no) c.g[gOf[o.key]] = (c.g[gOf[o.key]] || 0) + t; else if (g.kind === 'unk') c.unk += t; else c.ok += t; }); });
+    const IN = {}; GS.forEach((g, gi) => { if (g.d && hit(g)) { const i = Math.max(0, dIdx(ST.start, g.late ? ST.start : g.d)); (IN[i] || (IN[i] = [])).push(gi); } });
+    const we = (i) => /[토일]/.test(wd(addD(ST.start, i)));
+    const head = `<tr><th class="m-l" colspan="2">라인</th>${ds.map((i) => { const d = addD(ST.start, i); return `<th class="${we(i) ? 'm-we' : ''}${d === TODAY ? ' m-td' : ''}">${i === 0 || d.slice(8) === '01' ? `<small>${+d.slice(5, 7)}월</small>` : ''}${+d.slice(8, 10)}<u>${wd(d)}</u></th>`; }).join('')}<th class="m-s">계</th></tr>`;
+    const inRow = `<tr class="m-in"><th class="m-l" colspan="2">소재 입고</th>${ds.map((i) => `<td class="${we(i) ? 'm-we' : ''}">${(IN[i] || []).map((gi) => { const g = GS[gi]; return `<div class="m-a" data-g="${gi}" title="${esc(`${g.sup} ${g.stl} ${n0(g.mt)}t 입고 예정${g.late ? ` · ${md(g.od)} 예정 경과` : ''}`)}">${bdg(gi)}<b>${n0(g.mt)}</b></div>`; }).join('')}</td>`).join('')}<td class="m-s">${n0(GS.filter((g) => g.d && hit(g)).reduce((a, g) => a + g.mt, 0))}</td></tr>`;
+    const body = lines.map((l) => { const cg = isCG(l); let sum = 0;
+      const tds = ds.map((i) => { const c = D[l][i], e = rcOf(l, i), mk = e ? (e.m || []).filter((v) => !/^(샘플|test)$/i.test(v)).map((v) => v.replace(/\(.*$/, '').replace(/^계획휴지$/, '휴지')).concat(e.s ? [`STS ${e.s}`] : []).join(' ') : '';
+        if (!c) return `<td class="${we(i) ? 'm-we' : ''}${e && e.h === 0 ? ' m-stop' : ''}"${mk ? ` title="${esc(mk)}"` : ''}>${e && e.h === 0 ? `<em>${esc(mk || '정지')}</em>` : mk ? `<em class="m-mk">${esc(mk)}</em>` : ''}</td>`;
+        sum += c.t; const its = Object.entries(c.it).sort((x, y) => y[1] - x[1]), gs = Object.keys(c.g).sort((x, y) => GS[x].no - GS[y].no), lt = c.lt > c.t / 2;
+        const tip = `${l} ${md(addD(ST.start, i))} ${n0(c.t)}t\n` + its.map(([k, v]) => `${k} ${n0(v)}t`).join('\n') + (gs.length || c.unk > 0.5 ? '\n' + gs.map((gi) => `${GS[gi].no}번 ${GS[gi].sup} ${GS[gi].stl} ${n0(c.g[gi])}t`).concat(c.ok > 0.5 ? [`입고 완료 ${n0(c.ok)}t`] : [], c.unk > 0.5 ? [`소재 발주 미연결 ${n0(c.unk)}t`] : []).join('\n') : '') + (c.lt > 0.5 ? `\n납기 경과 예상 ${n0(c.lt)}t` : '') + (mk ? `\n${mk}${e.h != null ? ` · 가동 ${e.h}시간` : ''}` : '');
+        return `<td class="m-p ${cg ? 'f-' + (its[0][0] === 'AL-STS' ? 'AL' : its[0][0]) : 'f-cc'}${lt ? ' m-lt' : ''}${we(i) ? ' m-we' : ''}" data-g="${gs.join(' ')}" title="${esc(tip)}"><b>${n0(c.t)}</b><span>${esc(its[0][0])}</span>${its.length > 1 ? `<span class="m-x">외 ${its.length - 1}</span>` : ''}${gs.length ? `<div class="m-n">${gs.slice(0, 3).map(bdg).join('')}</div>` : ''}${mk ? `<em class="m-mk">${esc(mk)}</em>` : ''}</td>`; }).join('');
+      return `<tr class="${cg ? 'm-cg' : 'm-cc'}"><th class="m-l" colspan="2">${l}</th>${tds}<td class="m-s">${n0(sum)}</td></tr>`; }).join('');
+    // 소재 연결 줄: 번호 붙은 입고분마다 한 줄(업체 · 강종 · 입고 → 도금 → 컬러 → 완료 · 납기)
+    const num = GS.map((g, gi) => [g, gi]).filter(([g]) => g.no && hit(g)).sort((x, y) => x[0].no - y[0].no);
+    const rest = (kd) => { const a2 = GS.filter((g) => !g.no && g.kind === kd && hit(g)).flatMap((g) => g.ks).filter((k) => !J[k].auto); return [a2.length, a2.reduce((x, k) => x + J[k].t, 0)]; };
+    const [okN, okT] = rest('ok'), [ukN, ukT] = rest('unk');
+    const srow = ([g, gi]) => { const cgK = g.ks.filter((k) => J[k].proc === 'cg'), ccK = g.ks.filter((k) => J[k].proc !== 'cg'), fin = g.ks.filter((k) => !J[k].auto), late = fin.filter((k) => st3(k) === 'l'), past = fin.filter((k) => st3(k) === 'p'), end = g.ks.map((k) => R.job[k].eD).sort().pop();
+      const its = [...new Set(ccK.map((k) => itemTxt(J[k])))];
+      return `<tr data-g="${gi}"><td>${bdg(gi)}</td><td><b>${esc(g.sup)}</b></td><td class="m-st">${esc(g.stl)}</td><td>${g.late ? `<b class="bd">${md(g.od)} 예정 경과</b>` : `<b>${md(g.d)}(${wd(g.d)})</b>`} ${n0(g.mt)}t</td><td>${cgK.length ? `<span class="m-c cg">${lns(cgK)} ${rng(cgK)}</span>` : '<span class="m-no">-</span>'}</td><td>${ccK.length ? `<span class="m-c cc">${lns(ccK)} ${rng(ccK)}</span> ${esc(its.slice(0, 2).join(' · '))}${its.length > 2 ? ` 외 ${its.length - 2}` : ''}` : '<span class="m-no">도금 판매</span>'}</td><td><b>${md(end)}</b></td><td>${late.length ? `<b class="bd">납기 경과 예상 ${late.length}건</b>` : past.length === fin.length ? `<b class="pd">이미 납기 경과 ${past.length}건</b>` : '<b class="okc">납기 내</b>'} · ${fin.length}건 ${n0(fin.reduce((a2, k) => a2 + J[k].t, 0))}t</td></tr>`; };
+    const sum = `<div class="m-sum"><table class="m-f" data-v3="off"><thead><tr><th>번호</th><th>업체</th><th>강종</th><th>소재 입고</th><th>도금</th><th>컬러</th><th>생산 완료</th><th>납기</th></tr></thead><tbody>${num.map(srow).join('') || '<tr><td colspan="8" class="m-no">입고 예정인 소재가 없습니다 — 아래 생산은 모두 입고된 소재입니다</td></tr>'}</tbody></table>
+      <div class="m-rest">번호가 없는 생산 = ${okN ? `<b>입고 완료 ${okN}건 ${n0(okT)}t</b>(도금 주문진도 기준)` : '입고 완료 0건'}${ukN ? ` · <b class="uk">소재 발주 미연결 ${ukN}건 ${n0(ukT)}t</b>(이 주문에 이어진 소재 발주를 MES 에서 못 찾음 — 입고 여부는 이 화면에서 확인 안 됨, 일정은 소재가 있는 것으로 보고 편성)` : ''}</div></div>`;
+    return `${flt}${sum}<div class="g-wrap m-wrap"><table class="g-m" data-v3="off"><colgroup><col class="m-c1"><col class="m-c1b">${'<col>'.repeat(N)}<col class="m-cs"></colgroup><thead>${head}</thead><tbody>${inRow}${body}</tbody></table></div>`;
+  }
+  function calTable() {   // 달력: 주마다 소재 입고 · 도금 · 컬러 세 줄
+    const { GS, gOf, hit, bdg, flt } = fctx();
     const N = buckets().N, D = { in: {}, cg: {}, cc: {} };
     const put = (ln, i, key, a, bq, t, gi, late) => { const L = D[ln][i] || (D[ln][i] = new Map()), c = L.get(key) || { a, b: bq, t: 0, lt: 0, g: new Set(), od: '', gt: {} }; L.set(key, c); c.t += t; if (late) c.lt += t; c.g.add(gi); c.i = i; c.gt[gi] = (c.gt[gi] || 0) + t; return c; };
     GS.forEach((g, gi) => { if (!g.d || !hit(g)) return; const c = put('in', Math.max(0, dIdx(ST.start, g.late ? ST.start : g.d)), g.sup + '|' + g.stl + '|' + (g.late ? 1 : 0), g.sup, g.stl, g.mt, gi, g.late); if (g.late) c.od = g.od; });
@@ -358,11 +394,11 @@
     const chip = (ln, c) => { const lt = ln !== 'in' && c.lt > c.t / 2, tip = ln === 'in' ? `${c.a} ${c.b} ${n0(c.t)}t 입고 예정${c.od ? ` · ${md(c.od)} 예정 경과` : ''}` : `${c.a} ${c.b} ${n0(c.t)}t 생산${c.lt > 0.5 ? ` · 납기 경과 예상 ${n0(c.lt)}t` : ''}`;
       return `<div class="ck ${ln}${lt ? ' lt' : ''}${c.od ? ' od' : ''}" data-g="${[...c.g].join(' ')}" data-i="${c.i}" title="${esc(tip)}">${ln === 'in' ? [...c.g].map(bdg).join('') : ''}<b>${esc(c.a)}</b><span>${esc(c.b || '-')}</span><i>${n0(c.t)}t</i>${c.od ? `<em class="w">${md(c.od)} 예정 경과</em>` : lt ? '<em class="w">납기 경과 예상</em>' : ''}${ln === 'in' ? [...c.g].map(useOf).join('') : srcOf(c)}</div>`; };
     const rcTag = (i) => { const a = []; Object.keys(R.lines).forEach((l) => { const e = rcOf(l, i); if (!e) return; const m = (e.m || []).filter((v) => !/^(샘플|test)$/i.test(v)).map((v) => v.replace(/\(.*$/, '')).join(' '); if (e.h === 0) a.push(`${l} ${m || '정지'}`); else if (m || e.h < 20) a.push(`${l} ${m ? m + ' ' : ''}${e.h}h`); }); return a.length ? `<em class="rcm">${a.map(esc).join('<br>')}</em>` : ''; };
-    const off0 = (new Date(ST.start + 'T00:00:00Z').getUTCDay() + 6) % 7, W = Math.ceil((off0 + N) / 7); let h = '';
+    const off0 = 0, W = Math.ceil(N / 7); let h = '';
     for (let w = 0; w < W; w++) { const ix = [...Array(7)].map((_, j) => w * 7 + j - off0), on = (i) => i >= 0 && i < N;
       if (w > 0 && !ix.some((i) => on(i) && (D.in[i] || D.cg[i] || D.cc[i]))) { h += `<tr class="c-h c-z"><th class="c-l"></th><th colspan="7">${md(addD(ST.start, Math.max(0, ix[0])))}~${md(addD(ST.start, Math.min(N - 1, ix[6])))} 입고 · 생산 없음</th></tr>`; continue; }
-      h += `<tr class="c-h"><th class="c-l"></th>${ix.map((i, j) => { const d = addD(ST.start, i); return `<th class="${on(i) ? '' : 'c-off'}${j > 4 ? ' c-we' : ''}${d === TODAY ? ' c-td' : ''}">${i === 0 || d.slice(8) === '01' || (w === 0 && j === 0) ? `<small>${+d.slice(5, 7)}월</small>` : ''}${+d.slice(8, 10)}<u>${WD[(j + 1) % 7]}</u>${on(i) ? rcTag(i) : ''}</th>`; }).join('')}</tr>`;
-      lanes.forEach(([ln, nm], li) => { h += `<tr class="c-r l-${ln}${li === lanes.length - 1 ? ' last' : ''}"><th class="c-l">${nm}</th>${ix.map((i, j) => `<td class="${on(i) ? '' : 'c-off'}${j > 4 ? ' c-we' : ''}">${on(i) && D[ln][i] ? [...D[ln][i].values()].sort((x, y) => y.t - x.t).map((c) => chip(ln, c)).join('') : ''}</td>`).join('')}</tr>`; }); }
+      h += `<tr class="c-h"><th class="c-l"></th>${ix.map((i, j) => { const d = addD(ST.start, i); return `<th class="${on(i) ? '' : 'c-off'}${/[토일]/.test(wd(d)) ? ' c-we' : ''}${d === TODAY ? ' c-td' : ''}">${i === 0 || d.slice(8) === '01' || (w === 0 && j === 0) ? `<small>${+d.slice(5, 7)}월</small>` : ''}${+d.slice(8, 10)}<u>${wd(d)}</u>${on(i) ? rcTag(i) : ''}</th>`; }).join('')}</tr>`;
+      lanes.forEach(([ln, nm], li) => { h += `<tr class="c-r l-${ln}${li === lanes.length - 1 ? ' last' : ''}"><th class="c-l">${nm}</th>${ix.map((i, j) => `<td class="${on(i) ? '' : 'c-off'}${on(i) && /[토일]/.test(wd(addD(ST.start, i))) ? ' c-we' : ''}">${on(i) && D[ln][i] ? [...D[ln][i].values()].sort((x, y) => y.t - x.t).map((c) => chip(ln, c)).join('') : ''}</td>`).join('')}</tr>`; }); }
     const nck = Object.values(D).reduce((x, m) => x + Object.values(m).reduce((y, L) => y + L.size, 0), 0);
     return `${flt}<div class="g-wrap"><table class="g-c${nck > 45 ? ' dense' : ''}" data-v3="off"><colgroup><col class="cw0">${'<col>'.repeat(7)}</colgroup><tbody>${h}</tbody></table></div>`;
   }
@@ -401,6 +437,8 @@
     const rows = (S.progAt || '').slice(0, 7) === mon ? S.prog.map((g) => ['cg', g.name, g.goal, g.act]) : [];
     const crow = Object.keys(cp).map((k) => ['cc', k, cp[k], A[k] || 0]);
     const one = ([c, nm, goal, act]) => { const p = P[nm] || 0, r = goal ? act / goal : 0, rp = goal ? Math.min(1, (act + p) / goal) : 0; return `<div class="pr2"><b>${esc(nm)}</b><div class="tk3"><i class="p" style="width:${(rp * 100).toFixed(1)}%;background:var(--${c}2)"></i><i style="width:${(Math.min(1, r) * 100).toFixed(1)}%;background:var(--${c})"></i></div><em class="${r < 0.5 ? 'lo' : ''}">${Math.round(r * 100)}%</em><small>${n0(act)} / ${n0(goal)}t${p > 0.5 ? ` · 본 계획 +${n0(p)}t` : ''}</small></div>`; };
+    if (!rows.length && !crow.length) { const ks = Object.keys(P).filter((k) => P[k] > 0.5).sort((a, b) => P[b] - P[a]), mx2 = Math.max(1, ...ks.map((k) => P[k]));
+      return `<div class="pg"><div class="hd2"><b>그룹별 본 계획 물량</b><span>${+mon.slice(5)}월 생산분</span></div><div class="pgn">${+mon.slice(5)}월 목표 · 실적 자료가 아직 없어 진도율 대신 이 판의 물량만 보입니다</div>${ks.map((k) => `<div class="pr2"><b>${esc(k || '그룹 미확인')}</b><div class="tk3"><i style="width:${(P[k] / mx2 * 100).toFixed(1)}%;background:var(--cc)"></i></div><em></em><small>${n0(P[k])}t</small></div>`).join('')}</div>`; }
     return `<div class="pg"><div class="hd2"><b>그룹별 진도율</b><span>${+mon.slice(5)}월 실적 / 목표</span></div>${rows.length ? `<div class="pgs">도금</div>${rows.map(one).join('')}` : ''}${crow.length ? `<div class="pgs">컬러</div>${crow.map(one).join('')}` : ''}<div class="pgk"><span><i style="background:var(--navy)"></i>실적</span><span><i style="background:var(--cg2)"></i>본 계획 포함</span><span><i class="gl"></i>목표</span></div></div>`;
   }
   function edit() {
@@ -453,7 +491,8 @@
     $('sc-part').onclick = (e) => { const b = e.target.closest('button'); if (!b || (b.dataset.p === '1') === !!ST.part) return; ST.part = b.dataset.p === '1'; build(); plan('reroll'); log(`소재 입고 기준 ${ST.part ? '입고분 먼저 생산' : '전량 입고 후 생산'} 재편성`); render(); };
     $('sc-rule').onclick = (e) => { const b = e.target.closest('button'); if (!b || b.dataset.r === ST.rule) return; ST.rule = b.dataset.r; plan('reroll'); log(`추천 순서 ${RULES[ST.rule]} 재편성`); render(); };
     $('sc-start').onchange = (e) => { if (!e.target.value) return; ST.start = e.target.value; log(`시작일 ${md(ST.start)}`); render(); };
-    $('sc-grid').onmouseover = (e) => { const c = e.target.closest('.g-c .ck'), t = document.querySelector('#sc-grid .g-c'); if (!t) return; t.querySelectorAll('.ck.hl').forEach((x) => x.classList.remove('hl')); t.classList.toggle('dim', !!c); const sv = t.parentElement.querySelector('svg.c-ln'); if (sv) { sv.classList.toggle('dim', !!c); sv.querySelectorAll('path.hl').forEach((x) => x.classList.remove('hl')); } if (!c) return; const g = new Set(c.dataset.g.split(' ')); if (sv) sv.querySelectorAll('path[data-g]').forEach((x) => { if (x.dataset.g.split(' ').some((v) => g.has(v))) x.classList.add('hl'); }); t.querySelectorAll('.ck').forEach((x) => { if (x.dataset.g.split(' ').some((v) => g.has(v))) x.classList.add('hl'); }); };
+    $('sc-grid').onmouseover = (e) => { const mw = document.querySelector('#sc-grid .g-m'); if (mw) { const h = e.target.closest('[data-g]'), box = document.getElementById('sc-grid'); box.querySelectorAll('.m-hl').forEach((x) => x.classList.remove('m-hl')); const g = h && h.dataset.g ? new Set(h.dataset.g.split(' ')) : null; box.classList.toggle('m-dim', !!g); if (g) box.querySelectorAll('[data-g]').forEach((x) => { if (x.dataset.g && x.dataset.g.split(' ').some((v) => g.has(v))) x.classList.add('m-hl'); }); return; }
+      const c = e.target.closest('.g-c .ck'), t = document.querySelector('#sc-grid .g-c'); if (!t) return; t.querySelectorAll('.ck.hl').forEach((x) => x.classList.remove('hl')); t.classList.toggle('dim', !!c); const sv = t.parentElement.querySelector('svg.c-ln'); if (sv) { sv.classList.toggle('dim', !!c); sv.querySelectorAll('path.hl').forEach((x) => x.classList.remove('hl')); } if (!c) return; const g = new Set(c.dataset.g.split(' ')); if (sv) sv.querySelectorAll('path[data-g]').forEach((x) => { if (x.dataset.g.split(' ').some((v) => g.has(v))) x.classList.add('hl'); }); t.querySelectorAll('.ck').forEach((x) => { if (x.dataset.g.split(' ').some((v) => g.has(v))) x.classList.add('hl'); }); };
     $('sc-grid').addEventListener('click', (e) => { const a = e.target.closest('[data-fs]'), b2 = e.target.closest('[data-fl]'); if (a) { FSUP = a.dataset.fs; grid(); } else if (b2) { FSTL = b2.dataset.fl; grid(); } });
     $('sc-grid').onclick = (e) => { const g = e.target.closest('[data-gm]'), u2 = e.target.closest('[data-un]'); if (g) { GMODE = g.dataset.gm; GSET = true; grid(); } else if (u2) { UNIT = u2.dataset.un; grid(); } };
     const ed = $('sc-ed');
@@ -493,7 +532,7 @@
   const kst = (iso) => { const d = new Date(new Date(iso).getTime() + 9 * 3600e3).toISOString(); return `${+d.slice(5, 7)}/${+d.slice(8, 10)} ${d.slice(11, 16)}`; };
   async function loadRC() {   // 가동 일정 화면(runcal.html)에서 저장한 최신 값
     try { const rk = (location.search.match(/[?&]rk=([a-z0-9]+)/) || [])[1], r = await fetch(`${API}?select=at,payload&skey=eq.${rk ? 'runcal:' + rk : 'runcal'}&state=eq.save&order=id.desc&limit=1`, { headers: HD }); if (!r.ok) return;
-      const a = await r.json(); if (!a.length) return; const p = await GP.decryptJSON(JSON.parse(a[0].payload), PW); RC = p.d || null; RCAT = kst(a[0].at);
+      const a = await r.json(); if (!a.length) return; const p = await GP.decryptJSON(JSON.parse(a[0].payload), PW); RC = p.d || null; RCAT = kst(a[0].at); RCSTS = new Set(Object.keys(RC || {}).filter((k) => RC[k] && RC[k].s).map((k) => k.slice(0, k.indexOf('|') + 8)));
       render(); } catch (e) { /* 없으면 하루 24시간 */ }
   }
   async function loadSaves() {
@@ -522,7 +561,7 @@
   }
   async function save(asNew) {
     if (!Object.keys(J).length) { $('sc-smsg').textContent = '저장할 일이 없습니다'; return; }
-    const name = ($('sc-name').value || '').trim() || `일정 ${kst(new Date().toISOString())}`;
+    const name = ($('sc-name').value || '').trim(); if (!name) { $('sc-smsg').textContent = '판 이름을 적고 저장하세요'; $('sc-name').focus(); return; }
     const key = !asNew && CUR.key ? CUR.key : `sch:${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
     const day = {}; Object.keys(J).forEach((k) => { const r = R.job[k], m = day[r.l] || (day[r.l] = {}); Object.entries(r.seg).forEach(([i, t]) => { const d = addD(ST.start, +i); m[d] = Math.round(((m[d] || 0) + t) * 10) / 10; }); });
     try {

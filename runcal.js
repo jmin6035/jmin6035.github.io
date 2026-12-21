@@ -55,6 +55,7 @@
       rows.push(['표시', (d) => { const a2 = E(l, d).m.filter((v) => !isT(v)), m = a2.join(' '); return td(l, d, 'm', m ? (/휴지|보수|수리/.test(m) ? 'x-off' : /M\/C|S\/D/i.test(m) ? 'x-mk' : 'x-mk2') : '', a2.map(short).join(' '), m); }, '']);
       if (!cg || ds.some((d) => E(l, d).m.some(isT))) rows.push(['Test', (d) => { const on = E(l, d).m.some(isT); return td(l, d, 'T', on ? 'x-ts' : '', on ? 'T' : '', on ? 'Test' : ''); }, `${ds.filter((d) => E(l, d).m.some(isT)).length}일`]);
       fams.forEach((f) => rows.push([f === 'MAC' ? 'MACOSTA' : f, (d) => { const v = E(l, d).f[f]; return td(l, d, 'f:' + f, v > 0 ? 'f-' + f : '', ''); }, `${ds.filter((d) => E(l, d).f[f] > 0).length}일`]));
+      if (l === '2CGL') rows.push(['AL-STS', (d) => { const v = E(l, d).s || ''; return td(l, d, 's', v ? 'x-sts' : '', v, v ? `AL-STS 생산(${v})` : ''); }, `${ds.filter((d) => E(l, d).s).length}일`]);
       rows.push(['가동시간', (d) => { const h = E(l, d).h; return td(l, d, 'h', h === 0 ? 'x-h0' : h != null && h < 23 ? 'x-hp' : '', h == null ? '' : String(Math.round(h * 10) / 10)); }, n0(ds.reduce((a, d) => a + (E(l, d).h || 0), 0))]);
       return rows.map(([lab, fn, sum], i) => `<tr class="${i === rows.length - 1 ? 'last' : ''}">${i === 0 ? `<th class="ln" rowspan="${rows.length}">${l}</th>` : ''}<th class="lb">${lab}</th>${ds.map(fn).join('')}<td class="x-sum">${sum}</td></tr>`).join(''); }).join('');
     el.innerHTML = `<div class="rc-top"><b>${+MON.slice(0, 4)}년 ${+MON.slice(5, 7)}월 ${KIND === 'cg' ? '도금' : '컬러'}공장 가동 일정</b><span class="sp"></span>
@@ -67,15 +68,16 @@
     const l = tdEl.dataset.l, d = +tdEl.dataset.d, f = tdEl.dataset.f, k = key(l, MON, d), e = CAL.d[k] || { h: null, t: 0, f: {}, m: [] };
     if (f === 'T') { const e2 = JSON.parse(JSON.stringify(e)), on = !e2.m.some((v) => /^test$/i.test(v)); e2.m = e2.m.filter((v) => !/^test$/i.test(v)).concat(on ? ['Test'] : []); CAL.d[k] = e2; CHG.add(k); log(`${l} ${+MON.slice(5, 7)}/${d} Test ${on ? '넣음' : '뺌'}`); render(); return; }
     if (f.startsWith('f:')) { const fm = f.slice(2), e2 = JSON.parse(JSON.stringify(e)), on = !(e2.f[fm] > 0); if (on) e2.f[fm] = 1; else delete e2.f[fm]; CAL.d[k] = e2; CHG.add(k); log(`${l} ${+MON.slice(5, 7)}/${d} ${fm === 'MAC' ? 'MACOSTA' : fm} ${on ? '넣음' : '뺌'}`); render(); return; }
-    const cur = f === 'm' ? e.m.filter((v) => !/^test$/i.test(v)).join(' ') : f === 'h' ? (e.h == null ? '' : e.h) : f === 't' ? (e.t || '') : (e.f[f.slice(2)] || '');
+    const cur = f === 's' ? (e.s || '') : f === 'm' ? e.m.filter((v) => !/^test$/i.test(v)).join(' ') : f === 'h' ? (e.h == null ? '' : e.h) : f === 't' ? (e.t || '') : (e.f[f.slice(2)] || '');
     tdEl.innerHTML = `<input value="${esc(cur)}" aria-label="${l} ${d}일">`; const inp = tdEl.firstChild; inp.focus(); inp.select();
     let done = false; const end = (ok) => { if (done) return; done = true; const v = inp.value.trim();
       if (ok && String(v) !== String(cur)) { const n = parseFloat(v.replace(/,/g, '')), e2 = JSON.parse(JSON.stringify(e));
-        if (f === 'm') e2.m = (v ? [v] : []).concat(e.m.filter((x) => /^test$/i.test(x)));
+        if (f === 's') { if (v) e2.s = v; else delete e2.s; }
+        else if (f === 'm') e2.m = (v ? [v] : []).concat(e.m.filter((x) => /^test$/i.test(x)));
         else if (f === 'h') { if (v !== '' && !(n >= 0 && n <= 24)) { render(); return; } e2.h = v === '' ? null : n; }
         else if (f === 't') e2.t = n > 0 ? n : 0;
         else { const fm = f.slice(2); if (n > 0) e2.f[fm] = n; else delete e2.f[fm]; e2.t = Object.values(e2.f).reduce((a, b) => a + b, 0); }
-        CAL.d[k] = e2; CHG.add(k); log(`${l} ${+MON.slice(5, 7)}/${d} ${{ m: '표시', h: '가동시간', t: '생산량' }[f] || f.slice(2)} ${cur === '' ? '없음' : cur} → ${v === '' ? '없음' : v}`); }
+        CAL.d[k] = e2; CHG.add(k); log(`${l} ${+MON.slice(5, 7)}/${d} ${{ m: '표시', h: '가동시간', t: '생산량', s: 'AL-STS 생산' }[f] || f.slice(2)} ${cur === '' ? '없음' : cur} → ${v === '' ? '없음' : v}`); }
       render(); };
     inp.onblur = () => end(true); inp.onkeydown = (ev) => { if (ev.key === 'Enter') end(true); else if (ev.key === 'Escape') end(false); };
   }
