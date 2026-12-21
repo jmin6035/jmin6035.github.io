@@ -256,7 +256,7 @@
     if (!js.length) { el.innerHTML = '<div class="g-empty">계약번호-행번을 넣으면 라인별 소재입고 · 생산 일정이 표로 나옵니다</div>'; return; }
     if (!GSET) GMODE = 'cal';   // 자가재 컬러가 있으면 소재 흐름별이 기본
     const top = (leg, sw2) => `<div class="g-top"><b>${GMODE === 'line' ? '라인별 소재입고 · 생산' : GMODE === 'mat' ? '소재 흐름 · 업체 → 입고 → 도금 → 컬러' : '생산 일정 달력'}</b>${leg}<span class="g-sw"><span class="g-seg">${[['cal', '달력'], ['mat', '소재 흐름'], ['line', '라인별']].map(([v, t]) => `<button type="button" data-gm="${v}" class="${GMODE === v ? 'on' : ''}">${t}</button>`).join('')}</span>${sw2}</span></div>`;
-    if (GMODE === 'cal') { el.innerHTML = top('<span class="c-leg"><span class="ck in">소재 입고</span><span class="ck cg">도금</span><span class="ck cc">컬러</span><span class="ck cg lt">납기 경과 예상</span><em>입고 표시가 없는 생산은 재고 소재</em></span>', '') + calTable(); return; }
+    if (GMODE === 'cal') { el.innerHTML = top('<span class="c-leg"><span class="ck in">소재 입고</span><span class="ck cg">도금</span><span class="ck cc">컬러</span><span class="ck cg lt">납기 경과 예상</span><em>입고 칸에 사용처(→ 도금 · 컬러), 생산 칸에 소재 출처</em></span>', '') + calTable(); return; }
     if (GMODE === 'mat') { el.innerHTML = top('', '') + flowTable(); return; }
     const { u, B, at } = buckets(), nb = B.length;
     const wk = (d) => /[토일]/.test(wd(d));
@@ -321,8 +321,13 @@
     Object.values(J).forEach((o) => { const r = R.job[o.key], cg = o.proc === 'cg', nm = cg ? steelTxt(o) : [steelTxt(o), itemTxt(o)].filter(Boolean).join(' '), late = st3(o.key) === 'l';
       Object.entries(r.seg).forEach(([i, t]) => { if (t > 0.05) put(cg ? 'cg' : 'cc', +i, r.l + '|' + nm, r.l, nm, t, gOf[o.key], late); }); });
     const lanes = [['in', '소재 입고'], ['cg', '도금'], ['cc', '컬러']].filter(([ln]) => Object.keys(D[ln]).length);
+    const rng = (ks) => { const s0 = ks.map((k) => R.job[k].sD).sort()[0], e0 = ks.map((k) => R.job[k].eD).sort().pop(); return s0 === e0 ? md(s0) : `${md(s0)}~${md(e0)}`; };
+    const lns = (ks) => [...new Set(ks.map((k) => R.job[k].l))].sort().join(' · ');
+    const useOf = (gi) => { const g = GS[gi], cgK = g.ks.filter((k) => J[k].proc === 'cg'), ccK = g.ks.filter((k) => J[k].proc !== 'cg'), t = (cgK.length ? cgK : ccK).reduce((x, k) => x + J[k].t, 0);
+      return `<div class="ks u">${t - g.mt > 0.5 ? `생산 ${n0(t)}t(재고 포함)` : `사용 ${n0(t)}t${g.mt - t > 0.5 ? ` · 잔여 ${n0(g.mt - t)}t` : ''}`}</div>${cgK.length ? `<div class="ks">→ 도금 ${lns(cgK)} ${rng(cgK)}</div>` : ''}${ccK.length ? `<div class="ks">→ 컬러 ${lns(ccK)} ${rng(ccK)}</div>` : ''}`; };
+    const srcOf = (c) => { const a = [...new Set([...c.g].map((gi) => { const g = GS[gi]; return g.d ? `${g.sup} ${md(g.late ? g.od : g.d)} 입고분` : '재고 소재'; }))]; return a.slice(0, 2).map((x, i) => `<div class="ks">${esc(x)}${i === 1 && a.length > 2 ? ` 외 ${a.length - 2}` : ''}</div>`).join(''); };
     const chip = (ln, c) => { const lt = ln !== 'in' && c.lt > c.t / 2, tip = ln === 'in' ? `${c.a} ${c.b} ${n0(c.t)}t 입고 예정${c.od ? ` · ${md(c.od)} 예정 경과` : ''}` : `${c.a} ${c.b} ${n0(c.t)}t 생산${c.lt > 0.5 ? ` · 납기 경과 예상 ${n0(c.lt)}t` : ''}`;
-      return `<div class="ck ${ln}${lt ? ' lt' : ''}${c.od ? ' od' : ''}" data-g="${[...c.g].join(' ')}" title="${esc(tip)}"><b>${esc(c.a)}</b><span>${esc(c.b || '-')}</span><i>${n0(c.t)}t</i>${c.od ? `<em>${md(c.od)} 예정 경과</em>` : lt ? '<em>납기 경과 예상</em>' : ''}</div>`; };
+      return `<div class="ck ${ln}${lt ? ' lt' : ''}${c.od ? ' od' : ''}" data-g="${[...c.g].join(' ')}" title="${esc(tip)}"><b>${esc(c.a)}</b><span>${esc(c.b || '-')}</span><i>${n0(c.t)}t</i>${c.od ? `<em class="w">${md(c.od)} 예정 경과</em>` : lt ? '<em class="w">납기 경과 예상</em>' : ''}${ln === 'in' ? [...c.g].map(useOf).join('') : srcOf(c)}</div>`; };
     const off0 = (new Date(ST.start + 'T00:00:00Z').getUTCDay() + 6) % 7, W = Math.ceil((off0 + N) / 7); let h = '';
     for (let w = 0; w < W; w++) { const ix = [...Array(7)].map((_, j) => w * 7 + j - off0), on = (i) => i >= 0 && i < N;
       if (w > 0 && !ix.some((i) => on(i) && (D.in[i] || D.cg[i] || D.cc[i]))) { h += `<tr class="c-h c-z"><th class="c-l"></th><th colspan="7">${md(addD(ST.start, Math.max(0, ix[0])))}~${md(addD(ST.start, Math.min(N - 1, ix[6])))} 입고 · 생산 없음</th></tr>`; continue; }

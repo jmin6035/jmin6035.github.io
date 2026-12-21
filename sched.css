@@ -406,3 +406,7 @@ table.ed tr.lkd td{background:#f8fafc}table.ed tr.mv td{background:#fffaeb}
 html:root:not(#q1):not(#q2):not(#q3) body .sc table.g-c tr.c-h th:not(.c-td){background:#f2f4f7 !important;color:#101828 !important}
 html:root:not(#q1):not(#q2):not(#q3) body .sc table.g-c tr.c-h th.c-we:not(.c-td){color:#b42318 !important}
 html:root:not(#q1):not(#q2):not(#q3) body .sc table.g-c tr.c-h th.c-off{color:#c5cad3 !important}
+.sc .ck em{font-weight:600;opacity:.95}.sc .ck em.w{font-weight:800}.sc .ck.in em.u{font-weight:800;border-top:1px dashed #d9b44a;margin-top:2px;padding-top:2px}.sc .ck.cg em.s,.sc .ck.cc em.s{color:#e3ebf7}.sc .ck.lt em.s{color:var(--ink2)}.sc .c-leg em{opacity:1}
+.sc .g-c .ck{min-width:0;overflow:hidden}.sc .g-c .ck em{white-space:normal;word-break:keep-all;overflow-wrap:anywhere;min-width:0;max-width:100%}.sc .g-c td{overflow:hidden}
+.sc .ck .ks{flex:0 0 100%;width:100%;font-size:12.5px;font-weight:600;line-height:1.4;word-break:keep-all}.sc .ck.in .ks.u{font-weight:800;border-top:1px dashed #d9b44a;margin-top:2px;padding-top:2px}.sc .ck.cg .ks,.sc .ck.cc .ks{color:#e3ebf7}.sc .ck.lt .ks{color:var(--ink2)}
+.sc .g-c .ck .ks{white-space:normal;overflow-wrap:anywhere;min-width:0;box-sizing:border-box}
