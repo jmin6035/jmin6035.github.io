@@ -70,6 +70,10 @@ html body main table.pi-t td.past { color: #6b7686; background: #f7f8fa; }
 html body main table.pi-t tr.pi-g td.past, html body main table.pi-t tr.pi-s td.past { color: inherit; }
 .pi-mon { font-size: 14px; color: var(--bx-ink2); display: inline-flex; align-items: center; gap: 6px; } .pi-mon select { font: inherit; font-size: 14px; padding: 5px 6px; border: 1px solid #dfe4ea; border-radius: 8px; }
 .pi-mon button { font: inherit; font-size: 13px; font-weight: 500; border: 1px solid #dfe4ea; background: #fff; border-radius: 8px; padding: 5px 10px; cursor: pointer; color: var(--bx-ink2); }
+html body main table.pi-t thead th .kd { font-size: 12px; font-weight: 500; color: #93a3b8; margin-left: 4px; } html body main table.pi-t thead th.past .kd { color: #c9d4e3; }
+html.v2:not(#v3a):not(#v3b):not(#lx) body main table.pi-t thead th { white-space: nowrap; box-sizing: border-box; line-height: 20px !important; }
+html.v2:not(#v3a):not(#v3b):not(#lx) body main table.pi-t thead tr:first-child th { height: 38px; padding-top: 8px !important; padding-bottom: 8px !important; }
+html.v2:not(#v3a):not(#v3b):not(#lx) body main table.pi-t thead tr + tr th { top: 38px !important; height: 36px; padding-top: 7px !important; padding-bottom: 7px !important; }   /* 12/21 사용자 '짤리는 거': 두 머리 줄 높이를 고정해 서로 · 몸 줄을 덮지 않게 */
 /* 12/20 수식 줄 */
 .pi-fx { display: flex; align-items: stretch; margin: 0 0 10px; border-radius: 10px; overflow: hidden; box-shadow: 0 0 0 1px #dfe4ea; background: #fff; }
 .pi-fx .ad { flex: 0 0 auto; max-width: 42%; padding: 7px 12px; background: #14233a; color: #fff; font-size: 13.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -109,6 +113,6 @@ html body main table.pi-t td[data-fa] { cursor: pointer; } html body main table.
 <script src="ui/shell.js?v=3726990455"></script>
 <script src="engine/crypto.js?v=9400621833"></script>
 <script src="vendor/hyperformula.full.min.js?v=7887744294"></script>
-<script src="plan_input.js?v=1220d1"></script>
+<script src="plan_input.js?v=1221a2"></script>
 </body>
 </html>

@@ -140,7 +140,7 @@
   function draw() {
     const H = BK.hoeui, S = BK.sebu;
     const KD = { act: '실적', fc: '전망', plan: '계획' }, rz = '<i class="rz" title="끌어서 열 너비 조정"></i>';
-    const head1 = `<tr><th rowspan="2" class="l" data-ck="lab">강종 · 부서${rz}</th><th rowspan="2" class="sep" data-ck="F">적정재고${rz}</th>${MON.map(([m, , , , , kd]) => `<th colspan="3" class="sep${kd !== 'plan' ? ' past' : ''}">${m}<small>${KD[kd]}</small></th>`).join('')}</tr>`;
+    const head1 = `<tr><th rowspan="2" class="l" data-ck="lab">강종 · 부서${rz}</th><th rowspan="2" class="sep" data-ck="F">적정재고${rz}</th>${MON.map(([m, , , , , kd]) => `<th colspan="3" class="sep${kd !== 'plan' ? ' past' : ''}">${m} <span class="kd">${KD[kd]}</span></th>`).join('')}</tr>`;   // 12/21 사용자 '짤리는 거': 실적 · 계획 글자를 달 이름 옆 한 줄로(두 줄이면 둘째 머리 줄이 덮음)
     const head2 = `<tr>${MON.map(([, p, s, k, , kd]) => `<th class="sep${kd !== 'plan' ? ' past' : ''}" data-ck="${p}">생산${rz}</th><th class="${kd !== 'plan' ? 'past' : ''}" data-ck="${s}">판매${rz}</th><th class="${kd !== 'plan' ? 'past' : ''}" data-ck="${k}">월말 재고${rz}</th>`).join('')}</tr>`;
     const cols = ['lab', 'F', ...MON.flatMap(([, p, s, k]) => [p, s, k])], dw = (k) => (k === 'lab' ? 150 : k === 'F' ? 78 : 80);
     const colg = `<colgroup>${cols.map((k) => `<col data-ck="${k}" style="width:${CW[k] || dw(k)}px">`).join('')}</colgroup>`;
