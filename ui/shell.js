@@ -35,7 +35,7 @@
       ['plan7', 'ct_plan.html#load', '라인 부하', 'd'], ['plan7', 'ct_plan.html#cmp', '계획 변경', 'd']]],
     ['ct4', '소재·재고', 'matcal', [['matcal', 'matcal.html', '소재 관제'], ['procure', 'procure.html', '발주'], ['integrated', 'integrated.html', '제품 재고'],
       ['planstock', 'planstock.html', '계획재', 'd'], ['cbstock', 'cbstock.html', '컬러건재 재고', 'd'], ['prodsum', 'ct_prod.html#ship', '출하', 'd']]],
-    ['ct5', '실적·보고', 'platact', [['platact', 'plating_actual.html', '도금 실적'], ['coloract', 'color_actual.html', '컬러 실적'], ['cprog', 'cprog.html', '컬러 진도율'],
+    ['ct5', '실적·보고', 'platact', [['platact', 'plating_actual.html', '도금 실적'], ['dgprog', 'dg_prog.html', '도금 생산 · 주문 진행'], ['coloract', 'color_actual.html', '컬러 실적'], ['cprog', 'cprog.html', '컬러 진도율'],
       ['status', 'status.html', '도금 가동 현황', 'd'], ['prodsum', 'ct_prod.html#run', '가동·휴지', 'd'], ['perf', 'ct_perf.html#cause', '미달 원인', 'd']]],
     ['ct6', '계획 기준', 'rules', [['rules', 'rules.html', '계획 규칙']]],
   ];
@@ -69,7 +69,7 @@
     /* 11/23 04 기타 통합 2단계(docs/34 §3, 예시 사이트 preview/pv.js 와 같은 묶음): 기타 42개 → 주문·납기 4 · 소재·재고 6 · 생산 실적 5 */
     /* 12/6 사용자 '도금 · 컬러 주문진도 탭, 납기 위험, 납기 캘린더 삭제 · 주문진도(전체)는 생산 대상재 편성의 라인별 진행 단계로 대체하고 삭제': 4 주문·납기 메뉴 통째로 뺌(아래 HIDE) */
     ['v5', '재고', 'matcal', [['planstock', 'planstock.html', '계획재'], ['cbstock', 'cbstock.html', '컬러건재 재고'], ['integrated', 'integrated.html', '제품 재고/출하'], ['matprog', 'matprog.html', '소재 진행상황']]]   /* 12/16 사용자 '소재 진행상황(발주 · 입고 예정 캘린더)' */   /* 12/15 10시 사용자 '계획재는 왜 없어졌냐 04에 다시 넣어라' */   /* 12/15 사용자 '04 소재 · 재고는 소재 빼고 컬러건재 재고 · 제품 재고 · 출하만 남겨' — 부족·발주 · 발주 · 계획재는 메뉴에서 뺌(화면 파일은 그대로) */   /* 12/6 사용자: 포스코 룸·장납기 입력 삭제 · 제품 재고 + 출하 → 02 현황 '제품 재고/출하' */,
-    ['v6', '생산 실적', 'platact', [['platact', 'plating_actual.html', '도금 실적'], ['coloract', 'color_actual.html', '컬러 실적'], ['cprog', 'cprog.html', '컬러 진도율'], ['prodsum', 'ct_prod.html#run', '가동·휴지'], ['plan7', 'ct_plan.html#load', '라인 부하']]]] : [];
+    ['v6', '생산 실적', 'platact', [['platact', 'plating_actual.html', '도금 실적'], ['dgprog', 'dg_prog.html', '도금 생산 · 주문 진행'], ['coloract', 'color_actual.html', '컬러 실적'], ['cprog', 'cprog.html', '컬러 진도율'], ['prodsum', 'ct_prod.html#run', '가동·휴지'], ['plan7', 'ct_plan.html#load', '라인 부하']]]] : [];
   /* 12/4 사용자 '사장님 보신다 — 미완성 전부 숨겨라 · 주간편성 무조건 숨겨라': 숨길 화면(메뉴에서 빼고, 주소로 열면 홈으로) */
   const HIDE = ['pan/dg.html', 'risk.html', 'cg_order.html', 'cc_order.html', 'ct_orders.html', 'status.html', 'board.html', 'ct_perf.html'];   /* 12/6 사용자: 도금 가동 현황 · 4분기 전망 · 미달 원인 삭제 */   /* 12/6 사용자: 주문·납기 다섯 탭 삭제(주소로 열면 현황으로) */   /* 12/6 사용자 '숨긴 탭도 전부 다시 꺼내라': 주간 편성 · 생산 대상재 편성 다시 보임 */   /* 12/4 사용자: 주간 편성 · 생산 대상재 편성만 없애고 작업 순서 · 주간 관제 · 작업 순서 조회는 살림 */
   if (!PV) { for (let i = MV2.length - 1; i >= 0; i--) { MV2[i][3] = MV2[i][3].filter((t) => !HIDE.includes(t[1].split(/[?#]/)[0])); if (!MV2[i][3].length) MV2.splice(i, 1); }
@@ -96,7 +96,7 @@
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', stripGo); else stripGo();
   }
   const TKEY = 'cgl-theme', SKEY = 'cgl-scope', NKEY = 'cgl-nav-open';
-  const ONLY = { status: 'G', rolling: 'G', platact: 'G', coloract: 'C', cprog: 'C', planstock: 'C', cbstock: 'C', wo: 'C', colorstat: 'C', colorcalc: 'C' };     // 도금 자료만 있는 화면
+  const ONLY = { status: 'G', rolling: 'G', platact: 'G', coloract: 'C', dgprog: 'G', cprog: 'C', planstock: 'C', cbstock: 'C', wo: 'C', colorstat: 'C', colorcalc: 'C' };     // 도금 자료만 있는 화면
   const SCN = { all: '전체', G: '도금', C: '컬러' };
   const DOCS = ['conditions', 'guide', 'requests', 'glossary', 'doc'];
   const UI = window.UI = window.UI || {};
