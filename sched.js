@@ -40,7 +40,7 @@
     rows.forEach((o) => {
       if (o.proc === 'cg') return;
       const c = S.cx[`${o.con}|${o.ln}`]; o.cx = c || null;
-      if (c && c.pg) { const k = c.pg.replace('|', '-'); if (!ST.del.includes(k)) (kidsOf[k] || (kidsOf[k] = [])).push(o); }
+      if (c && c.pg && !/매치 완료|소재 있음|생산 종료/.test(c.cst || '')) { const k = c.pg.replace('|', '-'); if (!ST.del.includes(k)) (kidsOf[k] || (kidsOf[k] = [])).push(o); }
     });
     Object.entries(kidsOf).forEach(([k, kids]) => {
       let g = rows.find((r) => r.key === k);
@@ -330,8 +330,8 @@
   function flowGroups() {
     const js = Object.values(J), G = new Map();
     js.forEach((o) => { const src = o.pgKey && J[o.pgKey] ? J[o.pgKey] : o, L = src.mat ? src.mat.L : [], pend = L.filter((z) => !z.done);
-      const d = pend.length ? src.mat.d : '', sup = [...new Set((pend.length ? pend : L).map((z) => supS(z.P.sup)))].join(' · ') || '재고 소재', stl = steelTxt(src) || (L[0] && L[0].P.kind ? String(L[0].P.kind).replace(/\(.*\)/, '') : '') || '-';
-      const kind = pend.length ? 'in' : (L.length || (src.proc === 'cg' && (S.gx[`${src.con}|${src.ln}`] || {}).in)) ? 'ok' : 'unk';
+      const d = pend.length ? src.mat.d : '', sup = [...new Set((pend.length ? pend : L).map((z) => supS(z.P.sup)))].join(' · ') || ((o.cx || {}).mk === '자가재' ? '자가재' : (o.cx || {}).mk === '소재 발주' ? '소재 발주' : '재고 소재'), stl = steelTxt(src) || (L[0] && L[0].P.kind ? String(L[0].P.kind).replace(/\(.*\)/, '') : '') || '-';
+      const cst = (o.cx || {}).cst || '', kind = pend.length ? 'in' : (L.length || (src.proc === 'cg' && (S.gx[`${src.con}|${src.ln}`] || {}).in)) ? 'ok' : /매치 완료|소재 있음/.test(cst) ? 'ok' : cst === '입고 대기' ? 'wait' : cst === '소재 없음' ? 'none' : cst === '생산 종료' ? 'end' : 'unk';
       const k = `${d || '0'}|${sup}|${stl}|${kind}`, g = G.get(k) || { d, sup, stl, kind, ks: [], mt: 0, ids: new Set(), late: false, od: '' }; G.set(k, g); g.ks.push(o.key);
       pend.forEach((z) => { if (!g.ids.has(z.id)) { g.ids.add(z.id); g.mt += z.t; if (z.late) { g.late = true; g.od = z.d; } } }); });
     return [...G.values()];
@@ -354,7 +354,7 @@
     const c = MXC[MXSEL]; if (!c) return '';
     const [l, i] = MXSEL.split('|'), day = addD(ST.start, +i), dr = (r) => (r.sD === r.eD ? md(r.sD) : `${md(r.sD)}~${md(r.eD)}`);
     const matTxt = (o) => { const src = o.pgKey && J[o.pgKey] ? J[o.pgKey] : o, L = src.mat ? src.mat.L : [], seen = new Set(), U = L.filter((z) => !seen.has(z.id) && seen.add(z.id));
-      if (!U.length) return (src.proc === 'cg' && (S.gx[`${src.con}|${src.ln}`] || {}).in) ? '<span class="d-ok">입고 완료</span><small>도금 주문진도 기준 · 이어진 발주 없음</small>' : '<span class="d-ok">재고 소재</span><small>주문에 붙은 발주 없음 · 재고 수량 미확인</small>';
+      if (!U.length) return (src.proc === 'cg' && (S.gx[`${src.con}|${src.ln}`] || {}).in) ? '<span class="d-ok">입고 완료</span><small>도금 주문진도 기준 · 이어진 발주 없음</small>' : (() => { const x = o.cx || {}, t = x.cst || '', cl = /매치 완료|소재 있음/.test(t) ? 'd-ok' : t === '소재 없음' ? 'd-bd' : 'd-in'; return `<span class="${cl}">${esc(t || '소재 정보 없음')}</span><small>${x.mk === '자가재' ? '자가재' + (x.pg ? ` · 도금 계약 ${esc(x.pg.replace('|', '-'))}(일정 자료 없음)` : '') : x.pno ? `소재 발주 ${esc(x.pno)}` : '주문에 붙은 발주 없음'}${x.mch > 0.05 ? ` · 매치 ${n0(x.mch)}t` : ''}${x.mat > 0.05 ? ` · 소재 재고 ${n0(x.mat)}t` : ''}</small>`; })();
       return U.map((z) => { const P = z.P, q = P.ordT ? `발주 ${n0(P.ordT)}t · 입고 ${n0(P.gotT || 0)}t` : '';
         return `<div class="d-po"><b>${esc(supS(P.sup) || '업체 미확인')}</b> ${esc(String(P.kind || '').replace(/\(.*\)/, ''))} <i>${esc(z.id)}</i><small>${q}${q ? ' · ' : ''}${z.done ? '<span class="d-ok">입고 완료</span>' : z.late ? `<span class="d-bd">${md(z.d)} 예정 경과 · ${P.cls === 'POSCO' ? '포스코 진행 중' : '잔'} ${n0(z.t)}t</span>` : `<span class="d-in">${md(z.d)} 입고 예정 · ${P.cls === 'POSCO' ? '포스코 진행 중' : '잔'} ${n0(z.t)}t</span>`}</small></div>`; }).join(''); };
     const rows = c.ks.slice().sort((x, y) => y[1] - x[1]).map(([k, t]) => { const o = J[k], r = R.job[k], pg = o.pgKey && J[o.pgKey] && R.job[o.pgKey] ? o.pgKey : '', kids = (o.kids || []).filter((x) => J[x] && R.job[x]), s3 = st3(k), gi = gOf[k];
@@ -368,7 +368,7 @@
     const lines = Object.keys(R.lines).sort((a, b) => (isCG(b) - isCG(a)) || a.localeCompare(b));
     MXC = {}; const D = {}; lines.forEach((l) => { D[l] = {}; });
     Object.values(J).forEach((o) => { const g = GS[gOf[o.key]]; if (!hit(g)) return; const r = R.job[o.key], late = st3(o.key) === 'l', nm = o.proc === 'cg' ? steelTxt(o) : itemTxt(o);
-      Object.entries(r.seg).forEach(([i, t]) => { if (t <= 0.05) return; const c = D[r.l][i] || (D[r.l][i] = { t: 0, lt: 0, it: {}, g: {}, ok: 0, unk: 0, ks: [] }); c.ks.push([o.key, t]); c.t += t; if (late) c.lt += t; c.it[nm] = (c.it[nm] || 0) + t; if (g.no) c.g[gOf[o.key]] = (c.g[gOf[o.key]] || 0) + t; else if (g.kind === 'unk') c.unk += t; else c.ok += t; }); });
+      Object.entries(r.seg).forEach(([i, t]) => { if (t <= 0.05) return; const c = D[r.l][i] || (D[r.l][i] = { t: 0, lt: 0, it: {}, g: {}, ok: 0, unk: 0, ks: [] }); c.ks.push([o.key, t]); c.t += t; if (late) c.lt += t; c.it[nm] = (c.it[nm] || 0) + t; if (g.no) c.g[gOf[o.key]] = (c.g[gOf[o.key]] || 0) + t; else if (g.kind !== 'ok') c.unk += t; else c.ok += t; }); });
     const IN = {}; GS.forEach((g, gi) => { if (g.d && hit(g)) { const i = Math.max(0, dIdx(ST.start, g.late ? ST.start : g.d)); (IN[i] || (IN[i] = [])).push(gi); } });
     const we = (i) => /[토일]/.test(wd(addD(ST.start, i)));
     const inTxt = (g) => (g.late ? (g.od < TODAY ? `<b class="bd">${md(g.od)} 예정 경과</b>` : `<b>${md(g.od)}(${wd(g.od)}) 입고 예정</b>`) : `<b>${md(g.d)}(${wd(g.d)})</b>`);
@@ -378,7 +378,7 @@
       const tds = ds.map((i) => { const c = D[l][i], e = rcOf(l, i), mk = e ? (e.m || []).filter((v) => !/^(샘플|test)$/i.test(v)).map((v) => v.replace(/\(.*$/, '').replace(/^계획휴지$/, '휴지')).concat(e.s ? [`STS ${e.s}`] : []).join(' ') : '';
         if (!c) return `<td class="${we(i) ? 'm-we' : ''}${e && e.h === 0 ? ' m-stop' : ''}"${mk ? ` title="${esc(mk)}"` : ''}>${e && e.h === 0 ? `<em>${esc(mk || '정지')}</em>` : mk ? `<em class="m-mk">${esc(mk)}</em>` : ''}</td>`;
         sum += c.t; const its = Object.entries(c.it).sort((x, y) => y[1] - x[1]), gs = Object.keys(c.g).sort((x, y) => GS[x].no - GS[y].no), lt = c.lt > c.t / 2;
-        const tip = `${l} ${md(addD(ST.start, i))} ${n0(c.t)}t\n` + its.map(([k, v]) => `${k} ${n0(v)}t`).join('\n') + (gs.length || c.unk > 0.5 ? '\n' + gs.map((gi) => `${GS[gi].no}번 ${GS[gi].sup} ${GS[gi].stl} ${n0(c.g[gi])}t`).concat(c.ok + c.unk > 0.5 ? [`재고 소재 ${n0(c.ok + c.unk)}t`] : []).join('\n') : '') + (c.lt > 0.5 ? `\n납기 경과 예상 ${n0(c.lt)}t` : '') + (mk ? `\n${mk}${e.h != null ? ` · 가동 ${e.h}시간` : ''}` : '');
+        const tip = `${l} ${md(addD(ST.start, i))} ${n0(c.t)}t\n` + its.map(([k, v]) => `${k} ${n0(v)}t`).join('\n') + (gs.length || c.unk > 0.5 ? '\n' + gs.map((gi) => `${GS[gi].no}번 ${GS[gi].sup} ${GS[gi].stl} ${n0(c.g[gi])}t`).concat(c.ok > 0.5 ? [`입고 완료 소재 ${n0(c.ok)}t`] : [], c.unk > 0.5 ? [`입고 대기 · 소재 없음 ${n0(c.unk)}t`] : []).join('\n') : '') + (c.lt > 0.5 ? `\n납기 경과 예상 ${n0(c.lt)}t` : '') + (mk ? `\n${mk}${e.h != null ? ` · 가동 ${e.h}시간` : ''}` : '');
         MXC[`${l}|${i}`] = c; return `<td class="m-p ${cg ? 'f-' + (its[0][0] === 'AL-STS' ? 'AL' : its[0][0]) : 'f-cc'}${lt ? ' m-lt' : ''}${we(i) ? ' m-we' : ''}${MXSEL === `${l}|${i}` ? ' m-sel' : ''}" data-c="${l}|${i}" data-g="${gs.join(' ')}" title=""${esc(tip)}"><b>${n0(c.t)}</b>${its.map(([k]) => `<span>${esc(k)}</span>`).join('')}${gs.length ? `<div class="m-n">${gs.slice(0, 3).map((gi) => `<span class="m-bt">${bdg(gi)}${n0(c.g[gi])}</span>`).join('')}</div>` : ''}${c.lt > 0.5 && !lt ? `<em class="m-mk">경과 ${n0(c.lt)}</em>` : ''}${mk ? `<em class="m-mk">${esc(mk)}</em>` : ''}</td>`; }).join('');
       return `<tr class="${cg ? 'm-cg' : 'm-cc'}"><th class="m-l" colspan="2">${l}</th>${tds}<td class="m-s">${n0(sum)}</td></tr>`; }).join('');
     // 소재 연결 줄: 번호 붙은 입고분마다 한 줄(업체 · 강종 · 입고 → 도금 → 컬러 → 완료 · 납기)
@@ -391,10 +391,10 @@
     const stockRow = (kd, nm, note) => { const ks = GS.filter((g) => !g.no && g.kind === kd && hit(g)).flatMap((g) => g.ks), fin = ks.filter((k) => !J[k].auto); if (!fin.length) return '';
       const cgK = ks.filter((k) => J[k].proc === 'cg'), ccK = ks.filter((k) => J[k].proc !== 'cg'), late = fin.filter((k) => st3(k) === 'l'), past = fin.filter((k) => st3(k) === 'p'), end = ks.map((k) => R.job[k].eD).sort().pop();
       return `<tr class="m-stk"><td></td><td colspan="2"><b>${nm}</b></td><td>${note}</td><td>${cgK.length ? `<span class="m-c cg">${lns(cgK)} ${rng(cgK)}</span>` : '<span class="m-no">-</span>'}</td><td>${ccK.length ? `<span class="m-c cc">${lns(ccK)} ${rng(ccK)}</span>` : '<span class="m-no">도금 판매</span>'}</td><td><b>${md(end)}</b></td><td>${late.length ? `<b class="bd">납기 경과 예상 ${late.length}건</b> · ` : ''}${past.length ? `<b class="pd">이미 납기 경과 ${past.length}건</b> · ` : ''}${fin.length}건 ${n0(fin.reduce((a2, k) => a2 + J[k].t, 0))}t</td></tr>`; };
-    const sum = `<div class="m-sum"><table class="m-f m-sf" data-v3="off"><colgroup><col style="width:5%"><col style="width:13%"><col style="width:7%"><col style="width:17%"><col style="width:12%"><col style="width:22%"><col style="width:7%"><col style="width:17%"></colgroup><thead><tr><th>번호</th><th>업체</th><th>강종</th><th>소재 입고</th><th>도금</th><th>컬러</th><th>생산 완료</th><th>납기</th></tr></thead><tbody>${num.map(srow).join('') || ''}${stockRow('ok', '재고 소재', '입고 완료')}${stockRow('unk', '재고 소재', '<b class="uk">발주 없음 · 수량 미확인</b>')}</tbody></table>
-      <div class="m-rest">번호 = 입고를 기다리는 소재 · 재고 소재(발주 없음) = 컬러 주문은 대부분 주문별 발주 없이 재고를 쓰며, 재고 수량이 되는지는 이 화면이 확인하지 않습니다</div></div>`;
+    const sum = `<div class="m-sum"><table class="m-f m-sf" data-v3="off"><colgroup><col style="width:5%"><col style="width:13%"><col style="width:7%"><col style="width:17%"><col style="width:12%"><col style="width:22%"><col style="width:7%"><col style="width:17%"></colgroup><thead><tr><th>번호</th><th>업체</th><th>강종</th><th>소재 입고</th><th>도금</th><th>컬러</th><th>생산 완료</th><th>납기</th></tr></thead><tbody>${num.map(srow).join('') || ''}${stockRow('ok', '입고 완료', '소재 재고 · 매치 완료')}${stockRow('wait', '입고 대기', '<b class="uk">발주는 있고 입고일 자료 없음</b>')}${stockRow('none', '소재 없음', '<b class="bd">컬러 주문진도 소재 없음</b>')}${stockRow('end', '생산 종료 주문', '<b class="bd">MES 에 생산 종료일이 있는 주문</b>')}${stockRow('unk', '소재 정보 없음', '<b class="uk">주문진도에 없는 주문</b>')}</tbody></table>
+      <div class="m-rest">번호 = 입고일을 아는 소재 발주 · 번호 없는 줄 = 컬러 주문진도의 소재 상태(매치 완료 · 소재 있음 = 입고 완료 / 입고 대기 / 소재 없음). 입고 대기 · 소재 없음 주문은 입고일을 몰라 소재가 있는 것으로 보고 편성했습니다</div></div>`;
     const det = cellDetail(GS, gOf, bdg);
-    return `${flt}${sum}<div class="g-wrap m-wrap"><table class="g-m" data-v3="off"><colgroup><col class="m-c1"><col class="m-c1b">${'<col>'.repeat(N)}<col class="m-cs"></colgroup><thead>${head}</thead><tbody>${inRow}${body}</tbody></table></div><div class="m-hint">칸 읽는 법: 숫자 = 그날 생산 톤 · 아래 글자 = 품명(도금은 강종) · 번호 = 위 표의 입고 예정 소재를 기다렸다가 만드는 물량. 번호가 없는 칸은 재고 소재로 만드는 물량입니다. 칸을 누르면 그날 작업(계약번호-행번 · 소재 발주 · 입고 · 도금 · 컬러)이 아래에 나옵니다</div>${det}`;
+    return `${flt}${sum}<div class="g-wrap m-wrap"><table class="g-m" data-v3="off"><colgroup><col class="m-c1"><col class="m-c1b">${'<col>'.repeat(N)}<col class="m-cs"></colgroup><thead>${head}</thead><tbody>${inRow}${body}</tbody></table></div><div class="m-hint">칸 읽는 법: 숫자 = 그날 생산 톤 · 아래 글자 = 품명(도금은 강종) · 번호 = 위 표의 입고 예정 소재를 기다렸다가 만드는 물량. 번호가 없는 칸은 입고일을 모르는 물량입니다(소재 상태는 위 표). 칸을 누르면 그날 작업(계약번호-행번 · 소재 발주 · 입고 · 도금 · 컬러)이 아래에 나옵니다</div>${det}`;
   }
   function calTable() {   // 달력: 주마다 소재 입고 · 도금 · 컬러 세 줄
     const { GS, gOf, hit, bdg, flt } = fctx();
@@ -457,8 +457,10 @@
     const rows = (S.progAt || '').slice(0, 7) === mon ? S.prog.map((g) => ['cg', g.name, g.goal, g.act]) : [];
     const crow = Object.keys(cp).map((k) => ['cc', k, cp[k], A[k] || 0]);
     const one = ([c, nm, goal, act]) => { const p = P[nm] || 0, r = goal ? act / goal : 0, rp = goal ? Math.min(1, (act + p) / goal) : 0; return `<div class="pr2"><b>${esc(nm)}</b><div class="tk3"><i class="p" style="width:${(rp * 100).toFixed(1)}%;background:var(--${c}2)"></i><i style="width:${(Math.min(1, r) * 100).toFixed(1)}%;background:var(--${c})"></i></div><em class="${r < 0.5 ? 'lo' : ''}">${Math.round(r * 100)}%</em><small>${n0(act)} / ${n0(goal)}t${p > 0.5 ? ` · 본 계획 +${n0(p)}t` : ''}</small></div>`; };
-    if (!rows.length && !crow.length) { const ks = Object.keys(P).filter((k) => P[k] > 0.5).sort((a, b) => P[b] - P[a]), mx2 = Math.max(1, ...ks.map((k) => P[k]));
-      return `<div class="pg"><div class="hd2"><b>그룹별 본 계획 물량</b><span>${+mon.slice(5)}월 생산분</span></div><div class="pgn">${+mon.slice(5)}월 목표 · 실적 자료가 아직 없어 진도율 대신 이 판의 물량만 보입니다</div>${ks.map((k) => `<div class="pr2"><b>${esc(k || '그룹 미확인')}</b><div class="tk3"><i style="width:${(P[k] / mx2 * 100).toFixed(1)}%;background:var(--cc)"></i></div><em></em><small>${n0(P[k])}t</small></div>`).join('')}</div>`; }
+    if (!rows.length && !crow.length) { const GPL = (S.gplan || {})[mon] || {}, Q = {};
+      Object.values(J).forEach((o) => { if (o.auto) return; const k = o.proc === 'cg' ? gmap(o) : (/수출/.test(o.cls || '') || String(o.con || '')[4] === 'K') ? '컬러수출' : (o.cls || '그룹 미확인'); Q[k] = (Q[k] || 0) + inMon(o); });
+      const names = [...new Set(Object.keys(GPL).concat(Object.keys(Q).filter((k) => Q[k] > 0.5)))].sort((x, y) => (GPL[y] || 0) - (GPL[x] || 0) || (Q[y] || 0) - (Q[x] || 0));
+      return `<div class="pg"><div class="hd2"><b>그룹별 판매계획 대비</b><span>${+mon.slice(5)}월 · 본 계획 / 판매계획</span></div><div class="pgn">${+mon.slice(5)}월은 생산 목표 · 실적이 아직 없어 판매계획 대비 이 판의 물량을 보입니다</div>${names.map((k) => { const g = GPL[k] || 0, p = Q[k] || 0, r = g ? p / g : 0; return `<div class="pr2"><b>${esc(k)}</b><div class="tk3"><i style="width:${(Math.min(1, r) * 100).toFixed(1)}%;background:var(--${/도금|자동차/.test(k) ? 'cg' : 'cc'})"></i></div><em>${g ? Math.round(r * 100) + '%' : ''}</em><small>${n0(p)} / ${g ? n0(g) + 't' : '판매계획 자료 없음'}</small></div>`; }).join('')}</div>`; }
     return `<div class="pg"><div class="hd2"><b>그룹별 진도율</b><span>${+mon.slice(5)}월 실적 / 목표</span></div>${rows.length ? `<div class="pgs">도금</div>${rows.map(one).join('')}` : ''}${crow.length ? `<div class="pgs">컬러</div>${crow.map(one).join('')}` : ''}<div class="pgk"><span><i style="background:var(--navy)"></i>실적</span><span><i style="background:var(--cg2)"></i>본 계획 포함</span><span><i class="gl"></i>목표</span></div></div>`;
   }
   function edit() {
