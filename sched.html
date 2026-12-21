@@ -17,6 +17,7 @@
   <div id="sc-main" hidden>
     <div class="band"><div class="r1"><span class="sub" id="sc-sub"></span><span class="sp"></span>
       <div class="seg" id="sc-rule" role="group" aria-label="추천 순서"><button type="button" data-r="due" class="on">납기 우선</button><button type="button" data-r="chg">전환 최소</button><button type="button" data-r="mat">소재입고순</button></div>
+      <div class="seg" id="sc-part" role="group" aria-label="소재 입고 기준" title="주문에 딸린 소재가 일부만 들어왔을 때: 전량 입고 후 = 다 들어온 뒤 한 번에 생산 · 입고분 먼저 = 들어온 톤은 바로, 남은 톤만 입고일 뒤"><button type="button" data-p="0" class="on">전량 입고 후 생산</button><button type="button" data-p="1">입고분 먼저 생산</button></div>
       <label class="st0">시작 <input type="date" id="sc-start"></label><span class="upd" id="sc-upd"></span></div>
       <div class="kp" id="sc-kpi"></div><div class="cause" id="sc-cause"></div></div>
     <div class="tb"><div class="ver"><b>판</b><select id="sc-ver" aria-label="저장한 판"><option value="">새 판</option></select><input id="sc-name" placeholder="판 이름(예: 12월 4주 컬러 선행)" aria-label="판 이름"></div><span class="chg" id="sc-dirty" hidden></span><span class="sp"></span>
@@ -34,6 +35,6 @@
 <script src="ui/shell.js?v=4729055758"></script>
 <script src="engine/crypto.js?v=9400621833"></script>
 <script src="capcalc.js?v=4360747489"></script>
-<script src="sched.js?v=5234166708"></script>
+<script src="sched.js?v=8376308932"></script>
 </body>
 </html>
