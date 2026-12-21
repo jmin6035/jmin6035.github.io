@@ -20,7 +20,7 @@
   const TODAY = new Date(Date.now() + 2 * 3600e3).toISOString().slice(0, 10);          // MES 일자(07시 기준, KST)
   const hm = (m0) => { const m = Math.round(m0); return m >= 60 ? `${Math.floor(m / 60)}시간${m % 60 ? ' ' + (m % 60) + '분' : ''}` : `${m}분`; };
   const CLS = ['컬러건재', '컬러건재수출', '컬러가전'];
-  let B = null, ROWS = [], OVR = {}, CLIP = '', PW = '', SAVES = [], CURK = '', DEEP = 0;
+  let B = null, ROWS = [], OVR = {}, CLIP = '', PW = '', SAVES = [], CURK = '', DEEP = 0, WK = 0;
   const OCACHE = new Map(), SEARCH = {};   // 순서 기억(같은 라인 · 같은 주문 묶음이면 다시 안 짬) · 라인별 찾아본 출발점 수
   const CGS = { '두께 1.1~1.2배': '두께', '두께 1.2~1.35배': '두께', '두께 1.35~1.6배': '두께', '두께 1.6배 초과': '두께', '폭 넓어짐 ~50mm': '폭 넓어짐', '폭 넓어짐 50~100mm': '폭 넓어짐', '폭 넓어짐 100~200mm': '폭 넓어짐', '폭 넓어짐 200mm 초과': '폭 넓어짐', '폭 좁아짐 200mm 초과': '폭 좁아짐', '도유 종류 바뀜': '도유', '도유 양만 바뀜': '도유' };   // 도금 더미 짧은 이름
   const SHORT = { '강종 전환': '강종 전환', '강종 전환(M/C)': '강종 전환', '새 주문(계약행번)': '새 주문', '프린트 새 주문': '새 주문', '상도만 바뀜': '상도 색', '이면만 바뀜': '이면 색', '상도+이면 바뀜': '상도 · 이면 색', '하도+상도 바뀜': '하도 · 상도', '하도+상도+이면 바뀜': '하도 · 상도 · 이면', '도료 종류 바뀜': '도료 종류', '프린트로 들어감': '프린트 준비', '프린트에서 나옴': '프린트 정리', '프린트끼리 색 바뀜': 'Ink 색', '폭 넓어짐 ~50mm': 'Roll(폭↑)', '폭 넓어짐 50~100mm': 'Roll(폭↑)', '폭 넓어짐 100mm 초과': 'Roll(폭↑)', '폭 좁아짐 100mm 초과': '폭↓', '두께 1.1~1.3배': '두께 Dummy', '두께 1.3~1.5배': '두께 Dummy', '두께 1.5배 초과': '두께 Dummy', 'Lami 들어가고 나옴': 'Lami', '블록 바뀜': '블록 전환' };   // 표 칸 짧은 이름(분 단위) — 전체 이름은 휴지 칸 머리 설명
@@ -303,14 +303,14 @@
     };
     const starts = [...new Map(list.map((x) => [x.thk, list.filter((y) => y.thk === x.thk).sort((a, b) => b.wdt - a.wdt)[0]])).values()];   // 두께마다 가장 넓은 폭에서 시작해 봄
     let best = null;
-    const END = performance.now() + (DEEP ? 10000 : 2000);   // 순서 계산 시간 한도(보통 2초 · 더 찾기 10초) — 한 라인에 많이 몰려도 화면이 멈추지 않게(12/16)
-    for (const st of starts) { const sq = performance.now() < END ? improveSeq(run(st), l, END) : run(st); const sc = evalSeq(sq, l); if (!best || cmpEv(sc, best[0]) < 0) best = [sc, sq]; }
-    // 큰 목록: 정해진 무작위(매번 같은 결과) 출발점을 1.5초(순서 더 찾기 = 라인당 10초 · 씨앗 다르게) 동안 더 돌려 가장 나은 것(12/16 사용자 '최소화 확실하냐')
+    WK = 0; const END = DEEP ? 3e7 : 6e6;   // 순서 계산 횟수 한도(12/21 사용자 '횟수 한도로 변경' — 전엔 2초 · 10초 시간 한도라 컴퓨터 속도에 따라 결과가 달랐음): 보통 600만 · 더 찾기 3,000만(작업 수 × 평가 횟수, 2초 · 10초 남짓)
+    for (const st of starts) { const sq = WK < END ? improveSeq(run(st), l, END) : run(st); const sc = evalSeq(sq, l); if (!best || cmpEv(sc, best[0]) < 0) best = [sc, sq]; }
+    // 큰 목록: 정해진 무작위(매번 같은 결과) 출발점을 계산 한도 안에서(순서 더 찾기 = 5배 · 씨앗 다르게) 더 돌려 가장 나은 것(12/16 사용자 '최소화 확실하냐')
     if (list.length >= 9) {
       let seed = 1234567 + DEEP * 7919; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
       const t0 = performance.now();
       let tries = 0;
-      for (let k = 0; k < (DEEP ? 5000 : 400) && performance.now() < END; k++, tries++) {
+      for (let k = 0; k < (DEEP ? 5000 : 400) && WK < END; k++, tries++) {
         const a0 = list.slice(); for (let i = a0.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a0[i], a0[j]] = [a0[j], a0[i]]; }
         const sq = improveSeq(a0, l, END), sc = evalSeq(sq, l); if (cmpEv(sc, best[0]) < 0) best = [sc, sq];
       }
@@ -321,6 +321,7 @@
   /* 순서 평가(12/16 사용자 '최소화하는 결과 맞냐'): 앞이 같을 때만 다음을 봄 — ⓪ 도금 강종 전환 횟수 ① 두께 한도 넘음 ② 두께 오르내림 ③ 같은 묶음에서 폭 넓어짐 ④ 전환 휴지 분
      → 두께 순서를 깨지 않는 범위에서 휴지 최소. improveSeq = 1~3개 옮기기 · 구간 뒤집기를 줄지 않을 때까지(전환 분은 미리 표로 계산) */
   function evalSeq(seq, l, D) {
+    if (D) WK += seq.length;   // 계산량(12/21 사용자 '횟수 한도로 변경'): 순서 하나 평가 = 작업 수만큼
     let c = 0, v = 0, f = 0, w = 0, m = 0;
     for (let i = 1; i < seq.length; i++) {
       const a = seq[i - 1], x = seq[i];
@@ -339,7 +340,7 @@
     for (let round = 0; round < 10; round++) {
       let better = false; const n = seq.length;
       for (let k = 1; k <= 5; k++) for (let i = 0; i + k <= n; i++) {   // 1~5개 묶어 옮기기
-        if (performance.now() > END) return seq;
+        if (WK > END) return seq;
         const seg = seq.slice(i, i + k), rest = seq.slice(0, i).concat(seq.slice(i + k));
         for (let j = 0; j <= rest.length; j++) { if (j === i) continue; const c2 = rest.slice(0, j).concat(seg, rest.slice(j)); const e = evalSeq(c2, l, D); if (cmpEv(e, be) < 0) { seq = c2; be = e; better = true; } }
       }
@@ -638,8 +639,8 @@
   $('bk-go').addEventListener('click', () => { const by = $('bk-by').value, v = $('bk-val').value, f = BK[by]; moveRows((o) => String(f(o)) === v, $('bk-to').value, by === 'all' ? '전체' : `${$('bk-by').selectedOptions[0].text} '${by === 'line' ? LNO[v] || v : v}'`); });
   $('bk-reset').addEventListener('click', () => { OVR = { _cls: OVR._cls || {} }; render(); $('bk-msg').textContent = '모두 자동 배정으로 되돌림'; });
   $('cc-lines').addEventListener('change', (e) => { const s = e.target.closest('select[data-all]'); if (!s || !s.value) return; const from = s.dataset.all; moveRows((o) => o.line === from, s.value, `${LNO[from]} 전부`); });
-  $('cc-deep').addEventListener('click', () => {   // 순서 더 찾기(라인당 10초)
-    if (!ROWS.length) return; const bt = $('cc-deep'); bt.disabled = true; bt.textContent = '찾는 중…(라인당 10초)';
+  $('cc-deep').addEventListener('click', () => {   // 순서 더 찾기(계산 5배)
+    if (!ROWS.length) return; const bt = $('cc-deep'); bt.disabled = true; bt.textContent = '찾는 중…';
     setTimeout(() => { DEEP += 1; try { render(); } finally { DEEP = 0; bt.disabled = false; bt.textContent = '순서 더 찾기'; } }, 30);
   });
   $('cc-go').addEventListener('click', run);
