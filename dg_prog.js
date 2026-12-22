@@ -25,7 +25,7 @@
         <tr><th rowspan="2" class="dp-n">강종 · 부서</th><th colspan="2">생산 계획</th><th colspan="2">실적</th><th colspan="2">차이(실적 − 계획)</th><th colspan="${mN.length + 1}">소재 진행</th><th colspan="3">과부족</th></tr>
         <tr><th>월차</th><th>판생</th><th>${mo}/1~${md(D.asOf).split('/')[1]}</th><th>진도율</th><th>월차比</th><th>판생比</th><th>계</th>${mN.map((n) => `<th>${n}</th>`).join('')}<th>실적기준</th><th>진행기준</th><th>투입기준</th></tr>
       </thead><tbody>${body}</tbody></table></div>
-      <p class="dp-note">소재 진행은 담당자 메일 표와 같은 기준입니다. 달을 가리지 않은 남은 주문 전체 · 제품창고 = 주문에 붙은 도금 소재 재고 · 재공 = 제품창고 + 작업대 · 진행 = 포스코 단계(SLAB~운송) · 미출강 = 출강대 · 소재 진행 계 = 재공 + 하치장 + 진행 + 미출강. 하치장 · 투입 · 미투입은 담당자가 손으로 넣는 칸이라 비어 있습니다.<br>과부족 % = 월차 대비. 실적기준 = 실적 − 월차 · 진행기준 = 실적 + 재공 + 하치장 + 제품창고 + 진행 − 월차 · 투입기준 = 진행기준 + 미출강 + 투입(메일 표 식 그대로 — 제품창고가 재공에도 들어 있어 두 번 더해집니다).</p>`;
+      <p class="dp-note">소재 진행은 담당자 메일 표와 같은 기준입니다. 달을 가리지 않은 남은 주문 전체 · 제품창고 = 주문에 붙은 도금 소재 재고 · 재공 = 제품창고 + 작업대 · 진행 = 포스코 단계(SLAB~운송) · 미출강 = 출강대 · 소재 진행 계 = 재공 + 하차장 + 진행 + 미출강. 하차장 · 투입 · 미투입 = ${D.mxManual ? `담당자 메일 표 값(${esc(md(D.mxManual.asOf))} 아침 메일)` : '담당자가 손으로 넣는 칸(메일 값 없음)'}.<br>과부족 % = 월차 대비. 실적기준 = 실적 − 월차 · 진행기준 = 실적 + 재공 + 하차장 + 제품창고 + 진행 − 월차 · 투입기준 = 진행기준 + 미출강 + 투입(메일 표 식 그대로 — 제품창고가 재공에도 들어 있어 두 번 더해집니다).</p>`;
   }
   async function unlock(pw) {
     try { const e = await GP.latest('pan_rows.enc.json'); if (!e) throw new Error('자료 없음'); const P = await GP.decryptJSON(e, pw); if (!P.daily) throw new Error('자료 없음');
