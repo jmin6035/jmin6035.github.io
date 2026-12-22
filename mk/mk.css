@@ -73,13 +73,26 @@ table.mk-t { border-collapse: separate; border-spacing: 0; width: 100%; font-siz
 table.mk-t th, table.mk-t td { border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 5px 7px; text-align: center; white-space: nowrap; }
 table.mk-t th:last-child, table.mk-t td:last-child { border-right: 0; }
 table.mk-t thead th { background: #eef1f5; color: var(--ink); font-weight: 700; position: sticky; top: 0; z-index: 2; border-bottom: 1.5px solid var(--line); }
-table.mk-o tbody tr:hover td { background: #f6f8fb; } table.mk-o tr.sel td { background: var(--acc-s); }
-table.mk-o td.tx { max-width: 150px; overflow: hidden; text-overflow: ellipsis; } table.mk-o td.id { color: var(--mu); }
+table.mk-o tbody tr { cursor: pointer; } table.mk-o tbody tr:hover td { background: #f6f8fb; }
+table.mk-o tr.cur td { box-shadow: inset 0 2px 0 var(--acc), inset 0 -2px 0 var(--acc); } table.mk-o tr.cur td:first-child { box-shadow: inset 3px 0 0 var(--acc), inset 0 2px 0 var(--acc), inset 0 -2px 0 var(--acc); }
+.mk-keys { color: var(--mu); font-size: 13.5px; font-weight: 400; } .mk-keys kbd { font: inherit; font-size: 12.5px; background: #fff; border: 1px solid #c3ccd7; border-bottom-width: 2px; border-radius: 5px; padding: 0 5px; margin: 0 2px 0 6px; color: var(--ink); }
+@media (max-width: 1700px) { .mk-keys { display: none; } } table.mk-o tr.sel td { background: var(--acc-s); }
+table.mk-o td.tx { max-width: 150px; overflow: hidden; text-overflow: ellipsis; } table.mk-o td.id, table.mk-o td.mu { color: var(--mu); }
 table.mk-o select.w { font-size: 12.5px; padding: 3px 4px; border: 1px solid #c3ccd7; border-radius: 6px; background: #fff; color: var(--mu); }
 table.mk-o select.w.set { background: var(--acc); border-color: var(--acc); color: #fff; font-weight: 700; }
 table.mk-o input.q { width: 66px; font-size: 12.5px; padding: 3px 4px; text-align: center; border: 1px solid #c3ccd7; border-radius: 6px; }
 table.mk-o input.q.ov { border-color: var(--sh); color: var(--sh); font-weight: 700; background: var(--sh-s); }
 table.mk-o input.ck { width: 15px; height: 15px; accent-color: var(--acc); } table.mk-o tr.lock select, table.mk-o tr.lock input.q { background: #eceff3; }
 .mk-m { font-size: 12px; font-weight: 700; padding: 2px 7px; border-radius: 99px; } .mk-m.ok { background: var(--ok-s); color: var(--ok); } .mk-m.pt { background: var(--ov-s); color: var(--ov); } .mk-m.no { background: var(--sh-s); color: var(--sh); }
-@media (max-width: 1560px) { table.mk-o td.tx { max-width: 100px; } table.mk-o input.q { width: 58px; } table.mk-t th, table.mk-t td { padding: 5px 5px; } }
-@media (max-width: 1440px) { .mk-body { grid-template-columns: 300px minmax(0, 1fr); } table.mk-o td.tx { max-width: 84px !important; } table.mk-o td.id { font-size: 11.5px; } table.mk-o input.q { width: 56px; } .mk-row { grid-template-columns: 70px 1fr 88px 74px !important; } .mk-f select, .mk-f input[type=text] { max-width: 128px; width: auto; } .mk-wrap { padding: 12px 14px 14px; } .mk-top { padding: 0 14px; gap: 10px; } .mk-brand span, .mk-asof small { display: none; } .mk-seg button { padding: 10px 13px; } .mk-kpi b { font-size: 24px; } table.mk-t th, table.mk-t td { padding: 5px 5px; } .mk-row { grid-template-columns: 80px 1fr 96px 78px; gap: 8px; } table.mk-o td.tx { max-width: 118px; } }
+@media (max-width: 1560px) { table.mk-o td.tx { max-width: 84px; } table.mk-o input.q { width: 58px; } table.mk-t th, table.mk-t td { padding: 5px 5px; } }
+@media (max-width: 1440px) { .mk-body { grid-template-columns: 300px minmax(0, 1fr); } table.mk-o td.tx { max-width: 62px !important; } table.mk-t th, table.mk-t td { padding: 5px 3px !important; } table.mk-o td.id { font-size: 11.5px; } table.mk-o input.q { width: 56px; } .mk-row { grid-template-columns: 70px 1fr 88px 74px !important; } .mk-f select, .mk-f input[type=text] { max-width: 128px; width: auto; } .mk-wrap { padding: 12px 14px 14px; } .mk-top { padding: 0 14px; gap: 10px; } .mk-brand span, .mk-asof small { display: none; } .mk-seg button { padding: 10px 13px; } .mk-kpi b { font-size: 24px; } table.mk-t th, table.mk-t td { padding: 5px 5px; } .mk-row { grid-template-columns: 80px 1fr 96px 78px; gap: 8px; } table.mk-o td.tx { max-width: 118px; } }
+
+table.mk-o tfoot td { position: sticky; bottom: 0; z-index: 2; background: #e3e8ef; font-weight: 700; border-top: 1.5px solid var(--line); border-bottom: 0; font-size: 13px; } table.mk-o tfoot td.ft { text-align: left; font-weight: 500; color: var(--mu); padding-left: 12px; }
+
+table.mk-o td.cn { font-weight: 800; color: var(--ink); letter-spacing: -.01em; }
+/* 12/22 칸 17개(계약번호 · 행번 · 담당자 · 두께×폭 · 상도코드 · 품명 · 고객사 · 목적지 · 납기 + MES 네 칸): 왼쪽 판을 줄이고 표를 촘촘히 — 표 안 옆 스크롤 없이 */
+.mk-body { grid-template-columns: 372px minmax(0, 1fr) !important; }
+table.mk-o { font-size: 12px; } table.mk-o th, table.mk-o td { padding: 5px 4px !important; }
+table.mk-o td.tx { max-width: 128px !important; } table.mk-o input.q { width: 54px !important; } table.mk-o select.w { padding: 3px 1px; }
+@media (max-width: 1700px) { .mk-body { grid-template-columns: 312px minmax(0, 1fr) !important; } .mk-row { grid-template-columns: 74px 1fr 88px 74px !important; gap: 8px !important; } table.mk-o td.tx { max-width: 78px !important; } table.mk-o th, table.mk-o td { padding: 5px 3px !important; } .mk-card { padding: 12px 12px; } }
+@media (max-width: 1440px) { .mk-body { grid-template-columns: 270px minmax(0, 1fr) !important; } .mk-row { grid-template-columns: 62px 1fr 76px !important; } .mk-row .mk-chip { grid-column: 2 / -1; justify-self: end; } table.mk-o td.tx { max-width: 50px !important; } table.mk-o th, table.mk-o td { padding: 5px 2px !important; } table.mk-o input.q { width: 46px !important; } table.mk-o td.cn { font-size: 11.5px; letter-spacing: -.03em; } }

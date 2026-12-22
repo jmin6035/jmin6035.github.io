@@ -71,12 +71,12 @@
   // ---------- 화면 ----------
   //   머리(자료 기준 시각 · 저장) → 라인 단추 → 주차 띠(주마다 목표 대비 선택 막대) → 요약 숫자 4개 → 왼쪽 = 고른 주의 품명별 목표(막대 + 과부족) | 오른쪽 = 주문 목록
   //   왼쪽 품명 줄을 누르면 오른쪽 목록이 그 품명으로 걸러지고, '○주차에 넣기' 한 번으로 고른 줄에 주차가 들어감
-  let week = 0;
+  let week = 0, cur = '';                                             // cur = 자판으로 움직이는 줄(12/22 사용자 '일일이 체크해야 하잖아 — 스페이스바로 체크')
   const GN = { 건재: '컬러건재', 수출: '컬러수출', 수요: '수요개발' };
   function rowsT() {                                                    // 이 라인의 목표 줄(같은 그룹 열쇠 · 같은 품명은 한 줄) + 주문만 있고 목표가 없는 품명은 뺌
     const W = D.weeks, M = new Map();
     for (const t of D.targets) if (t.l === line) { const k = gkT(t.g) + '|' + t.pk, m = M.get(k) || { gk: gkT(t.g), gs: [], p: t.p, pk: t.pk, w: W.map(() => 0) }; if (!m.gs.includes(t.g)) m.gs.push(t.g); t.w.forEach((v, i) => (m.w[i] += v)); M.set(k, m); }
-    return [...M.values()].map((m) => Object.assign(m, { ch: chosen(line, m.gk, m.pk), sub: m.gk === '수출' ? m.gs.map((g) => g.replace('수출', '')).join(' · ') : '' }));
+    return [...M.values()].map((m) => Object.assign(m, { ch: chosen(line, m.gk, m.pk), sub: m.gk === '수출' ? [m.gs.includes('수출건재') ? '건재' : '', m.gs.some((g) => g.startsWith('수출가전')) ? '가전 ' + m.gs.filter((g) => g.startsWith('수출가전')).map((g) => g.replace('수출가전 ', '')).join('·') : ''].filter(Boolean).join(' · ') : '' }));
   }
   const gapChip = (v, c) => { const d = c - v; return d < -0.5 ? `<span class="mk-chip sh">부족 ${n0(-d)}</span>` : d > 0.5 ? `<span class="mk-chip ov">초과 ${n0(d)}</span>` : '<span class="mk-chip ok">맞음</span>'; };
   const bar = (v, c) => { const mx = Math.max(v, c, 1), cls = c - v < -0.5 ? 'sh' : c - v > 0.5 ? 'ov' : 'ok'; return `<div class="mk-bar"><i class="${cls}" style="width:${Math.min(100, c / mx * 100)}%"></i>${v > 0.05 ? `<u style="left:${Math.min(100, v / mx * 100)}%"></u>` : ''}</div>`; };
@@ -117,36 +117,47 @@
       && (!F.none || !wOf(o))
       && (!q || [o.id, o.cus, o.man, o.dst, o.p].some((x) => String(x || '').toUpperCase().includes(q))));
   }
+  function bulkH(R) {
+    const W = D.weeks, wkK = W[week].k, ck = R.filter((o) => checked.has(o.id)), ckT = ck.reduce((a, o) => a + req(o), 0);
+    return `<div class="mk-bulk${ck.length ? ' on' : ''}"><label class="mk-tg"><input type="checkbox" id="mk-hall"${R.length && R.every((o) => checked.has(o.id) || locked(o)) ? ' checked' : ''}><span>보이는 ${n0(R.length)}건 전부</span></label>
+      <b>${ck.length ? `${n0(ck.length)}건 · ${n0(ckT)}톤 고름` : '줄을 누르거나 Space 로 고르고 한 번에 주차를 넣습니다'}</b><span class="mk-keys"><kbd>Space</kbd> 체크 <kbd>↑</kbd><kbd>↓</kbd> 이동 <kbd>Shift</kbd>+클릭 · <kbd>Shift</kbd>+<kbd>↓</kbd> 여러 줄 <kbd>Enter</kbd> 넣기</span><span class="mk-sp"></span>
+      <button id="mk-apply" class="mk-pri" data-w="${wkK}"${ck.length && !CLOSED.has(wkK) ? '' : ' disabled'}>${week + 1}주차에 넣기</button>
+      <select id="mk-bw"${ck.length ? '' : ' disabled'}><option value="">다른 주차</option>${W.map((w, i) => (i === week ? '' : `<option value="${w.k}"${CLOSED.has(w.k) ? ' disabled' : ''}>${i + 1}주차 ${w.lab}</option>`)).join('')}<option value="-">주차 지우기</option></select></div>`;
+  }
+  const footT = (R) => { const ck = R.filter((o) => checked.has(o.id)); return ck.length ? `고른 ${n0(ck.length)}건 — 요청량 ${n1(ck.reduce((x, o) => x + req(o), 0))} · 주문량 ${n1(ck.reduce((x, o) => x + o.ord, 0))} · 잔여량 ${n1(ck.reduce((x, o) => x + o.rem, 0))}` : '보이는 줄 합계 · MES 작업지시대상선정과 같은 칸'; };
+  function touch() {                                                    // 체크 · 줄 이동 = 표를 다시 그리지 않고 바뀐 것만(12/22 사용자 '렉이 왜 이렇게 걸리노' — 누를 때마다 수백 줄을 통째로 다시 그렸음)
+    const R = rowsNow(), b = $('.mk-scroll');
+    for (const tr of $$('.mk-o tbody tr')) { const id = tr.dataset.id, on = checked.has(id); if (tr.classList.contains('sel') !== on) { tr.classList.toggle('sel', on); tr.firstElementChild.firstElementChild.checked = on; } const c = id === cur; if (tr.classList.contains('cur') !== c) tr.classList.toggle('cur', c); }
+    const bk = $('.mk-bulk'); if (bk) bk.outerHTML = bulkH(R);
+    const ft = $('.mk-o tfoot td.ft'); if (ft) ft.textContent = footT(R);
+    const cr = cur && $('.mk-o tr.cur'); if (cr && b) { const hd = 30, t = cr.offsetTop, bt = t + cr.offsetHeight + 30; if (t - hd < b.scrollTop) b.scrollTop = t - hd; else if (bt > b.scrollTop + b.clientHeight) b.scrollTop = bt - b.clientHeight; }
+  }
   function list() {
     const all = D.orders.filter((o) => o.l === line), R = rowsNow(), W = D.weeks, wkK = W[week].k;
     const opt = (k, lab) => { const vs = [...new Set(all.map((o) => o[k]).filter(Boolean))].sort((a, b) => String(a).localeCompare(String(b), 'ko')); return `<select data-f="${k}" class="${F[k] ? 'on' : ''}"><option value="">${lab}</option>${vs.map((v) => `<option${F[k] === v ? ' selected' : ''}>${esc(v)}</option>`).join('')}</select>`; };
     const wsel = (o) => `<select data-id="${esc(o.id)}" class="w${wOf(o) ? ' set' : ''}"${locked(o) ? ' disabled' : ''}><option value="">미정</option>${W.map((w, i) => `<option value="${w.k}"${wOf(o) === w.k ? ' selected' : ''}${CLOSED.has(w.k) && wOf(o) !== w.k ? ' disabled' : ''}>${i + 1}주차</option>`).join('')}</select>`;
-    const ck = R.filter((o) => checked.has(o.id)), ckT = ck.reduce((a, o) => a + req(o), 0);
     let h = `<div class="mk-f">${pick ? `<button id="mk-unpick" class="mk-tag">${esc(pick.p)} ✕</button>` : ''}${opt('grp', '그룹')}${opt('man', '담당자')}${opt('dst', '목적지')}${pick ? '' : opt('p', '품명')}
       <input type="text" id="mk-q" placeholder="계약번호 · 고객사" value="${esc(F.q)}">
       <label class="mk-tg"><input type="checkbox" id="mk-none"${F.none ? ' checked' : ''}><span>주차 미정만</span></label>
       <span class="mk-sp"></span><span class="mk-cnt"><b>${n0(R.length)}</b>건 · ${n0(R.reduce((a, o) => a + req(o), 0))}톤</span></div>`;
-    h += `<div class="mk-bulk${ck.length ? ' on' : ''}"><label class="mk-tg"><input type="checkbox" id="mk-hall"${R.length && R.every((o) => checked.has(o.id) || locked(o)) ? ' checked' : ''}><span>보이는 ${n0(R.length)}건 전부</span></label>
-      <b>${ck.length ? `${n0(ck.length)}건 · ${n0(ckT)}톤 고름` : '줄을 고르면 한 번에 주차를 넣습니다'}</b><span class="mk-sp"></span>
-      <button id="mk-apply" class="mk-pri" data-w="${wkK}"${ck.length && !CLOSED.has(wkK) ? '' : ' disabled'}>${week + 1}주차에 넣기</button>
-      <select id="mk-bw"${ck.length ? '' : ' disabled'}><option value="">다른 주차</option>${W.map((w, i) => (i === week ? '' : `<option value="${w.k}"${CLOSED.has(w.k) ? ' disabled' : ''}>${i + 1}주차 ${w.lab}</option>`)).join('')}<option value="-">주차 지우기</option></select></div>`;
+    h += bulkH(R);
     if (!R.length) return `<section class="mk-card mk-right"><h2>작업지시대상 주문 <small>${line}</small></h2>${h}<div class="mk-empty">조건에 맞는 주문이 없습니다.</div></section>`;
-    h += `<div class="mk-scroll"><table class="mk-t mk-o"><thead><tr><th></th><th>주차</th><th>요청량</th><th>주문량</th><th>잔여량</th><th>소재</th><th>품명</th><th>두께×폭</th><th>고객사</th><th>목적지</th><th>담당자</th><th>납기</th><th>계약번호-행번</th></tr></thead><tbody>`;
+    h += `<div class="mk-scroll"><table class="mk-t mk-o"><thead><tr><th></th><th>주차</th><th>요청량</th><th>계약번호</th><th>행번</th><th>담당자</th><th>두께×폭</th><th>상도코드</th><th>품명</th><th>고객사</th><th>목적지</th><th>납기</th><th>주문량</th><th>기지시량</th><th>생산량</th><th>잔여량</th><th>소재</th></tr></thead><tbody>`;
     for (const o of R) {
       const q = req(o), ov = q > o.rem + 0.05, m = o.mch >= o.rem - 0.05;
-      h += `<tr class="${checked.has(o.id) ? 'sel' : ''}${locked(o) ? ' lock' : ''}"><td><input type="checkbox" class="ck" data-id="${esc(o.id)}"${checked.has(o.id) ? ' checked' : ''}${locked(o) ? ' disabled' : ''}></td>
+      h += `<tr data-id="${esc(o.id)}" class="${checked.has(o.id) ? 'sel' : ''}${locked(o) ? ' lock' : ''}${cur === o.id ? ' cur' : ''}"><td><input type="checkbox" class="ck" data-id="${esc(o.id)}"${checked.has(o.id) ? ' checked' : ''}${locked(o) ? ' disabled' : ''}></td>
         <td>${wsel(o)}</td><td><input class="q${ov ? ' ov' : ''}" data-id="${esc(o.id)}" value="${q}"${locked(o) ? ' disabled' : ''} title="${ov ? '잔여량보다 많음' : ''}"></td>
-        <td>${n1(o.ord)}</td><td>${n1(o.rem)}</td><td><span class="mk-m ${m ? 'ok' : o.mch > 0.05 ? 'pt' : 'no'}">${m ? '매치' : o.mch > 0.05 ? n0(o.mch) + '톤' : '미매치'}</span></td>
-        <td><b>${esc(o.p)}</b></td><td>${o.thk || '-'}×${o.wdt || '-'}</td><td class="tx" title="${esc(o.cus)}">${esc(o.cus)}</td><td class="tx" title="${esc(o.dst)}">${esc(o.dst || '-')}</td><td>${esc(o.man)}</td><td>${md(o.due)}</td><td class="id">${esc(o.id)}</td></tr>`;
+        <td class="cn">${esc(o.id.slice(0, o.id.lastIndexOf('-')))}</td><td class="cn">${esc(o.id.slice(o.id.lastIndexOf('-') + 1))}</td><td>${esc(o.man)}</td><td>${o.thk || '-'}×${o.wdt || '-'}</td><td>${esc(o.top || '-')}</td><td><b>${esc(o.p)}</b></td><td class="tx" title="${esc(o.cus)}">${esc(o.cus)}</td><td class="tx" title="${esc(o.dst)}">${esc(o.dst || '-')}</td><td>${md(o.due)}</td>
+        <td>${n1(o.ord)}</td><td class="mu">${n1(o.wo || 0)}</td><td class="mu">${n1(o.prod || 0)}</td><td>${n1(o.rem)}</td><td><span class="mk-m ${m ? 'ok' : o.mch > 0.05 ? 'pt' : 'no'}">${m ? '매치' : o.mch > 0.05 ? n0(o.mch) + '톤' : '미매치'}</span></td></tr>`;
     }
-    return `<section class="mk-card mk-right"><h2>작업지시대상 주문 <small>${line} · 요청량 기본 = 주문량 · 빨강 = 잔여량보다 많음</small></h2>${h}</tbody></table></div></section>`;
+    return `<section class="mk-card mk-right"><h2>작업지시대상 주문 <small>${line} · 요청량 기본 = 주문량 · 빨강 = 잔여량보다 많음</small></h2>${h}</tbody><tfoot><tr><td colspan="2">합계 ${n0(R.length)}건</td><td>${n1(R.reduce((x, o) => x + req(o), 0))}</td><td colspan="9" class="ft">${esc(footT(R))}</td><td>${n1(R.reduce((x, o) => x + o.ord, 0))}</td><td>${n1(R.reduce((x, o) => x + (o.wo || 0), 0))}</td><td>${n1(R.reduce((x, o) => x + (o.prod || 0), 0))}</td><td>${n1(R.reduce((x, o) => x + o.rem, 0))}</td><td>${n1(R.reduce((x, o) => x + Math.min(o.mch, o.rem), 0))}</td></tr></tfoot></table></div></section>`;
   }
   function draw(keep) {
     const sc = keep && $('.mk-scroll') ? $('.mk-scroll').scrollTop : 0, sl = keep && $('.mk-left') ? $('.mk-left').scrollTop : 0, y = window.scrollY, foc = keep && document.activeElement && document.activeElement.id === 'mk-q';
     if (week >= D.weeks.length) week = 0;
     const T = rowsT();
     $('#mk-app').innerHTML = top() + `<main class="mk-wrap">${head(T)}<div class="mk-body">${target(T)}${list()}</div></main>`;
-    if (keep) { if ($('.mk-scroll')) $('.mk-scroll').scrollTop = sc; if ($('.mk-left')) $('.mk-left').scrollTop = sl; window.scrollTo(0, y); if (foc) { const i = $('#mk-q'); i.focus(); i.setSelectionRange(i.value.length, i.value.length); } }
+    if (keep) { if ($('.mk-scroll')) $('.mk-scroll').scrollTop = sc; const cr = cur && $('.mk-o tr.cur'); if (cr) { const b = $('.mk-scroll'), hd = 30, t = cr.offsetTop, bt = t + cr.offsetHeight; if (t - hd < b.scrollTop) b.scrollTop = t - hd; else if (bt > b.scrollTop + b.clientHeight) b.scrollTop = bt - b.clientHeight; } if ($('.mk-left')) $('.mk-left').scrollTop = sl; window.scrollTo(0, y); if (foc) { const i = $('#mk-q'); i.focus(); i.setSelectionRange(i.value.length, i.value.length); } }
   }
 
   // ---------- 누르기 ----------
@@ -159,6 +170,33 @@
     const c = t.closest('.mk-row'); if (c) { const p = $('.nm b', c).textContent; pick = pick && pick.pk === c.dataset.pk && pick.gk === c.dataset.gk ? null : { pk: c.dataset.pk, gk: c.dataset.gk, p }; F.p = ''; checked = new Set(); return draw(true); }
     if (t.id === 'mk-unpick') { pick = null; checked = new Set(); return draw(true); }
     if (t.id === 'mk-apply') return applyW(t.dataset.w);
+    const tr = t.closest('.mk-o tbody tr');                              // 줄 아무 곳이나 누르면 체크(주차 · 요청량 칸은 빼고), Shift+클릭 = 앞서 누른 줄부터 여기까지
+    if (tr && !t.closest('select, input.q')) {
+      const id = tr.dataset.id, R = rowsNow();
+      if (e.shiftKey && cur) { const a = R.findIndex((o) => o.id === cur), b = R.findIndex((o) => o.id === id); if (a >= 0 && b >= 0) R.slice(Math.min(a, b), Math.max(a, b) + 1).forEach((o) => { if (!locked(o)) checked.add(o.id); }); }
+      else if (!t.classList.contains('ck') && !locked(D.ord[id])) { if (checked.has(id)) checked.delete(id); else checked.add(id); }
+      else if (t.classList.contains('ck')) { if (t.checked) checked.add(id); else checked.delete(id); }
+      cur = id; if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+      return touch();
+    }
+  });
+  document.addEventListener('keydown', (e) => {                         // Space = 지금 줄 체크하고 아래로, ↑↓ = 이동, Shift+↑↓ = 지나가며 체크, Enter = 고른 줄에 이 주차 넣기, Esc = 고른 것 풀기
+    const a = document.activeElement, typing = a && (a.tagName === 'SELECT' || (a.tagName === 'INPUT' && a.type !== 'checkbox'));
+    if (!D || typing || e.ctrlKey || e.metaKey || e.altKey) return;
+    const R = rowsNow(); if (!R.length) return;
+    let i = R.findIndex((o) => o.id === cur);
+    const tog = (o) => { if (locked(o)) return; if (checked.has(o.id)) checked.delete(o.id); else checked.add(o.id); };
+    if (e.key === ' ' || e.code === 'Space') { e.preventDefault(); if (i < 0) i = 0; tog(R[i]); cur = R[Math.min(R.length - 1, i + 1)].id; if (i === R.length - 1) cur = R[i].id; return touch(); }
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault(); const d = e.key === 'ArrowDown' ? 1 : -1;
+      if (i < 0) { cur = R[0].id; return touch(); }
+      if (e.shiftKey && !locked(R[i])) checked.add(R[i].id);
+      i = Math.max(0, Math.min(R.length - 1, i + d)); cur = R[i].id;
+      if (e.shiftKey && !locked(R[i])) checked.add(R[i].id);
+      return touch();
+    }
+    if (e.key === 'Enter' && checked.size && !CLOSED.has(D.weeks[week].k)) { e.preventDefault(); return applyW(D.weeks[week].k); }
+    if (e.key === 'Escape' && checked.size) { checked = new Set(); return touch(); }
   });
   document.addEventListener('change', (e) => {
     const t = e.target;
@@ -166,8 +204,7 @@
     if (t.id === 'mk-bw') { if (t.value) applyW(t.value); return; }
     if (t.dataset.f) { F[t.dataset.f] = t.value; checked = new Set(); return draw(true); }
     if (t.id === 'mk-none') { F.none = t.checked; checked = new Set(); return draw(true); }
-    if (t.id === 'mk-hall') { rowsNow().forEach((o) => { if (t.checked && !locked(o)) checked.add(o.id); else checked.delete(o.id); }); return draw(true); }
-    if (t.classList.contains('ck')) { if (t.checked) checked.add(t.dataset.id); else checked.delete(t.dataset.id); return draw(true); }
+    if (t.id === 'mk-hall') { rowsNow().forEach((o) => { if (t.checked && !locked(o)) checked.add(o.id); else checked.delete(o.id); }); return touch(); }
     if (t.classList.contains('w')) { setSel(t.dataset.id, { w: t.value }); return draw(true); }
     if (t.classList.contains('q')) { const v = parseFloat(String(t.value).replace(/,/g, '')); const o = D.ord[t.dataset.id]; setSel(o.id, { q: isNaN(v) || v < 0 ? o.ord : Math.round(v * 10) / 10 }); return draw(true); }
   });
