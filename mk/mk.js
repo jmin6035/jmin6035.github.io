@@ -154,7 +154,7 @@
       <span class="mk-sp"></span><span class="mk-cnt"><b>${n0(R.length)}</b>건 · ${n0(R.reduce((a, o) => a + req(o), 0))}톤</span></div>`;
     h += bulkH(R);
     if (!R.length) return `<section class="mk-card mk-right"><h2>작업지시대상 주문 <small>${line}</small></h2>${h}<div class="mk-empty">조건에 맞는 주문이 없습니다.</div></section>`;
-    h += `<div class="mk-scroll"><table class="mk-t mk-o"><thead><tr><th></th>${[['w', '주차'], ['q', '요청량'], ['cn', '계약번호'], ['sq', '행번'], ['man', '담당자'], ['tw', '두께×폭'], ['top', '상도코드'], ['p', '품명'], ['cus', '고객사'], ['dst', '목적지'], ['due', '납기'], ['ord', '주문량'], ['wo', '기지시량'], ['prod', '생산량'], ['rem', '잔여량'], ['tgt', '미지시량'], ['mch', '소재']].map(([k, n]) => `<th class="so${sort && sort.k === k ? ' on' : ''}" data-so="${k}" title="누르면 오름차순 → 내림차순 → 원래 순서">${n}<i>${sort && sort.k === k ? (sort.d > 0 ? '▲' : '▼') : ''}</i></th>`).join('')}</tr></thead><tbody>`;
+    h += `<div class="mk-scroll"><table class="mk-t mk-o"><thead><tr><th></th>${[['w', '주차'], ['q', '요청량'], ['cn', '계약번호'], ['sq', '행번'], ['man', '담당자'], ['tw', '두께×폭'], ['top', '상도코드'], ['p', '품명'], ['cus', '고객사'], ['dst', '목적지'], ['due', '납기'], ['ord', '주문량'], ['wo', '지시량'], ['prod', '생산량'], ['rem', '잔여량'], ['tgt', '미지시량'], ['mch', '소재']].map(([k, n]) => `<th class="so${sort && sort.k === k ? ' on' : ''}" data-so="${k}" title="누르면 오름차순 → 내림차순 → 원래 순서">${n}<i>${sort && sort.k === k ? (sort.d > 0 ? '▲' : '▼') : ''}</i></th>`).join('')}</tr></thead><tbody>`;
     for (const o of R) {
       const q = req(o), ov = q > tg(o) + 0.05, m = o.mch >= o.rem - 0.05;
       h += `<tr data-id="${esc(o.id)}" class="${checked.has(o.id) ? 'sel' : ''}${locked(o) ? ' lock' : ''}${cur === o.id ? ' cur' : ''}"><td><input type="checkbox" class="ck" data-id="${esc(o.id)}"${checked.has(o.id) ? ' checked' : ''}${locked(o) ? ' disabled' : ''}></td>
@@ -162,7 +162,7 @@
         <td class="cn">${esc(o.id.slice(0, o.id.lastIndexOf('-')))}</td><td class="cn">${esc(o.id.slice(o.id.lastIndexOf('-') + 1))}</td><td>${esc(o.man)}</td><td>${o.thk || '-'}×${o.wdt || '-'}</td><td>${esc(o.top || '-')}</td><td><b>${esc(o.p)}</b></td><td class="tx" title="${esc(o.cus)}">${esc(o.cus)}</td><td class="tx" title="${esc(o.dst)}">${esc(o.dst || '-')}</td><td>${md(o.due)}</td>
         <td>${n1(o.ord)}</td><td class="mu">${n1(o.wo || 0)}</td><td class="mu">${n1(o.prod || 0)}</td><td>${n1(o.rem)}</td><td class="tg">${n1(tg(o))}</td><td><span class="mk-m ${m ? 'ok' : o.mch > 0.05 ? 'pt' : 'no'}">${o.mch > 0.05 ? n0(Math.min(o.mch, o.rem)) + '톤 매치' : '미매치'}</span></td></tr>`;
     }
-    return `<section class="mk-card mk-right"><h2>작업지시대상 주문 <small>${line} · 작업지시가 다 내려간 주문은 빠짐 · 요청량 기본 = 미지시량(주문량 − 기지시량, 빨강 = 미지시량보다 많음) · 소재: 잔여량 중 매치된 톤(초록 = 잔여량 전부 · 노랑 = 일부)</small></h2>${h}</tbody><tfoot><tr><td colspan="2">합계 ${n0(R.length)}건</td><td>${n1(R.reduce((x, o) => x + req(o), 0))}</td><td colspan="9" class="ft">${esc(footT(R))}</td><td>${n1(R.reduce((x, o) => x + o.ord, 0))}</td><td>${n1(R.reduce((x, o) => x + (o.wo || 0), 0))}</td><td>${n1(R.reduce((x, o) => x + (o.prod || 0), 0))}</td><td>${n1(R.reduce((x, o) => x + o.rem, 0))}</td><td>${n1(R.reduce((x, o) => x + tg(o), 0))}</td><td>${n1(R.reduce((x, o) => x + Math.min(o.mch, o.rem), 0))}</td></tr></tfoot></table></div></section>`;
+    return `<section class="mk-card mk-right"><h2>작업지시대상 주문 <small>${line} · 작업지시가 다 내려간 주문은 빠짐 · 요청량 기본 = 미지시량(주문잔여량 − 지시량, 빨강 = 미지시량보다 많음) · 소재: 잔여량 중 매치된 톤(초록 = 잔여량 전부 · 노랑 = 일부)</small></h2>${h}</tbody><tfoot><tr><td colspan="2">합계 ${n0(R.length)}건</td><td>${n1(R.reduce((x, o) => x + req(o), 0))}</td><td colspan="9" class="ft">${esc(footT(R))}</td><td>${n1(R.reduce((x, o) => x + o.ord, 0))}</td><td>${n1(R.reduce((x, o) => x + (o.wo || 0), 0))}</td><td>${n1(R.reduce((x, o) => x + (o.prod || 0), 0))}</td><td>${n1(R.reduce((x, o) => x + o.rem, 0))}</td><td>${n1(R.reduce((x, o) => x + tg(o), 0))}</td><td>${n1(R.reduce((x, o) => x + Math.min(o.mch, o.rem), 0))}</td></tr></tfoot></table></div></section>`;
   }
   function draw(keep) {
     const sc = keep && $('.mk-scroll') ? $('.mk-scroll').scrollTop : 0, sl = keep && $('.mk-left') ? $('.mk-left').scrollTop : 0, y = window.scrollY, foc = keep && document.activeElement && document.activeElement.id === 'mk-q';
@@ -179,7 +179,7 @@
     try {
       await lazy('../vendor/exceljs.min.js');
       const W = D.weeks, wb = new ExcelJS.Workbook();
-      const HEAD = ['라인', '주차', '주차 기간', '요청량', '계약번호', '행번', '담당자', '두께', '폭', '상도코드', '품명', '고객사', '목적지', '납기', '주문량', '기지시량', '생산량', '잔여량', '미지시량', '소재 매치량', '그룹'];
+      const HEAD = ['라인', '주차', '주차 기간', '요청량', '계약번호', '행번', '담당자', '두께', '폭', '상도코드', '품명', '고객사', '목적지', '납기', '주문량', '지시량', '생산량', '잔여량', '미지시량', '소재 매치량', '그룹'];
       const row = (o) => { const i = W.findIndex((w) => w.k === wOf(o)), k = o.id.lastIndexOf('-'); return [o.l, i >= 0 ? `${i + 1}주차` : '', i >= 0 ? W[i].lab : '', req(o), o.id.slice(0, k), o.id.slice(k + 1), o.man, o.thk, o.wdt, o.top || '', o.p, o.cus, o.dst || '', o.due || '', o.ord, o.wo || 0, o.prod || 0, o.rem, tg(o), Math.min(o.mch, o.rem), o.grp]; };
       const sheet = (name, rows) => {
         const ws = wb.addWorksheet(name, { views: [{ state: 'frozen', ySplit: 2, xSplit: 6 }] });
