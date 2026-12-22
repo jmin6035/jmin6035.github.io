@@ -51,7 +51,7 @@
   }
 
   // ---------- 계산 ----------
-  const req = (o) => { const s = SEL[o.id]; return s && s.q != null ? s.q : o.ord; };      // 요청량 기본 = 주문량
+  const req = (o) => { const s = SEL[o.id]; return s && s.q != null ? s.q : o.rem; };      // 요청량 기본 = 주문잔여량(12/22 사용자 '잔여량 기준으로 무조건')
   const wOf = (o) => (SEL[o.id] && SEL[o.id].w) || '';
   const gkT = (g) => (g === '컬러건재' ? '건재' : g === '신수요개발' ? '수요' : '수출');   // 가동계획 그룹 → 주문을 붙이는 열쇠(같은 품명이라도 건재 주문과 수출 주문은 따로)
   const gkO = (o) => (o.grp === '컬러건재' ? '건재' : o.grp === '수요개발' ? '수요' : '수출');
@@ -63,7 +63,8 @@
   function setSel(id, patch) {
     const o = D.ord[id], cur = Object.assign({}, SEL[id] || {});
     Object.assign(cur, patch);
-    if (!cur.w && (cur.q == null || cur.q === o.ord)) delete SEL[id]; else SEL[id] = cur;
+    if (cur.q != null && Math.abs(cur.q - o.rem) < 0.05) delete cur.q;
+    if (!cur.w && cur.q == null) delete SEL[id]; else SEL[id] = cur;
     DIRTY.add(id);
   }
   const locked = (o) => CLOSED.has(wOf(o));
@@ -89,6 +90,7 @@
       <div class="mk-asof" title="${esc(D.at.planSrc || '')}"><span class="dot b"></span><b>가동계획 ${md(D.at.plan)} 반영</b></div>
       <span class="mk-sp"></span>${st}
       <label class="mk-who">이름<input id="mk-who" value="${esc(who())}" placeholder="저장할 사람"></label>
+      <button id="mk-xl" title="고른 주문을 네 라인 전부 한 파일로 — 머리행은 아래 주문 표와 같음">전 라인 엑셀</button>
       <button id="mk-save" class="mk-pri"${DIRTY.size ? '' : ' disabled'}>저장</button></header>`;
   }
   function head(T) {
@@ -112,13 +114,19 @@
     }
     return `<aside class="mk-card mk-left"><h2>품명별 가동계획 <small>${week + 1}주차 · 선택 / 가동계획 · 톤</small></h2><div class="mk-leg"><i class="ok"></i>맞음<i class="sh"></i>부족<i class="ov"></i>초과<i class="ex"></i>계획 외 품명<u></u>가동계획</div>${rows.length ? h : '<div class="mk-empty">이 주에는 가동계획에 생산이 없습니다.</div>'}</aside>`;
   }
+  const SK_ = { w: (o) => wOf(o) || '9', q: (o) => req(o), cn: (o) => o.id, sq: (o) => +o.id.slice(o.id.lastIndexOf('-') + 1) || 0, man: (o) => o.man, tw: (o) => (o.thk || 0) * 1e5 + (o.wdt || 0), top: (o) => o.top || '', p: (o) => o.p || '',
+    cus: (o) => o.cus || '', dst: (o) => o.dst || '', due: (o) => o.due || '9', ord: (o) => o.ord, wo: (o) => o.wo || 0, prod: (o) => o.prod || 0, rem: (o) => o.rem, mch: (o) => Math.min(o.mch, o.rem) };
+  let sort = null;                                                      // {k, d: 1 오름 | -1 내림}
   function rowsNow() {
     const q = F.q.trim().toUpperCase();
-    return D.orders.filter((o) => o.l === line
+    const R_ = D.orders.filter((o) => o.l === line
       && (!pick || (o.pk === pick.pk && gkO(o) === pick.gk))
       && (!F.grp || o.grp === F.grp) && (!F.man || o.man === F.man) && (!F.dst || o.dst === F.dst) && (!F.p || o.p === F.p)
       && (!F.none || !wOf(o))
       && (!q || [o.id, o.cus, o.man, o.dst, o.p].some((x) => String(x || '').toUpperCase().includes(q))));
+    if (!sort) return R_;
+    const f = SK_[sort.k], d = sort.d;
+    return R_.map((o, i) => [f(o), i, o]).sort((x, y) => { const a = x[0], b = y[0], c = typeof a === 'number' && typeof b === 'number' ? a - b : String(a).localeCompare(String(b), 'ko', { numeric: true }); return c ? c * d : x[1] - y[1]; }).map((x) => x[2]);
   }
   function bulkH(R) {
     const W = D.weeks, wkK = W[week].k, ck = R.filter((o) => checked.has(o.id)), ckT = ck.reduce((a, o) => a + req(o), 0);
@@ -145,7 +153,7 @@
       <span class="mk-sp"></span><span class="mk-cnt"><b>${n0(R.length)}</b>건 · ${n0(R.reduce((a, o) => a + req(o), 0))}톤</span></div>`;
     h += bulkH(R);
     if (!R.length) return `<section class="mk-card mk-right"><h2>작업지시대상 주문 <small>${line}</small></h2>${h}<div class="mk-empty">조건에 맞는 주문이 없습니다.</div></section>`;
-    h += `<div class="mk-scroll"><table class="mk-t mk-o"><thead><tr><th></th><th>주차</th><th>요청량</th><th>계약번호</th><th>행번</th><th>담당자</th><th>두께×폭</th><th>상도코드</th><th>품명</th><th>고객사</th><th>목적지</th><th>납기</th><th>주문량</th><th>기지시량</th><th>생산량</th><th>잔여량</th><th title="잔여량 중 소재가 매치된 톤 — 초록 = 잔여량 전부 매치 · 노랑 = 일부만 매치">소재</th></tr></thead><tbody>`;
+    h += `<div class="mk-scroll"><table class="mk-t mk-o"><thead><tr><th></th>${[['w', '주차'], ['q', '요청량'], ['cn', '계약번호'], ['sq', '행번'], ['man', '담당자'], ['tw', '두께×폭'], ['top', '상도코드'], ['p', '품명'], ['cus', '고객사'], ['dst', '목적지'], ['due', '납기'], ['ord', '주문량'], ['wo', '기지시량'], ['prod', '생산량'], ['rem', '잔여량'], ['mch', '소재']].map(([k, n]) => `<th class="so${sort && sort.k === k ? ' on' : ''}" data-so="${k}" title="누르면 오름차순 → 내림차순 → 원래 순서">${n}<i>${sort && sort.k === k ? (sort.d > 0 ? '▲' : '▼') : ''}</i></th>`).join('')}</tr></thead><tbody>`;
     for (const o of R) {
       const q = req(o), ov = q > o.rem + 0.05, m = o.mch >= o.rem - 0.05;
       h += `<tr data-id="${esc(o.id)}" class="${checked.has(o.id) ? 'sel' : ''}${locked(o) ? ' lock' : ''}${cur === o.id ? ' cur' : ''}"><td><input type="checkbox" class="ck" data-id="${esc(o.id)}"${checked.has(o.id) ? ' checked' : ''}${locked(o) ? ' disabled' : ''}></td>
@@ -153,7 +161,7 @@
         <td class="cn">${esc(o.id.slice(0, o.id.lastIndexOf('-')))}</td><td class="cn">${esc(o.id.slice(o.id.lastIndexOf('-') + 1))}</td><td>${esc(o.man)}</td><td>${o.thk || '-'}×${o.wdt || '-'}</td><td>${esc(o.top || '-')}</td><td><b>${esc(o.p)}</b></td><td class="tx" title="${esc(o.cus)}">${esc(o.cus)}</td><td class="tx" title="${esc(o.dst)}">${esc(o.dst || '-')}</td><td>${md(o.due)}</td>
         <td>${n1(o.ord)}</td><td class="mu">${n1(o.wo || 0)}</td><td class="mu">${n1(o.prod || 0)}</td><td>${n1(o.rem)}</td><td><span class="mk-m ${m ? 'ok' : o.mch > 0.05 ? 'pt' : 'no'}">${o.mch > 0.05 ? n0(Math.min(o.mch, o.rem)) + '톤 매치' : '미매치'}</span></td></tr>`;
     }
-    return `<section class="mk-card mk-right"><h2>작업지시대상 주문 <small>${line} · 요청량 기본 = 주문량(빨강 = 잔여량보다 많음) · 소재: 잔여량 중 매치된 톤(초록 = 잔여량 전부 · 노랑 = 일부)</small></h2>${h}</tbody><tfoot><tr><td colspan="2">합계 ${n0(R.length)}건</td><td>${n1(R.reduce((x, o) => x + req(o), 0))}</td><td colspan="9" class="ft">${esc(footT(R))}</td><td>${n1(R.reduce((x, o) => x + o.ord, 0))}</td><td>${n1(R.reduce((x, o) => x + (o.wo || 0), 0))}</td><td>${n1(R.reduce((x, o) => x + (o.prod || 0), 0))}</td><td>${n1(R.reduce((x, o) => x + o.rem, 0))}</td><td>${n1(R.reduce((x, o) => x + Math.min(o.mch, o.rem), 0))}</td></tr></tfoot></table></div></section>`;
+    return `<section class="mk-card mk-right"><h2>작업지시대상 주문 <small>${line} · 요청량 기본 = 주문잔여량(빨강 = 잔여량보다 많음) · 소재: 잔여량 중 매치된 톤(초록 = 잔여량 전부 · 노랑 = 일부)</small></h2>${h}</tbody><tfoot><tr><td colspan="2">합계 ${n0(R.length)}건</td><td>${n1(R.reduce((x, o) => x + req(o), 0))}</td><td colspan="9" class="ft">${esc(footT(R))}</td><td>${n1(R.reduce((x, o) => x + o.ord, 0))}</td><td>${n1(R.reduce((x, o) => x + (o.wo || 0), 0))}</td><td>${n1(R.reduce((x, o) => x + (o.prod || 0), 0))}</td><td>${n1(R.reduce((x, o) => x + o.rem, 0))}</td><td>${n1(R.reduce((x, o) => x + Math.min(o.mch, o.rem), 0))}</td></tr></tfoot></table></div></section>`;
   }
   function draw(keep) {
     const sc = keep && $('.mk-scroll') ? $('.mk-scroll').scrollTop : 0, sl = keep && $('.mk-left') ? $('.mk-left').scrollTop : 0, y = window.scrollY, foc = keep && document.activeElement && document.activeElement.id === 'mk-q';
@@ -163,11 +171,43 @@
     if (keep) { if ($('.mk-scroll')) $('.mk-scroll').scrollTop = sc; const cr = cur && $('.mk-o tr.cur'); if (cr) { const b = $('.mk-scroll'), hd = 30, t = cr.offsetTop, bt = t + cr.offsetHeight; if (t - hd < b.scrollTop) b.scrollTop = t - hd; else if (bt > b.scrollTop + b.clientHeight) b.scrollTop = bt - b.clientHeight; } if ($('.mk-left')) $('.mk-left').scrollTop = sl; window.scrollTo(0, y); if (foc) { const i = $('#mk-q'); i.focus(); i.setSelectionRange(i.value.length, i.value.length); } }
   }
 
+  // ---------- 엑셀: 네 라인 전부 한 파일(시트 1 = 주차를 고른 주문, 시트 2 = 전체). 머리행 = 주문 표 머리 그대로 + 맨 앞에 라인 ----------
+  const lazy = (src) => new Promise((ok, no) => { if (window.ExcelJS) return ok(); const e = document.createElement('script'); e.src = src; e.onload = ok; e.onerror = () => no(new Error('엑셀 도구를 불러오지 못했습니다')); document.head.appendChild(e); });
+  async function excel() {
+    const b = $('#mk-xl'); b.disabled = true; b.textContent = '만드는 중';
+    try {
+      await lazy('../vendor/exceljs.min.js');
+      const W = D.weeks, wb = new ExcelJS.Workbook();
+      const HEAD = ['라인', '주차', '주차 기간', '요청량', '계약번호', '행번', '담당자', '두께', '폭', '상도코드', '품명', '고객사', '목적지', '납기', '주문량', '기지시량', '생산량', '잔여량', '소재 매치량', '그룹'];
+      const row = (o) => { const i = W.findIndex((w) => w.k === wOf(o)), k = o.id.lastIndexOf('-'); return [o.l, i >= 0 ? `${i + 1}주차` : '', i >= 0 ? W[i].lab : '', req(o), o.id.slice(0, k), o.id.slice(k + 1), o.man, o.thk, o.wdt, o.top || '', o.p, o.cus, o.dst || '', o.due || '', o.ord, o.wo || 0, o.prod || 0, o.rem, Math.min(o.mch, o.rem), o.grp]; };
+      const sheet = (name, rows) => {
+        const ws = wb.addWorksheet(name, { views: [{ state: 'frozen', ySplit: 2, xSplit: 6 }] });
+        ws.addRow([`주차별 대상재 선정 · 주문 자료 ${D.at.orders} 기준 · 가동계획 ${D.at.plan} 반영 · ${SAVED ? `마지막 저장 ${new Date(new Date(SAVED.at).getTime() + 9 * 3600e3).toISOString().slice(0, 16).replace('T', ' ')} ${SAVED.who}` : '저장된 선택 없음'}${DIRTY.size ? ` · 저장 안 한 변경 ${DIRTY.size}건 포함` : ''}`]);
+        ws.addRow(HEAD); rows.forEach((o) => ws.addRow(row(o)));
+        const n = ws.rowCount + 1; ws.addRow(['합계', '', '', { formula: `SUM(D3:D${n - 1})` }, '', '', '', '', '', '', '', '', '', '', { formula: `SUM(O3:O${n - 1})` }, { formula: `SUM(P3:P${n - 1})` }, { formula: `SUM(Q3:Q${n - 1})` }, { formula: `SUM(R3:R${n - 1})` }, { formula: `SUM(S3:S${n - 1})` }, '']);
+        ws.getRow(2).eachCell((c) => { c.font = { bold: true, color: { argb: 'FFFFFFFF' } }; c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF172A45' } }; c.alignment = { horizontal: 'center' }; });
+        ws.getRow(n).font = { bold: true }; ws.getRow(1).font = { bold: true };
+        [7, 8, 14, 9, 16, 6, 9, 7, 7, 11, 10, 24, 16, 11, 9, 9, 9, 9, 11, 10].forEach((w, i) => (ws.getColumn(i + 1).width = w));
+        [4, 15, 16, 17, 18, 19].forEach((c) => (ws.getColumn(c).numFmt = '#,##0.0'));
+        ws.eachRow((r, i) => { if (i > 1) r.eachCell({ includeEmpty: true }, (c, j) => { if (j <= HEAD.length) { c.border = { top: { style: 'thin' }, bottom: { style: 'thin' }, left: { style: 'thin' }, right: { style: 'thin' } }; if (i > 2 && !c.alignment) c.alignment = { horizontal: 'center' }; } }); });
+        ws.autoFilter = { from: { row: 2, column: 1 }, to: { row: 2, column: HEAD.length } };
+      };
+      const ord = (a, b) => (a.l === b.l ? (wOf(a) || 'z').localeCompare(wOf(b) || 'z') || String(a.p).localeCompare(String(b.p)) || a.id.localeCompare(b.id) : a.l < b.l ? -1 : 1);
+      sheet('주차 고른 주문', D.orders.filter((o) => wOf(o)).sort(ord));
+      sheet('전체 주문', [...D.orders].sort(ord));
+      const blob = new Blob([await wb.xlsx.writeBuffer()], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }), a = document.createElement('a');
+      a.href = URL.createObjectURL(blob); a.download = `주차별_대상재_선정_${D.at.orders.slice(5, 10).replace('-', '')}.xlsx`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    } catch (x) { alert(x.message || '엑셀을 만들지 못했습니다'); }
+    b.disabled = false; b.textContent = '전 라인 엑셀';
+  }
+
   // ---------- 누르기 ----------
   const applyW = (w) => { rowsNow().filter((o) => checked.has(o.id) && !locked(o)).forEach((o) => setSel(o.id, { w: w === '-' ? '' : w })); checked = new Set(); draw(true); };
   document.addEventListener('click', (e) => {
     const t = e.target;
     if (t.id === 'mk-save') return save();
+    if (t.id === 'mk-xl') return excel();
+    const so = t.closest('th.so'); if (so) { const k = so.dataset.so; sort = !sort || sort.k !== k ? { k, d: 1 } : sort.d > 0 ? { k, d: -1 } : null; return draw(true); }
     const lb = t.closest('.mk-seg button'); if (lb) { line = lb.dataset.l; pick = null; checked = new Set(); Object.assign(F, { grp: '', man: '', dst: '', p: '', q: '', none: false }); return draw(); }
     const wb = t.closest('.mk-weeks button'); if (wb) { week = +wb.dataset.wi; checked = new Set(); return draw(true); }
     const c = t.closest('.mk-row'); if (c) { const p = $('.nm b', c).textContent; pick = pick && pick.pk === c.dataset.pk && pick.gk === c.dataset.gk ? null : { pk: c.dataset.pk, gk: c.dataset.gk, p }; F.p = ''; checked = new Set(); return draw(true); }
@@ -209,7 +249,7 @@
     if (t.id === 'mk-none') { F.none = t.checked; checked = new Set(); return draw(true); }
     if (t.id === 'mk-hall') { rowsNow().forEach((o) => { if (t.checked && !locked(o)) checked.add(o.id); else checked.delete(o.id); }); return touch(); }
     if (t.classList.contains('w')) { setSel(t.dataset.id, { w: t.value }); return draw(true); }
-    if (t.classList.contains('q')) { const v = parseFloat(String(t.value).replace(/,/g, '')); const o = D.ord[t.dataset.id]; setSel(o.id, { q: isNaN(v) || v < 0 ? o.ord : Math.round(v * 10) / 10 }); return draw(true); }
+    if (t.classList.contains('q')) { const v = parseFloat(String(t.value).replace(/,/g, '')); const o = D.ord[t.dataset.id]; setSel(o.id, { q: isNaN(v) || v < 0 ? o.rem : Math.round(v * 10) / 10 }); return draw(true); }
   });
   let qt = 0;
   document.addEventListener('input', (e) => { if (e.target.id === 'mk-q') { F.q = e.target.value; clearTimeout(qt); qt = setTimeout(() => draw(true), 250); } });

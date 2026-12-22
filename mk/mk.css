@@ -109,3 +109,8 @@ table.mk-o td.tx { max-width: 128px !important; } table.mk-o input.q { width: 54
 
 @media (max-width: 1700px) { table.mk-o td.tx { max-width: 62px !important; } }
 @media (max-width: 1440px) { table.mk-o td.tx { max-width: 40px !important; } }
+
+#mk-xl { background: transparent; color: #fff; border-color: rgba(255, 255, 255, .45); } #mk-xl:hover:not(:disabled) { background: rgba(255, 255, 255, .12); }
+@media (max-width: 1440px) { .mk-state { display: none; } .mk-state.d { display: inline; } }
+
+table.mk-o thead th.so { cursor: pointer; user-select: none; } table.mk-o thead th.so:hover { background: #dfe5ee; } table.mk-o thead th.so.on { background: #d5e0f7; color: var(--acc); } table.mk-o thead th.so i { font-style: normal; font-size: 10px; margin-left: 2px; }
