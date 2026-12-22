@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>일별 가동계획 · 가동포털</title>
+<link rel="stylesheet" href="rn.css"></head><body>
+<main class="page" id="pg"></main><div class="tip" id="tip"></div>
+<script src="rn.js"></script>
+<script>
+(async function () {
+  const { $, $$, esc, num } = RN, D = await (await fetch('data.json')).json(), C = D.cal, CUR = 'cal.html';
+  const gi = RN.shell(D.nav, CUR, D.fresh);
+  const kp = C.kpi.map((k) => '<a class="' + (k.hot ? 'hot' : '') + '" href="' + esc(RN.href(k.href)) + '"><div class="l">' + esc(k.l) + '</div><div class="n"><b data-n="' + num(k.v) + '">' + esc(k.v) + '</b><small>톤</small><span class="dl' + (k.dc ? '' : ' nt') + '">' + esc(k.d) + '</span></div><div class="trk"><i style="width:' + k.fill + '"></i>' + (k.tick ? '<u style="left:' + k.tick + '"></u>' : '') + '</div><div class="s">' + (k.tl ? '<span>' + esc(k.tl) + '</span>' : '') + '<span>' + esc(k.s2) + '</span>' + '</div></a>').join('');
+  const ev = (t) => /M\/C/.test(t) ? '' : /S\/D/.test(t) ? ' sd' : ' cl';
+  let line = '';
+  const body = C.rows.map((r) => {
+    const first = r.cells[0], lab = r.cells.find((c) => c.tag === 'TH' && /c1/.test(c.cls)) || first;
+    if (/c0/.test(first.cls)) line = first.t;
+    const isSum = /합계/.test(first.t), isHrs = lab.t === '가동시간';
+    let col = 0;
+    const tds = r.cells.map((c) => {
+      if (c.tag === 'TH') { const span = (c.rs > 1 ? ' rowspan="' + c.rs + '"' : '') + (c.cs > 1 ? ' colspan="' + c.cs + '"' : ''); return '<th class="' + esc(c.cls.replace('lnG', /CCL/.test(c.t) ? 'lnC' : 'lnG')) + (/c0/.test(c.cls) && /CCL/.test(c.t) ? ' lnC' : '') + '"' + span + '>' + esc(c.t) + '</th>'; }
+      if (/tot/.test(c.cls)) return '<td class="tot">' + esc(c.t === '-' ? '' : c.t) + '</td>';
+      const d = C.days[col]; const dc = d ? (d.we ? ' we' : '') + (d.tdy ? ' tdy' : '') : ''; const from = col; col += c.cs;
+      const at = ' data-col="' + from + '" data-line="' + esc(line) + '" data-k="' + esc(lab.t) + '"';
+      if (/\bsp\b/.test(c.cls) || c.cs > 1) return '<td class="sp" colspan="' + c.cs + '"' + at + '>' + esc(c.t) + '</td>';
+      if (/\by\b/.test(c.cls) || (c.t && isNaN(num(c.t)))) return '<td class="y' + ev(c.t) + dc + '"' + at + '><b>' + esc(c.t) + '</b></td>';
+      if (isHrs) return '<td class="' + (c.t === '0' ? 'z' : '') + dc + '"' + at + '>' + esc(c.t) + '</td>';
+      const k = /CCL/.test(line) ? 'kC' : (c.cls.match(/k(AZ|AL|MAC|C)\b/) || [])[0] || '';
+      return '<td class="' + (c.t ? 'd ' + k + (/\ba\b/.test(c.cls) ? ' a' : '') + (/chg/.test(c.cls) ? ' chg' : '') : '') + dc + '"' + at + '>' + esc(c.t) + '</td>';
+    }).join('');
+    return '<tr class="' + (/gr/.test(r.cls) ? 'gr ' : '') + (isSum ? 'sumr' : isHrs ? 'hrs' : '') + '">' + tds + '</tr>';
+  }).join('');
+  const head = '<tr><th class="c0" rowspan="2">라인</th><th class="c1" rowspan="2">구분</th>' + C.days.map((d) => '<th class="' + (d.we ? 'we' : '') + (d.tdy ? ' tdy' : '') + '">' + d.d + '</th>').join('') + '<th class="tot" rowspan="2">계</th></tr><tr>' + C.days.map((d) => '<th class="' + (d.we ? 'we' : '') + (d.tdy ? ' tdy' : '') + '">' + d.w + '</th>').join('') + '</tr>';
+  const ks = C.ks.map((k, i) => '<div><span class="dot" style="background:var(--' + (i ? 'c' : 'g') + ')"></span>' + esc(k.l) + '<b>' + esc(k.v) + '</b>톤 ' + k.s.replace(/<b class="(pos|neg)">/g, '<i class="$1">').replace(/<\/b>/g, '</i>').replace(/(\d)t/g, '$1톤') + '</div>').join('');
+  $('#pg').innerHTML = '<div class="ph en"><h1>일별 가동계획</h1><span class="as">실적 <b>' + esc(D.fresh.act) + '</b>까지 · 뒤는 계획</span><span class="sp"></span><div class="seg" id="mon"><button aria-pressed="true">12월</button><button aria-pressed="false">1월</button><button aria-pressed="false">2월</button></div><button class="btn"><svg viewBox="0 0 24 24"><path d="M12 4v11M7.5 11 12 15.5 16.5 11M5 19.5h14"/></svg>엑셀</button><button class="btn">인쇄</button></div>'
+    + RN.tabs(D.nav, gi, CUR)
+    + '<section class="card kp en" style="--i:1">' + kp + '</section>'
+    + '<section class="card calc en" style="--i:2"><div class="calh"><h2>12월<small>톤</small></h2><div class="sum">' + ks + '</div><div class="legend"><span><i style="background:var(--az)"></i>AZ</span><span><i style="background:var(--al)"></i>AL</span><span><i style="background:var(--mac)"></i>MAC</span><span><i style="background:var(--cc)"></i>컬러</span><span><b style="font-weight:720">굵게</b> = 실적</span><span><i style="background:var(--card);box-shadow:inset 0 -3px 0 var(--warn)"></i>조정</span></div></div>'
+    + '<div class="ver">' + C.ver.map((v, i) => (i ? '<s></s>' : '') + '<button aria-pressed="' + v.on + '">' + esc(v.t) + '</button>').join('') + '</div>'
+    + '<div class="gw"><table class="gt"><thead>' + head + '</thead><tbody>' + body + '</tbody></table></div></section>';
+  RN.ink(); RN.seg($('#mon')); RN.count($('#pg'));
+  $('.ver').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) $$('.ver button').forEach((x) => x.setAttribute('aria-pressed', x === b)); });
+  // 십자 강조 + 값 풍선
+  const tb = $('.gt'), tip = $('#tip'); let last = null;
+  const clear = () => { $$('.hv, .hx', tb).forEach((x) => x.classList.remove('hv', 'hx')); tip.classList.remove('on'); };
+  tb.addEventListener('mousemove', (e) => {
+    const td = e.target.closest('td[data-col]'); if (!td) { if (last) { clear(); last = null; } return; }
+    if (td !== last) { clear(); last = td; const c0 = +td.dataset.col, c1 = c0 + (td.colSpan || 1) - 1;
+      $$('td[data-col]', tb).forEach((x) => { const a = +x.dataset.col, b = a + (x.colSpan || 1) - 1; if (a <= c1 && b >= c0) x.classList.add('hv'); });
+      [...td.parentNode.children].forEach((x) => x.classList.add('hv')); td.classList.add('hx');
+      const ths = $$('thead tr:first-child th', tb); if (ths[c0 + 2]) ths[c0 + 2].classList.add('hv');
+      const d = C.days[c0], t = td.textContent.trim();
+      if (t) { const isN = /^[\d,.]+$/.test(t), k = td.dataset.k || ''; tip.innerHTML = '<span>' + [td.dataset.line.replace(/ 합계/, ' 합계'), k, '12/' + d.d + ' ' + d.w].filter(Boolean).map(esc).join(' · ') + '</span><b>' + esc(t) + (isN ? (k === '가동시간' ? '시간' : '톤') : '') + '</b>'; tip.classList.add('on'); }
+    }
+    tip.style.left = Math.min(innerWidth - tip.offsetWidth - 12, e.clientX + 14) + 'px'; tip.style.top = (e.clientY + 16) + 'px';
+  });
+  tb.addEventListener('mouseleave', () => { clear(); last = null; });
+})();
+</script></body></html>
