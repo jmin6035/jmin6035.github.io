@@ -9,8 +9,8 @@
   /* 11/18 사용자 '추천해준 안으로 예시 사이트 만들어봐': preview/ 예시(통합안)에서만 메뉴를 바꿈(preview/pv.js 가 PV_MENU 를 줌). 본 화면은 PV 없음 = 그대로 */
   const PV = window.PV_MENU || null;
   const V2 = PV ? true : (() => { const q = new URLSearchParams(location.search).get('ui'); try { if (q === 'old') localStorage.setItem('ui-old', '1'); if (q === 'v2') localStorage.removeItem('ui-old'); return localStorage.getItem('ui-old') !== '1'; } catch (e) { return q !== 'old'; } })();
-  /* 12/22 사용자 '전면 개편 시작 · 촌스럽다고 난리': 새 화면 틀(ui/nx.css)이 기본 — ?ui=nx0 옛 톤(이 브라우저에 기억) · ?ui=nx 다시 새 톤 */
-  const NX = (() => { const q = new URLSearchParams(location.search).get('ui'); try { if (q === 'nx') localStorage.removeItem('ui-nx0'); if (q === 'nx0') localStorage.setItem('ui-nx0', '1'); return localStorage.getItem('ui-nx0') !== '1'; } catch (e) { return q !== 'nx0'; } })();
+  /* 12/22 사용자 '전면 개편 시작 · 촌스럽다고 난리': 새 화면 틀(ui/nx.css)은 미리보기 — ?ui=nx 켜기(이 브라우저에 기억) · ?ui=nx0 끄기. 12/22 사용자 '왜 게시하노 허락도 안 맞고' → 기본은 옛 톤, 사용자 승인 전에는 기본으로 켜지 않는다 */
+  const NX = (() => { const q = new URLSearchParams(location.search).get('ui'); try { if (q === 'nx') localStorage.setItem('ui-nx', '1'); if (q === 'nx0') localStorage.removeItem('ui-nx'); return localStorage.getItem('ui-nx') === '1'; } catch (e) { return q === 'nx'; } })();
   if (NX) { document.documentElement.classList.add('nx'); const ln = document.createElement('link'); ln.rel = 'stylesheet'; ln.href = (/\/(pan|v3|preview)\//.test(location.pathname) ? '../' : '') + 'ui/nx.css?v=' + Date.now().toString(36).slice(0, -4); (document.head || document.documentElement).appendChild(ln); }
   /* 새 톤: 머리 줄이 thead 밖에 있거나 화면마다 따로 칠한 어두운 표 머리 · 이름표를 찾아 밝은 머리(nx-h)로 바꾼다. 색 뜻이 있는 칸(가동표 gk · 강종 칩)은 건드리지 않는다 */
   if (NX) (() => {
