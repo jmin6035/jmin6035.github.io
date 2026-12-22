@@ -3,20 +3,19 @@
 <link rel="stylesheet" href="rn.css">
 <style>
 /* 세부판매계획 — 이 화면에만 쓰는 모양 */
-.sv { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
-.sc { position: relative; display: grid; grid-template-columns: minmax(190px, .9fr) 1.1fr 1.25fr; text-align: left; overflow: hidden; transition: box-shadow .2s var(--ease), border-color .2s; }
-.sc.G { --e: var(--g); --es: var(--g-soft); --em: var(--g-mid); } .sc.C { --e: var(--c); --es: var(--c-soft); --em: var(--c-mid); }
-.sc::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--e); }
+.sv { display: grid; grid-template-columns: 1.2fr 1.2fr 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+.sc { position: relative; display: grid; align-content: start; text-align: left; padding: 15px 18px 16px 20px; overflow: hidden; transition: box-shadow .2s var(--ease), border-color .2s; min-width: 0; }
+.sc.G { --e: var(--g); } .sc.C { --e: var(--c); }
+.sc::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 3px; background: var(--e); }
 .sc[aria-pressed="true"] { border-color: var(--e); box-shadow: 0 0 0 1px var(--e), var(--shadow); }
-.sc > div { padding: 15px 18px 14px; border-right: 1px solid var(--line); min-width: 0; } .sc > div:last-child { border-right: 0; } .sc > div:first-child { padding-left: 22px; }
-.sc h2 { margin: 0; font-size: 18px; font-weight: 740; letter-spacing: -.02em; display: flex; align-items: baseline; gap: 8px; white-space: nowrap; } .sc h2 small { font-size: 13.5px; font-weight: 500; color: var(--ink3); }
-.sc .sub { font-size: 13.5px; color: var(--ink3); margin-top: 2px; white-space: nowrap; }
-.sc .big { display: flex; align-items: baseline; gap: 5px; margin-top: 6px; white-space: nowrap; } .sc .big b { font-size: 30px; font-weight: 760; letter-spacing: -.03em; line-height: 1.1; } .sc .big small { font-size: 13.5px; color: var(--ink3); }
-.sc .na { display: inline-flex; margin-top: 8px; height: 26px; align-items: center; padding: 0 10px; border-radius: 99px; background: var(--bad-soft); color: var(--bad); font-size: 13.5px; font-weight: 700; white-space: nowrap; }
-.sc .l { font-size: 13.5px; font-weight: 650; color: var(--ink2); margin-bottom: 8px; white-space: nowrap; }
-.mr { display: grid; grid-template-columns: 34px 1fr 58px; align-items: center; gap: 8px; height: 24px; font-size: 13.5px; }
-.mr span { color: var(--ink3); font-weight: 600; } .mr b { text-align: right; font-weight: 720; }
-.mr .trk { margin: 0; height: 8px; }
+.sh { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; } .sh h2 { margin: 0; font-size: 17px; font-weight: 740; letter-spacing: -.02em; white-space: nowrap; } .sh h2 small { font-size: 13.5px; font-weight: 500; color: var(--ink3); margin-left: 6px; }
+.sh .sub { font-size: 13.5px; color: var(--ink3); white-space: nowrap; }
+.sc .dn { display: grid; grid-template-columns: auto 1fr; gap: 18px; align-items: center; margin-top: 12px; }
+.sc .ft { display: flex; align-items: center; gap: 10px 14px; flex-wrap: wrap; margin-top: 12px; } .sc .gd { display: inline-flex; gap: 12px; font-size: 13.5px; color: var(--ink2); white-space: nowrap; } .sc .gd span { display: inline-flex; align-items: center; gap: 5px; } .sc .gd i { width: 10px; height: 10px; border-radius: 3px; border: 1px solid var(--cell); } .sc .gd b { color: var(--ink); font-weight: 720; }
+.sc .na { display: inline-flex; height: 26px; align-items: center; padding: 0 10px; border-radius: 99px; background: var(--bad-soft); color: var(--bad); font-size: 13.5px; font-weight: 700; white-space: nowrap; }
+.sc .vlgd span { overflow: visible; }
+.mc2 { padding: 15px 16px 8px 18px; min-width: 0; } .mc2 .chm { margin-top: 8px; }
+.lg2 { margin-left: auto; display: flex; gap: 10px; font-size: 13px; color: var(--ink2); } .lg2 span { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; } .lg2 i { width: 10px; height: 10px; border-radius: 3px; }
 .cardh { display: flex; align-items: center; gap: 14px; padding: 15px 20px 13px; flex-wrap: wrap; }
 .cardh h2 { margin: 0; font-size: 18px; font-weight: 740; letter-spacing: -.02em; } .cardh h2 small { font-size: 13.5px; font-weight: 500; color: var(--ink3); margin-left: 6px; }
 .cardh .legend { margin-left: auto; }
@@ -48,10 +47,10 @@ table.rt { border-collapse: separate; border-spacing: 0; width: 100%; table-layo
 .rt sup { color: var(--warn); font-weight: 700; margin-left: 2px; }
 .srcd { margin-top: 12px; padding: 0 18px; } .srcd summary { height: 44px; display: flex; align-items: center; font-size: 13.5px; font-weight: 650; color: var(--ink2); cursor: pointer; } .srcd p { margin: 0 0 14px; font-size: 13.5px; color: var(--ink3); }
 #tb { overflow: clip; }
-@media (max-width: 1420px) { col.k0 { width: 150px; } col.k1 { width: 62px; } col.k4 { width: 78px; } table.rt { font-size: 12.5px; } .rt tr.po td, .rt tr.mo td { font-size: 12px; } .sc .big b { font-size: 25px; } .sc > div { padding: 13px 12px; } }
+@media (max-width: 1420px) { col.k0 { width: 150px; } col.k1 { width: 62px; } col.k4 { width: 78px; } table.rt { font-size: 12.5px; } .rt tr.po td, .rt tr.mo td { font-size: 12px; } .sc { padding: 13px 12px 14px 14px; } .sc .dn { gap: 12px; } .sv { gap: 12px; grid-template-columns: 1.25fr 1.25fr .9fr .9fr; } .lg2 { display: none; } }
 </style></head><body>
 <main class="page" id="pg"></main>
-<script src="rn.js"></script><script src="bridge.js"></script>
+<script src="rn.js"></script><script src="viz.js"></script><script src="bridge.js"></script>
 <script>
 (async function () {
   const { $, $$, esc, num, T } = RN, CUR = 'sale.html';
@@ -60,7 +59,7 @@ table.rt { border-collapse: separate; border-spacing: 0; width: 100%; table-layo
   /* 옛 세부판매계획 화면에서 읽기 */
   function read(doc) {
     const sv = (e, k) => { const m = (e.getAttribute('style') || '').match(new RegExp('--' + k + ':\\s*([\\d.]+)')); return m ? m[1] : ''; };
-    const own = (e, sel) => { if (!e) return ''; const c = e.cloneNode(true); c.querySelectorAll(sel).forEach((x) => x.remove()); return T(c); };
+    const own = (e, sel) => { if (!e) return ''; const c = e.cloneNode(true); c.querySelectorAll(sel).forEach((x) => x.remove()); c.querySelectorAll('br').forEach((x) => x.replaceWith(' ')); return T(c); };
     return { asof: T(doc.querySelector('.sp-tb span')), secs: [...doc.querySelectorAll('section.sp-sb')].map((sec) => { const sp = sec.querySelector('.sp-sh span'), t = sec.querySelector('table');
       return { name: T(sec.querySelector('h2')), sum: own(sp, 'b').replace(/[ ·]+$/, ''), warn: T(sp.querySelector('b')), src: T(sec.querySelector('.sp-src')),
         head: [...t.tHead.rows].map((tr) => [...tr.cells].map((th) => ({ t: own(th, 'small'), sm: T(th.querySelector('small')), cs: th.colSpan, rs: th.rowSpan }))),
@@ -75,11 +74,16 @@ table.rt { border-collapse: separate; border-spacing: 0; width: 100%; table-layo
   // 지역 묶음: 줄 번호 → 지역 번호, 입항 자료 없음이 있는 지역은 처음부터 편다
   S.secs.forEach((sec, si) => { let rg = -1; sec.rows.forEach((r, i) => { if (r.k === 'rg') { rg = i; r.na = false; } if (r.k === 'po' || r.k === 'mo') { r.rg = rg; if ((r.c || []).some((c) => c.na)) { sec.rows[rg].na = true; OPEN[si].add(rg); } } }); });
   const tot = (sec) => sec.rows[sec.rows.length - 1].c;
-  const card = (sec, i) => { const t = tot(sec), v = [t[1], t[2], t[3]].map((c) => num(c.t)), p = [t[5], t[6], t[7]].map((c) => num(c.t)), mx = Math.max(...v), px = Math.max(...p);
-    const m = sec.sum.match(/포트\s*([\d,]+곳)/);
-    return '<button type="button" class="card sc ' + (i ? 'C' : 'G') + ' en" style="--i:' + (1 + i) + '" data-s="' + i + '" aria-pressed="' + (i === cur) + '"><div><h2>' + esc(sec.name) + '</h2><div class="sub">12월 판매계획 · 포트 ' + esc(m ? m[1] : '') + '</div><div class="big"><b data-n="' + v[0] + '">' + esc(t[1].t) + '</b><small>톤</small></div>' + (sec.warn ? '<span class="na">' + esc(sec.warn) + '</span>' : '') + '</div>'
-      + '<div><div class="l">판매계획</div>' + ['12월', '1월', '2월'].map((l, j) => '<div class="mr"><span>' + l + '</span><div class="trk"><i style="width:' + (v[j] / mx * 100).toFixed(1) + '%"></i></div><b>' + esc(t[1 + j].t) + '</b></div>').join('') + '</div>'
-      + '<div><div class="l">12월 생산 톤</div>' + ['상순', '중순', '하순'].map((l, j) => '<div class="mr"><span>' + l + '</span><div class="trk"><i class="rm" style="width:' + (p[j] / px * 100).toFixed(1) + '%"></i></div><b>' + esc(t[5 + j].t) + '</b></div>').join('') + '</div></button>'; };
+  /* 그림: 구성 비중 도넛(도금 = 강종, 컬러 = 지역) · 달별 판매계획 · 12월 상 · 중 · 하순 생산 톤 — 값은 모두 옛 화면 표의 계 줄 · 지역 줄 */
+  const V = RN.viz;
+  const segsOf = (sec, i) => { const m = {}; sec.rows.filter((r) => r.k === 'rg').forEach((r) => { m[r.n] = (m[r.n] || 0) + (num(r.c[1].t) || 0); }); const a = Object.entries(m).sort((x, y) => y[1] - x[1]), C = i ? ['c', 'c-mid', 'ink2', 'ink3', 'cell'] : ['g', 'g-mid', 'ink2', 'ink3', 'cell'];
+    const top = a.slice(0, 5).map(([t, v], k) => ({ t, v, c: C[k] })), rest = a.slice(5).reduce((q, x) => q + x[1], 0); if (rest > 0) top.push({ t: '기타 ' + (a.length - 5) + '지역', v: rest, c: 'line' }); return top; };
+  const grades = (sec) => sec.rows.filter((r) => r.k === 'st').map((r) => { const n = r.n.replace(/ 계$/, '').replace('A Z', 'AZ'); return '<span><i style="background:var(--' + (/MAC/.test(n) ? 'mac' : /AZ/.test(n) ? 'az' : 'al') + ')"></i>' + esc(n) + ' <b>' + esc(r.c[1].t) + '</b></span>'; }).join('');
+  const card = (sec, i) => { const t = tot(sec), sg = segsOf(sec, i), m = sec.sum.match(/포트\s*([\d,]+곳)/);
+    return '<button type="button" class="card sc ' + (i ? 'C' : 'G') + ' en" style="--i:' + (1 + i) + '" data-s="' + i + '" aria-pressed="' + (i === cur) + '"><div class="sh"><h2>' + esc(sec.name) + '</h2><span class="sub">12월 판매계획 · 지역별 · 포트 ' + esc(m ? m[1] : '') + '</span></div>'
+      + '<div class="dn">' + V.donut(sg, { size: 124, w: 14, label: esc(t[1].t), sub: '톤' }) + '<div>' + V.legend(sg) + '</div></div><div class="ft">' + (sec.warn ? '<span class="na">' + esc(sec.warn) + '</span>' : '') + '<span class="gd">' + grades(sec) + '</span></div></button>'; };
+  const mini = (ttl, xs, idx, i) => '<section class="card mc2 en" style="--i:' + i + '"><div class="sh"><h2>' + ttl + '<small>톤</small></h2><div class="lg2"><span><i style="background:var(--g)"></i>도금수출</span><span><i style="background:var(--c)"></i>컬러수출</span></div></div><div class="chm" data-x="' + esc(JSON.stringify(xs)) + '" data-i="' + idx.join(',') + '"></div></section>';
+  const charts = () => $$('.chm').forEach((el) => { const ix = el.dataset.i.split(',').map(Number); el.innerHTML = V.chart({ w: el.clientWidth, h: 178, x: JSON.parse(el.dataset.x), unit: '톤', pl: 40, pr: 6, series: S.secs.map((sec, k) => ({ name: sec.name, type: 'bar', c: k ? 'c' : 'g', v: ix.map((q) => num(tot(sec)[q].t) || 0) })) }); });
   const CLS = ['', 'pb gs', 'pb', 'pb', 'gs', 'hb gs', 'hb', 'hb', 'gs', '', '', 'gs'];
   const table = (sec, si) => { const hd = sec.head;
     const th = '<tr><th class="c0" rowspan="2">' + esc(hd[0][0].t) + '</th>' + hd[0].slice(1).map((h, j) => '<th' + (h.rs > 1 ? ' rowspan="2"' : '') + (h.cs > 1 ? ' colspan="' + h.cs + '"' : '') + ' class="' + (j ? 'gs' : '') + '"' + (h.sm ? ' title="' + esc(h.sm) + '"' : '') + '>' + esc(h.t) + (h.sm === '일' ? '(일)' : '') + '</th>').join('') + '</tr><tr>' + hd[1].map((h, j) => '<th class="' + (j % 3 ? '' : 'gs') + '">' + esc(h.t) + '</th>').join('') + '</tr>';
@@ -100,9 +104,9 @@ table.rt { border-collapse: separate; border-spacing: 0; width: 100%; table-layo
       + '<div class="legend"><span><i style="background:linear-gradient(var(--e),var(--e)) no-repeat left bottom / 100% 4px"></i>판매계획</span><span><i style="background:color-mix(in srgb, var(--e) 40%, transparent)"></i>12월 생산 톤</span><span><i style="background:var(--bad-soft);border-color:var(--bad)"></i>입항 자료 없음</span></div></div>' + table(sec, cur);
     $$('.sc').forEach((b) => b.setAttribute('aria-pressed', +b.dataset.s === cur)); $('#src').textContent = sec.src; };
   $('#pg').innerHTML = '<div class="ph en"><h1>세부판매계획</h1><span class="as">기준 <b>' + esc(S.asof.replace('기준 ', '')) + '</b></span><span class="sp"></span><div class="seg" id="sg">' + S.secs.map((s, i) => '<button data-s="' + i + '" aria-pressed="' + (i === 0) + '">' + esc(s.name) + '</button>').join('') + '</div></div>'
-    + RN.tabs(D.nav, gi, CUR) + '<div class="sv">' + S.secs.map(card).join('') + '</div><section id="tb" class="card en" style="--i:3"></section>'
+    + RN.tabs(D.nav, gi, CUR) + '<div class="sv">' + S.secs.map(card).join('') + mini('달별 판매계획', ['12월', '1월', '2월'], [1, 2, 3], 3) + mini('12월 생산 톤', ['상순', '중순', '하순'], [5, 6, 7], 4) + '</div><section id="tb" class="card en" style="--i:3"></section>'
     + '<details class="card srcd en" style="--i:4"><summary>자료 기준</summary><p id="src"></p></details>';
-  draw(); RN.ink(); RN.seg($('#sg')); RN.count($('#pg'));
+  draw(); charts(); V.bind($('#pg')); RN.ink(); RN.seg($('#sg'));
   const pick = (i) => { cur = i; draw(); $$('#sg button').forEach((b) => b.setAttribute('aria-pressed', +b.dataset.s === cur)); const p = $('#sg .pill'), b = $('#sg button[aria-pressed="true"]'); p.style.left = b.offsetLeft + 'px'; p.style.width = b.offsetWidth + 'px'; };
   $('#sg').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) pick(+b.dataset.s); });
   $('.sv').addEventListener('click', (e) => { const b = e.target.closest('.sc'); if (b) pick(+b.dataset.s); });

@@ -74,11 +74,21 @@ table.xt { border-collapse: separate; border-spacing: 0; width: 100%; font-size:
 .ctn { display: flex; align-items: baseline; gap: 6px; margin-top: 6px; white-space: nowrap; } .ctn b { font-size: 25px; font-weight: 760; letter-spacing: -.03em; line-height: 1.1; } .ctn small { font-size: 13.5px; color: var(--ink3); }
 .ctc { font-size: 13.5px; color: var(--ink3); line-height: 1.4; min-height: 38px; margin-top: 3px; } .ctc span { display: block; } .ctc b { color: var(--ink2); font-weight: 650; }
 .ctf { font-size: 13.5px; font-weight: 650; color: var(--ink3); margin-top: 2px; min-height: 19px; } 
-@media (max-width: 1479px) { .two { grid-template-columns: 1fr; } }
+@media (max-width: 1479px) { .xt.iv.st tr > :last-child { display: none; } .xt.iv td.bx { min-width: 64px; padding: 0 6px; } .xt.iv th, .xt.iv td { padding: 0 4px; } }
 @media (max-width: 1420px) { .ct { padding: 12px 12px 10px; } .ctn b { font-size: 22px; } }
+
+.vrow { display: grid; gap: 16px; margin-bottom: 16px; align-items: stretch; } .vrow > .card { min-width: 0; margin: 0; }
+.vc { padding: 16px 20px 16px; } .vc h3 { margin: 0 0 12px; font-size: 15.5px; font-weight: 740; letter-spacing: -.01em; display: flex; align-items: baseline; gap: 8px; white-space: nowrap; } .vc h3 small { font-size: 13.5px; font-weight: 500; color: var(--ink3); overflow: hidden; text-overflow: ellipsis; }
+.dl2 { display: flex; align-items: center; gap: 18px; } .dl2 .vlgd { flex: 1; min-width: 0; }
+.vcap { margin-top: 12px; padding-top: 10px; border-top: 1px dashed var(--line); font-size: 13.5px; color: var(--ink3); display: flex; flex-wrap: wrap; gap: 4px 16px; } .vcap b { color: var(--ink); font-weight: 720; }
+.vlg { display: flex; gap: 14px; font-size: 13.5px; color: var(--ink2); margin: -4px 0 6px; } .vlg i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; }
+
+.v3 { grid-template-columns: 1fr 1fr 1.4fr; } .vc.G { box-shadow: var(--shadow), inset 0 3px 0 var(--g); } .vc.C { box-shadow: var(--shadow), inset 0 3px 0 var(--c); }
+.rgs { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 6px; } .rg { display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 0; } .rg b { font-size: 13.5px; font-weight: 700; margin-top: 8px; white-space: nowrap; } .rg span { font-size: 13.5px; color: var(--ink3); white-space: nowrap; }
+@media (max-width: 1420px) { .v3 { grid-template-columns: 1fr 1fr 1.35fr; } .v3 .vdn { transform: scale(.88); margin: -6px; } .dl2 { gap: 10px; } .vc { padding: 14px 14px; } }
 </style></head><body>
 <main class="page" id="pg"></main>
-<script src="rn.js"></script>
+<script src="rn.js"></script><script src="bridge.js"></script><script src="viz.js"></script>
 <script>
 const K = (function () {
   const esc = RN.esc, $ = RN.$, $$ = RN.$$;
@@ -128,29 +138,118 @@ const K = (function () {
   const pills = () => $$('.seg').forEach((s) => { const on = $('button[aria-pressed="true"]', s), p = $('.pill', s); if (on && p && on.offsetWidth) { p.style.left = on.offsetLeft + 'px'; p.style.width = on.offsetWidth + 'px'; } });
   const refit = () => { pills(); const t = $('.tabs'), c = t && $('a.cur', t), k = t && $('.ink', t); if (c && k) { k.style.left = (c.offsetLeft + 14) + 'px'; k.style.width = (c.offsetWidth - 28) + 'px'; } };
   if (document.fonts) { document.fonts.addEventListener && document.fonts.addEventListener('loadingdone', refit); document.fonts.ready && document.fonts.ready.then(refit); } [300, 900, 2000].forEach((ms) => setTimeout(refit, ms));
-  return { T, cellH, pn, xl, chart, redraw, tip, segH, isSum, pills };
+  const xlb = (sel) => xl.replace('<button', '<button data-xl="' + esc(sel) + '"');
+  const clear = () => { charts.length = 0; };
+  return { T, cellH, pn, xl, xlb, clear, chart, redraw, tip, segH, isSum, pills };
+})();
+/* 옛 화면 DOM 읽기(틀 안): 표 · 그래프를 새 판 자료 모양으로 */
+const X = (function () {
+  const T = RN.T, num = (s) => { s = String(s).trim().replace(/,/g, '').replace('−', '-'); if (/k$/.test(s)) return parseFloat(s) * 1000; const v = parseFloat(s); return isNaN(v) ? 0 : v; };
+  const CS = (el) => el.ownerDocument.defaultView.getComputedStyle(el);
+  const hue = (el) => { const m = (CS(el).color.match(/[\d.]+/g) || [0, 0, 0]).map(Number); const r = m[0], g = m[1], b = m[2], mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn; if (d < 70) return ''; let h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; h = (h * 60 + 360) % 360; if (h < 18 || h >= 340) return 'bad'; if (h < 52) return 'warn'; if (h >= 90 && h < 165) return 'ok'; return ''; };
+  function cell(td, ttl) {
+    const o = {}; if (td.tagName === 'TH') o.h = 1; if (td.colSpan > 1) o.cs = td.colSpan; if (td.rowSpan > 1) o.rs = td.rowSpan; if (td.className) { o.c = td.className; if (/(^|\s)gsep(\s|$)/.test(td.className)) o.g = 1; } if (ttl && td.title) o.ttl = td.title;
+    const sel = td.querySelector('select'), inp = td.querySelector('input');
+    if (sel) { o.sel = [...sel.options].map((x) => x.textContent.trim()); o.t = ''; return o; } if (inp) { o.inp = inp.placeholder || ''; o.t = ''; return o; }
+    const doc = td.ownerDocument, fs0 = parseFloat(CS(td).fontSize), segs = []; let lastBlk = null; const tw = doc.createTreeWalker(td, 4); let n;
+    while ((n = tw.nextNode())) { const t = n.nodeValue.replace(/\s+/g, ' '); if (!t.trim()) continue; const el = n.parentElement; if (el.closest('title,select,script,style')) continue;
+      const cs = CS(el), s = { t }, tn = hue(el); if (tn) s.tn = tn; if (+cs.fontWeight >= 600) s.b = 1; if (parseFloat(cs.fontSize) < fs0 - 0.9) s.sm = 1;
+      let a = el, blk = td, pl = null; while (a && a !== td) { const c = CS(a); if (blk === td && !/^inline/.test(c.display) && c.display !== 'contents') blk = a; if (!pl && parseFloat(c.borderTopLeftRadius) >= 6 && !/rgba\(0, 0, 0, 0\)|transparent/.test(c.backgroundColor) && a.tagName !== 'TD') pl = a; a = a.parentElement; }
+      if (pl) s.pl = 1; if (segs.length && (blk !== lastBlk || (n.previousSibling && n.previousSibling.tagName === 'BR') || (el.previousSibling && el.previousSibling.tagName === 'BR' && n === el.firstChild))) s.br = 1; lastBlk = blk; segs.push(s); }
+    const bar = td.querySelector('i[style*="width"]'); if (bar) o.bar = bar.style.width;
+    o.t = segs.map((s) => s.t).join('').replace(/\s+/g, ' ').trim();
+    if (segs.length === 1) { const s = segs[0]; if (s.tn) o.tn = s.tn; if (s.b) o.b = 1; if (s.pl) o.pl = 1; }
+    else if (segs.length > 1) { const same = segs.every((s) => !s.sm && !s.pl && !s.br && s.tn === segs[0].tn && s.b === segs[0].b); if (same) { if (segs[0].tn) o.tn = segs[0].tn; if (segs[0].b) o.b = 1; } else o.s = segs; }
+    return o;
+  }
+  function row(tr, ttl) { const o = { cells: [...tr.children].map((c) => cell(c, ttl)) }; if (tr.className) o.c = tr.className; if (tr.hidden || CS(tr).display === 'none') o.hid = 1; if (tr.id) o.id = tr.id; if (tr.dataset.x) o.x = tr.dataset.x; if (tr.dataset.g) o.g = tr.dataset.g;
+    if (o.cells.length === 1 && o.cells[0].s) { const sg = o.cells[0].s; for (let i = 1; i < sg.length; i++) if (!sg[i].br && !/ $/.test(sg[i - 1].t) && !/^ /.test(sg[i].t)) sg[i].t = ' ' + sg[i].t; }
+    return o; }
+  const table = (t, ttl) => ({ head: [...t.querySelectorAll(':scope > thead > tr')].map((r) => row(r, ttl)), body: [...t.querySelectorAll(':scope > tbody > tr')].map((r) => row(r, ttl)) });
+  function dropcols(tb, names) { const hd = tb.head[0].cells, keep = hd.map((c, i) => i).filter((i) => !names.some((n) => hd[i].t.indexOf(n) === 0));
+    return { head: [{ cells: keep.map((i) => hd[i]) }], body: tb.body.map((r) => r.cells.length === hd.length ? Object.assign({}, r, { cells: keep.map((i) => r.cells[i]) }) : Object.assign({}, r, { cells: r.cells.map((c) => Object.assign({}, c, (c.cs || 1) >= hd.length ? { cs: keep.length } : {})) })) }; }
+  function chart(sv, x0) {
+    x0 = x0 || 70; const A = (e, k) => e.getAttribute(k), Ts = [...sv.querySelectorAll('text')].map((e) => ({ x: +A(e, 'x'), y: +A(e, 'y'), t: e.textContent, a: A(e, 'text-anchor'), f: A(e, 'fill') || '', sz: A(e, 'font-size') || e.style.fontSize }));
+    const ticks = Ts.filter((t) => t.a === 'end' && t.x < 62).map((t) => [t.y - (x0 === 64 ? 5 : 4), num(t.t), t.t]).sort((a, b) => a[0] - b[0]);
+    const ytop = ticks[0][0], ymax = ticks[0][1], ybot = ticks[ticks.length - 1][0], Y = (y) => (ybot - y) / (ybot - ytop) * ymax;
+    const xl = Ts.filter((t) => t.a === 'middle' && /^\d+\/\d+$/.test(t.t) && t.y > ybot), x1 = Math.max.apply(null, xl.map((t) => t.x)), F = (x) => Math.round((x - x0) / (x1 - x0) * 1e4) / 1e4;
+    const v1 = (s) => { const m = s.match(/([\d,]+(?:\.\d+)?)t/); return m ? num(m[1]) : null; }, fk = (f) => /bad/.test(f || '') ? 'bad' : /warn/.test(f || '') ? 'warn' : '';
+    const o = { label: A(sv, 'aria-label'), ymax, yt: ticks.map((t) => [t[1], t[2]]), xt: xl.map((t) => [F(t.x), t.t]), act: [], plan: [] };
+    const circles = [...sv.querySelectorAll('circle')];
+    circles.forEach((c) => { const tt = T(c.querySelector('title')), x = +A(c, 'cx'), y = +A(c, 'cy'); let v = v1(tt); if (v == null) v = Y(y); if (A(c, 'data-s') === 'p') o.plan.push([F(x), v, tt, fk(A(c, 'fill'))]); else o.act.push([F(x), v, tt]); });
+    sv.querySelectorAll('polyline').forEach((p) => { const st = A(p, 'stroke') || '', da = A(p, 'stroke-dasharray'), pts = A(p, 'points').trim().split(/\s+/).map((q) => q.split(',').map(Number)), cl = p.getAttribute('class') || '';
+      if (/s3/.test(st) || cl === 'ln') { if (!o.act.length || pts[0][0] < x0 + (x1 - x0) * o.act[0][0] - 1) o.act.unshift([F(pts[0][0]), Math.round(Y(pts[0][1])), '']); if (!circles.length) o.act = pts.map((q) => [F(q[0]), Math.round(Y(q[1])), '']); }
+      else if (/s1/.test(st) && da) o.plan = pts.map((q) => [F(q[0]), Math.round(Y(q[1])), '', '']);
+      else if (/ink-2/.test(st) && da) { if (Math.abs(pts[0][1] - pts[pts.length - 1][1]) < 0.01) o.target = Math.round(Y(pts[0][1])); else o.base = pts.map((q) => [F(q[0]), Math.round(Y(q[1]))]); }
+      else if (/bad/.test(st) && da) o.safe = Math.round(Y(pts[0][1])); });
+    sv.querySelectorAll('path').forEach((p) => { if (/good/.test(A(p, 'fill') || '')) { const ys = (A(p, 'd').match(/[\d.]+,[\d.]+/g) || []).map((a) => +a.split(',')[1]); o.band = [Math.round(Y(Math.max.apply(null, ys))), Math.round(Y(Math.min.apply(null, ys)))]; } });
+    sv.querySelectorAll('line').forEach((l) => { const st = A(l, 'stroke') || '', da = A(l, 'stroke-dasharray'); if (/brand-2/.test(st)) o.today = F(+A(l, 'x1')); if (/good/.test(st) && da) o.target = Math.round(Y(+A(l, 'y1'))); if (/bad/.test(st) && da) o.cap = Math.round(Y(+A(l, 'y1'))); });
+    if (o.plan.length && o.act.length && o.plan[0][0] > o.act[o.act.length - 1][0] + 0.001 && x0 === 70) o.plan.unshift(o.act[o.act.length - 1].slice(0, 3).concat(['']));
+    o.lab = [];
+    Ts.forEach((t) => { if ((t.a === 'end' && t.x < 62) || xl.indexOf(t) >= 0 || t.t === '오늘') return; const f = t.f;
+      const lb = { f: F(t.x), v: Math.round(Y(t.y)), t: t.t, a: t.a || 'start', k: /bad/.test(f) ? 'cap' : /s3/.test(f) ? 'act' : /brand/.test(f) ? 'plan' : /ink-2/.test(f) ? 'base' : 'ink', big: parseFloat(t.sz || 12) > 13.5 ? 1 : 0 };
+      const cand = (o.act.length ? [o.act[o.act.length - 1]] : []).concat(o.plan, o.base ? [o.base[o.base.length - 1]] : []);
+      if (lb.k !== 'cap') { if (lb.f > 1.001) { const vs = cand.slice(-2).map((p) => p[1]).concat(o.target != null ? [o.target] : []); if (vs.length) lb.pv = vs.reduce((a, b) => Math.abs(b - lb.v) < Math.abs(a - lb.v) ? b : a); } else { const near = cand.filter((p) => Math.abs(p[0] - lb.f) < 0.03); if (near.length) lb.pv = near.reduce((a, b) => Math.abs(b[1] - lb.v) < Math.abs(a[1] - lb.v) ? b : a)[1]; } }
+      o.lab.push(lb); });
+    o.F = F; return o;
+  }
+  const lite = (el) => [...el.childNodes].map((n) => n.nodeType === 3 ? RN.esc(n.nodeValue) : n.tagName === 'B' ? '<b>' + RN.esc(n.textContent) + '</b>' : RN.esc(n.textContent)).join('').replace(/\s+/g, ' ').trim();
+  const NAME = /\s*·\s*[가-힣]{2,4}$/;
+  function scrub(tb) { tb.head.concat(tb.body).forEach((r) => r.cells.forEach((c) => { if (c.s) { c.t = c.s.map((x) => x.t.trim()).join(' ').replace(/\s+/g, ' '); delete c.s; } if (/^구분 · 담당/.test(c.t)) c.t = '구분'; else if (NAME.test(c.t) && /^(개별|공통)/.test(c.t)) c.t = c.t.replace(NAME, ''); })); return tb; }
+  const set = (el, v) => { el.value = v; el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true })); };
+  return { cell, row, table, dropcols, chart, lite, scrub, set, num };
 })();
 
 (async function () {
-  const { $, $$, esc, num } = RN, D = await (await fetch('data.json')).json(), V = await (await fetch('d_integrated.json')).json(), CUR = 'integrated.html';
-  const gi = RN.shell(D.nav, CUR, D.fresh); K.tip();
+  const { $, $$, esc, num, T } = RN, CUR = 'integrated.html';
+  const NAV = (await (await fetch('nav.json')).json()).nav, gi = RN.shell(NAV, CUR, { act: '–', data: '–' }); K.tip();
+  const pg = $('#pg'); RN.loading(pg); let old, V;
+  document.addEventListener('click', (e) => { const b = e.target.closest('[data-xl]'); if (b && old) { const el = old.doc.querySelector(b.dataset.xl); if (el) el.click(); } });
+  try { old = await RN.old('integrated.html', { ready: '#s-stock svg.cv', root: 'main', timeout: 60000 }); RN.setFresh(RN.frame(old.doc, { nav: NAV, fresh: null }).fresh); V = read(old.doc); } catch (e) { RN.fail(pg, e); return; }
+
+  function read(doc) {
+    const q = (s, r) => (r || doc).querySelector(s), qa = (s, r) => [...(r || doc).querySelectorAll(s)];
+    const pc = (s) => parseFloat(s) || 0;
+    const bar = (td) => { const o = {}, s = q('s', td), i = q('i', td), u = q('u', td); if (s) o.s = [pc(s.style.left), pc(s.style.width)]; if (i) { o.i = pc(i.style.width); o.k = i.className; } if (u) o.u = pc(u.style.left); return o; };
+    const main = q('main') || doc.body, tbs = qa('table', main); let grp = '';
+    const stock = qa(':scope > tbody > tr', tbs[0]).map((tr) => { let c = [...tr.children]; if (c[0].rowSpan > 1) { grp = T(c[0]); c = c.slice(1); } const sm = q('small', c[0]), name = sm ? T(c[0]).replace(T(sm), '').trim() : T(c[0]), b = q('b', c[3]), sv = q('svg', c[7]); let sp = null;
+      if (sv) { const ci = q('circle', sv); sp = { tip: c[7].title || '', dot: ci && /bad/.test(ci.getAttribute('fill') || '') ? 'bad' : '' }; qa('polyline', sv).forEach((p) => { sp[p.getAttribute('stroke-dasharray') ? 'tg' : 'ln'] = p.getAttribute('points').trim().split(/\s+/).map((z) => { const a = z.split(','); return [a[0] / 132, a[1] / 30]; }); }); if (!sp.ln) sp = null; }
+      return { e: grp === '도금' ? 'G' : 'C', grp, name, sub: sm ? T(sm) : '', tot: tr.classList.contains('tot') ? 1 : 0, act: T(c[1]), tgt: T(c[2]), pct: T(c[3]), tone: b ? b.className.replace('iv-', '') : '', bar: bar(c[4]), diff: T(c[5]), wk: T(c[6]), sp }; });
+    const ship = qa(':scope > tbody > tr', tbs[1]).map((tr) => { const c = [...tr.children], t = c.map(T), b = q('b', c[5]); return { e: /^(도금|자동차)/.test(t[0]) ? 'G' : /^컬러/.test(t[0]) ? 'C' : '', name: t[0], plan: t[1], base: t[2], act: t[3], diff: t[4], rate: t[5], tone: b ? b.className.replace('iv-', '') : '', prog: t[6], bar: bar(c[7]), tot: tr.classList.contains('tot') ? 1 : 0 }; });
+    const tiles = { stock: [], ship: [] };
+    qa('.st-chart', main).forEach((cd) => { let h = cd.parentElement; while (h && !(h.matches && h.matches('h3.st-sec'))) h = h.previousElementSibling; const w = T(h).split(' '), kind = /출하/.test(w[0] + (w[1] || '')) ? 'ship' : 'stock';
+      const hd = q('.st-h', cd) || q('h3', cd), hb = q('b', hd), nm = hb ? T(hb) : hd.childNodes[0].nodeValue.trim(), sm = q('small', hd), bd = q('.st-b', cd), st = q('.st-s', cd), n = T(q('.st-n', st)); let spans = qa('span', st).map(T); if (!spans.length) spans = [T(st).replace(n, '').trim()];
+      const ft = q('.st-w', cd), cls = cd.className, fc = ft ? ft.className : ''; let ftx = ft ? T(ft) : '';
+      if (/공장/.test(nm) && kind === 'stock') { const ps = spans[0].split(' · '), m = (ps[1] || '').match(/\s*\((.*?)\)/); ftx = m ? m[1] : ''; spans = [ps[0] + (ps.length > 2 ? ' · ' + ps[2] : ''), (ps[1] || '').replace(/\s*\(.*?\)/, '')]; }
+      tiles[kind].push({ e: /^컬러/.test(nm) ? 'C' : 'G', name: nm, sub: sm ? T(sm) : '', badge: bd ? T(bd) : '', st: /st-over|st-bad/.test(cls) ? 'bad' : /st-warn/.test(cls) ? 'warn' : '', n, cap: spans, ft: ftx, ftk: /bad/.test(fc) ? 'bad' : /warn/.test(fc) ? 'warn' : '', plant: /공장/.test(nm) ? 1 : 0, ttl: cd.title || '', c: X.chart(q('svg.cv', cd)) }); });
+    Object.keys(tiles).forEach((k) => tiles[k].sort((a, b) => (a.e !== 'G') - (b.e !== 'G') || (!a.plant) - (!b.plant)));
+    const refs = q('#s-refs'), hdt = (i) => qa(':scope > thead > tr:first-child > th', tbs[i]).map((th) => { const sm = q('small', th); return sm ? T(th).replace(T(sm), '').trim() : T(th); }), rn = qa('p.ref-n', refs);
+    return { as: T(q('#s-stock h2 small')), notes: qa('p.iv-at', main).map(T), stock, ship, stockH: hdt(0), shipH: hdt(1), tiles, week: X.table(tbs[2]), weekT: T(q('details.tv summary')),
+      ref: { sum: T(q('summary small', refs)), ul: qa('ul.iv-ul li', refs).map(X.lite), t1: X.table(tbs[3]), n1: T(rn[0]).split(':')[0], specSum: T(q('details.ref-spec summary small', refs)), spec: X.scrub(X.table(tbs[4])), rule: X.table(tbs[5]), need: X.table(tbs[6]) } };
+  }
   const ton = (s) => esc(s).replace(/(\d)t(?![a-z])/g, '$1톤');
   const mb = (b, cls) => '<span class="mb">' + (b.s ? '<s style="left:' + b.s[0] + '%;width:' + b.s[1] + '%"></s>' : '') + (b.i != null ? '<i class="' + (cls || '') + '" style="width:' + Math.min(100, b.i) + '%"></i>' : '') + (b.u != null ? '<u style="left:' + b.u + '%"></u>' : '') + '</span>';
   const tk = (t) => t === 'over' ? 'bad' : t === 'warn' ? 'warn' : '';
   const spk = (s) => { if (!s) return ''; const W = 96, Hh = 26, P = (a) => a.map((p) => (p[0] * W).toFixed(1) + ',' + (p[1] * Hh).toFixed(1)).join(' '), e = s.ln[s.ln.length - 1]; return '<svg class="spk" width="' + W + '" height="' + Hh + '" viewBox="0 0 ' + W + ' ' + Hh + '" data-tip="' + ton(s.tip) + '">' + (s.tg ? '<polyline class="tg" points="' + P(s.tg) + '"/>' : '') + '<polyline class="ln" points="' + P(s.ln) + '"/><circle class="' + s.dot + '" r="3" cx="' + (e[0] * W).toFixed(1) + '" cy="' + (e[1] * Hh).toFixed(1) + '"/></svg>'; };
+  const VZ = RN.viz, pv = (s) => parseFloat(String(s).replace(/,/g, '').replace('−', '-')) || 0;
+
+  const dn = (e, cols, ttl) => { const rs = V.stock.filter((r) => r.e === e && !r.tot && !/계획재/.test(r.name)), segs = rs.map((r, i) => ({ v: pv(r.act), c: cols[i] || 'ink3', t: r.name, label: r.act })), sum = segs.reduce((a, x) => a + x.v, 0), tot = V.stock.find((r) => r.e === e && r.tot);
+    return '<section class="card vc ' + e + ' en" data-e="' + e + '" style="--i:1"><h3>' + ttl + '<small>실재고 · 톤</small></h3><div class="dl2">' + VZ.donut(segs, { size: 132, w: 15, label: VZ.nf(sum), sub: '톤' }) + VZ.legend(segs) + '</div>' + (tot && tot.tgt ? '<div class="vcap"><span>' + esc(tot.sub || '계') + ' <b>' + esc(tot.act) + '</b> / 목표 ' + esc(tot.tgt) + '</span><span class="' + tk(tot.tone) + '"><b style="color:inherit">' + esc(tot.pct) + '</b> · ' + esc(tot.diff) + '</span></div>' : '') + '</section>'; };
+  const rings = '<section class="card vc en" style="--i:2"><h3>출하 월 진도<small>고리 = 실적 ÷ 월 출하계획 · 눈금 = 오늘까지 기준</small></h3><div class="rgs">' + V.ship.map((r) => '<div class="rg" data-e="' + r.e + '" data-tip="' + esc(r.name) + '|' + esc(r.act) + ' / ' + esc(r.plan) + '톤|기준 대비 ' + esc(r.diff) + '">' + VZ.donut(null, { pct: pv(r.prog), size: 84, w: 9, c: tk(r.tone) ? 'bad' : r.e === 'C' ? 'c' : r.e === 'G' ? 'g' : 'ink2', tick: pv(r.plan) ? pv(r.base) / pv(r.plan) * 100 : null }) + '<b>' + esc(r.name) + '</b><span>' + esc(r.act) + '</span></div>').join('') + '</div></section>';
+  const vtop = '<div class="vrow v3">' + dn('G', ['g', 'g-mid', 'az', 'ink3'], '도금 재고 구성') + dn('C', ['c', 'c-mid'], '컬러 재고 구성') + rings + '</div>';
   let lastG = '';
   const sRows = V.stock.map((r) => { const first = r.grp !== lastG; lastG = r.grp; const n = V.stock.filter((x) => x.grp === r.grp).length, k = tk(r.tone);
     return '<tr class="' + r.e + (r.tot ? ' tot' : '') + (first ? ' gr' : '') + '" data-e="' + r.e + '">' + (first ? '<th class="gp ' + r.e + '" rowspan="' + n + '">' + esc(r.grp) + '</th>' : '') + '<th class="nm">' + esc(r.name) + (r.sub ? '<small>' + esc(r.sub) + '</small>' : '') + '</th><td class="big">' + esc(r.act) + '</td><td>' + esc(r.tgt) + '</td><td>' + (k ? '<em class="pl ' + k + '">' + esc(r.pct) + '</em>' : esc(r.pct)) + '</td><td class="bx">' + (r.bar.i != null ? mb(r.bar, r.tone === 'over' ? 'o' : r.tone === 'warn' ? 'w' : '') : '') + '</td><td' + (k ? ' class="' + k + '"' : '') + '>' + esc(r.diff) + '</td><td>' + esc(r.wk) + '</td><td>' + spk(r.sp) + '</td></tr>'; }).join('');
   const hRows = V.ship.map((r) => { const k = tk(r.tone); return '<tr class="' + (r.e || 'all') + '" data-e="' + r.e + '"><th class="nm">' + esc(r.name) + '</th><td>' + esc(r.plan) + '</td><td>' + esc(r.base) + '</td><td class="big">' + esc(r.act) + '</td><td' + (k ? ' class="' + k + '"' : '') + '>' + esc(r.diff) + '</td><td>' + (k ? '<em class="pl ' + k + '">' + esc(r.rate) + '</em>' : esc(r.rate)) + '</td><td>' + esc(r.prog) + '</td><td class="bx">' + mb(r.bar, k ? 'o' : '') + '</td></tr>'; }).join('');
   const th = (a) => '<tr>' + a.map((t) => '<th class="lastr' + (t[2] || '') + '" style="top:0"' + (t[1] ? ' colspan="' + t[1] + '"' : '') + '>' + t[0] + '</th>').join('') + '</tr>';
-  const stockT = '<table class="xt iv"><thead>' + th([['제품 재고', 2], ['실재고'], ['목표 재고'], ['목표 대비', 2], ['차이'], [esc(V.stockH[6])], ['주말 재고 추이']]) + '</thead><tbody>' + sRows + '</tbody></table>';
+  const stockT = '<table class="xt iv st"><thead>' + th([['제품 재고', 2], ['실재고'], ['목표 재고'], ['목표 대비', 2], ['차이'], [esc(V.stockH[6])], ['주말 재고 추이']]) + '</thead><tbody>' + sRows + '</tbody></table>';
   const shipT = '<table class="xt iv"><thead>' + th([['출하'], ['월 출하계획'], ['오늘까지 기준'], ['출하 실적'], ['기준 대비'], ['달성률'], ['월 진도'], ['진도 막대']]) + '</thead><tbody>' + hRows + '</tbody></table>';
   const tile = (t, i, kind) => '<div class="ct ' + t.e + '" data-e="' + t.e + '"' + (t.ttl ? ' title="' + ton(t.ttl) + '"' : '') + '><div class="cth"><b>' + esc(t.name) + '</b>' + (t.sub ? '<small>' + esc(t.sub) + '</small>' : '') + (t.badge ? '<em class="pl ' + t.st + '">' + esc(t.badge) + '</em>' : '') + '</div><div class="ctn"><b>' + esc(t.n.replace(/t$/, '')) + '</b><small>톤</small></div><div class="ctc">' + t.cap.map((s) => '<span>' + ton(s).replace(/(실제 [\d/]+ )([\d,]+톤)/, '$1<b>$2</b>') + '</span>').join('') + '</div><div class="cv" data-k="' + kind + '" data-i="' + i + '"></div><div class="ctf ' + t.ftk + '">' + ton(t.ft) + '</div></div>';
   const lg = { stock: '<span><i></i>실제</span><span><i class="d"></i>주말 재고 계획</span><span><i class="t"></i>목표</span><span><i class="b"></i>정상 범위(목표의 90~130%)</span><span><i class="s"></i>안전재고</span>', ship: '<span><i></i>실제 출하 누계</span><span><i class="t"></i>기준선(오늘까지 기준 → 월 출하계획)</span>' };
   const R = V.ref, fold = (t, s, inner, cls) => '<details class="card fd ' + (cls || '') + '"><summary>' + esc(t) + (s ? '<small>' + esc(s) + '</small>' : '') + '</summary><div class="in">' + inner + '</div></details>';
-  $('#pg').innerHTML = '<div class="ph en"><h1>제품 재고/출하</h1><span class="as">' + esc(V.as).replace(/(\d+\/\d+)/, '<b>$1</b>') + '</span><span class="sp"></span>' + K.segH('ent', ['전체', '도금', '컬러']) + K.xl + '</div>'
-    + RN.tabs(D.nav, gi, CUR)
-    + '<div class="two">' + K.pn('제품 재고', '띠 = 정상 90~130% · 세로선 = 목표', '<div class="gw">' + stockT + '</div>', { i: 1, unit: '톤' }) + K.pn('출하', '끝 = 월 계획 · 세로선 = 오늘까지 기준', '<div class="gw">' + shipT + '</div>', { i: 2, unit: '톤' }) + '</div>'
+  $('#pg').innerHTML = '<div class="ph en"><h1>제품 재고/출하</h1><span class="as">' + esc(V.as).replace(/(\d+\/\d+)/, '<b>$1</b>') + '</span><span class="sp"></span>' + K.segH('ent', ['전체', '도금', '컬러']) + K.xlb('#s-stock .xbtn') + '</div>'
+    + RN.tabs(NAV, gi, CUR)
+    + vtop + '<div class="two">' + K.pn('제품 재고', '띠 = 정상 90~130% · 세로선 = 목표', '<div class="gw">' + stockT + '</div>', { i: 1, unit: '톤' }) + K.pn('출하', '끝 = 월 계획 · 세로선 = 오늘까지 기준', '<div class="gw">' + shipT + '</div>', { i: 2, unit: '톤' }) + '</div>'
     + '<section class="card pn en" style="--i:3"><div class="calh"><h2>추이</h2>' + K.segH('kind', [['stock', '재고'], ['ship', '출하']]) + '<span class="sp"></span><div class="lgd" id="lgd"></div></div><div class="tl" id="tl"></div></section>'
     + fold(V.weekT.replace(/\s*\(.*$/, ''), '주말 재고 · 단위 천톤', '<div class="gw">' + K.T(V.week) + '</div>')
     + fold('기준·사양', R.sum, '<h3>재고 기준</h3><ul class="ul">' + R.ul.map((l) => '<li>' + l + '</li>').join('') + V.notes.map((n) => '<li>' + esc(n) + '</li>').filter((x, i, a) => a.indexOf(x) === i).join('') + '</ul><h3>상한 · 목표 일수<small>' + esc(R.n1) + '</small></h3><div class="gw">' + K.T(R.t1) + '</div><h3>계획재 사양표<small>' + esc(R.specSum) + '</small></h3><div class="gw mx" style="--mx:420px">' + K.T(R.spec, { sum: (r) => /ref-g/.test(r.c || '') }) + '</div><h3>일별 배치 기준</h3><div class="gw">' + K.T(R.rule, { cc: (c, ci) => ci === 2 ? 'wr' : '' }) + '</div><h3>추가 필요 자료</h3><div class="gw">' + K.T(R.need, { cc: (c, ci) => ci >= 1 ? 'wr' : '' }) + '</div>');
@@ -158,7 +257,7 @@ const K = (function () {
   const paint = () => { $('#lgd').innerHTML = lg[kind]; $('#tl').innerHTML = V.tiles[kind].map((t, i) => tile(t, i, kind)).join(''); apply(); };
   const apply = () => { const e = ent === '도금' ? 'G' : ent === '컬러' ? 'C' : ''; $$('[data-e]').forEach((x) => { x.hidden = !!e && x.dataset.e !== e && !(x.dataset.e === '' && x.tagName === 'TR' && false); }); $$('tr[data-e=""]').forEach((x) => { x.hidden = !!e; });
     $$('#tl .cv').forEach((el) => { const t = V.tiles[el.dataset.k][+el.dataset.i]; if (!el.closest('.ct').hidden) K.chart(el, Object.assign({ h: 158 }, t.c)); }); };
-  paint(); RN.ink(); RN.seg($('#ent')); RN.seg($('#kind')); RN.count($('#pg'));
+  paint(); VZ.bind(pg); RN.ink(); RN.seg($('#ent')); RN.seg($('#kind')); RN.count($('#pg'));
   $('#ent').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { ent = b.dataset.v; apply(); } });
   $('#kind').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { kind = b.dataset.v; paint(); } });
 })();

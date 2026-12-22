@@ -34,19 +34,46 @@ details.pd { margin: 10px 0 0; } details.pd .ct td:first-child { white-space: no
 .ot .ct { background: var(--card); font-size: 13px; } .ot .ct th, .ot .ct td { height: 27px; font-size: 13px; } .ct td.rs { white-space: normal; line-height: 1.3; padding: 3px 7px; } .ct tr.gh > td { background: color-mix(in srgb, var(--ink) 5%, var(--card)); font-weight: 720; border-top: 2px solid var(--sep); text-align: center; } .ct tr.gh b.neg { margin-left: 4px; } .ct tr[hidden] { display: none; }
 .ct tr.mo > td { color: var(--ink2); font-weight: 650; cursor: pointer; } .ct tr.mo:hover > td { background: var(--card2); } .cv { display: inline-block; color: var(--ink3); font-size: 12px; }
 details.rule { padding: 0; } details.rule > summary { padding: 13px 20px; font-size: 14px; font-weight: 650; color: var(--ink2); } details.rule p { margin: 0; padding: 0 20px 16px; font-size: 13.5px; color: var(--ink2); line-height: 1.55; }
-.kS { display: grid; grid-template-columns: repeat(4, 1fr); overflow: hidden; margin-bottom: 16px; } .kS > div { padding: 14px 18px; border-right: 1px solid var(--line); } .kS > div:last-child { border-right: 0; } .kS .l { font-size: 13.5px; font-weight: 600; color: var(--ink2); } .kS .n { display: flex; align-items: baseline; gap: 5px; margin-top: 3px; } .kS .n b { font-size: 26px; font-weight: 760; letter-spacing: -.03em; } .kS .n small { font-size: 13.5px; color: var(--ink3); } .kS .hot b { color: var(--bad); }
+.kS { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; overflow: hidden; margin-bottom: 16px; } .kS > div { padding: 14px 18px; border-right: 1px solid var(--line); } .kS > div:last-child { border-right: 0; } .kS .l { font-size: 13.5px; font-weight: 600; color: var(--ink2); } .kS .n { display: flex; align-items: baseline; gap: 5px; margin-top: 3px; } .kS .n b { font-size: 26px; font-weight: 760; letter-spacing: -.03em; } .kS .n small { font-size: 13.5px; color: var(--ink3); } .kS .hot b { color: var(--bad); }
 .base { font-size: 13.5px; color: var(--ink3); margin: -4px 2px 12px; line-height: 1.5; }
 @media (max-width: 1420px) { .pmS button, .pmS > div { padding: 10px 10px; } .pmS .v b { font-size: 20px; } table.ct { font-size: 12.5px; } .ct th, .ct td { padding: 0 4px; } .pcg { grid-template-columns: 1.6fr 1fr; gap: 12px; } .ct td.pb > div { min-width: 70px; grid-template-columns: 36px 1fr; gap: 4px; } .ot .ct th, .ot .ct td { font-size: 12.5px; } }
+.dn { display: flex; align-items: center; gap: 18px; margin-bottom: 14px; } .dn .vlgd { flex: 1; } .pc .vhb { margin-bottom: 4px; gap: 4px; } .dn { margin-bottom: 10px !important; } .ot th, .ot td { height: 30px !important; }
 </style></head><body>
 <main class="page" id="pg"></main>
-<script src="rn.js"></script>
+<script src="rn.js"></script><script src="viz.js"></script><script src="bridge.js"></script>
 <script>
 (async function () {
-  const { $, $$, esc, num } = RN, CUR = 'seq_chg.html';
-  const [D, Q] = await Promise.all([fetch('data.json').then((r) => r.json()), fetch('d_seq_chg.json').then((r) => r.json())]);
-  const gi = RN.shell(D.nav, CUR, D.fresh);
+  const { $, $$, esc, num, T } = RN, CUR = 'seq_chg.html';
+  const NAV = (await (await fetch('nav.json')).json()).nav, gi = RN.shell(NAV, CUR, { act: '–', data: '–' });
+  const pg = $('#pg'); RN.loading(pg);
+  /* 사람 · 고객사 이름은 화면에 넣지 않는다: 항구 · 권역 · 용도 · 시군구 지명만 남김 */
+  const KEEP = new Set(['걸프', '동남아', '동부', '서남아', '유럽', '일본', '중국', '중남미', '가전용', '건재용', '건재용(유통)', '기타', '컬러소재용', '페일캔용', '임가공', '임가공 이관/컬러소재용', '북미', '중동', '대양주', '아프리카', 'CIS', '서부']);
+  const DEPT = new Set(['도금수출', '도금국내', '자동차', '컬러수출', '컬러건재', '수요개발', '자가재', '수출', '국내', '자동차부품개발', '미상', '더미', '그룹 미상']);
+  const dest = (s) => { s = (s || '').trim(); if (!s) return ''; return /^[A-Z0-9 .\-'&\/]+$/.test(s) || KEEP.has(s) || s.includes('컬러공장') || /^[가-힣]+( [가-힣]+)?(시|군|구)$/.test(s) ? s : ''; };
+  const dd = (s) => { const i = s.indexOf(' · '); if (i < 0) return DEPT.has(s) ? s : dest(s); const k = dest(s.slice(i + 3)); return s.slice(0, i) + (k ? ' · ' + k : ''); };
+  const personSeg = (h) => { const p = h.split(' · '); if (p.length > 1 && /^[가-힣]{2,4}$/.test(p[1]) && !DEPT.has(p[1])) p.splice(1, 1); return p.join(' · '); };
+  const mdDest = (t) => { const i = t.indexOf(' - '); return i > 0 && /^[가-힣]{2,4}$/.test(t.slice(0, i)) ? dest(t.slice(i + 3)) : dest(t); };
+  let old, busy = false, Q = null;
+  /* 옛 생산 대상재 편성 화면 읽기: 라인 · 달 · 주 · 펼침은 누를 때 옛 단추를 눌러 읽는다 */
+  const A = (q, r) => [...(r || old.doc).querySelectorAll(q)], X = (e, q) => e ? e.querySelector(q) : null;
+  const COL = { 'rgb(208, 59, 59)': 'bad', 'rgb(42, 120, 214)': 'g', 'rgb(0, 131, 0)': 'ok', 'rgb(237, 161, 0)': 'warn', 'rgb(155, 44, 106)': 'ink' };
+  const sbr = (e) => { const a = e ? A(':scope > span', e).map((x) => ({ f: parseFloat(x.style.flex) || 0, bg: x.style.background, ttl: x.title, p: T(x) })) : [], tot = a.reduce((x, y) => x + y.f, 0) || 1; return a.map((x) => [Math.round(x.f / tot * 10000) / 100, COL[x.bg] || 'ink', x.ttl.replace('t ·', '톤 ·'), x.p, x.f]); };
+  const TB = (t, max, drop) => { if (!t) return null; const hd = A('thead tr', t).map((tr) => [...tr.children].map((c) => [T(c).replace(T(X(c, 'small')), '').trim(), T(X(c, 'small')), c.colSpan, c.rowSpan])), names = hd.length === 1 ? hd[0].map((h) => h[0]) : null, idx = names ? names.map((n, i) => (drop || []).includes(n) ? i : -1).filter((i) => i >= 0) : [], all = A('tbody tr', t);
+    return { head: hd.map((r) => r.filter((h, i) => !idx.includes(i))), n: all.length, rows: all.slice(0, max || 9999).map((tr) => { const cs = [...tr.children], full = names && cs.length === names.length; return { k: tr.className, c: cs.map((c, i) => { if (full && idx.includes(i)) return null; let tt = T(c).replace(T(X(c, 'small')), '').replace('▸', '').trim(); if (full && (names[i] === '목적지 · 고객' || names[i] === '목적지')) tt = tt === '-' ? '-' : dest(tt); const bn = X(c, 'b.neg'), sw = X(c, 'i.sw');
+      return [tt, T(X(c, 'small')), (c.tagName === 'TH' ? 'h' : '') + (X(c, '.neg,.bad') || /neg|bad/.test(c.className) ? 'b' : ''), c.colSpan, c.rowSpan, bn ? T(bn) : '', sw ? (COL[old.win.getComputedStyle(sw).backgroundColor] || '') : '']; }).filter(Boolean) }; }) }; };
+  const noGq = (el) => { let t = T(el); const g = X(el, '.gq'); if (g) t = t.replace(T(g), '').trim(); return t; };
+  const readPs = () => { const p = X(old.doc, '.ps'); return { pms: A('.pms > *', p).map((b) => ({ h: T(X(b, '.h b')), n: T(X(b, '.h span')), v: T(X(b, '.v')).replace(T(X(b, '.v small')), ''), sb: sbr(X(b, '.sb')), s: A('.s > span', b).map(T) })),
+    pc: A('section.pc', p).map((c) => ({ h: T(X(c, '.pch b')), sub: T(X(c, '.pch span')), pts: A('.pts .pt', c).map((t) => ({ k: T(X(t, '.k')), v: T(X(t, '.v')).replace(T(X(t, '.v small')), ''), s: noGq(X(t, '.s')), gq: A('.gq span', t).map(T), cls: t.className.replace('pt', '').replace('ck', '').trim() })), sb: sbr(X(c, '.sb.tall')),
+      tbs: A('table', c).map((t) => { const w = t.closest('.lg2r, .lg2b'), wb = t.closest('.lg2b'), dt = t.closest('details'); return { cls: t.className, h: w ? T(X(w, 'h4')).replace(T(X(w, 'h4 small')), '') : dt ? T(X(dt, 'summary')) : '', hs: wb ? T(X(wb, 'h4 small')) : '', tb: TB(t) }; }) })) }; };
+  const readOrd = () => ({ st: A('.sc-st span').map((x) => x.innerHTML), g: A('.sc-gs details.sc-g').map((d) => ({ s: A('summary span', d).map((x) => x.innerHTML), tb: TB(X(d, 'table'), 0, ['담당']) })) });
+  const secs = () => A('section.card').filter((x) => !x.classList.contains('lock') && !X(x, '.sc-wt'));
+  const readT = (sec) => ({ k: A('.sc-k span', sec).map((x) => x.innerHTML), base: T(X(sec, '.sc-base')), g: A('details.sc-g', sec).map((d) => ({ s: A('summary span', d).map((x) => x.innerHTML), tb: null })) });
+  const O = { mon: 0, ln: 0, wk: 1 };   // 옛 화면이 지금 보이고 있는 것
+  const selPs = async (m, l) => { if (O.mon !== m) { await old.click(A('.ps-mon button')[m]); O.mon = m; O.ln = A('.ps-seg button').findIndex((b) => b.classList.contains('on')); } if (O.ln !== l) { await old.click(A('.ps-seg button')[l]); O.ln = l; } };
+  const needPs = async (m, l) => { if (!Q.ps[m + '|0']) { await selPs(m, 0); Q.ps[m + '|0'] = readPs(); } if (!Q.ps[m + '|' + l]) { await selPs(m, l); Q.ps[m + '|' + l] = readPs(); } };
+  const needOrd = async (w) => { if (Q.ord[w]) return; if (O.wk !== w) { await old.click(A('.sc-wt button')[w]); O.wk = w; } Q.ord[w] = readOrd(); };
   const S = { tab: 0, wk: 1, mon: 0, ln: 0 };
-  const lc = (l) => /CCL|컬러/.test(l) ? 'C' : /미정/.test(l) ? 'U' : 'G', T = (s) => String(s).replace(/(\d)t\b/g, '$1톤'), strip = (h) => String(h).replace(/<[^>]+>/g, '');
+  const lc = (l) => /CCL|컬러/.test(l) ? 'C' : /미정/.test(l) ? 'U' : 'G', TN = (s) => String(s).replace(/(\d)t\b/g, '$1톤'), strip = (h) => String(h).replace(/<[^>]+>/g, '');
   const sbar = (a, tall) => '<div class="sb' + (tall ? ' tall' : '') + '">' + a.map((x) => '<i class="' + x[1] + '" style="width:' + x[0] + '%" title="' + esc(x[2]) + '">' + (tall ? esc(x[3]) : '') + '</i>').join('') + '</div>';
   const cell = (c, tag) => { const t = tag || (/h/.test(c[2]) ? 'th' : 'td'); let v = esc(c[0] || (c[1] ? '' : '–')); if (c[5]) v = v.replace(esc(c[5]), '<b class="neg">' + esc(c[5]) + '</b>'); return '<' + t + ' class="' + (/b/.test(c[2]) && !c[5] ? 'b' : '') + (!c[0] && !c[1] ? ' z' : '') + '"' + (c[3] > 1 ? ' colspan="' + c[3] + '"' : '') + (c[4] > 1 ? ' rowspan="' + c[4] + '"' : '') + '>' + v + (c[1] ? '<small>' + esc(c[1]) + '</small>' : '') + '</' + t + '>'; };
   const thead = (tb) => '<thead>' + tb.head.map((r) => '<tr>' + r.map((h) => '<th' + (h[2] > 1 ? ' colspan="' + h[2] + '"' : '') + (h[3] > 1 ? ' rowspan="' + h[3] + '"' : '') + '>' + esc(h[0]) + (h[1] ? '<small>' + esc(h[1]) + '</small>' : '') + '</th>').join('') + '</tr>').join('') + '</thead>';
@@ -64,9 +91,9 @@ details.rule { padding: 0; } details.rule > summary { padding: 13px 20px; font-s
   const pcCard = (pc, i) => { const k = lc(pc.h), rest = pc.tbs.slice(1), side = rest.find((t) => /pos-t/.test(t.cls) && !/pos-st/.test(t.cls)), pos = rest.find((t) => /pos-st/.test(t.cls)), pd = rest.find((t) => /pdt/.test(t.cls));
     if (!pc.pts.length || !pc.tbs.length) return '<section class="card pc ' + k + ' en" style="--i:' + i + '"><div class="calh"><h2>' + esc(pc.h) + '<small>' + esc(pc.sub) + '</small></h2></div><div class="pcw" style="color:var(--ink3);font-size:14px">미생산 주문 없음</div></section>';
     const pdH = pd ? '<details class="pd"><summary>' + esc(pd.h) + '</summary>' + gtb(pd.tb) + '</details>' : '';
-    return '<section class="card pc ' + k + ' en" style="--i:' + i + '"><div class="calh"><h2>' + esc(pc.h) + '<small>' + esc(pc.sub) + '</small></h2></div>' + sbar(pc.sb, true)
-      + '<div class="pcg"><div>' + stTb(pc) + (pos ? pdH : '') + '</div><div>' + (side ? '<h4>' + esc(side.h) + '</h4>' + gtb(side.tb) : '')
-      + (pos ? '<h4 style="margin-top:14px" title="' + esc(pos.hs) + '">' + esc(pos.h) + '<small>' + esc(pos.hs.split(' · ')[0]) + '</small></h4><table class="ct"><thead><tr><th>단계</th><th>F/H<small>톤</small></th><th>건수</th></tr></thead><tbody>' + pos.tb.head[0].map((h, j) => '<tr><td>' + esc(h[0]) + '</td><td><b>' + esc(pos.tb.rows[0].c[j][0].replace(/t$/, '')) + '</b></td><td>' + esc(pos.tb.rows[1].c[j][0].replace(/건$/, '')) + '</td></tr>').join('') + '</tbody></table>' : pdH) + '</div></div></section>'; };
+    return '<section class="card pc ' + k + ' en" style="--i:' + i + '"><div class="calh"><h2>' + esc(pc.h) + '<small>' + esc(pc.sub) + '</small></h2></div>'
+      + '<div class="pcg"><div>' + stTb(pc) + (pos ? pdH : '') + '</div><div>' + (() => { const V = RN.viz, tot = pc.pts[0] ? pc.pts[0].v : '', segs = pc.sb.map((x) => ({ t: x[2].split(/ [\d,]+톤/)[0], v: Math.round(x[4]), c: x[1] === 'ink' ? 'ink2' : x[1] })).filter((x) => x.v > 0); return '<div class="dn">' + V.donut(segs.map((x) => Object.assign({ label: V.nf(x.v) + '톤' }, x)), { size: 132, w: 16, label: esc(tot), sub: '미생산 톤' }) + V.legend(segs.slice(0, 5)) + '</div>'; })() + (side ? '<h4>' + esc(side.h) + '</h4>' + gtb(side.tb) : '')
+      + (pos ? '<h4 style="margin-top:14px" title="' + esc(pos.hs) + '">' + esc(pos.h) + '<small>' + esc(pos.hs.split(' · ')[0]) + ' · F/H 톤</small></h4>' + RN.viz.hbars(pos.tb.head[0].map((h, j) => ({ t: h[0], v: num(pos.tb.rows[0].c[j][0]), c: /미발주/.test(h[0]) ? 'bad' : 'g', label: '<b>' + esc(pos.tb.rows[0].c[j][0].replace(/t$/, '')) + '</b> · ' + esc(pos.tb.rows[1].c[j][0]) })), { lw: 150 }) : pdH) + '</div></div></section>'; };
   const ord = () => { const o = Q.ord[S.wk];
     const rows = o.g.map((g) => { const s = g.s.map(strip), ln = s[0], pick = (re) => { const x = s.find((v) => re.test(v)); return x ? x.match(re) : null; }; const pl = pick(/계획 ([\d,]+)t/), tg = pick(/대상재 ([\d,]+)t · ([\d,]+)건/), dl = pick(/납기 경과 ([\d,]+)건/);
       const grp = {}, order = []; g.tb.rows.forEach((r) => { const k = r.c[2][1] || '기타'; if (!grp[k]) { grp[k] = []; order.push(k); } grp[k].push(r); });
@@ -88,26 +115,36 @@ details.rule { padding: 0; } details.rule > summary { padding: 13px 20px; font-s
   const exTb = (g) => g.tb ? gtb(g.tb, true) : '';
   const t2 = () => { const t = Q.t[0]; const m = t.base.match(/^(.*?) ([\d,]+)건/) || [0, t.base, ''];
     const rows = t.g.map((g) => { const s = g.s.map(strip), a = s[1].match(/([\d,]+)묶음 · ([\d,]+)t/) || [0, '', ''], b = s[2].match(/가장 앞 (\S+) · 필요일 (.*)$/) || [0, '', ''];
-      return '<tr class="ev"><th class="c0 ln' + lc(s[0]) + '">' + esc(s[0].replace(/^(도금|컬러) /, '')) + '</th><td class="neg">' + esc(a[1]) + '</td><td class="w">' + esc(a[2]) + '</td><td>' + esc(b[1]) + '</td><td>' + esc(b[2]) + '</td><td><i class="cv">▾</i></td></tr><tr class="ex" hidden><td colspan="6">' + exTb(g) + '</td></tr>'; }).join('');
+      return '<tr class="ev" data-t="0" data-g="' + t.g.indexOf(g) + '"><th class="c0 ln' + lc(s[0]) + '">' + esc(s[0].replace(/^(도금|컬러) /, '')) + '</th><td class="neg">' + esc(a[1]) + '</td><td class="w">' + esc(a[2]) + '</td><td>' + esc(b[1]) + '</td><td>' + esc(b[2]) + '</td><td><i class="cv">▾</i></td></tr><tr class="ex" hidden><td colspan="6">' + exTb(g) + '</td></tr>'; }).join('');
     return '<section class="card calc en" style="--i:1"><div class="calh"><h2>' + esc(m[1]) + ' ' + esc(m[2]) + '건<small>앞으로 당길 대상</small></h2></div><div class="gw"><table class="gt ot"><colgroup><col style="width:96px"><col><col><col><col><col style="width:44px"></colgroup><thead><tr><th class="c0" style="border-bottom:2px solid var(--sep)">라인</th>' + ['앞으로 당길 대상 묶음', '톤', '가장 앞 순서', '필요일', ''].map((h) => '<th style="border-bottom:2px solid var(--sep)">' + h + '</th>').join('') + '</tr></thead><tbody>' + rows + '</tbody></table></div></section>'; };
   const t3 = () => { const t = Q.t[1]; const k = t.k.map(strip);
-    const tiles = k.map((x, i) => { const m = x.match(/^(.*?) ?([\d,]+)(건|t)$/) || [0, x, '', '']; return '<div class="' + (/순연/.test(m[1]) ? 'hot' : '') + '"><div class="l">' + esc(m[1] || '확정 뒤 전체') + '</div><div class="n"><b>' + esc(m[2]) + '</b><small>' + (m[3] === 't' ? '톤' : '건') + '</small></div></div>'; }).join('');
+    const km = k.map((x) => x.match(/^(.*?) ?([\d,]+)(건|t)$/) || [0, x, '', '']), ton = km.find((m) => !m[1] && m[3] === 't');
+    const tiles = km.filter((m) => m !== ton).map((m) => '<div class="' + (/순연/.test(m[1]) ? 'hot' : '') + '"><div class="l">' + esc(m[1]) + '</div><div class="n"><b>' + esc(m[2]) + '</b><small>건' + (ton && /전체/.test(m[1]) ? ' · ' + esc(ton[2]) + '톤' : '') + '</small></div></div>').join('');
     const base = t.base.split(' · 확정본(')[0];
     const rows = t.g.map((g) => { const s = g.s.map(strip), a = s[2].match(/전체 ([\d,]+)건 · ([\d,]+)t/) || [0, '', ''], n0 = s[1].replace(/^\D+/, ''), b = s[3].replace(/^[^\d]+/, '');
-      return '<tr class="ev"><th class="c0" style="width:150px">' + esc(s[0]) + '</th><td class="' + (num(n0) ? 'w' : 'z') + '">' + esc(n0) + '</td><td class="w">' + esc(a[1]) + '</td><td>' + esc(a[2]) + '</td><td class="' + (num(b) ? 'neg' : 'z') + '">' + esc(b) + '</td><td><i class="cv">▾</i></td></tr><tr class="ex" hidden><td colspan="6">' + exTb(g) + '</td></tr>'; }).join('');
+      return '<tr class="ev" data-t="1" data-g="' + t.g.indexOf(g) + '"><th class="c0" style="width:150px">' + esc(s[0]) + '</th><td class="' + (num(n0) ? 'w' : 'z') + '">' + esc(n0) + '</td><td class="w">' + esc(a[1]) + '</td><td>' + esc(a[2]) + '</td><td class="' + (num(b) ? 'neg' : 'z') + '">' + esc(b) + '</td><td><i class="cv">▾</i></td></tr><tr class="ex" hidden><td colspan="6">' + exTb(g) + '</td></tr>'; }).join('');
     return '<section class="card kS en" style="--i:1">' + tiles + '</section><div class="base en" style="--i:2">' + esc(base).replace(' / ', '<br>') + '</div><section class="card calc en" style="--i:3"><div class="gw" style="border-top:0"><table class="gt ot"><colgroup><col style="width:150px"><col><col><col><col><col style="width:44px"></colgroup><thead><tr><th class="c0" style="width:150px;border-bottom:2px solid var(--sep)">그룹</th>' + ['오늘 새로', '전체 건수', '톤', '뒤로 · 순연 · 빠짐', ''].map((h) => '<th style="border-bottom:2px solid var(--sep)">' + h + '</th>').join('') + '</tr></thead><tbody>' + rows + '</tbody></table></div></section>'; };
-  const st = Q.ord[S.wk].st.map((x) => x.replace(/^03 /, '')).join(' · ');
-  $('#pg').innerHTML = '<div class="ph en"><h1>생산 대상재 편성</h1><span class="as">' + st + '</span><span class="sp"></span><div class="seg" id="nav3">' + Q.nav.map((n, i) => '<button aria-pressed="' + (i === 0) + '" title="' + esc(n[1]) + '">' + esc(n[0]) + '</button>').join('') + '</div><button class="btn"><svg viewBox="0 0 24 24"><path d="M12 4v11M7.5 11 12 15.5 16.5 11M5 19.5h14"/></svg>엑셀</button></div>'
-    + RN.tabs(D.nav, gi, CUR) + '<div id="body"></div>';
-  const draw = () => { $('#body').innerHTML = [t1, t2, t3][S.tab](); $$('#body .seg').forEach((s) => RN.seg(s)); };
+  function build() { const st = Q.ord[S.wk].st.map((x) => x.replace(/^03 /, '')).join(' · ');
+  pg.innerHTML = '<div class="ph en"><h1>생산 대상재 편성</h1><span class="as">' + st + '</span><span class="sp"></span><div class="seg" id="nav3">' + Q.nav.map((n, i) => '<button aria-pressed="' + (i === 0) + '" title="' + esc(n[1]) + '">' + esc(n[0]) + '</button>').join('') + '</div><button class="btn" id="xl"><svg viewBox="0 0 24 24"><path d="M12 4v11M7.5 11 12 15.5 16.5 11M5 19.5h14"/></svg>엑셀</button></div>'
+    + RN.tabs(NAV, gi, CUR) + '<div id="body"></div>';
+  const draw = () => { $('#body').innerHTML = [t1, t2, t3][S.tab](); $$('#body .seg').forEach((s) => RN.seg(s)); RN.viz.bind($('#body')); };
   const fix = () => $$('.seg').forEach((el) => { const b = $('button[aria-pressed="true"]', el), p = $('.pill', el); if (b && p) { p.style.left = b.offsetLeft + 'px'; p.style.width = b.offsetWidth + 'px'; } });
   draw(); RN.ink(); RN.seg($('#nav3')); if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { fix(); RN.ink(); });
+  const go = async (fn) => { if (busy) return; busy = true; $('#body').style.opacity = '.55'; try { await fn(); } catch (e) {} $('#body').style.opacity = ''; busy = false; const y = scrollY; draw(); scrollTo(0, y); };
   $('#nav3').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; S.tab = $$('#nav3 button').indexOf(b); draw(); });
+  $('#xl').addEventListener('click', () => { const x = X(old.doc, 'section.card:not(.lock) .xbtn'); if (x) x.click(); });
   $('#body').addEventListener('click', (e) => { let b;
-    if ((b = e.target.closest('#lnseg button, .pmS button'))) { S.ln = +b.dataset.s; draw(); return; }
-    if ((b = e.target.closest('#monseg button'))) { S.mon = +b.dataset.m; draw(); return; }
-    if ((b = e.target.closest('#wkseg button'))) { S.wk = +b.dataset.w; const y = scrollY; draw(); scrollTo(0, y); return; }
-    if ((b = e.target.closest('tr.mo'))) { const tb = b.closest('tbody'); $$('tr[data-x="' + b.dataset.m + '"]', tb).forEach((r) => { r.hidden = false; }); b.remove(); return; }
-    const tr = e.target.closest('tr.ev'); if (tr) { const x = tr.nextElementSibling; x.hidden = !x.hidden; } });
+    if ((b = e.target.closest('#lnseg button, .pmS button'))) { const l = +b.dataset.s; go(async () => { await needPs(S.mon, l); S.ln = l; }); return; }
+    if ((b = e.target.closest('#monseg button'))) { const m = +b.dataset.m; go(async () => { await needPs(m, S.ln); S.mon = m; }); return; }
+    if ((b = e.target.closest('#wkseg button'))) { const w = +b.dataset.w; go(async () => { await needOrd(w); S.wk = w; }); return; }
+    if ((b = e.target.closest('tr.mo'))) { const tb = b.closest('tbody'); $$('tr[data-x="' + b.dataset.m + '"]', tb).forEach((r) => { r.hidden = false; }); b.hidden = true; return; }
+    const tr = e.target.closest('tr.ev'); if (!tr) return; const x = tr.nextElementSibling;
+    if (tr.dataset.t != null && x.hidden) { const g = Q.t[+tr.dataset.t].g[+tr.dataset.g]; if (!g.tb && !busy) { busy = true; tr.style.opacity = '.55'; (async () => { try { const d = A('details.sc-g', secs()[+tr.dataset.t])[+tr.dataset.g]; d.open = true; d.dispatchEvent(new Event('toggle')); await new Promise((r) => setTimeout(r, 150)); await old.wait(); g.tb = TB(X(d, 'table'), 8, ['담당']); } catch (er) {} busy = false; tr.style.opacity = ''; x.firstElementChild.innerHTML = exTb(g) || '<span style="color:var(--ink3)">내역 없음</span>'; x.hidden = false; })(); return; } }
+    x.hidden = !x.hidden; });
+  }
+  try { old = await RN.old('seq_chg.html', { ready: '.ps section.pc', root: '#sc-main' }); RN.setFresh(RN.frame(old.doc, { nav: NAV, fresh: null }).fresh);
+    O.mon = Math.max(0, A('.ps-mon button').findIndex((b) => b.classList.contains('on'))); O.ln = Math.max(0, A('.ps-seg button').findIndex((b) => b.classList.contains('on'))); O.wk = Math.max(0, A('.sc-wt button').findIndex((b) => b.classList.contains('on')));
+    const sc = secs(); Q = { nav: A('nav.sc-pg button').map((x) => [T(x).replace(T(X(x, 'small')), ''), T(X(x, 'small'))]), weeks: A('.sc-wt button').map(T), seg: A('.ps-seg button').map(T), mon: A('.ps-mon > *').map(T), rule: [T(X(old.doc, '.sc-rule summary')), T(X(old.doc, '.sc-rule p'))], h3: A('h3.sc-h3').map((h) => [T(h).replace(T(X(h, 'small')), ''), T(X(h, 'small'))]), ps: {}, ord: [], t: [readT(sc[0]), readT(sc[1])] };
+    S.mon = O.mon; S.ln = O.ln; S.wk = O.wk; Q.ps[O.mon + '|' + O.ln] = readPs(); await needPs(S.mon, S.ln); await needOrd(S.wk); build(); } catch (e) { RN.fail(pg, e); }
 })();
 </script></body></html>

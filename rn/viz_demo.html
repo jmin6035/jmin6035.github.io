@@ -1,0 +1,12 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>그림 도구 시험</title><link rel="stylesheet" href="rn.css"></head><body><main class="page" id="pg"></main>
+<script src="rn.js"></script><script src="viz.js"></script><script>
+const V = RN.viz, x = Array.from({ length: 21 }, (_, i) => String(i + 1)), a = x.map((_, i) => 600 + Math.round(400 * Math.sin(i / 2) + i * 20)), b = a.map((v, i) => v * .8 + i * 9);
+const segs = [{ t: '도금수출', v: 19098, c: 'g' }, { t: '자동차', v: 5602, c: 'al' }, { t: '도금국내', v: 2219, c: 'az' }, { t: '기타', v: 800, c: 'ink3' }];
+document.getElementById('pg').innerHTML = '<div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">'
+ + '<section class="card" style="padding:20px;display:flex;gap:24px;align-items:center">' + V.donut(segs, { size: 150, w: 16, label: '27,719', sub: '톤' }) + '<div style="flex:1">' + V.legend(segs) + '</div>' + V.donut(null, { pct: 69, tick: 67.7, c: 'c', sub: '생산 진도' }) + '</section>'
+ + '<section class="card" style="padding:20px">' + V.hbars([{ t: '1CGL', v: 15223, max: 22220, tick: 67.7, label: '<b>15,223</b> / 22,220 69%' }, { t: '2CGL', v: 13413, max: 19470, tick: 67.7, bad: true, label: '<b>13,413</b> / 19,470' }], { c: 'g' }) + '<div style="margin-top:14px">' + V.spark(a, { c: 'c' }) + '</div></section>'
+ + '<section class="card" style="padding:20px">' + V.chart({ x, w: 700, h: 220, unit: '톤', series: [{ name: '실적', v: a, c: 'g', type: 'area' }, { name: '계획', v: b, c: 'ink3', type: 'dash' }], lines: [{ v: 900, t: '목표' }], mark: 14 }) + '</section>'
+ + '<section class="card" style="padding:20px">' + V.chart({ x, w: 700, h: 220, unit: '톤', series: [{ name: '일 생산', v: a, c: 'c', type: 'bar', upto: 15 }], lines: [{ v: 800, t: '평균', c: 'ink2', dash: 1 }] }) + '</section></div>'
+ + '<section class="card" style="padding:20px;margin-top:16px">' + V.heat([{ t: '1CGL', v: a, c: 'g' }, { t: '1CCL', v: b, c: 'c', z: x.map((_, i) => i > 3 && i < 8) }], x.map((t, i) => ({ t, we: i % 7 > 4, on: i === 14 })), { unit: '톤' }) + '</section>';
+V.bind(document.getElementById('pg'));
+</script></body></html>

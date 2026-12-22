@@ -99,9 +99,19 @@ table.xt { border-collapse: separate; border-spacing: 0; width: 100%; font-size:
 .drw .db { overflow: auto; padding: 6px 20px 24px; } .drw .gh { display: flex; align-items: center; gap: 8px; margin: 14px 0 8px; font-size: 14.5px; font-weight: 720; } .drw .gh i { width: 10px; height: 10px; border-radius: 3px; background: var(--kc); }
 .drw .gw { border: 1px solid var(--cell); border-top: 1px solid var(--sep); border-radius: 8px; } .drw .xt td.wr { text-align: left; color: var(--ink2); } .drw .xt th, .drw .xt td { padding: 0 6px; } .drw .xt .pl { white-space: normal; line-height: 1.3; padding: 2px 9px; border-radius: 10px; }
 @media (max-width: 1420px) { .hero { grid-template-columns: 322px 1fr; } .hero .hl { padding: 18px 16px 16px 22px; } .hero .rw { grid-template-columns: 62px 1fr auto; gap: 8px; } .hero .n b { font-size: 32px; } .chp { font-size: 12px; padding: 3px 5px; } .cg .dc { padding: 6px 5px 7px; } .g2 { grid-template-columns: 1fr; } .klg button { padding: 0 8px; } }
+
+.vrow { display: grid; gap: 16px; margin-bottom: 16px; align-items: stretch; } .vrow > .card { min-width: 0; margin: 0; }
+.vc { padding: 16px 20px 16px; } .vc h3 { margin: 0 0 12px; font-size: 15.5px; font-weight: 740; letter-spacing: -.01em; display: flex; align-items: baseline; gap: 8px; white-space: nowrap; } .vc h3 small { font-size: 13.5px; font-weight: 500; color: var(--ink3); overflow: hidden; text-overflow: ellipsis; }
+.dl2 { display: flex; align-items: center; gap: 18px; } .dl2 .vlgd { flex: 1; min-width: 0; }
+.vcap { margin-top: 12px; padding-top: 10px; border-top: 1px dashed var(--line); font-size: 13.5px; color: var(--ink3); display: flex; flex-wrap: wrap; gap: 4px 16px; } .vcap b { color: var(--ink); font-weight: 720; }
+.vlg { display: flex; gap: 14px; font-size: 13.5px; color: var(--ink2); margin: -4px 0 6px; } .vlg i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; }
+
+.v2 { grid-template-columns: 1fr 1.5fr; } .mx2 { display: grid; grid-template-columns: 210px 1fr; gap: 16px; align-items: center; } .mx2 > div:first-child { display: flex; flex-direction: column; align-items: center; } .mx2 .vlgd { width: 100%; }
+.hero .dl2 .vlgd div { grid-template-columns: 12px 1fr auto; } .hero .dl2 .vlgd em { display: none; }
+@media (max-width: 1420px) { .mx2 { grid-template-columns: 170px 1fr; } .v2 { grid-template-columns: 1fr 1.6fr; } }
 </style></head><body>
 <main class="page" id="pg"></main>
-<script src="rn.js"></script>
+<script src="rn.js"></script><script src="bridge.js"></script><script src="viz.js"></script>
 <script>
 const K = (function () {
   const esc = RN.esc, $ = RN.$, $$ = RN.$$;
@@ -151,67 +161,173 @@ const K = (function () {
   const pills = () => $$('.seg').forEach((s) => { const on = $('button[aria-pressed="true"]', s), p = $('.pill', s); if (on && p && on.offsetWidth) { p.style.left = on.offsetLeft + 'px'; p.style.width = on.offsetWidth + 'px'; } });
   const refit = () => { pills(); const t = $('.tabs'), c = t && $('a.cur', t), k = t && $('.ink', t); if (c && k) { k.style.left = (c.offsetLeft + 14) + 'px'; k.style.width = (c.offsetWidth - 28) + 'px'; } };
   if (document.fonts) { document.fonts.addEventListener && document.fonts.addEventListener('loadingdone', refit); document.fonts.ready && document.fonts.ready.then(refit); } [300, 900, 2000].forEach((ms) => setTimeout(refit, ms));
-  return { T, cellH, pn, xl, chart, redraw, tip, segH, isSum, pills };
+  const xlb = (sel) => xl.replace('<button', '<button data-xl="' + esc(sel) + '"');
+  const clear = () => { charts.length = 0; };
+  return { T, cellH, pn, xl, xlb, clear, chart, redraw, tip, segH, isSum, pills };
+})();
+/* 옛 화면 DOM 읽기(틀 안): 표 · 그래프를 새 판 자료 모양으로 */
+const X = (function () {
+  const T = RN.T, num = (s) => { s = String(s).trim().replace(/,/g, '').replace('−', '-'); if (/k$/.test(s)) return parseFloat(s) * 1000; const v = parseFloat(s); return isNaN(v) ? 0 : v; };
+  const CS = (el) => el.ownerDocument.defaultView.getComputedStyle(el);
+  const hue = (el) => { const m = (CS(el).color.match(/[\d.]+/g) || [0, 0, 0]).map(Number); const r = m[0], g = m[1], b = m[2], mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn; if (d < 70) return ''; let h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; h = (h * 60 + 360) % 360; if (h < 18 || h >= 340) return 'bad'; if (h < 52) return 'warn'; if (h >= 90 && h < 165) return 'ok'; return ''; };
+  function cell(td, ttl) {
+    const o = {}; if (td.tagName === 'TH') o.h = 1; if (td.colSpan > 1) o.cs = td.colSpan; if (td.rowSpan > 1) o.rs = td.rowSpan; if (td.className) { o.c = td.className; if (/(^|\s)gsep(\s|$)/.test(td.className)) o.g = 1; } if (ttl && td.title) o.ttl = td.title;
+    const sel = td.querySelector('select'), inp = td.querySelector('input');
+    if (sel) { o.sel = [...sel.options].map((x) => x.textContent.trim()); o.t = ''; return o; } if (inp) { o.inp = inp.placeholder || ''; o.t = ''; return o; }
+    const doc = td.ownerDocument, fs0 = parseFloat(CS(td).fontSize), segs = []; let lastBlk = null; const tw = doc.createTreeWalker(td, 4); let n;
+    while ((n = tw.nextNode())) { const t = n.nodeValue.replace(/\s+/g, ' '); if (!t.trim()) continue; const el = n.parentElement; if (el.closest('title,select,script,style')) continue;
+      const cs = CS(el), s = { t }, tn = hue(el); if (tn) s.tn = tn; if (+cs.fontWeight >= 600) s.b = 1; if (parseFloat(cs.fontSize) < fs0 - 0.9) s.sm = 1;
+      let a = el, blk = td, pl = null; while (a && a !== td) { const c = CS(a); if (blk === td && !/^inline/.test(c.display) && c.display !== 'contents') blk = a; if (!pl && parseFloat(c.borderTopLeftRadius) >= 6 && !/rgba\(0, 0, 0, 0\)|transparent/.test(c.backgroundColor) && a.tagName !== 'TD') pl = a; a = a.parentElement; }
+      if (pl) s.pl = 1; if (segs.length && (blk !== lastBlk || (n.previousSibling && n.previousSibling.tagName === 'BR') || (el.previousSibling && el.previousSibling.tagName === 'BR' && n === el.firstChild))) s.br = 1; lastBlk = blk; segs.push(s); }
+    const bar = td.querySelector('i[style*="width"]'); if (bar) o.bar = bar.style.width;
+    o.t = segs.map((s) => s.t).join('').replace(/\s+/g, ' ').trim();
+    if (segs.length === 1) { const s = segs[0]; if (s.tn) o.tn = s.tn; if (s.b) o.b = 1; if (s.pl) o.pl = 1; }
+    else if (segs.length > 1) { const same = segs.every((s) => !s.sm && !s.pl && !s.br && s.tn === segs[0].tn && s.b === segs[0].b); if (same) { if (segs[0].tn) o.tn = segs[0].tn; if (segs[0].b) o.b = 1; } else o.s = segs; }
+    return o;
+  }
+  function row(tr, ttl) { const o = { cells: [...tr.children].map((c) => cell(c, ttl)) }; if (tr.className) o.c = tr.className; if (tr.hidden || CS(tr).display === 'none') o.hid = 1; if (tr.id) o.id = tr.id; if (tr.dataset.x) o.x = tr.dataset.x; if (tr.dataset.g) o.g = tr.dataset.g;
+    if (o.cells.length === 1 && o.cells[0].s) { const sg = o.cells[0].s; for (let i = 1; i < sg.length; i++) if (!sg[i].br && !/ $/.test(sg[i - 1].t) && !/^ /.test(sg[i].t)) sg[i].t = ' ' + sg[i].t; }
+    return o; }
+  const table = (t, ttl) => ({ head: [...t.querySelectorAll(':scope > thead > tr')].map((r) => row(r, ttl)), body: [...t.querySelectorAll(':scope > tbody > tr')].map((r) => row(r, ttl)) });
+  function dropcols(tb, names) { const hd = tb.head[0].cells, keep = hd.map((c, i) => i).filter((i) => !names.some((n) => hd[i].t.indexOf(n) === 0));
+    return { head: [{ cells: keep.map((i) => hd[i]) }], body: tb.body.map((r) => r.cells.length === hd.length ? Object.assign({}, r, { cells: keep.map((i) => r.cells[i]) }) : Object.assign({}, r, { cells: r.cells.map((c) => Object.assign({}, c, (c.cs || 1) >= hd.length ? { cs: keep.length } : {})) })) }; }
+  function chart(sv, x0) {
+    x0 = x0 || 70; const A = (e, k) => e.getAttribute(k), Ts = [...sv.querySelectorAll('text')].map((e) => ({ x: +A(e, 'x'), y: +A(e, 'y'), t: e.textContent, a: A(e, 'text-anchor'), f: A(e, 'fill') || '', sz: A(e, 'font-size') || e.style.fontSize }));
+    const ticks = Ts.filter((t) => t.a === 'end' && t.x < 62).map((t) => [t.y - (x0 === 64 ? 5 : 4), num(t.t), t.t]).sort((a, b) => a[0] - b[0]);
+    const ytop = ticks[0][0], ymax = ticks[0][1], ybot = ticks[ticks.length - 1][0], Y = (y) => (ybot - y) / (ybot - ytop) * ymax;
+    const xl = Ts.filter((t) => t.a === 'middle' && /^\d+\/\d+$/.test(t.t) && t.y > ybot), x1 = Math.max.apply(null, xl.map((t) => t.x)), F = (x) => Math.round((x - x0) / (x1 - x0) * 1e4) / 1e4;
+    const v1 = (s) => { const m = s.match(/([\d,]+(?:\.\d+)?)t/); return m ? num(m[1]) : null; }, fk = (f) => /bad/.test(f || '') ? 'bad' : /warn/.test(f || '') ? 'warn' : '';
+    const o = { label: A(sv, 'aria-label'), ymax, yt: ticks.map((t) => [t[1], t[2]]), xt: xl.map((t) => [F(t.x), t.t]), act: [], plan: [] };
+    const circles = [...sv.querySelectorAll('circle')];
+    circles.forEach((c) => { const tt = T(c.querySelector('title')), x = +A(c, 'cx'), y = +A(c, 'cy'); let v = v1(tt); if (v == null) v = Y(y); if (A(c, 'data-s') === 'p') o.plan.push([F(x), v, tt, fk(A(c, 'fill'))]); else o.act.push([F(x), v, tt]); });
+    sv.querySelectorAll('polyline').forEach((p) => { const st = A(p, 'stroke') || '', da = A(p, 'stroke-dasharray'), pts = A(p, 'points').trim().split(/\s+/).map((q) => q.split(',').map(Number)), cl = p.getAttribute('class') || '';
+      if (/s3/.test(st) || cl === 'ln') { if (!o.act.length || pts[0][0] < x0 + (x1 - x0) * o.act[0][0] - 1) o.act.unshift([F(pts[0][0]), Math.round(Y(pts[0][1])), '']); if (!circles.length) o.act = pts.map((q) => [F(q[0]), Math.round(Y(q[1])), '']); }
+      else if (/s1/.test(st) && da) o.plan = pts.map((q) => [F(q[0]), Math.round(Y(q[1])), '', '']);
+      else if (/ink-2/.test(st) && da) { if (Math.abs(pts[0][1] - pts[pts.length - 1][1]) < 0.01) o.target = Math.round(Y(pts[0][1])); else o.base = pts.map((q) => [F(q[0]), Math.round(Y(q[1]))]); }
+      else if (/bad/.test(st) && da) o.safe = Math.round(Y(pts[0][1])); });
+    sv.querySelectorAll('path').forEach((p) => { if (/good/.test(A(p, 'fill') || '')) { const ys = (A(p, 'd').match(/[\d.]+,[\d.]+/g) || []).map((a) => +a.split(',')[1]); o.band = [Math.round(Y(Math.max.apply(null, ys))), Math.round(Y(Math.min.apply(null, ys)))]; } });
+    sv.querySelectorAll('line').forEach((l) => { const st = A(l, 'stroke') || '', da = A(l, 'stroke-dasharray'); if (/brand-2/.test(st)) o.today = F(+A(l, 'x1')); if (/good/.test(st) && da) o.target = Math.round(Y(+A(l, 'y1'))); if (/bad/.test(st) && da) o.cap = Math.round(Y(+A(l, 'y1'))); });
+    if (o.plan.length && o.act.length && o.plan[0][0] > o.act[o.act.length - 1][0] + 0.001 && x0 === 70) o.plan.unshift(o.act[o.act.length - 1].slice(0, 3).concat(['']));
+    o.lab = [];
+    Ts.forEach((t) => { if ((t.a === 'end' && t.x < 62) || xl.indexOf(t) >= 0 || t.t === '오늘') return; const f = t.f;
+      const lb = { f: F(t.x), v: Math.round(Y(t.y)), t: t.t, a: t.a || 'start', k: /bad/.test(f) ? 'cap' : /s3/.test(f) ? 'act' : /brand/.test(f) ? 'plan' : /ink-2/.test(f) ? 'base' : 'ink', big: parseFloat(t.sz || 12) > 13.5 ? 1 : 0 };
+      const cand = (o.act.length ? [o.act[o.act.length - 1]] : []).concat(o.plan, o.base ? [o.base[o.base.length - 1]] : []);
+      if (lb.k !== 'cap') { if (lb.f > 1.001) { const vs = cand.slice(-2).map((p) => p[1]).concat(o.target != null ? [o.target] : []); if (vs.length) lb.pv = vs.reduce((a, b) => Math.abs(b - lb.v) < Math.abs(a - lb.v) ? b : a); } else { const near = cand.filter((p) => Math.abs(p[0] - lb.f) < 0.03); if (near.length) lb.pv = near.reduce((a, b) => Math.abs(b[1] - lb.v) < Math.abs(a[1] - lb.v) ? b : a)[1]; } }
+      o.lab.push(lb); });
+    o.F = F; return o;
+  }
+  const lite = (el) => [...el.childNodes].map((n) => n.nodeType === 3 ? RN.esc(n.nodeValue) : n.tagName === 'B' ? '<b>' + RN.esc(n.textContent) + '</b>' : RN.esc(n.textContent)).join('').replace(/\s+/g, ' ').trim();
+  const NAME = /\s*·\s*[가-힣]{2,4}$/;
+  function scrub(tb) { tb.head.concat(tb.body).forEach((r) => r.cells.forEach((c) => { if (c.s) { c.t = c.s.map((x) => x.t.trim()).join(' ').replace(/\s+/g, ' '); delete c.s; } if (/^구분 · 담당/.test(c.t)) c.t = '구분'; else if (NAME.test(c.t) && /^(개별|공통)/.test(c.t)) c.t = c.t.replace(NAME, ''); })); return tb; }
+  const set = (el, v) => { el.value = v; el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true })); };
+  return { cell, row, table, dropcols, chart, lite, scrub, set, num };
 })();
 
 (async function () {
-  const { $, $$, esc, num } = RN, D = await (await fetch('data.json')).json(), V = await (await fetch('d_planstock.json')).json(), CUR = 'planstock.html';
-  const gi = RN.shell(D.nav, CUR, D.fresh); K.tip();
+  const { $, $$, esc, num, T } = RN, CUR = 'planstock.html';
+  const NAV = (await (await fetch('nav.json')).json()).nav, gi = RN.shell(NAV, CUR, { act: '–', data: '–' }); K.tip();
+  const pg = $('#pg'); RN.loading(pg); let old, V;
+
+  const q = (s, r) => (r || old.doc).querySelector(s), qa = (s, r) => [...(r || old.doc).querySelectorAll(s)], tn0 = (e) => e && e.childNodes[0] ? String(e.childNodes[0].nodeValue || '').trim() : '';
+  const KK = (k) => /order/.test(k) ? 'order' : /arrive/.test(k) ? 'arrive' : /done/.test(k) ? 'done' : 'prod';
+  function readCal(doc) {            // 지금 옛 화면에 떠 있는 달
+    const g = doc.querySelector('#ps-cal .calg'), on = doc.querySelector('#ps-cal .cal-m button[aria-pressed="true"]');
+    return { m: on ? on.dataset.m : '', label: g.getAttribute('aria-label'), lg: [...doc.querySelectorAll('#ps-cal .cal-lg button')].map((b) => ({ k: b.dataset.k, t: (b.childNodes[1] ? b.childNodes[1].textContent : b.textContent).trim(), n: T(b.querySelector('small')) })),
+      cells: [...g.querySelectorAll(':scope > .calc')].map((e) => e.classList.contains('empty') ? { e: 1 } : { d: e.dataset.d || '', k: e.classList.contains('today') ? 'today' : e.classList.contains('past') ? 'past' : '', has: e.classList.contains('has'), tot: T(e.querySelector('.ps-dt')).replace('t', ''), chips: [...e.querySelectorAll('.chip')].map((x) => ({ k: KK(x.className), t: x.textContent.trim().split('\n') })), more: T(e.querySelector('.more')) }) };
+  }
+  function readDay(doc) {            // 날짜 상세(고객사 · 업체 칸은 뺀다)
+    const dt = doc.querySelector('#ps-cal .cal-detail'); if (!dt || !dt.querySelector('h3')) return null;
+    return { h: T(dt.querySelector('h3')), g: [...dt.querySelectorAll('.grp')].map((g) => { const kc = g.style.getPropertyValue('--kc'), n = g.nextElementSibling, tb = n && n.querySelector('table'); return { t: T(g), k: /bad/.test(kc) ? 'order' : /s3/.test(kc) ? 'arrive' : /s1/.test(kc) ? 'prod' : 'done', tb: tb ? X.dropcols(X.table(tb), ['주 출하처', '업체']) : null }; }) };
+  }
+  function read(doc) {
+    const q = (s, r) => (r || doc).querySelector(s), qa = (s, r) => [...(r || doc).querySelectorAll(s)];
+    const sec = (i) => { const h = q('#' + i + ' h2'); return [tn0(h), T(q('small', h))]; }, note = (i) => T(q('#' + i + ' .fold-x'));
+    const meta = qa('#ca-meta span').map((sp) => { const b = T(q('b', sp)); return [b, T(sp).replace(b, '').trim()]; });
+    const hd = qa('#ps-trend .ps-head > span').map(T), n = (s) => (s.match(/([\d,]+)t/g) || []).map((a) => +a.replace(/[,t]/g, '')), pcx = (s) => (s.match(/(\d+)%/) || [0, ''])[1];
+    const ch = X.chart(q('#ps-trend svg.cv'), 64); ch.R = 118; ch.L = 52; const act = [], plan = [];
+    qa('#ps-trend svg.cv rect.hit').forEach((r) => { const tip = (r.dataset.tip || '').replace(/<br>/g, ' · ').replace(/<[^>]+>/g, ''), m = tip.match(/재고 ([\d,]+)t/); if (!m) return; const p = [ch.F(+r.getAttribute('x') + (+r.getAttribute('width')) / 2), +m[1].replace(/,/g, ''), tip]; if (/예상/.test(tip)) plan.push(p.concat([''])); else act.push(p); });
+    if (act.length) { ch.act = act; ch.plan = plan.length ? [act[act.length - 1].concat([''])].concat(plan) : []; }
+    const trend = { now: n(hd[0])[0], nowL: (hd[0].match(/t (.*?) ·/) || [0, ''])[1], tgt: n(hd[0])[1], pct: pcx(hd[0]), mon: hd[1].split(' ')[0], prodA: n(hd[1])[0], prodE: n(hd[1])[1], shipA: n(hd[1])[2], shipE: n(hd[1])[3], end: n(hd[2])[0], endPct: pcx(hd[2]), endL: hd[2].split(' ')[0] + ' 예상', lg: qa('#ps-trend .legend span').map(T), c: ch };
+    const share = X.table(q('#ps-share table')), det = {};
+    qa('#ps-share tr.ps-sdet').forEach((tr) => { det[tr.id] = qa('.ps-shd > div', tr).map((dv) => ({ h: T(q('h4', dv)), chips: qa('.ps-chip', dv).map((c) => { const b = q('b', c); return [T(b), b.nextSibling ? String(b.nextSibling.nodeValue || '').trim() : '', T(q('em', c))]; }) })); });
+    share.body.forEach((r) => { if (/ps-sdet/.test(r.c || '')) r.cells = [{ t: '', cs: 11 }]; });
+    const rt = qa('#ps9-rule table'), ords = X.table(q('#ps9-ord table')); ords.body = ords.body.filter((r) => !/ps9-lx/.test(r.c || '')); ords.body.forEach((r) => { delete r.hid; });
+    const ref = q('#ps-ref') || q('details.ps-ref'), rtb = qa('table', ref), lis = qa('ul li', ref), calc = (lis.length ? lis : qa(':scope > p', ref)).map(T);
+    const ids = ['ps-trend', 'ps-mst', 'ps-mix', 'ps-mon', 'ps-cal', 'ps-osum', 'ps-mat', 'ps-share', 'ps9-rule', 'ps9-list', 'ps9-ord'], secs = {}, nd = {}; ids.forEach((i) => { secs[i] = sec(i); });
+    ids.filter((i) => secs[i][1]).map((i) => [secs[i][0], secs[i][1]]).concat(['ps-mix', 'ps-mon', 'ps-cal', 'ps-osum', 'ps-mat', 'ps-share'].map((i) => [secs[i][0], note(i)])).forEach((x) => { if (x[1]) (nd[x[0]] = nd[x[0]] || []).push(x[1]); });
+    const more = q('details.ps9-more'), mixl = [...q('#ps-mix .ps9-bt').childNodes].map((c) => c.nodeType === 3 ? esc(c.nodeValue) : '<b' + (c.classList && c.classList.contains('neg') ? ' class="bad"' : '') + '>' + esc(c.textContent) + '</b>').join('').trim();
+    const cal0 = readCal(doc), months = qa('#ps-cal .cal-m button').map((b) => b.dataset.m);
+    return { meta, tabs: qa('nav.ps-tabs button').map((b) => [b.dataset.pt, T(b)]), secs, trend, mst: X.table(q('#ps-mst table')), mix: { line: mixl, tb: X.table(q('#ps-mix table')) }, mon: X.table(q('#ps-mon table')), cal: months.map((m) => ({ m })), cal0,
+      osum: { h3: T(q('#ps-osum h3')), tb: X.table(q('#ps-osum table')) }, mat: X.table(q('#ps-mat table')), share: { tb: share, det }, rule: X.table(rt[0]), more: { sum: T(q('summary', more)), h: qa('h3', more).map(T), t1: X.table(rt[1]), t2: X.table(rt[2]) },
+      list: { tb: X.table(q('#ps9-list table.ps9-l')), filt: qa('#ps9-f button').map((b) => [b.dataset.pf, tn0(b), T(q('small', b))]), th: qa('#ps9-ft option').map(T), wd: qa('#ps9-fw option').map(T) }, ord: ords,
+      ref: { sum: T(q('summary small', ref)), calc, notes: Object.keys(nd).map((k) => [k, nd[k].join(' · ')]), specSum: T(q('details.ref-spec summary small', ref)), spec: X.scrub(X.table(rtb[0])), h: qa('h3.ref-h', ref).map(T), lead: X.table(rtb[1]), days: X.table(rtb[2]) } };
+  }
+  document.addEventListener('click', (e) => { const b = e.target.closest('[data-xl]'); if (b && old) { const el = old.doc.querySelector(b.dataset.xl); if (el) el.click(); } });
+  try { old = await RN.old('planstock.html', { ready: '#ps-trend svg.cv', root: '#ca-main', timeout: 60000 }); RN.setFresh(RN.frame(old.doc, { nav: NAV, fresh: null }).fresh); V = read(old.doc); } catch (e) { RN.fail(pg, e); return; }
   const ton = (s) => esc(s).replace(/(\d)t(?![a-z0-9])/gi, '$1톤'), f = (n) => n.toLocaleString('en-US'), Sx = V.secs;
-  const P = (id, inner, o) => K.pn(Sx[id][0], (o && o.note) || '', inner, Object.assign({ unit: '톤', act: K.xl }, o || {}));
+  const P = (id, inner, o) => K.pn(Sx[id][0], (o && o.note) || '', inner, Object.assign({ unit: '톤', act: K.xlb('#' + id + ' .xbtn') }, o || {}));
   // ── 재고 수준
   const t = V.trend, mx = Math.max(t.now, t.end) * 1.06, w = (v) => (v / mx * 100).toFixed(1);
   const rw = (k, a, e) => '<div class="rw"><span class="k">' + k + '</span><div class="trk"><i style="width:' + Math.min(100, a / e * 100).toFixed(1) + '%"></i></div><span class="v"><b>' + f(a) + '</b> / 예상 ' + f(e) + '</span></div>';
+  const VZ = RN.viz, pv = (s) => parseFloat(String(s).replace(/,/g, '').replace('−', '-')) || 0;
+
+  const mh = V.mst.head[1].cells.map((c) => c.t), mr = V.mst.body.filter((r) => !K.isSum(r)), mcol = ['c', 'ink2'];
+  const mstC = '<section class="card vc en" style="--i:2"><h3>월말 소재 재고(예상)<small>톤 · 0 아래 = 부족</small></h3><div class="vlg">' + mr.map((r, i) => '<span><i style="background:var(--' + mcol[i % 2] + ')"></i>' + esc(r.cells[0].t) + '</span>').join('') + '</div>'
+    + VZ.chart({ w: 560, h: 196, x: mh, unit: '톤', series: mr.map((r, i) => ({ name: r.cells[0].t, type: 'bar', c: mcol[i % 2], v: r.cells.slice(r.cells.length - mh.length).map((c) => pv(c.t)) })), lines: [{ v: 0, t: '부족 기준', c: 'bad' }] }) + '</section>';
+  const xb = V.mix.tb.body, fr = (nm) => xb.find((r) => r.cells[0] && r.cells[0].t === nm), ro = fr('주문재'), rp = fr('계획재'), xm = V.mix.tb.head[0].cells.slice(1, -1).map((c) => c.s ? c.s[0].t.trim() : c.t);
+  const mixC = ro && rp ? (() => { const segs = [{ v: pv(rp.cells[rp.cells.length - 1].t), c: 'c', t: '계획재', label: rp.cells[rp.cells.length - 1].t }, { v: pv(ro.cells[ro.cells.length - 1].t), c: 'ink3', t: '주문재', label: ro.cells[ro.cells.length - 1].t }];
+    return '<section class="card vc en" style="--i:3"><h3>계획재 : 주문재<small>26년 컬러건재 출하 실적 · 톤</small></h3><div class="mx2"><div>' + VZ.donut(segs, { size: 124, w: 14, label: Math.round(segs[0].v / (segs[0].v + segs[1].v) * 100) + '<small>%</small>', sub: '계획재' }) + '<div style="height:10px"></div>' + VZ.legend(segs) + '</div>'
+      + VZ.chart({ w: 520, h: 196, x: xm, unit: '톤', series: [{ name: '계획재', type: 'bar', c: 'c', v: rp.cells.slice(1, -1).map((c) => pv(c.t)) }, { name: '주문재', type: 'bar', c: 'ink3', v: ro.cells.slice(1, -1).map((c) => pv(c.t)) }] }) + '</div></section>'; })() : '';
+  const tsegs = [{ v: Math.min(t.now, t.tgt), c: 'c', t: '적정 재고', label: f(t.tgt) + '톤' }].concat(t.now > t.tgt ? [{ v: t.now - t.tgt, c: 'bad', t: '초과', label: f(t.now - t.tgt) + '톤' }] : []);
   const hero = '<section class="card pn hero en" style="--i:1"><div class="hl"><h2>' + esc(Sx['ps-trend'][0].replace(' 추이', '')) + '<small>' + esc(t.nowL) + '</small></h2><div class="n"><b data-n="' + t.now + '">' + f(t.now) + '</b><small>톤</small><em class="pl bad">적정 재고의 ' + t.pct + '%</em></div>'
-    + '<div class="kb"><i style="width:' + w(t.tgt) + '%"></i><i class="ov" style="left:' + w(t.tgt) + '%;width:' + w(t.now - t.tgt) + '%"></i><u style="left:' + w(t.tgt) + '%"></u></div><div class="cap"><span>적정 재고 <b>' + f(t.tgt) + '톤</b></span><span class="bad">초과 ' + f(t.now - t.tgt) + '톤</span></div>'
+    + '<div class="dl2" style="margin-top:14px">' + VZ.donut(tsegs, { size: 108, w: 12, label: t.pct + '<small>%</small>', sub: '적정 대비' }) + VZ.legend(tsegs) + '</div>'
     + '<div class="rows">' + rw(t.mon + ' 생산', t.prodA, t.prodE) + rw(t.mon + ' 출하', t.shipA, t.shipE) + '<div class="end">' + esc(t.endL) + '<b>' + f(t.end) + '</b>톤<span>적정 재고의 ' + t.endPct + '%</span></div></div></div>'
     + '<div class="hr"><div class="lgd"><span><i style="border-color:var(--c)"></i>' + esc(t.lg[0]) + '</span><span><i class="d" style="border-color:var(--c)"></i>' + esc(t.endL) + '</span><span><i class="t"></i>' + ton(t.lg[1].replace('목표', '적정 재고')) + '</span></div><div class="cv" id="trend"></div></div></section>';
-  const stock = hero + P('ps-mst', '<div class="gw">' + K.T(V.mst) + '</div>', { i: 2 }) + K.pn(Sx['ps-mix'][0], '', '<div class="mxl">' + V.mix.line.replace(/(\d)t/g, '$1톤') + '</div><div class="gw">' + K.T(V.mix.tb) + '</div>', { i: 3, unit: '톤', act: K.xl });
+  const stock = hero + '<div class="vrow v2">' + mstC + mixC + '</div>' + P('ps-mst', '<div class="gw">' + K.T(V.mst) + '</div>', { i: 2 }) + K.pn(Sx['ps-mix'][0], '', '<div class="mxl">' + V.mix.line.replace(/(\d)t/g, '$1톤') + '</div><div class="gw">' + K.T(V.mix.tb) + '</div>', { i: 3, unit: '톤', act: K.xlb('#ps-mix .xbtn') });
   // ── 월별 생산량
   const kn = { order: '소재 발주 마감', arrive: '소재 입고 필요', prod: '생산 계획', done: '생산 실적' };
-  const calH = (m) => '<div class="wh">월</div><div class="wh">화</div><div class="wh">수</div><div class="wh">목</div><div class="wh">금</div><div class="wh we">토</div><div class="wh we">일</div>' + m.cells.map((c, i) => { if (c.e) return '<div class="dc e"></div>'; const we = i % 7 >= 5, has = c.chips.length || c.dt;
+  const calH = (m) => '<div class="wh">월</div><div class="wh">화</div><div class="wh">수</div><div class="wh">목</div><div class="wh">금</div><div class="wh we">토</div><div class="wh we">일</div>' + m.cells.map((c, i) => { if (c.e) return '<div class="dc e"></div>'; const we = i % 7 >= 5, has = c.has;
     return '<button type="button" class="dc ' + c.k + (we ? ' we' : '') + (has ? ' has' : '') + '" data-i="' + i + '"' + (has ? '' : ' tabindex="-1"') + '><span class="top1"><span class="dn">' + (+c.d.slice(8)) + '</span>' + (c.tot ? '<b class="dt">' + esc(c.tot) + '<small>톤</small></b>' : '') + '</span>' + c.chips.map((x) => '<span class="chp ' + x.k + '">' + (x.t.length > 1 ? '<b>' + esc(x.t[0]) + '</b>' + ton(x.t[1]) : ton(x.t[0])) + '</span>').join('') + (c.more ? '<span class="mo">' + esc(c.more) + '</span>' : '') + '</button>'; }).join('');
   const prod = P('ps-mon', '<div class="gw">' + K.T(V.mon) + '</div>', { i: 1 })
-    + '<section class="card pn en" style="--i:2"><div class="calh"><h2>' + esc(Sx['ps-cal'][0]) + '<small>톤</small></h2><span class="sp"></span>' + K.xl + '</div><div class="cbar">' + K.segH('cm', V.cal.map((m) => [m.m, (+m.m.slice(5)) + '월' + (m.m < '2027' ? '' : "<small style=\"margin-left:2px;color:var(--ink3)\">'27</small>")]), V.cal.findIndex((m) => m.cells.some((c) => c.k === 'today'))) + '<span class="sp"></span><div class="klg" id="klg"></div></div><div class="cg" id="cg"></div></section>';
+    + '<section class="card pn en" style="--i:2"><div class="calh"><h2>' + esc(Sx['ps-cal'][0]) + '<small>톤</small></h2><span class="sp"></span>' + K.xlb('#ps-calx') + '</div><div class="cbar">' + K.segH('cm', V.cal.map((m) => [m.m, (+m.m.slice(5)) + '월' + (m.m < '2027' ? '' : "<small style=\"margin-left:2px;color:var(--ink3)\">'27</small>")]), V.cal.findIndex((m) => m.m === V.cal0.m)) + '<span class="sp"></span><div class="klg" id="klg"></div></div><div class="cg" id="cg"></div></section>';
   // ── 소재 재고 수준
-  const mat = K.pn(Sx['ps-osum'][0], esc(V.osum.h3), '<div class="gw">' + K.T(V.osum.tb) + '</div>', { i: 1, unit: '톤', act: K.xl }) + P('ps-mat', '<div class="gw">' + K.T(V.mat) + '</div>', { i: 2 });
+  const mat = K.pn(Sx['ps-osum'][0], esc(V.osum.h3), '<div class="gw">' + K.T(V.osum.tb) + '</div>', { i: 1, unit: '톤', act: K.xlb('#ps-osum .xbtn') }) + P('ps-mat', '<div class="gw">' + K.T(V.mat) + '</div>', { i: 2 });
   // ── 계획재 비율
   const share = P('ps-share', '<div class="gw">' + K.T(V.share.tb, { hidden: 1, name: 0, nogrh: (r) => /ps-sdet/.test(r.c || ''), rc: (r) => /ps-srow/.test(r.c || '') ? 'srow' : /ps-sdet/.test(r.c || '') ? 'sdet' : '', ra: (r) => r.x ? ' data-x="' + r.x + '"' : r.id ? ' id="' + r.id + '"' : '',
     fmt: (c, ci, r) => /ps-sdet/.test(r.c || '') ? '<div class="shd">' + V.share.det[r.id].map((g) => '<div><h4>' + ton(g.h) + '</h4><div class="chs">' + g.chips.map((x) => '<span><b>' + esc(x[0]) + '</b>' + ton(x[1]) + '<em>' + esc(x[2]) + '</em></span>').join('') + '</div></div>').join('') + '</div>' : c.bar ? '<b>' + esc(c.t) + '</b><span class="mb"><i style="width:' + c.bar + '"></i></span>' : /보기/.test(c.t) ? '<span class="vw">보기</span>' : '' }) + '</div>', { i: 1 });
   // ── 사양
   const L = V.list;
-  const spec = '<div class="g2"><section class="card pn en" style="--i:1"><div class="calh"><h2>' + esc(Sx['ps9-rule'][0]) + '</h2><span class="sp"></span>' + K.xl + '</div><div class="gw">' + K.T(V.rule) + '</div><details class="in"><summary>' + esc(V.more.sum) + '</summary><h3>' + esc(V.more.h[0]) + '</h3><div class="gw">' + K.T({ head: [{ cells: [{ t: '항목' }, { t: '내용' }] }], body: V.more.t1.body }, { cc: (c, ci) => ci ? 'wr' : '' }) + '</div><h3>' + esc(V.more.h[1]) + '</h3><div class="gw">' + K.T(V.more.t2, { cc: (c, ci) => ci === 1 ? 'wr' : '' }) + '</div></details></section>'
+  const spec = '<div class="g2"><section class="card pn en" style="--i:1"><div class="calh"><h2>' + esc(Sx['ps9-rule'][0]) + '</h2><span class="sp"></span>' + K.xlb('#ps9-rule .xbtn') + '</div><div class="gw">' + K.T(V.rule) + '</div><details class="in"><summary>' + esc(V.more.sum) + '</summary><h3>' + esc(V.more.h[0]) + '</h3><div class="gw">' + K.T({ head: [{ cells: [{ t: '항목' }, { t: '내용' }] }], body: V.more.t1.body }, { cc: (c, ci) => ci ? 'wr' : '' }) + '</div><h3>' + esc(V.more.h[1]) + '</h3><div class="gw">' + K.T(V.more.t2, { cc: (c, ci) => ci === 1 ? 'wr' : '' }) + '</div></details></section>'
     + P('ps9-ord', '<div class="gw">' + K.T(V.ord, { name: 0 }) + '</div>', { i: 2 }) + '</div>'
-    + '<section class="card pn en" style="--i:3"><div class="calh"><h2>' + esc(Sx['ps9-list'][0]) + '<small>톤</small></h2><span class="sp"></span>' + K.xl + '</div><div class="fb">' + K.segH('pf', L.filt.map((x) => [x[0], esc(x[1]) + '<small>' + x[2] + '</small>'])) + '<label>두께<select id="ft">' + L.th.map((o) => '<option>' + esc(o) + '</option>').join('') + '</select></label><label>폭<select id="fw">' + L.wd.map((o) => '<option>' + esc(o) + '</option>').join('') + '</select></label><span class="cnt"><b id="cnt"></b>사양</span></div><div class="gw mx" style="--mx:620px">' + K.T(L.tb, { cls: 'pl9', name: 0 }) + '</div></section>';
+    + '<section class="card pn en" style="--i:3"><div class="calh"><h2>' + esc(Sx['ps9-list'][0]) + '<small>톤</small></h2><span class="sp"></span>' + K.xlb('#ps9-list .xbtn') + '</div><div class="fb">' + K.segH('pf', L.filt.map((x) => [x[0], esc(x[1]) + '<small>' + x[2] + '</small>'])) + '<label>두께<select id="ft">' + L.th.map((o) => '<option>' + esc(o) + '</option>').join('') + '</select></label><label>폭<select id="fw">' + L.wd.map((o) => '<option>' + esc(o) + '</option>').join('') + '</select></label><span class="cnt"><b id="cnt"></b>사양</span></div><div class="gw mx" style="--mx:620px">' + K.T(L.tb, { cls: 'pl9', name: 0, hidden: 1 }) + '</div></section>';
   const R = V.ref, fold = (t, s, inner) => '<details class="card fd"><summary>' + esc(t) + (s ? '<small>' + esc(s) + '</small>' : '') + '</summary><div class="in">' + inner + '</div></details>';
   const panes = { stock, prod, mat, share, spec };
   $('#pg').innerHTML = '<div class="ph en"><h1>계획재</h1><span class="as">' + V.meta.map((m, i) => (i ? '' : esc(m[0]) + ' <b>' + esc(m[1].replace('까지', '')) + '</b>까지')).join('') + ' · ' + V.meta.slice(1).map((m) => esc(m[0]) + ' ' + esc(m[1].replace('사양 89개 사양', '사양 89개'))).join(' · ') + '</span><span class="sp"></span></div>'
-    + RN.tabs(D.nav, gi, CUR)
+    + RN.tabs(NAV, gi, CUR)
     + '<div class="sub en">' + K.segH('pt', V.tabs) + '</div>'
     + V.tabs.map((x, i) => '<div class="tp" data-tp="' + x[0] + '"' + (i ? ' hidden' : '') + '>' + panes[x[0]] + '</div>').join('')
     + fold('기준·사양', R.sum, '<h3>' + esc(R.h[0]) + '</h3><ul class="ul">' + R.calc.map((x) => '<li>' + ton(x) + '</li>').join('') + '</ul><h3>표 · 그래프 기준</h3><dl class="dl">' + R.notes.map((x) => '<dt>' + esc(x[0]) + '</dt><dd>' + ton(x[1]) + '</dd>').join('') + '</dl><h3>계획재 사양표<small>' + esc(R.specSum) + '</small></h3><div class="gw mx" style="--mx:420px">' + K.T(R.spec, { sum: (r) => /ref-g/.test(r.c || '') }) + '</div><h3>' + esc(R.h[1]) + '</h3><div class="gw mx" style="--mx:360px">' + K.T(R.lead, { cc: (c, ci) => ci === 2 ? 'wr' : '' }) + '</div><h3>' + esc(R.h[2]) + '</h3><div class="gw">' + K.T(R.days, { cc: (c, ci) => ci === 2 ? 'wr' : '' }) + '</div>')
     + '<aside class="drw" id="drw"><div class="dh"><h3></h3><small></small><button class="btn" type="button">닫기</button></div><div class="db"></div></aside>';
   RN.ink(); RN.seg($('#pt')); RN.seg($('#pf')); RN.seg($('#cm')); RN.count($('#pg'));
-  K.chart($('#trend'), Object.assign({ h: 250, xskip: innerWidth < 1420 ? 2 : 0 }, t.c));
+  VZ.bind(pg); K.chart($('#trend'), Object.assign({ h: 250, xskip: innerWidth < 1420 ? 2 : 0 }, t.c));
   $('#pt').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; $$('.tp').forEach((p) => { p.hidden = p.dataset.tp !== b.dataset.v; }); $('#drw').classList.remove('on'); K.redraw(); K.pills(); });
   // 계획재 비율: 줄을 누르면 사양별 출하
   $$('tr.srow').forEach((r) => r.addEventListener('click', () => { const d = document.getElementById(r.dataset.x); if (d) d.hidden = !d.hidden; }));
   // 사양별 생산 판단: 거르기
-  const rows = $$('.pl9 tbody tr'); let pf = L.filt[0][0];
-  const flt = () => { const set = new Set(L.filt.find((x) => x[0] === pf)[3]), a = $('#ft').value, b = $('#fw').value, fa = a !== '전체', fb = b !== '전체'; let n = 0;
-    rows.forEach((r) => { const i = +r.dataset.i, d = L.tb.body[i], data = d.cells.length === 14; let ok = set.has(i); if (ok && data && ((fa && d.cells[0].t !== a) || (fb && d.cells[1].t !== b))) ok = false; if (ok && !data && (fa || fb)) ok = false; r.hidden = !ok; if (ok && data) n++; });
-    if (fa || fb) rows.forEach((r, j) => { if (r.classList.contains('grh')) { let any = false; for (let k = j + 1; k < rows.length && !rows[k].classList.contains('grh'); k++) if (!rows[k].hidden) any = true; r.hidden = !any || !set.has(+r.dataset.i); } });
-    $('#cnt').textContent = n; };
-  $('#pf').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { pf = b.dataset.v; flt(); } }); $('#ft').addEventListener('change', flt); $('#fw').addEventListener('change', flt); flt();
+  const sync = () => { const ot = qa('#ps9-list table.ps9-l > tbody > tr'), rows = $$('.pl9 tbody tr'); if (ot.length !== rows.length) { L.tb = X.table(q('#ps9-list table.ps9-l')); $('.pl9').outerHTML = K.T(L.tb, { cls: 'pl9', name: 0, hidden: 1 }); } else rows.forEach((r, i) => { r.hidden = ot[i].hidden || old.win.getComputedStyle(ot[i]).display === 'none'; }); $('#cnt').textContent = (T(q('#ps9-list .ps9-tw span')).match(/\d+/) || [''])[0]; };
+  let chain = Promise.resolve(); const act = (f) => { chain = chain.then(async () => { await f(); sync(); }).catch(() => {}); };
+  $('#pf').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) act(() => old.click('#ps9-f button[data-pf="' + b.dataset.v + '"]', '#ps9-list')); });
+  $('#ft').addEventListener('change', () => act(async () => { X.set(q('#ps9-ft'), $('#ft').value === '전체' ? '' : $('#ft').value); await old.wait(); const ow = qa('#ps9-fw option').map(T); $('#fw').innerHTML = ow.map((o) => '<option>' + esc(o) + '</option>').join(''); })); $('#fw').addEventListener('change', () => act(async () => { X.set(q('#ps9-fw'), $('#fw').value === '전체' ? '' : $('#fw').value); await old.wait(); })); sync();
   // 계획재 캘린더
-  let cm = V.cal[Math.max(0, V.cal.findIndex((m) => m.cells.some((c) => c.k === 'today')))]; const off = new Set();
+  let cm = V.cal0; const off = new Set();
   const drawCal = () => { $('#cg').innerHTML = calH(cm); $('#cg').className = 'cg ' + [...off].map((k) => 'h-' + k).join(' '); $('#klg').innerHTML = cm.lg.map((l) => '<button type="button" class="' + l.k + '" data-k="' + l.k + '" aria-pressed="' + !off.has(l.k) + '"><i></i>' + esc(l.t) + '<small>' + esc(l.n) + '</small></button>').join(''); };
   drawCal();
-  $('#cm').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { cm = V.cal.find((m) => m.m === b.dataset.v); drawCal(); $('#drw').classList.remove('on'); } });
+  $('#cm').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) act2(async () => { $('#cg').style.opacity = '.5'; await old.click('#ps-cal .cal-m button[data-m="' + b.dataset.v + '"]', '#ps-cal'); cm = readCal(old.doc); $('#cg').style.opacity = ''; drawCal(); $('#drw').classList.remove('on'); }); });
+  let cb2 = false; const act2 = async (f) => { if (cb2) return; cb2 = true; try { await f(); } finally { cb2 = false; } };
   $('#klg').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; off.has(b.dataset.k) ? off.delete(b.dataset.k) : off.add(b.dataset.k); drawCal(); });
-  $('#cg').addEventListener('click', (e) => { const b = e.target.closest('button.dc.has'); if (!b) return; const c = cm.cells[+b.dataset.i]; if (!c.dt) return; $$('#cg .dc.on').forEach((x) => x.classList.remove('on')); b.classList.add('on');
-    const m = c.dt.h.match(/^(.*?)\s*(\d+건)?$/); $('#drw h3').textContent = m[1]; $('#drw .dh small').textContent = m[2] || '';
-    $('#drw .db').innerHTML = c.dt.g.map((g) => '<div class="gh ' + g.k + '"><i></i>' + ton(g.t) + '</div>' + (g.tb ? '<div class="gw">' + K.T(g.tb, { name: 0, nogrh: () => true, cc: (cc, ci, r) => /why/.test(r.c || '') ? 'wr' : '' }) + '</div>' : '')).join(''); $('#drw').classList.add('on'); });
+  $('#cg').addEventListener('click', (e) => { const b = e.target.closest('button.dc.has'); if (!b) return; const c = cm.cells[+b.dataset.i]; act2(async () => { await old.click('#ps-cal .calg button.calc[data-d="' + c.d + '"]', '#ps-cal'); const dt = readDay(old.doc); if (!dt) return; $$('#cg .dc.on').forEach((x) => x.classList.remove('on')); b.classList.add('on');
+    const m = dt.h.match(/^(.*?)\s*(\d+건)?$/); $('#drw h3').textContent = m[1]; $('#drw .dh small').textContent = m[2] || '';
+    $('#drw .db').innerHTML = dt.g.map((g) => '<div class="gh ' + g.k + '"><i></i>' + ton(g.t) + '</div>' + (g.tb ? '<div class="gw">' + K.T(g.tb, { name: 0, nogrh: () => true, cc: (cc, ci, r) => /why/.test(r.c || '') ? 'wr' : '' }) + '</div>' : '')).join(''); $('#drw').classList.add('on'); }); });
   $('#drw .dh button').addEventListener('click', () => { $('#drw').classList.remove('on'); $$('#cg .dc.on').forEach((x) => x.classList.remove('on')); });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') $('#drw').classList.remove('on'); });
 })();

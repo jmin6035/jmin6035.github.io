@@ -14,7 +14,7 @@
 .al ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; }
 .al li { display: grid; grid-template-columns: 1fr auto auto; gap: 10px; align-items: center; height: 24px; font-size: 13.5px; border-bottom: 1px dashed var(--line); white-space: nowrap; } .al li:last-child { border-bottom: 0; }
 .al li span { color: var(--ink2); font-weight: 600; } .al li b { font-weight: 720; } .al li em { font-style: normal; color: var(--ink3); min-width: 76px; text-align: right; }
-.wk7 { display: grid; grid-template-columns: 300px 1fr; overflow: hidden; }
+.wk7 { margin-bottom: 16px; display: grid; grid-template-columns: 300px 1fr; overflow: hidden; }
 .wk7 .h { padding: 14px 16px 12px 20px; border-right: 1px solid var(--line); }
 .wk7 .h .t { font-size: 13.5px; font-weight: 650; color: var(--ink2); white-space: nowrap; }
 .wk7 .h .n { display: flex; align-items: baseline; gap: 5px; margin-top: 2px; white-space: nowrap; } .wk7 .h .n b { font-size: 32px; font-weight: 760; letter-spacing: -.03em; line-height: 1.1; } .wk7 .h .n small { font-size: 13.5px; color: var(--ink3); }
@@ -25,6 +25,10 @@
 .wk7 .l span { font-size: 13.5px; font-weight: 650; color: var(--ink2); white-space: nowrap; }
 .wk7 .l b { font-size: 20px; font-weight: 750; letter-spacing: -.02em; white-space: nowrap; } .wk7 .l b small { font-size: 12.5px; font-weight: 600; color: var(--ink3); margin-left: 1px; }
 .wk7 .l em { font-style: normal; font-size: 13px; font-weight: 650; color: var(--bad); white-space: nowrap; } .wk7 .l em.ok { color: var(--ink3); font-weight: 500; } .wk7 .l em.ok i { font-style: normal; color: var(--ink); font-weight: 700; }
+.top2 { grid-template-columns: minmax(0, 1fr) minmax(0, 1.9fr); align-items: stretch; } .top2 .al { grid-template-columns: 1fr; row-gap: 10px; align-content: start; } .fl2 { min-width: 0; padding-bottom: 6px; } .fl2 #fch { padding: 0 14px 0 6px; }
+.rg { margin-bottom: 16px; padding: 12px 18px 12px; } .rgh { display: flex; align-items: baseline; gap: 10px; margin-bottom: 10px; } .rgh b { font-size: 15px; font-weight: 740; } .rgh span { font-size: 13.5px; color: var(--ink3); }
+.rgs { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; align-items: start; } .rgi { display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 4px; min-height: 104px; min-width: 0; padding: 4px 0; border-radius: 10px; } .rgi:hover { background: var(--card2); } .rgi span { font-size: 13px; font-weight: 650; color: var(--ink2); white-space: nowrap; } .rgi.gt span { color: var(--ink); font-weight: 740; } .rgi em { font-style: normal; font-size: 12.5px; font-weight: 700; color: var(--bad); white-space: nowrap; } .rgi .vdn .in b { font-size: 15px; } .rgi.gt .vdn .in b { font-size: 19px; } .rgi.gt { border-right: 1px solid var(--line); border-radius: 0; }
+.calD > summary { cursor: pointer; list-style: none; } .calD > summary::-webkit-details-marker { display: none; } .calD .tg { display: inline-block; margin-right: 8px; color: var(--ink3); transition: transform .18s var(--ease); } .calD[open] .tg { transform: rotate(90deg); } .calD:not([open]) .legend { display: none; }
 .two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.62fr); gap: 16px; margin-bottom: 16px; align-items: start; }
 .tc { overflow: clip; }
 .cardh { display: flex; align-items: center; gap: 12px; padding: 14px 18px 12px; flex-wrap: wrap; }
@@ -82,13 +86,46 @@ table.mc { border-collapse: separate; border-spacing: 0; width: 100%; table-layo
 @media (max-width: 1420px) { .two { grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); gap: 12px; } .top2 { gap: 12px; grid-template-columns: minmax(0, 1fr) minmax(0, 1.55fr); } table.rt { font-size: 12.5px; } .rt th, .rt td { padding: 0 3px; } .mc th.c0 { width: 78px; font-size: 12.5px; } .mc th.c1 { width: 38px; } .mc .tot { width: 52px; } .wk7 { grid-template-columns: 250px 1fr; } .wk7 .l button { padding: 12px 8px 10px 10px; } .wk7 .l b { font-size: 18px; } .wk7 .h .n b, .al .n b { font-size: 27px; } .al { column-gap: 12px; padding-right: 12px; } .al li { gap: 6px; font-size: 13px; } .al li em { min-width: 0; } .pw { grid-template-columns: 1fr 40px; gap: 3px; } .mc td.wide span { letter-spacing: -.095em; } .mc th.c0 { width: 74px; } .mc .tot { width: 50px; } }
 </style></head><body>
 <main class="page" id="pg"></main>
-<script src="rn.js"></script>
+<script src="rn.js"></script><script src="viz.js"></script><script src="bridge.js"></script>
 <script>
 (async function () {
-  const { $, $$, esc, num } = RN, CUR = 'mat.html';
-  const [D, S] = await Promise.all([fetch('data.json').then((r) => r.json()), fetch('d_mat.json').then((r) => r.json())]);
-  const gi = RN.shell(D.nav, CUR, D.fresh);
-  const MS = Object.keys(S.months); let MON = MS[0], OPENALL = false;
+  const { $, $$, esc, num, T } = RN, CUR = 'mat.html';
+  const NAV = (await (await fetch('nav.json')).json()).nav, gi = RN.shell(NAV, CUR, { act: '–', data: '–' });
+  const pg = $('#pg'); RN.loading(pg);
+  let old, M, MS = [], MON = '', OPENALL = false, OPENCAL = false, busy = false;
+  /* 옛 일별 가동계획 화면의 소재 탭에서 읽기 */
+  function read(doc) {
+    const q = (s, r) => (r || doc).querySelector(s), qa = (s, r) => [...(r || doc).querySelectorAll(s)], cls = (e) => [...e.classList];
+    const own = (e, sel) => { if (!e) return ''; const c = e.cloneNode(true); c.querySelectorAll(sel).forEach((x) => x.remove()); return T(c); };
+    const kids = (e, tag) => [...e.children].filter((x) => x.tagName === tag);
+    const NAME = /\((?:[^()]*(?:LG|현대|동국|KG|포스코)[^()]*)\)/g, R = {};
+    const g = q('#m4-grp'); if (g && q('table', g)) { const t = q('table', g);
+      R.grp = { title: own(q('h2', g), 'small'), head: qa('thead th', t).map((th) => ({ t: T(th), tip: th.title || '' })), rows: [...t.tBodies[0].rows].map((r) => ({ n: T(q('th', r)), tot: r.classList.contains('tot'), v: qa('td', r).map((c) => ({ t: T(c), bad: c.classList.contains('bad'), b: c.classList.contains('b') })) })) }; }
+    const c = q('#m4-cal'); if (c) { const C = { title: T(q('h2', c)) }, w = q('.m4-pdw', c), wk = q('.m4-wk', c), t = q('table.m4-cl', c);
+      if (w) C.warn = { b: T(q('b', w)), s: qa('span', w).map(T), items: (w.title || '').split('\n').filter(Boolean) };
+      if (wk) { const h = q('.h', wk), bs = kids(h, 'B'); C.wk = { range: T(bs[0]), l: T(bs[1]), tot: T(bs[2]), sub: T(q('small', h)), items: qa('.l button', wk).map((b) => ({ n: T(q('span', b)), v: T(kids(b, 'B')[0]), s: kids(b, 'SMALL').map((s) => ({ t: T(s), ok: s.classList.contains('ok') })) })) }; }
+      if (t) { const ths = qa('thead th', t); C.days = ths.slice(2, -1).map((th) => { const k = cls(th); return { d: String(parseInt(th.firstChild.textContent, 10)), w: T(q('small', th)), we: k.includes('we'), ps: k.includes('ps'), td: k.includes('td'), gs: k.includes('gsep') }; });
+        const secs = []; let cur = null, mat = null;
+        [...t.tBodies[0].rows].forEach((r) => { const k = r.classList;
+          if (k.contains('sec')) { cur = { name: T(r), mats: [] }; secs.push(cur); return; }
+          if (k.contains('fold')) { C.none = T(r); return; }
+          const tds = kids(r, 'TD'), cells = tds.slice(0, -1).map((td) => { const ss = qa('span', td); return ss.length ? ss.map((x) => ({ t: T(x), c: cls(x).filter((y) => !['po', 'ib', 'w5'].includes(y)).join(' '), tip: x.title || '', k: (x.dataset.c || '') + '|' + (x.dataset.k || '') + '|' + (x.dataset.d || '') })) : null; });
+          if (k.contains('r1') && cur) { mat = { n: T(q('th.nm', r)), ord: cells, ordT: T(tds[tds.length - 1]) }; cur.mats.push(mat); } else if (k.contains('r2') && mat) { mat.inb = cells; mat.inbT = T(tds[tds.length - 1]); } });
+        C.secs = secs; }
+      R.cal = C; }
+    const s = q('#m4-sum'); if (s && q('table', s)) { const t = q('table', s), qq = q('.m4-q', s);
+      R.sum = { title: T(q('h2', s)), q: T(qq), head: [...t.tHead.rows].map((tr) => [...tr.cells].map((th) => ({ t: T(th), cs: th.colSpan, rs: th.rowSpan }))),
+        rows: [...t.tBodies[0].rows].map((r) => { const o = { n: T(q('th', r)), cls: r.className, v: [] };
+          kids(r, 'TD').forEach((td) => { const k = cls(td), jd = q('[class*="m4-jd"]', td);
+            if (k.includes('pc')) { const sb = q('.m4-sb', td); o.bar = { pct: T(q('b', td)), tip: sb ? sb.title : '', seg: sb ? qa('i', sb).map((i) => [i.className, i.style.width]) : [] }; }
+            else if (k.includes('stk')) { const bn = qa('.m4-bn', td); o.stk = { rs: td.rowSpan, tip: td.title || '', lines: bn.length ? bn.map((x) => ({ l: own(x, 'b'), v: T(q('b', x)) })) : [{ l: '', v: own(td, 'small') }], sm: T(q('small', td)) }; }
+            else if (jd) o.jd = { rs: td.rowSpan, t: T(jd), c: cls(jd).filter((x) => !x.startsWith('m4')).join(' ') || (jd.classList.contains('m4-jdn') ? 'bad' : ''), tip: (jd.title || '').replace(NAME, '') };
+            else o.v.push({ t: T(td), c: td.className }); });
+          return o; }) }; }
+    const d = q('#gk-matbody > details') || q('#gk-mat details'); if (d && q('.lt-l', d)) R.lt = { title: T(q('summary', d)), tabs: kids(q('.lt-l', d), 'DIV').map((dv) => { const t = q('table', dv); return { name: T(q('h3', dv)), head: qa('thead th', t).map(T), rows: [...t.tBodies[0].rows].map((r) => [...r.cells].map((x) => T(x).replace(NAME, '').trim())) }; }) };
+    R.months = qa('#gk-mon button', doc).map((b) => ({ m: b.dataset.m, on: b.getAttribute('aria-pressed') === 'true' }));
+    return R;
+  }
   const tn = (s) => String(s).replace(/t$/, ''), ton = (s) => String(s).replace(/([\d,]+)t/g, '$1톤');
   const isBad = (c) => /late|io|nd/.test(c);
   function top(M) { const C = M.cal, w = C.warn, k = C.wk; let h = '';
@@ -99,7 +136,7 @@ table.mc { border-collapse: separate; border-spacing: 0; width: 100%; table-layo
       + k.items.map((x) => '<button type="button" data-go="' + esc(x.n) + '"><span>' + esc(x.n) + '</span><b>' + esc(tn(x.v)) + '<small>톤</small></b>' + x.s.map((s) => s.ok ? '<em class="ok">' + esc(s.t).replace(/(\d+\/\d+)/, '<i>$1</i>') + '</em>' : '<em>' + esc(ton(s.t)) + '</em>').join('') + '</button>').join('') + '</div></section>';
     return [h, a]; }
   function grp(M) { const g = M.grp; if (!g) return '';
-    return '<section class="card tc en" style="--i:3"><div class="cardh"><h2>' + esc(g.title) + '<small>톤</small></h2><span style="flex:1"></span><button class="btn" type="button">엑셀</button></div><table class="rt"><thead><tr>' + g.head.map((h, i) => '<th' + (h.tip ? ' title="' + esc(h.tip) + '"' : '') + (i ? '' : ' style="width:27%"') + '>' + esc(h.t) + '</th>').join('') + '</tr></thead><tbody>'
+    return '<section class="card tc en" style="--i:3"><div class="cardh"><h2>' + esc(g.title) + '<small>톤</small></h2><span style="flex:1"></span><button class="btn" type="button" data-xl="#m4-grp">엑셀</button></div><table class="rt"><thead><tr>' + g.head.map((h, i) => '<th' + (h.tip ? ' title="' + esc(h.tip) + '"' : '') + (i ? '' : ' style="width:27%"') + '>' + esc(h.t) + '</th>').join('') + '</tr></thead><tbody>'
       + g.rows.map((r) => '<tr class="' + (r.tot ? 'ttl' : '') + '"><th class="' + (r.tot ? (/컬러/.test(r.n) ? 'lnC' : 'lnG') : '') + '">' + esc(r.n) + '</th>' + r.v.map((c) => '<td class="' + (c.bad ? 'bad' : c.b ? 'b' : '') + (c.t === '–' ? ' mu' : '') + '"' + (/발주 지연/.test(c.t) ? ' style="white-space:normal;line-height:1.2"' : '') + '>' + esc(c.t) + '</td>').join('') + '</tr>').join('') + '</tbody></table></section>'; }
   function sumT(M) { const s = M.sum; if (!s) return ''; let E = 'G';
     const hd = '<tr>' + s.head[0].map((h, i) => '<th' + (h.rs > 1 ? ' rowspan="' + h.rs + '"' : '') + (h.cs > 1 ? ' colspan="' + h.cs + '"' : '') + ' class="' + (i ? 'gs' : '') + '"' + (i ? '' : ' style="width:11%"') + '>' + esc(h.t.replace(/^[①②]\s*/, '')) + '</th>').join('') + '</tr><tr>' + s.head[1].map((h, i) => '<th class="' + (i === 0 || i === 6 ? 'gs' : '') + '"' + (i === 5 ? ' style="width:15%"' : i === 6 ? ' style="width:17%"' : i === 7 ? ' style="width:17%"' : '') + '>' + esc(h.t) + '</th>').join('') + '</tr>';
@@ -109,7 +146,7 @@ table.mc { border-collapse: separate; border-spacing: 0; width: 100%; table-layo
         + (r.bar ? '<td title="' + esc(ton(r.bar.tip)) + '"><div class="pw" style="' + ev + '"><div class="sb">' + r.bar.seg.map((g) => '<i class="' + g[0] + '" style="width:' + g[1] + '"></i>').join('') + '</div><b>' + esc(r.bar.pct) + '</b></div></td>' : '')
         + (r.stk ? '<td class="skc gs"' + (r.stk.rs > 1 ? ' rowspan="' + r.stk.rs + '"' : '') + (r.stk.tip ? ' title="' + esc(r.stk.tip) + '"' : '') + '>' + r.stk.lines.map((l) => l.l ? '<span>' + esc(l.l) + ' <b>' + esc(l.v) + '</b></span>' : '<b>' + esc(l.v) + '</b>').join('') + (r.stk.sm ? '<small>' + esc(r.stk.sm) + '</small>' : '') + '</td>' : '')
         + (r.jd ? '<td class="jd"' + (r.jd.rs > 1 ? ' rowspan="' + r.jd.rs + '"' : '') + (r.jd.tip ? ' title="' + esc(r.jd.tip) + '"' : '') + '><span class="' + esc(r.jd.c) + '">' + esc(ton(r.jd.t).replace(/(\d+\/\d+) 부터/, '$1부터')) + '</span></td>' : '') + '</tr>'; }).join('');
-    return '<section class="card tc en" style="--i:4"><div class="cardh"><h2>' + esc(s.title) + '<small>' + esc(s.q) + '</small></h2><div class="legend"><span><i style="background:var(--g)"></i>실입고</span><span><i style="background:var(--g-mid)"></i>입고 예정</span><span><i style="background:var(--bad)"></i>미발주</span></div><button class="btn" type="button">엑셀</button></div><table class="rt"><thead>' + hd + '</thead><tbody>' + body + '</tbody></table></section>'; }
+    return '<section class="card tc en" style="--i:4"><div class="cardh"><h2>' + esc(s.title) + '<small>' + esc(s.q) + '</small></h2><div class="legend"><span><i style="background:var(--g)"></i>실입고</span><span><i style="background:var(--g-mid)"></i>입고 예정</span><span><i style="background:var(--bad)"></i>미발주</span></div><button class="btn" type="button" data-xl="#m4-sum">엑셀</button></div><table class="rt"><thead>' + hd + '</thead><tbody>' + body + '</tbody></table></section>'; }
   function calT(M) { const C = M.cal; if (!C || !C.secs) return ''; const ds = C.days, mo = +MON.slice(5);
     const dc = (d) => (d.we ? ' we' : '') + (d.td ? ' tdy' : '') + (d.ps ? ' ps' : '') + (d.gs ? ' mon' : '');
     const hd = '<tr><th class="c0" rowspan="2">소재</th><th class="c1" rowspan="2">구분</th>' + ds.map((d) => '<th class="' + dc(d).replace(' ps', '') + '">' + d.d + '</th>').join('') + '<th class="tot" rowspan="2">계</th></tr><tr>' + ds.map((d) => '<th class="' + dc(d).replace(' ps', '') + '">' + d.w + '</th>').join('') + '</tr>';
@@ -121,24 +158,54 @@ table.mc { border-collapse: separate; border-spacing: 0; width: 100%; table-layo
         return '<tr class="r1' + k + '" data-m="' + esc(m.n) + '"><th class="c0 ln' + E.toUpperCase() + '" rowspan="2">' + esc(m.n) + '</th><th class="c1"><i>발주</i></th>' + cells(m.ord) + '<td class="tot">' + esc(m.ordT) + '</td></tr><tr class="r2' + k + '" data-m="' + esc(m.n) + '"><th class="c1"><i>입고</i></th>' + cells(m.inb || []) + '<td class="tot">' + esc(m.inbT || '') + '</td></tr>'; }).join(''); }).join('');
     const fold = calm ? '<tr class="fold"><td colspan="' + (ds.length + 3) + '">' + (OPENALL ? '▾' : '▸') + ' 발주 · 입고 지연 없는 소재 ' + calm + '종<small>' + esc(calmN.join(' · ')) + '</small></td></tr>' : '';
     const none = C.none ? '<tr class="nonef"><td colspan="' + (ds.length + 3) + '">' + esc(C.none.replace(/^▸\s*/, '').replace(/(\d+종)\s*/, '$1 · ')) + '</td></tr>' : '';
-    return '<section class="card tc en" id="calc" style="--i:5"><div class="cardh"><h2>' + mo + '월 ' + esc(C.title) + '<small>톤</small></h2><div class="legend"><span><i style="background:color-mix(in srgb, var(--ink) 6%, var(--card))"></i>실적</span><span><i style="background:var(--today);border-color:var(--ink)"></i>오늘</span><span><b style="color:var(--bad);font-weight:760">빨강</b> = 발주 · 입고 지연</span><span><b style="color:var(--bad);text-decoration:underline dotted">밑줄</b> = 미발주</span></div><button class="btn" type="button">엑셀</button></div>'
-      + '<table class="mc"><thead>' + hd + '</thead><tbody>' + body + fold + none + '</tbody></table><div class="det" id="det" hidden></div></section>'; }
+    return '<details class="card tc calD" id="calc"' + (OPENCAL ? ' open' : '') + '><summary class="cardh"><h2><span class="tg">▸</span>' + mo + '월 ' + esc(C.title) + '<small>톤</small></h2><div class="legend"><span><i style="background:color-mix(in srgb, var(--ink) 6%, var(--card))"></i>실적</span><span><i style="background:var(--today);border-color:var(--ink)"></i>오늘</span><span><b style="color:var(--bad);font-weight:760">빨강</b> = 발주 · 입고 지연</span><span><b style="color:var(--bad);text-decoration:underline dotted">밑줄</b> = 미발주</span></div><button class="btn" type="button" data-xl="#m4-cal">엑셀</button></summary>'
+      + '<table class="mc"><thead>' + hd + '</thead><tbody>' + body + fold + none + '</tbody></table><div class="det" id="det" hidden></div></details>'; }
   function lt(M) { const L = M.lt; if (!L) return '';
     return '<details class="card ltd en" style="--i:6;margin-top:16px"><summary>' + esc(L.title) + '</summary><div class="g2">' + L.tabs.map((t) => '<div><h3>' + esc(t.name) + '</h3><table class="rt"><thead><tr>' + t.head.map((h, i) => '<th' + (i === 0 ? ' style="width:120px"' : i === 1 ? ' style="width:100px"' : '') + '>' + esc(h) + '</th>').join('') + '</tr></thead><tbody>' + t.rows.map((r) => '<tr><th>' + esc(r[0]) + '</th><td class="b">' + esc(r[1].replace(' 일', '일')) + '</td><td>' + esc(r[2]) + '</td></tr>').join('') + '</tbody></table></div>').join('') + '</div></details>'; }
-  function draw(first) { const M = S.months[MON];
-    const tp = top(M); $('#bd').innerHTML = tp[0] + '<div class="two"><div class="lc">' + tp[1] + grp(M) + '</div>' + sumT(M) + '</div>' + calT(M) + lt(M);
-    if (!first) $$('#bd .en').forEach((x) => x.classList.remove('en')); else RN.count($('#bd')); }
-  const asof = (S.months[MON].sum.q.match(/기준\s*(\S+)/) || [0, ''])[1];
-  $('#pg').innerHTML = '<div class="ph en"><h1>소재</h1><span class="as">기준 <b>' + esc(asof) + '</b></span><span class="sp"></span><div class="seg" id="mo">' + MS.map((m, i) => '<button data-m="' + m + '" aria-pressed="' + (i === 0) + '">' + +m.slice(5) + '월</button>').join('') + '</div></div>' + RN.tabs(D.nav, gi, CUR) + '<div id="bd"></div>';
-  draw(true); RN.ink(); RN.seg($('#mo'));
-  $('#mo').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; MON = b.dataset.m; OPENALL = false; draw(); });
-  const showDet = (sp) => { const d = (S.months[MON].det || {})[sp.dataset.k], box = $('#det'); $$('.mc span.on').forEach((x) => x.classList.remove('on')); if (!d) { box.hidden = true; return; } sp.classList.add('on');
-    box.innerHTML = '<div class="dh"><b>' + esc(d.hd) + '</b><button type="button" class="btn" data-x="1">닫기</button></div><table class="rt"><thead><tr><th>소재</th><th>톤</th><th>발주일</th><th>상태</th><th>예상 입고일</th><th>입고 필요일</th></tr></thead><tbody>' + d.rows.map((r) => '<tr><td>' + esc(r[0]) + '</td><td class="b">' + esc(r[1]) + '</td><td>' + esc(r[2]) + '</td><td class="' + (r[6] ? 'bad' : '') + '" style="white-space:normal">' + esc(ton(r[3])) + '</td><td>' + esc(r[4]) + '</td><td>' + esc(r[5]) + '</td></tr>').join('') + '<tr class="ttl"><td>합계</td><td>' + esc(d.tot) + '</td><td colspan="4"></td></tr></tbody></table>';
+  /* 그림: 일별 발주 · 입고 막대(캘린더 칸 값을 날짜별로 더함) · 소재별 입고 확보율 고리(소재 현황 표의 확보율) */
+  const V = RN.viz;
+  function flow(M) { const C = M.cal; if (!C || !C.secs) return '';
+    return '<section class="card fl2 en" style="--i:2"><div class="cardh"><h2>' + +MON.slice(5) + '월 일별 발주 · 입고<small>톤</small></h2><div class="legend"><span><i style="background:var(--ink2)"></i>발주</span><span><i style="background:var(--g)"></i>입고</span><span>옅은 막대 = 오늘부터 예정</span></div></div><div id="fch"></div></section>'; }
+  function flowDraw(M) { const el = $('#fch'), C = M.cal; if (!el || !C || !C.secs) return; const n = C.days.length, o = new Array(n).fill(0), b = new Array(n).fill(0);
+    C.secs.forEach((s) => s.mats.forEach((m) => { m.ord.forEach((c, i) => { if (c) c.forEach((x) => { o[i] += num(x.t) || 0; }); }); (m.inb || []).forEach((c, i) => { if (c) c.forEach((x) => { b[i] += num(x.t) || 0; }); }); }));
+    const td = C.days.findIndex((d) => d.td), up = td >= 0 ? td - 1 : (C.days.some((d) => d.ps) ? n : -1);
+    el.innerHTML = V.chart({ w: el.clientWidth, h: 196, x: C.days.map((d) => d.d), xEvery: 1, we: C.days.map((d) => d.we), unit: '톤', pl: 46, pr: 8, mark: td >= 0 ? td : null, series: [{ name: '발주', type: 'bar', c: 'ink2', v: o, upto: up }, { name: '입고', type: 'bar', c: 'g', v: b, upto: up }] }); }
+  function rings(M) { const s = M.sum; if (!s) return ''; let E = 'g';
+    return '<section class="card rg en" style="--i:3"><div class="rgh"><b>소재별 입고 확보율</b><span>' + +MON.slice(5) + '월 입고 계획 대비 실입고 + 입고 예정</span><span style="color:var(--bad);font-weight:650">빨강 = 미발주 있음</span></div><div class="rgs">' + s.rows.filter((r) => r.bar).map((r) => { const gt = /\bgt\b/.test(r.cls); if (gt) E = /컬러/.test(r.n) ? 'c' : 'g'; const p = parseFloat(r.bar.pct) || 0, nb = r.v[4] && r.v[4].t !== '–' ? r.v[4].t : '';
+      return '<div class="rgi' + (gt ? ' gt' : '') + '" style="' + (gt ? '' : 'padding-top:12px') + '" data-tip="' + esc(r.n) + '|' + esc(r.bar.pct) + '|' + esc(ton(r.bar.tip)) + '">' + V.donut(null, { pct: p, size: gt ? 76 : 60, w: gt ? 9 : 7, c: nb ? 'bad' : E, label: Math.round(p) + '<small>%</small>' }) + '<span>' + esc(r.n) + '</span>' + (nb ? '<em>미발주 ' + esc(nb) + '</em>' : '') + '</div>'; }).join('') + '</div></section>'; }
+  function draw(first) {
+    const asof = M.sum ? (M.sum.q.match(/기준\s*(\S+)/) || [0, ''])[1] : '';
+    pg.innerHTML = '<div class="ph' + (first ? ' en' : '') + '"><h1>소재</h1><span class="as">기준 <b>' + esc(asof) + '</b></span><span class="sp"></span><div class="seg" id="mo">' + MS.map((m) => '<button data-m="' + m.m + '" aria-pressed="' + (m.m === MON) + '">' + +m.m.slice(5) + '월</button>').join('') + '</div></div>' + RN.tabs(NAV, gi, CUR) + '<div id="bd"></div>';
+    const tp = top(M); $('#bd').innerHTML = '<div class="top2">' + tp[1] + flow(M) + '</div>' + tp[0] + rings(M) + '<div class="two">' + grp(M) + sumT(M) + '</div>' + calT(M) + lt(M);
+    flowDraw(M); V.bind(pg); const cd = $('#calc'); if (cd) cd.addEventListener('toggle', () => { OPENCAL = cd.open; });
+    if (!first) $$('#bd .en').forEach((x) => x.classList.remove('en')); else RN.count($('#bd'));
+    RN.ink(); RN.seg($('#mo')); bind(); }
+  const load = () => { M = read(old.doc); MS = M.months; MON = (MS.find((m) => m.on) || MS[0] || {}).m || ''; };
+  /* 숫자를 누르면 옛 화면의 같은 숫자를 눌러 상세를 읽는다(업체 · 무엇을 위해 칸은 싣지 않는다) */
+  const showDet = async (sp) => { const box = $('#det'), k = sp.dataset.k.split('|'); $$('.mc span.on').forEach((x) => x.classList.remove('on'));
+    const os = [...old.doc.querySelectorAll('#m4-cal span[data-c][data-d]')].find((x) => x.dataset.c === k[0] && x.dataset.k === k[1] && x.dataset.d === k[2]); if (!os) { box.hidden = true; return; }
+    os.click(); await new Promise((r) => setTimeout(r, 120)); const dd = old.doc.querySelector('#s-det2'), t = dd && dd.querySelector('table'); if (!t) { box.hidden = true; return; } sp.classList.add('on');
+    const agg = new Map(); [...t.tBodies[0].children].filter((r) => r.cells.length === 8).forEach((r) => { const c = [0, 3, 4, 5, 6].map((i) => T(r.cells[i])), key = c.join('|'), a = agg.get(key) || { c, n: 0, neg: 0 }; a.n += num(T(r.cells[2])) || 0; if (r.querySelector('.neg')) a.neg = 1; agg.set(key, a); });
+    const ft = t.tFoot ? T(t.tFoot.rows[0].cells[2]) : '';
+    box.innerHTML = '<div class="dh"><b>' + esc(T(dd.querySelector('.dethd span'))) + '</b><button type="button" class="btn" data-x="1">닫기</button></div><table class="rt"><thead><tr><th>소재</th><th>톤</th><th>발주일</th><th>상태</th><th>예상 입고일</th><th>입고 필요일</th></tr></thead><tbody>' + [...agg.values()].map((a) => '<tr><td>' + esc(a.c[0]) + '</td><td class="b">' + Math.round(a.n).toLocaleString('en-US') + '</td><td>' + esc(a.c[1]) + '</td><td class="' + (a.neg ? 'bad' : '') + '" style="white-space:normal">' + esc(ton(a.c[2])) + '</td><td>' + esc(a.c[3]) + '</td><td>' + esc(a.c[4]) + '</td></tr>').join('') + '<tr class="ttl"><td>합계</td><td>' + esc(ft) + '</td><td colspan="4"></td></tr></tbody></table>';
     box.hidden = false; box.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); };
-  $('#bd').addEventListener('click', (e) => {
-    const go = e.target.closest('[data-go]'); if (go) { const rs = $$('.mc tr[data-m="' + go.dataset.go + '"]'); if (!rs.length) return; rs.forEach((r) => { r.classList.remove('hid', 'flash'); r.offsetWidth; r.classList.add('flash'); }); rs[0].scrollIntoView({ block: 'center', behavior: 'smooth' }); return; }
-    if (e.target.closest('tr.fold')) { OPENALL = !OPENALL; const y = scrollY; draw(); scrollTo(0, y); return; }
-    if (e.target.closest('[data-x]')) { $('#det').hidden = true; $$('.mc span.on').forEach((x) => x.classList.remove('on')); return; }
-    const sp = e.target.closest('.mc td span[data-k]'); if (sp) showDet(sp); });
+  function bind() {
+    $('#mo').addEventListener('click', async (e) => { const b = e.target.closest('button'); if (!b || busy || b.dataset.m === MON) return; busy = true; pg.style.opacity = '.55'; const ob = [...old.doc.querySelectorAll('#gk-mon button')].find((x) => x.dataset.m === b.dataset.m); await old.click(ob, '#gk-mat'); old.doc.querySelectorAll('#gk-mat details').forEach((x) => { x.open = true; }); await old.wait(); pg.style.opacity = ''; busy = false; OPENALL = false; load(); draw(); });
+    $('#bd').addEventListener('click', (e) => {
+      const xl = e.target.closest('[data-xl]'); if (xl) { const ob = old.doc.querySelector(xl.dataset.xl + ' .xbtn'); if (ob) ob.click(); return; }
+      if (e.target.closest('summary') && e.target.closest('[data-xl]')) e.preventDefault();
+      const go = e.target.closest('[data-go]'); if (go) { OPENCAL = true; $('#calc').open = true; const rs = $$('.mc tr[data-m="' + go.dataset.go + '"]'); if (!rs.length) return; rs.forEach((r) => { r.classList.remove('hid', 'flash'); r.offsetWidth; r.classList.add('flash'); }); rs[0].scrollIntoView({ block: 'center', behavior: 'smooth' }); return; }
+      if (e.target.closest('tr.fold')) { OPENALL = !OPENALL; const y = scrollY; draw(); scrollTo(0, y); return; }
+      if (e.target.closest('[data-x]')) { $('#det').hidden = true; $$('.mc span.on').forEach((x) => x.classList.remove('on')); return; }
+      const sp = e.target.closest('.mc td span[data-k]'); if (sp) showDet(sp); }); }
+  try {
+    old = await RN.old('gyehoek.html', { ready: '.hb-wall', root: '#main' });
+    RN.setFresh(RN.frame(old.doc, { nav: NAV, fresh: null }).fresh);
+    old.doc.querySelector('#gk-tab button[data-t="mat"]').click();
+    for (let i = 0; i < 150 && !old.doc.querySelector('#m4-sum table'); i++) await new Promise((r) => setTimeout(r, 200));
+    if (!old.doc.querySelector('#m4-sum table')) throw new Error('소재 자료를 받지 못했습니다');
+    old.doc.querySelectorAll('#gk-mat details').forEach((x) => { x.open = true; }); await old.wait();
+    load(); draw(true);
+  } catch (e) { RN.fail(pg, e); }
 })();
 </script></body></html>

@@ -3,17 +3,19 @@
 <link rel="stylesheet" href="rn.css">
 <style>
 /* 그룹별 가동계획 — 이 화면에만 쓰는 모양 */
-.gpw { display: grid; grid-template-columns: 268px 1fr; gap: 16px; align-items: start; }
-.gpw.G { --e: var(--g); --es: var(--g-soft); --em: var(--g-mid); } .gpw.C { --e: var(--c); --es: var(--c-soft); --em: var(--c-mid); }
-.gl { padding: 8px; display: grid; gap: 4px; position: sticky; top: 72px; }
+#bd.G { --e: var(--g); --es: var(--g-soft); --em: var(--g-mid); } #bd.C { --e: var(--c); --es: var(--c-soft); --em: var(--c-mid); }
+.gtop { display: grid; grid-template-columns: minmax(400px, .42fr) 1fr; gap: 16px; margin-bottom: 16px; align-items: stretch; }
+.gl { padding: 10px 12px 12px; } .gd { display: grid; grid-template-columns: auto 1fr; gap: 14px; align-items: center; } .gls { display: grid; gap: 2px; min-width: 0; }
+.gi .nm span { display: inline-flex; align-items: center; gap: 7px; } .gi .nm span i { width: 10px; height: 10px; border-radius: 3px; flex: none; }
+.gv { min-width: 0; } .gvb { display: grid; grid-template-columns: 1fr 260px; gap: 22px; padding: 0 20px 12px; align-items: start; } .gvb .cap { font-size: 13.5px; font-weight: 650; color: var(--ink2); margin-bottom: 8px; } .gvb .cap small { font-weight: 500; color: var(--ink3); margin-left: 5px; } .gvb .vhb .l { overflow: visible; }
 .gl h3 { margin: 6px 10px 6px; font-size: 13.5px; font-weight: 650; color: var(--ink3); display: flex; justify-content: space-between; } .gl h3 b { color: var(--ink2); font-weight: 650; }
-.gi { position: relative; display: block; width: 100%; text-align: left; padding: 11px 12px 12px 16px; border-radius: 10px; transition: background-color .15s; }
+.gi { position: relative; display: block; width: 100%; text-align: left; padding: 8px 10px 9px 14px; border-radius: 10px; transition: background-color .15s; }
 .gi:hover { background: var(--card2); }
 .gi[aria-pressed="true"] { background: var(--es); }
 .gi[aria-pressed="true"]::before { content: ''; position: absolute; left: 4px; top: 12px; bottom: 12px; width: 3px; border-radius: 3px; background: var(--e); }
-.gi .nm { font-size: 14.5px; font-weight: 700; display: flex; align-items: baseline; justify-content: space-between; gap: 8px; white-space: nowrap; }
+.gi .nm { font-size: 14px; font-weight: 700; display: flex; align-items: baseline; justify-content: space-between; gap: 8px; white-space: nowrap; }
 .gi .nm b { font-size: 17px; font-weight: 750; letter-spacing: -.02em; } .gi .nm b small { font-size: 12.5px; font-weight: 600; color: var(--ink3); margin-left: 2px; }
-.gi .trk { margin-top: 8px; height: 6px; background: color-mix(in srgb, var(--ink) 8%, transparent); }
+.gi .trk { margin-top: 6px; height: 5px; background: color-mix(in srgb, var(--ink) 8%, transparent); }
 .gi .rm { margin-top: 6px; font-size: 13.5px; color: var(--ink3); white-space: nowrap; } .gi .rm b { color: var(--ink2); font-weight: 650; }
 .calc2 { overflow: clip; }
 .ch { display: flex; align-items: center; gap: 22px; padding: 16px 20px 12px; flex-wrap: wrap; }
@@ -50,68 +52,70 @@ table.ct { border-collapse: separate; border-spacing: 0; width: 100%; table-layo
 .wk .dt { display: block; font-size: 20px; } .wk .wn { font-size: 13px; color: var(--ink3); margin-bottom: 6px; }
 .wk .wd { display: flex; justify-content: space-between; gap: 6px; font-size: 13px; color: var(--ink2); min-height: 22px; align-items: center; text-align: left; padding: 0 4px; border-top: 1px dashed var(--line); } .wk .wd span { min-width: 0; line-height: 1.2; } .wk .wd b { font-weight: 700; color: var(--ink); }
 .emp { padding: 60px 0; text-align: center; color: var(--ink3); font-size: 14px; }
-@media (max-width: 1420px) { .gpw { grid-template-columns: 228px 1fr; gap: 12px; } .ct .wk { width: 132px; } .ct td { padding: 6px 4px 7px; } .it { padding: 3px 5px; font-size: 12.5px; } .ch { gap: 14px; } .ch .kv { gap: 14px; } .gi .nm { font-size: 13.5px; } }
+@media (max-width: 1420px) { .gtop { grid-template-columns: minmax(372px, .4fr) 1fr; gap: 12px; } .gvb { grid-template-columns: 1fr 210px; gap: 14px; padding: 0 14px 10px; } .gi .nm b { font-size: 15px; } .ct .wk { width: 132px; } .ct td { padding: 6px 4px 7px; } .it { padding: 3px 5px; font-size: 12.5px; } .ch { gap: 14px; } .ch .kv { gap: 14px; } .gi .nm { font-size: 13.5px; } }
 </style></head><body>
 <main class="page" id="pg"></main>
-<script src="rn.js"></script>
+<script src="rn.js"></script><script src="viz.js"></script><script src="bridge.js"></script>
 <script>
 (async function () {
-  const { $, $$, esc } = RN, CUR = 'grp_plan.html', WD = '월화수목금토일';
-  const [D, S] = await Promise.all([fetch('data.json').then((r) => r.json()), fetch('d_grp_plan.json').then((r) => r.json())]);
-  const gi = RN.shell(D.nav, CUR, D.fresh);
-  const n0 = (v) => Math.round(+v || 0).toLocaleString('en-US'), TODAY = S.today.slice(2).replace(/-/g, ''), md = (s) => +s.slice(2, 4) + '/' + +s.slice(4, 6);
+  const { $, $$, esc, num, T } = RN, CUR = 'grp_plan.html';
+  const NAV = (await (await fetch('nav.json')).json()).nav, gi = RN.shell(NAV, CUR, { act: '–', data: '–' });
+  const pg = $('#pg'); RN.loading(pg);
   const KC = (p) => (/^AZ/.test(p) ? 'var(--az)' : /^AL/.test(p) ? 'var(--al)' : /^MAC/.test(p) ? 'var(--mac)' : 'var(--cc)');
-  let P = '도금', MON = '', G = null; const F = new Set();
-  const part = () => S.groups.filter((g) => g.p === P);
-  const months = () => [...new Set(part().flatMap((g) => g.r.map((r) => r[0].slice(0, 4))))].sort();
-  const sum = (a) => a.reduce((q, r) => q + r[4], 0);
-  function draw(first) {
-    const MS = months(); if (!MS.includes(MON)) MON = MS[0];
-    const gs = part().map((g) => ({ g: g.g, r: g.r.filter((r) => r[0].slice(0, 4) === MON) })).filter((g) => g.r.length).map((g) => Object.assign(g, { t: sum(g.r), rem: sum(g.r.filter((r) => r[0] >= TODAY)) })).sort((a, b) => b.t - a.t);
-    if (!G || !gs.find((x) => x.g === G)) { G = gs.length ? gs[0].g : null; F.clear(); }
-    const mo = +MON.slice(2), yy = 2000 + +MON.slice(0, 2), isCur = MON === TODAY.slice(0, 4), mx = Math.max(1, ...gs.map((x) => x.t));
-    $('#mo').innerHTML = MS.map((m) => '<button data-m="' + m + '" aria-pressed="' + (m === MON) + '">' + +m.slice(2) + '월</button>').join(''); RN.seg($('#mo'));
-    const side = '<aside class="card gl en" style="--i:1"><h3>판매그룹<b>' + mo + '월 계획 톤</b></h3>' + gs.map((x) => '<button type="button" class="gi" data-g="' + esc(x.g) + '" aria-pressed="' + (x.g === G) + '"><div class="nm"><span>' + esc(x.g) + '</span><b>' + n0(x.t) + '</b></div><div class="trk"><i style="width:' + (x.t / mx * 100).toFixed(1) + '%"></i></div>' + (isCur ? '<div class="rm">남은 계획 <b>' + n0(x.rem) + '톤</b></div>' : '') + '</button>').join('') + '</aside>';
-    const cur = gs.find((x) => x.g === G), base = cur ? cur.r.filter((r) => r[0] >= TODAY) : [];
-    const pm = {}; base.forEach((r) => { pm[r[3]] = (pm[r[3]] || 0) + r[4]; });
-    const order = Object.entries(pm).sort((a, b) => b[1] - a[1]).map((x) => x[0]); [...F].forEach((f) => { if (!pm[f]) F.delete(f); });
-    const rows = base.filter((r) => !F.size || F.has(r[3]));
-    const lab = P === '도금' ? '목적지' : '고객사 · 지역', plab = P === '도금' ? '강종' : '품명';
-    const byD = {}; rows.forEach((r) => { const d = (byD[r[0]] = byD[r[0]] || {}), k = r[1] + '|' + r[3], c = (d[k] = d[k] || { dst: r[1], pdt: r[3], t: 0 }); c.t += r[4]; });
-    const first1 = new Date(yy, mo - 1, 1), last = new Date(yy, mo, 0), ds = (x) => String(x.getFullYear()).slice(2) + String(x.getMonth() + 1).padStart(2, '0') + String(x.getDate()).padStart(2, '0');
-    const st = new Date(first1); st.setDate(1 - ((first1.getDay() + 6) % 7));
-    let h = '<table class="ct"><thead><tr>' + [...WD].map((w, i) => '<th class="' + (i > 4 ? 'we' : '') + '">' + w + '</th>').join('') + '<th class="wk">주 계</th></tr></thead><tbody>';
-    for (let c = new Date(st); c <= last; c.setDate(c.getDate() + 7)) {
-      const e = new Date(c); e.setDate(c.getDate() + 6); const past = ds(e) < TODAY; h += '<tr class="' + (past ? 'past' : '') + '">'; let WT = 0; const W9 = {}, WN = new Set();
-      for (let i = 0; i < 7; i++) {
-        const x = new Date(c); x.setDate(c.getDate() + i); const s = ds(x);
-        if (x < first1 || x > last) { h += '<td class="off"></td>'; continue; }
-        if (s < TODAY) { h += '<td class="off"><span class="dn">' + md(s) + '</span></td>'; continue; }
-        const L = Object.values(byD[s] || {}).sort((a, b) => b.t - a.t), T = L.reduce((q, v) => q + v.t, 0); WT += T; L.forEach((v) => { W9[v.dst] = (W9[v.dst] || 0) + v.t; });
-        rows.forEach((r) => { if (r[0] === s) WN.add(r[2]); });
-        h += '<td class="' + (s === TODAY ? 'tdy' : '') + (i > 4 ? ' we' : '') + '"><div class="dh"><span class="dn">' + md(s) + '(' + WD[i] + ')</span>' + (T ? '<b class="dt">' + n0(T) + '<small>톤</small></b>' : '') + '</div>';
-        L.slice(0, 4).forEach((v) => { h += '<div class="it" style="--k:' + KC(v.pdt) + '" title="' + esc(v.dst + ' · ' + v.pdt + ' · ' + n0(v.t) + '톤') + '"><span class="ds">' + esc(P === '도금' ? v.dst : v.pdt) + '</span><span class="rv"><span class="fm">' + esc(P === '도금' ? v.pdt : v.dst) + '</span><span class="tt">' + n0(v.t) + '</span></span></div>'; });
-        if (L.length > 4) h += '<div class="more" title="' + esc(L.slice(4).map((v) => v.dst + ' ' + v.pdt + ' ' + n0(v.t) + '톤').join('\n')) + '">외 ' + (L.length - 4) + '건 · ' + n0(L.slice(4).reduce((q, v) => q + v.t, 0)) + '톤</div>';
-        if (!L.length) h += '<div class="none">생산 없음</div>';
-        h += '</td>';
-      }
-      const top = Object.entries(W9).sort((a, b) => b[1] - a[1]);
-      h += '<td class="wk">' + (WT ? '<b class="dt">' + n0(WT) + '<small>톤</small></b><div class="wn">' + WN.size + '곳</div>' + top.slice(0, 3).map(([d, t]) => '<div class="wd"><span>' + esc(d) + '</span><b>' + n0(t) + '</b></div>').join('') : '') + '</td></tr>';
-    }
-    h += '</tbody></table>';
-    const main = '<section class="card calc2 en" style="--i:2"><div class="ch"><h2>' + esc(G || '') + ' ' + mo + '월 생산계획</h2><div class="kv"><div>' + (isCur ? '남은 계획' : '월 계획') + '<b>' + n0(sum(rows)) + '<small>톤</small></b></div><div>' + lab + '<b>' + new Set(rows.map((r) => r[2])).size + '<small>곳</small></b></div><div>' + plab + '<b>' + new Set(rows.map((r) => r[3])).size + '<small>종</small></b></div></div></div>'
-      + '<div class="fl"><span class="lb">' + plab + '</span><button type="button" class="chip" data-f="" aria-pressed="' + !F.size + '">전체<small>' + n0(sum(base)) + '톤</small></button>' + order.map((p) => '<button type="button" class="chip" data-f="' + esc(p) + '" aria-pressed="' + F.has(p) + '" style="--k:' + KC(p) + '"><i></i>' + esc(p) + '<small>' + n0(pm[p]) + '톤</small></button>').join('') + '</div>'
-      + (cur ? h : '<div class="emp">계획 없음</div>') + '</section>';
-    $('#bd').className = 'gpw ' + (P === '도금' ? 'G' : 'C'); $('#bd').innerHTML = side + main;
-    if (!first) $$('#bd .en').forEach((x) => x.classList.remove('en'));
+  /* 고객사 이름은 싣지 않는다: 항구(도금 · 영문) · 지역 · 용도 · 부서 이름만 그대로, 나머지는 '고객사' */
+  const KEEP = new Set('도금수출|자가재|도금국내|자동차내수|자동차수출|경북 포항시(컬러공장)|포항시·컬러공장|서남아|대구광역시|대구|임가공|울산광역시|울산|유럽|중국·인도|자동차|가전용|건재용(유통)|페일캔용|경기 화성군|화성군|유통|파이프|중국·베트남|동남아|MAC 내수|걸프|일본|건재용|패턴맥|임가공 이관/컬러소재용|멕시코|경북 칠곡군|칠곡군|중국|중남미|부산광역시|부산|컬러소재용|기타|동부|서부|컬러 사용|캐나다|대양주|아프리카|계획재|가전내수|건재수출|중남미(멕시코)|미국|주문재|서남아(인도)|유럽(터키)|해외가전기타|동남아(태국)|브라질|아프리카(남아공)|가전 내수|북미|후물컬러(1.5~2.3t)|고반사 컬러|수요개발'.split('|'));
+  const lab = (P, s) => (KEEP.has(s) || (P === '도금' && /^[A-Za-z0-9 .\-]+$/.test(s)) ? s : '고객사');
+  const tn = (s) => String(s || '').replace(/t$/, '');
+  /* 옛 그룹별 가동계획 화면에서 읽기 */
+  function read(doc) {
+    const q = (s, r) => (r || doc).querySelector(s), qa = (s, r) => [...(r || doc).querySelectorAll(s)];
+    const own = (e, sel) => { if (!e) return ''; const c = e.cloneNode(true); c.querySelectorAll(sel).forEach((x) => x.remove()); return T(c); };
+    const parts = qa('#gp-pt button').map((b) => ({ p: b.dataset.p, on: b.classList.contains('on') })), P = (parts.find((x) => x.on) || { p: '도금' }).p;
+    const t = q('#gp-cal table');
+    return { P, parts, showParts: !q('#gp-pt').hidden,
+      groups: qa('#gp-gl .gp-gi').map((g) => ({ g: g.dataset.g, on: g.classList.contains('on'), t: tn(T(q('b', g))) })),
+      months: qa('#gp-mo button').map((b) => ({ m: b.dataset.m, on: b.classList.contains('on') })),
+      title: T(q('#gp-ttl')), kp: qa('#gp-kp > span').map((x) => { const v = T(q('b', x)).match(/^([\d,]+)(.*)$/) || [0, T(q('b', x)), '']; return { l: own(x, 'b'), v: v[1], u: v[2] === 't' ? '톤' : v[2] }; }),
+      plab: T(q('#gp-fl .lb')), chips: qa('#gp-fl .gp-chip').map((c) => ({ f: c.dataset.f, on: c.classList.contains('on'), n: own(c, 'small,i'), t: tn(T(q('small', c))) })),
+      rows: t ? [...t.tBodies[0].rows].map((r) => ({ past: r.classList.contains('past'), cells: [...r.cells].map((td) => { const k = td.classList;
+        if (k.contains('gp-wk')) return { wk: 1, tot: tn(own(q('b', td), 'small')), n: T(q(':scope > span:not(.gp-wd)', td)), top: qa('.gp-wd', td).map((w) => ({ d: lab(P, T(q('em', w))), t: own(w, 'em') })) };
+        const dn = T(q('.gp-dn', td)), mo = q('.gp-more', td);
+        return { off: k.contains('off'), tdy: k.contains('today'), we: k.contains('we'), dn, tot: tn(own(q('.gp-dt', td), 'small')), none: !!q('.gp-none', td),
+          items: qa('.gp-it', td).map((x) => ({ ds: lab(P, T(q('.ds', x))), fm: T(q('.fm', x)), tt: T(q('.tt', x)) })),
+          more: mo ? { t: T(mo).replace(/([\d,]+)t$/, '$1톤'), list: (mo.title || '').split('\n').filter(Boolean).map((ln) => { const a = ln.trim().split(/\s+/), tt = a.pop(), fm = a.pop(); return lab(P, a.join(' ')) + ' ' + fm + ' ' + tt.replace(/t$/, '톤'); }) } : null }; }) })) : [] };
   }
-  $('#pg').innerHTML = '<div class="ph en"><h1>그룹별 가동계획</h1><span class="as"><b>' + md(TODAY) + '</b> 이후 계획</span><span class="sp"></span><div class="seg" id="pt"><button data-p="도금" aria-pressed="true">도금</button><button data-p="컬러" aria-pressed="false">컬러</button></div><div class="seg" id="mo"></div></div>'
-    + RN.tabs(D.nav, gi, CUR) + '<div id="bd"></div>';
-  RN.seg($('#pt')); draw(true); RN.ink();
-  $('#pt').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; P = b.dataset.p; G = null; F.clear(); draw(); });
-  $('#mo').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; MON = b.dataset.m; draw(); });
-  $('#bd').addEventListener('click', (e) => {
-    const g = e.target.closest('.gi'); if (g) { G = g.dataset.g; F.clear(); draw(); return; }
-    const c = e.target.closest('.chip'); if (c) { const f = c.dataset.f; if (!f) F.clear(); else if (F.has(f)) F.delete(f); else F.add(f); draw(); } });
+  function render(S, first) {
+    const P = S.P, mo = S.months.find((m) => m.on) || S.months[0] || { m: '' }, mx = Math.max(1, ...S.groups.map((x) => num(x.t)));
+    const V = RN.viz, PC = P === '도금' ? ['g', 'g-mid', 'ink2', 'ink3', 'cell'] : ['c', 'c-mid', 'ink2', 'ink3', 'cell'], gsum = S.groups.reduce((q, x) => q + num(x.t), 0);
+    const segs = S.groups.slice(0, 5).map((x, i) => ({ t: x.g, v: num(x.t), c: PC[i] }));
+    const side = '<section class="card gl' + (first ? ' en' : '') + '" style="--i:1"><h3>판매그룹 비중<b>' + +mo.m.slice(5) + '월 계획 톤</b></h3><div class="gd">' + V.donut(segs, { size: 128, w: 15, label: V.nf(gsum), sub: '톤' }) + '<div class="gls">' + S.groups.map((x, i) => '<button type="button" class="gi" data-g="' + esc(x.g) + '" aria-pressed="' + x.on + '"><div class="nm"><span><i style="background:var(--' + (PC[i] || 'line') + ')"></i>' + esc(x.g) + '</span><b>' + esc(x.t) + '</b></div><div class="trk"><i style="width:' + (num(x.t) / mx * 100).toFixed(1) + '%"></i></div></button>').join('') + '</div></div></section>';
+    // 일 생산계획 막대: 달력 칸의 날짜 합계 그대로(지난 날은 값 없음)
+    const days = S.rows.flatMap((r) => r.cells.filter((c) => !c.wk && c.dn)), dx = days.map((c) => String(parseInt(c.dn.split('/')[1], 10))), dv = days.map((c) => (c.off ? null : num(c.tot) || 0)), dmark = days.findIndex((c) => c.tdy), dwe = days.map((c, i) => { const m = c.dn.match(/\((.)\)/); return m ? /토|일/.test(m[1]) : false; });
+    const ch = S.chips.filter((c) => c.f).slice(0, 6), KT = (p) => (P !== '도금' ? 'c' : /^AZ/.test(p) ? 'g-mid' : /^MAC/.test(p) ? 'ink3' : 'g');
+    const vis = '<section class="card gv' + (first ? ' en' : '') + '" style="--i:2"><div class="ch"><h2>' + esc(S.title) + '</h2><div class="kv">' + S.kp.map((k) => '<div>' + esc(k.l) + '<b>' + esc(k.v) + '<small>' + esc(k.u) + '</small></b></div>').join('') + '</div></div><div class="gvb"><div><div class="cap">일 생산계획<small>톤</small></div><div id="dch"></div></div><div><div class="cap">' + esc(S.plab) + '별 ' + esc((S.kp[0] || {}).l || '') + '<small>톤</small></div>' + (ch.length ? V.hbars(ch.map((c) => ({ t: c.n, v: num(c.t), c: KT(c.f) })), { lw: 78 }) : '') + '</div></div></section>';
+    let h = '<table class="ct"><thead><tr>' + [...'월화수목금토일'].map((w, i) => '<th class="' + (i > 4 ? 'we' : '') + '">' + w + '</th>').join('') + '<th class="wk">주 계</th></tr></thead><tbody>';
+    S.rows.forEach((r) => { h += '<tr class="' + (r.past ? 'past' : '') + '">' + r.cells.map((c) => {
+      if (c.wk) return '<td class="wk">' + (c.tot ? '<b class="dt">' + esc(c.tot) + '<small>톤</small></b><div class="wn">' + esc(c.n) + '</div>' + c.top.map((w) => '<div class="wd"><span>' + esc(w.d) + '</span><b>' + esc(w.t) + '</b></div>').join('') : '') + '</td>';
+      if (c.off) return '<td class="off">' + (c.dn ? '<span class="dn">' + esc(c.dn) + '</span>' : '') + '</td>';
+      return '<td class="' + (c.tdy ? 'tdy' : '') + (c.we ? ' we' : '') + '"><div class="dh"><span class="dn">' + esc(c.dn) + '</span>' + (c.tot ? '<b class="dt">' + esc(c.tot) + '<small>톤</small></b>' : '') + '</div>'
+        + c.items.map((v) => '<div class="it" style="--k:' + KC(v.fm) + '" title="' + esc(v.ds + ' · ' + v.fm + ' · ' + v.tt + '톤') + '"><span class="ds">' + esc(P === '도금' ? v.ds : v.fm) + '</span><span class="rv"><span class="fm">' + esc(P === '도금' ? v.fm : v.ds) + '</span><span class="tt">' + esc(v.tt) + '</span></span></div>').join('')
+        + (c.more ? '<div class="more" title="' + esc(c.more.list.join('\n')) + '">' + esc(c.more.t) + '</div>' : '') + (c.none ? '<div class="none">생산 없음</div>' : '') + '</td>'; }).join('') + '</tr>'; });
+    h += '</tbody></table>';
+    const main = '<section class="card calc2' + (first ? ' en' : '') + '" style="--i:3"><div class="fl" style="padding-top:14px"><span class="lb" style="font-size:15px;font-weight:740;color:var(--ink);margin-right:10px">날짜별 계획</span><span class="lb">' + esc(S.plab) + '</span>' + S.chips.map((c) => '<button type="button" class="chip" data-f="' + esc(c.f) + '" aria-pressed="' + c.on + '"' + (c.f ? ' style="--k:' + KC(c.f) + '"' : '') + '>' + (c.f ? '<i></i>' : '') + esc(c.n) + '<small>' + esc(c.t) + '톤</small></button>').join('') + '</div>'
+      + (S.rows.length ? h : '<div class="emp">계획 없음</div>') + '</section>';
+    const td = (S.rows.flatMap((r) => r.cells).find((c) => c.tdy) || {}).dn || '';
+    pg.innerHTML = '<div class="ph' + (first ? ' en' : '') + '"><h1>그룹별 가동계획</h1><span class="as">' + (td ? '<b>' + esc(td.replace(/\(.*/, '')) + '</b> 이후 계획' : '') + '</span><span class="sp"></span>' + (S.showParts ? '<div class="seg" id="pt">' + S.parts.map((x) => '<button data-p="' + esc(x.p) + '" aria-pressed="' + x.on + '">' + esc(x.p) + '</button>').join('') + '</div>' : '') + '<div class="seg" id="mo">' + S.months.map((m) => '<button data-m="' + m.m + '" aria-pressed="' + m.on + '">' + +m.m.slice(5) + '월</button>').join('') + '</div></div>'
+      + RN.tabs(NAV, gi, CUR) + '<div id="bd" class="' + (P === '도금' ? 'G' : 'C') + '"><div class="gtop">' + side + vis + '</div>' + main + '</div>';
+    const de = $('#dch'); if (de && dx.length) de.innerHTML = V.chart({ w: de.clientWidth, h: 190, x: dx, unit: '톤', pl: 44, pr: 8, we: dwe, mark: dmark >= 0 ? dmark : null, xEvery: 1, series: [{ name: '일 생산계획', type: 'bar', c: P === '도금' ? 'g' : 'c', v: dv }] }); V.bind(pg);
+    RN.ink(); if ($('#pt')) RN.seg($('#pt')); RN.seg($('#mo'));
+  }
+  let old, busy = false;
+  const go = async (sel, val) => { if (busy) return; const el = [...old.doc.querySelectorAll(sel)].find((x) => val(x)); if (!el) return; busy = true; pg.style.opacity = '.55'; await old.click(el, '#gp-main'); pg.style.opacity = ''; busy = false; const y = scrollY; render(read(old.doc), false); scrollTo(0, y); };
+  pg.addEventListener('click', (e) => {
+    const b = e.target.closest('#pt button'); if (b) return go('#gp-pt button', (x) => x.dataset.p === b.dataset.p);
+    const m = e.target.closest('#mo button'); if (m) return go('#gp-mo button', (x) => x.dataset.m === m.dataset.m);
+    const g = e.target.closest('.gi'); if (g) return go('#gp-gl .gp-gi', (x) => x.dataset.g === g.dataset.g);
+    const c = e.target.closest('.chip'); if (c) return go('#gp-fl .gp-chip', (x) => x.dataset.f === c.dataset.f); });
+  try { old = await RN.old('grp_plan.html', { ready: '#gp-cal table', root: '#gp-main' }); RN.setFresh(RN.frame(old.doc, { nav: NAV, fresh: null }).fresh); render(read(old.doc), true); } catch (e) { RN.fail(pg, e); }
 })();
 </script></body></html>
