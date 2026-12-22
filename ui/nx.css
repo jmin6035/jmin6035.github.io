@@ -1,0 +1,177 @@
+/* 가동포털 전면 개편(12/22 사용자 '디자인이 문제다 · 캘린더든 표든 촌스럽다') — 새 화면 틀.
+   원칙: 바탕은 조용한 회색 · 글자는 먹색 · 강조색 하나(코발트) · 색은 도금/컬러 구분과 문제에만 · 색 덩어리(남색 옆 메뉴 · 남색 표 머리 · 주황 판 · 검은 이름표)를 없앤다 · 모든 칸 선은 남긴다.
+   기본으로 켜짐. ?ui=nx0 → 옛 톤. 이 파일은 nx_src.css 에서 만든다(html.nx:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) = 세기 올린 머리말). */
+
+/* ── 1. 색 · 치수 ─────────────────────────────────────────── */
+html.nx.nx, html.nx.nx body {
+  --nx-ink: #0b1220; --nx-ink2: #3a4556; --nx-mu: #667181; --nx-faint: #98a2b3;
+  --nx-bg: #f5f6f8; --nx-card: #ffffff; --nx-hair: #e4e7ec; --nx-cell: #b9c1cc; --nx-line: #5b6676;
+  --nx-head: #f2f4f7; --nx-head2: #f8f9fb; --nx-sum: #eef2f8;
+  --nx-acc: #2247c9; --nx-acc-bg: #edf1fd; --nx-navy: #14213a;
+  --nx-g: #2247c9; --nx-c: #0b7a6d; --nx-bad: #b42318; --nx-bad-bg: #fdeceb; --nx-warn: #b54708; --nx-warn-bg: #fdf1e3; --nx-ok: #177245;
+  --nx-az: #fbe3cf; --nx-al: #d9e6f7; --nx-sts: #d3ece8; --nx-mac: #e3dcf5; --nx-cc: #e1f0e5; --nx-stop: #eceef2; --nx-we: #fdeeee;
+
+  --ink: #0b1220; --ink-2: #3a4556; --ink-3: #667181; --bg: #f5f6f8; --surface: #ffffff; --surface-2: #f8f9fb;
+  --line: #e4e7ec; --grid: #e9ecf0; --hover: #f3f5f9; --tint: #f3f5fb; --tint-2: #e8edfb; --sub: #f2f4f7; --zebra: #fbfbfc;
+  --brand: #2247c9; --brand-2: #2247c9; --brand-3: #7d97e8; --on-brand: #ffffff;
+  --th: #f2f4f7; --th-ink: #0b1220; --head-1: #f2f4f7; --head-2: #f8f9fb;
+  --v3-th: #f2f4f7; --v3-th-2: #f8f9fb; --v3-th-ink: #0b1220; --v3-line: #dfe3e9; --v2-line: #dfe3e9; --v2-th: #f2f4f7;
+  --v3-grp: #f8f9fb; --v3-sum: #eef2f8; --v3-r: 12px; --r: 12px;
+  --gc-g: #2247c9; --gc-c: #0b7a6d; --gt-g: #edf1fd; --gt-c: #e3f3f0; --c1: #2247c9; --c2: #0b7a6d; --s1: #2247c9; --vz-1: #2247c9; --vz-c1: #2247c9;
+  --bad: #b42318; --bad-bg: #fdeceb; --down: #b42318; --warn: #b54708; --warn-bg: #fdf1e3; --good: #177245; --up: #177245;
+  --side-bg: #fbfbfc; --side-ink: #1f2937; --side-ink-2: #5b6676; --side-line: #e7eaee; --side-hi: rgba(11, 18, 32, .05);
+  --shadow: none; --shadow-up: 0 12px 32px -8px rgba(11, 18, 32, .18), 0 0 0 1px rgba(11, 18, 32, .06);
+}
+html.nx:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body { background: var(--nx-bg); color: var(--nx-ink); font-feature-settings: 'tnum', 'ss06'; -webkit-font-smoothing: antialiased; letter-spacing: -.005em; }
+html.nx ::selection { background: #cdd8fb; }
+html.nx:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) :focus-visible { outline: 2px solid var(--nx-acc); outline-offset: 2px; }
+
+/* ── 2. 옆 메뉴: 남색 판 → 밝은 판 ───────────────────────── */
+html.nx:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .side { background: var(--side-bg); border-right: 1px solid var(--side-line); color: var(--side-ink); }
+html.nx:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .side::before { content: none; }
+html.nx:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .side > .brand { color: var(--nx-ink); border-bottom: 0; padding: 18px 18px 12px; }
+html.nx:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .side > .brand b { letter-spacing: .02em; font-size: 14.5px; font-weight: 800; color: var(--nx-ink); }
+html.nx:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .side > .brand small, html.nx:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .topbar .brand small { color: var(--nx-mu); font-size: 13.5px; }
+html.nx:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .side > .brand svg { width: 30px; height: 30px; border-radius: 8px; }
+html.nx:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .shell-nav { padding-top: 4px; }
+html.nx:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .shell-nav :is(.nv-m, .nv-grp) { color: var(--nx-ink2); font-weight: 700; font-size: 14px; background: transparent; border-radius: 8px; }
+html.nx:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .shell-nav :is(.nv-m, .nv-grp) svg { color: var(--nx-faint); opacity: 1; }
+html.nx:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .shell-nav :is(.nv-m, .nv-grp):hover { background: var(--side-hi); color: var(--nx-ink); }
+html.nx:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .shell-nav .nv-m:is(.on, [aria-current], .open) { background: transparent; color: var(--nx-ink); }
+html.nx:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .shell-nav .nv-m:is(.on, [aria-current], .open) svg { color: var(--nx-acc); }
+html.nx:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .shell-nav :is(.nv-m, .nv-grp) :is(em, i, small, .no) { color: var(--nx-faint); }
+html.nx:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .shell-nav .nv-sub { border-left: 1px solid var(--side-line); }
+html.nx:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .shell-nav :is(.nv-sub, .nv-items) a { color: var(--side-ink-2); font-weight: 500; border-radius: 7px; }
+html.nx:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .shell-nav :is(.nv-sub, .nv-items) a:hover { color: var(--nx-ink); background: var(--side-hi); }
+html.nx:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .shell-nav :is(.nv-sub, .nv-items) a[aria-current="page"] { color: var(--nx-acc); background: var(--nx-acc-bg); font-weight: 700; }
+html.nx:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .shell-nav :is(.nv-sub, .nv-items) a[aria-current="page"]::before { background: var(--nx-acc); }
+html.nx:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .side-foot { border-top: 1px solid var(--side-line); background: var(--side-bg); }
+html.nx:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .side .fresh, html.nx:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .topbar .fresh { color: var(--nx-ink2) !important; background: #fff !important; border: 1px solid var(--side-line) !important; font-weight: 500; border-radius: 8px; }
+html.nx:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .side .fresh :is(b, strong, span) { color: var(--nx-ink) !important; }
+html.nx:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .side .fresh i { background: #22a565; box-shadow: 0 0 0 3px rgba(34, 165, 101, .18); }
+html.nx:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .side .fresh.bad { background: var(--nx-bad-bg) !important; color: var(--nx-bad) !important; border-color: #f3c6c2 !important; }
+html.nx:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .side .fresh.bad i { background: var(--nx-bad); box-shadow: 0 0 0 3px rgba(180, 35, 24, .16); }
+html.nx:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .side .thm { color: var(--nx-mu); border: 0; background: transparent; }
+html.nx:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .side .thm:hover { color: var(--nx-ink); }
+html.nx:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .topbar { background: var(--side-bg); color: var(--nx-ink); border-bottom: 1px solid var(--side-line); }
+html.nx:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .topbar .brand, html.nx:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .topbar .brand b { color: var(--nx-ink); }
+html.nx:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .topbar .hamb i, html.nx:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .topbar .hamb i::before, html.nx:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .topbar .hamb i::after { background: var(--nx-ink); }
+
+/* ── 3. 머리: 제목 · 범위 단추 · 탭 ──────────────────────── */
+html.nx:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .wrap.shell-head { background: var(--nx-card); border-bottom: 1px solid var(--nx-hair); padding: 16px 28px 0 !important; }
+html.nx:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .shell-head h1 { font-size: 22px !important; font-weight: 800; letter-spacing: -.03em; color: var(--nx-ink) !important; }
+html.nx:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .shell-head .sub { color: var(--nx-mu) !important; font-size: 13.5px !important; margin-top: 2px !important; }
+html.nx:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .scope-seg, html.nx:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .seg { background: var(--nx-head); border: 0; border-radius: 9px; padding: 3px; box-shadow: none; gap: 2px; }
+html.nx:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) :is(.scope-seg, .seg) button { color: var(--nx-mu); font-weight: 600; font-size: 13.5px; padding: 5px 13px; border-radius: 7px; background: transparent; box-shadow: none; border: 0; min-height: 0; }
+html.nx:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) :is(.scope-seg, .seg) button:hover { color: var(--nx-ink); }
+html.nx:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) :is(.scope-seg, .seg) button:is([aria-pressed="true"], .on, .active) { background: #fff; color: var(--nx-ink); font-weight: 700; box-shadow: 0 1px 2px rgba(11, 18, 32, .10), 0 0 0 1px rgba(11, 18, 32, .05); }
+html.nx:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #v2-flag { border: 0; background: transparent; color: var(--nx-mu); font-weight: 500; text-decoration: underline; text-underline-offset: 3px; font-size: 13.5px; padding: 4px 6px; }
+/* 번호 알약 탭 → 밑줄 탭 */
+html.nx:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .shell-head .ct-tabs { gap: 2px; margin-top: 10px; padding: 0; border: 0; flex-wrap: wrap; }
+html.nx:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .shell-head .ct-tabs a { border: 0 !important; border-radius: 0 !important; background: transparent !important; color: var(--nx-mu) !important; font-weight: 600 !important; font-size: 14px; padding: 9px 12px 11px !important; box-shadow: inset 0 -2px 0 transparent !important; margin: 0 !important; transition: color .15s, box-shadow .15s; }
+html.nx:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .shell-head .ct-tabs a:hover { color: var(--nx-ink) !important; background: transparent !important; box-shadow: inset 0 -2px 0 var(--nx-cell) !important; }
+html.nx:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .shell-head .ct-tabs a:is(.on, .active, [aria-current="page"]) { color: var(--nx-ink) !important; font-weight: 800 !important; box-shadow: inset 0 -2px 0 var(--nx-acc) !important; }
+html.nx:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .shell-head .ct-tabs a :is(i, em, small, .no, .n) { color: var(--nx-faint) !important; font-weight: 600; font-style: normal; }
+html.nx:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .shell-head .ct-tabs a:is(.on, .active, [aria-current="page"]) :is(i, em, small, .no, .n) { color: var(--nx-acc) !important; }
+/* 본문 안 큰 탭(일별 가동계획 | 소재 …) → 구분 단추 */
+html.nx:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) main :is(.tabs.big, .rl-tabs, .kj-tabs, .tabs) { display: inline-flex !important; gap: 2px !important; background: var(--nx-head) !important; border: 0 !important; border-radius: 10px; padding: 3px !important; box-shadow: none !important; flex-wrap: wrap; }
+html.nx:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) main :is(.tabs.big, .rl-tabs, .kj-tabs, .tabs) > button { border: 0 !important; background: transparent !important; color: var(--nx-mu) !important; font-weight: 600 !important; font-size: 14px !important; border-radius: 8px !important; padding: 7px 16px !important; box-shadow: none !important; }
+html.nx:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) main :is(.tabs.big, .rl-tabs, .kj-tabs, .tabs) > button:hover { color: var(--nx-ink) !important; }
+html.nx:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) main :is(.tabs.big, .rl-tabs, .kj-tabs, .tabs) > button:is(.on, .active, [aria-selected="true"], [aria-pressed="true"]) { background: #fff !important; color: var(--nx-ink) !important; font-weight: 800 !important; box-shadow: 0 1px 2px rgba(11, 18, 32, .10), 0 0 0 1px rgba(11, 18, 32, .05) !important; }
+
+html.nx:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) main :is(.tabs.big, .rl-tabs, .kj-tabs, .tabs) > button :is(small, em, i, span, b) { color: inherit !important; }
+
+/* ── 4. 단추 ─────────────────────────────────────────────── */
+html.nx:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) main :is(.pbtn, .xbtn, .btn, button.ghost) { border: 1px solid var(--nx-cell); background: #fff; color: var(--nx-ink2); font-weight: 600; border-radius: 8px; box-shadow: none; transition: background .15s, border-color .15s, transform .1s; }
+html.nx:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) main :is(.pbtn, .xbtn, .btn, button.ghost):hover { background: var(--nx-head2); border-color: var(--nx-line); color: var(--nx-ink); }
+html.nx:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) main :is(.pbtn, .xbtn, .btn, button.ghost):active { transform: translateY(1px); }
+
+/* ── 5. 카드 · 판 ───────────────────────────────────────── */
+html.nx:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) main :is(.card, .pn, .panel) { border: 1px solid var(--nx-hair) !important; border-radius: 12px !important; box-shadow: none !important; background: var(--nx-card); }
+html.nx:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .card::before, html.nx:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .card > h2::before { content: none !important; display: none !important; }
+html.nx:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .card > h2 { padding-left: 0; font-size: 16.5px; font-weight: 800; letter-spacing: -.02em; color: var(--nx-ink); border-bottom: 0; }
+html.nx:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .card > h2 .unit { background: transparent; border: 0; color: var(--nx-mu); font-weight: 500; }
+
+/* 숫자 타일(계획 화면 위 여섯 장) */
+html.nx:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .hb-w { border: 1px solid var(--nx-hair) !important; background: #fff !important; border-radius: 12px !important; box-shadow: none !important; transition: border-color .15s, transform .15s; }
+html.nx:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) a.hb-w:hover { border-color: var(--nx-line) !important; transform: translateY(-1px); }
+html.nx:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .hb-w.hot { background: #fff !important; border-color: var(--nx-hair) !important; box-shadow: inset 0 2px 0 var(--nx-warn) !important; }
+/* '확인할 것' 주황 판 → 흰 이름표 */
+html.nx:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .hb-chk { gap: 10px; }
+html.nx:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .hb-h { background: #fff !important; color: var(--nx-ink) !important; border: 1px solid var(--nx-hair); border-radius: 12px; font-weight: 800; box-shadow: inset 0 2px 0 var(--nx-warn); }
+html.nx:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .hb-cs > * { border: 1px solid var(--nx-hair) !important; border-left: 1px solid var(--nx-hair) !important; border-radius: 12px !important; box-shadow: none !important; background: #fff !important; }
+
+/* 현황(홈) — 파란 · 청록 띠와 검은 이름표 */
+html.nx:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .hy-g .hd { background: transparent !important; color: var(--nx-ink) !important; border-radius: 0 !important; border-bottom: 2px solid var(--nx-g); font-weight: 800; }
+html.nx:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .hy-g .hd.g { color: var(--nx-g) !important; border-bottom-color: var(--nx-g); }
+html.nx:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .hy-g .hd.c { color: var(--nx-c) !important; border-bottom-color: var(--nx-c); }
+html.nx:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .hy-g .sec { background: #fff !important; color: var(--nx-ink) !important; border: 1px solid var(--nx-hair); border-radius: 12px !important; }
+html.nx:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .hy-g .sec :is(small, span, em, p) { color: var(--nx-mu) !important; }
+html.nx:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .hy-g :is(.c, .cv, .hy-cv > div) { border-color: var(--nx-hair) !important; box-shadow: none !important; border-radius: 12px !important; }
+html.nx:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .hy-tabs { background: var(--nx-head); border-radius: 9px; padding: 3px; gap: 2px; }
+html.nx:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .hy-tabs button { border: 0; background: transparent; color: var(--nx-mu); border-radius: 7px; font-weight: 600; padding: 5px 13px; box-shadow: none; }
+html.nx:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .hy-tabs button.on { background: #fff; color: var(--nx-ink); font-weight: 700; box-shadow: 0 1px 2px rgba(11, 18, 32, .10), 0 0 0 1px rgba(11, 18, 32, .05); }
+
+/* ── 6. 표: 남색 머리 → 밝은 머리, 모든 칸 선 ────────────── */
+html.nx:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) main table:not(.gk) thead :is(th, td) { background: var(--nx-head) !important; color: var(--nx-ink) !important; font-weight: 700; border-color: var(--nx-cell) !important; background-image: none !important; }
+html.nx:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) main table:not(.gk) thead :is(th, td) :is(small, span, em, i):not([class*="dot"]) { color: var(--nx-mu) !important; }
+html.nx:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) main table:not(.gk) thead tr + tr :is(th, td) { background: var(--nx-head2) !important; font-weight: 600; }
+html.nx:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) main table:not(.gk) thead :is(th, td):is(.we, .sun, .hol) { color: var(--nx-bad) !important; background: var(--nx-we) !important; }
+html.nx:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) main table:not(.gk) thead :is(th, td):is(.tdy, .today) { color: var(--nx-acc) !important; background: var(--nx-acc-bg) !important; box-shadow: inset 0 -2px 0 var(--nx-acc); }
+html.nx:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) main table:not(.gk) tbody tr:hover > td { background-color: #f6f8fc; }
+html.nx:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) main table:not(.gk) tr:is(.sum, .tot, .total) > :is(td, th) { background-color: var(--nx-sum) !important; color: var(--nx-ink) !important; font-weight: 800; }
+html.nx:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) main table:not(.gk) tr:is(.sum, .tot, .total) > :is(td, th) :is(b, span, em, small, strong) { color: inherit !important; }
+html.nx:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) main table:not(.gk) tr:is(.sum, .tot, .total) :is(.iv-over, .bad, .neg, .dn, .lo, .over) { color: var(--nx-bad) !important; }
+html.nx:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) main table:not(.gk) tbody th { background: var(--nx-head2); color: var(--nx-ink); }
+
+html.nx:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) main table:not(.gk) :is(th, td).nx-h { background: var(--nx-head) !important; background-image: none !important; color: var(--nx-ink) !important; font-weight: 700; }
+html.nx:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) main table:not(.gk) :is(th, td).nx-h * { color: inherit !important; }
+html.nx:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) main table:not(.gk) :is(thead th, thead td, .nx-h) { box-shadow: inset -1px 0 0 var(--nx-cell), inset 0 -1px 0 var(--nx-cell) !important; }
+html.nx:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) main table:not(.gk) :is(th, td).nx-h :is(small, em, .s, .sm) { color: var(--nx-mu) !important; font-weight: 500; }
+html.nx:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) main table:not(.gk) :is(th, td).nx-h:is(.we, .sun, .hol) { color: var(--nx-bad) !important; background: var(--nx-we) !important; }
+html.nx:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) main table:not(.gk) :is(th, td).nx-h:is(.tdy, .today) { color: var(--nx-acc) !important; background: var(--nx-acc-bg) !important; }
+
+/* ── 7. 가동표 · 캘린더(table.gk) ───────────────────────── */
+html.nx:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .gk-wrap { border: 1px solid var(--nx-line); border-radius: 10px; background: #fff; }
+html.nx:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) main table.gk :is(td, th) { height: 30px; font-size: 13px !important; color: var(--nx-ink); letter-spacing: -.01em; border-color: var(--nx-cell) !important; }
+html.nx:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) main table.gk thead :is(th, td) { background: var(--nx-head) !important; color: var(--nx-ink) !important; font-weight: 700; height: 26px; }
+html.nx:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) main table.gk thead :is(th, td).we { background: var(--nx-we) !important; color: var(--nx-bad) !important; }
+html.nx:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) main table.gk thead :is(th, td).tdy { background: var(--nx-acc) !important; color: #fff !important; }
+html.nx:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) main table.gk :is(th.c0, th.c1) { background: #fff !important; color: var(--nx-ink) !important; }
+html.nx:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) main table.gk thead :is(th.c0, th.c1) { background: var(--nx-head) !important; }
+html.nx:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) main table.gk th.c0 { border-right: 1.5px solid var(--nx-line) !important; }
+html.nx:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) main table.gk th.c1 { border-right: 1.5px solid var(--nx-line) !important; color: var(--nx-mu) !important; font-weight: 600; }
+html.nx:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) main table.gk th.c0:is(.lnG, .lnC) { font-size: 15px !important; letter-spacing: -.02em; font-weight: 800; }
+html.nx:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) main table.gk :is(td.kAZ, td.kAZ.a) { background: var(--nx-az) !important; color: #7a3d0c !important; }
+html.nx:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) main table.gk :is(td.kAL, td.kAL.a) { background: var(--nx-al) !important; color: #1b3f7a !important; }
+html.nx:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) main table.gk :is(td.kSTS, td.kSTS.a) { background: var(--nx-sts) !important; color: #0f5a50 !important; }
+html.nx:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) main table.gk :is(td.kMAC, td.kMAC.a) { background: var(--nx-mac) !important; color: #4a2f91 !important; }
+html.nx:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) main table.gk :is(td.kC, td.kC.a) { background: var(--nx-cc) !important; color: #1b5e3a !important; }
+html.nx:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) main table.gk :is(td.kAZ, td.kAL, td.kSTS, td.kMAC, td.kC) { font-weight: 600; }
+html.nx:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) main table.gk :is(td, th).y { background: #fff !important; color: var(--nx-navy) !important; font-weight: 800; }
+html.nx:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) main table.gk :is(td, th).y.ymc { background: var(--nx-navy) !important; color: #fff !important; }
+html.nx:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) main table.gk :is(td, th).y.ysd { color: var(--nx-bad) !important; }
+html.nx:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) main table.gk :is(td, th).sp { background-color: var(--nx-stop) !important; color: var(--nx-mu) !important; font-weight: 700; background-image: repeating-linear-gradient(135deg, transparent 0 6px, rgba(11, 18, 32, .06) 6px 7px) !important; }
+html.nx:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) main table.gk td.sp span, html.nx:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) main table.gk td.sp span * { background: transparent !important; color: var(--nx-navy) !important; }
+html.nx:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) main table.gk tr.hr > * { background: #fff !important; color: var(--nx-mu) !important; font-size: 12.5px !important; font-weight: 500; }
+html.nx:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) main table.gk tr.sum > :is(td, th) { background: var(--nx-head) !important; color: var(--nx-ink) !important; border-top: 1.5px solid var(--nx-line) !important; border-bottom: 1.5px solid var(--nx-line) !important; font-weight: 800; }
+html.nx:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) main table.gk tr.sec > th { background: var(--nx-head) !important; border-top: 1.5px solid var(--nx-line) !important; }
+html.nx:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) main table.gk tr.le > :is(td, th), html.nx:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) main table.gk th.c0:is(.lnG, .lnC, .le) { border-bottom: 1.5px solid var(--nx-line) !important; }
+html.nx:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) main table.gk :is(th.tot, td.tot) { border-left: 1.5px solid var(--nx-line) !important; font-weight: 800; }
+html.nx:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .gk-tdy { box-shadow: inset 0 0 0 2px var(--nx-acc) !important; border-radius: 2px; }
+html.nx:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .gk-past { background: rgba(11, 18, 32, .035) !important; }
+html.nx:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) table.gk td.sel { outline: 2px solid var(--nx-acc); outline-offset: -2px; }
+html.nx:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) table.gk td.chg::after { border-top-color: var(--nx-acc); }
+html.nx:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .gk-lg { font-size: 13.5px; color: var(--nx-mu); gap: 6px 16px; }
+html.nx:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .gk-lg i { border-radius: 4px; box-shadow: inset 0 0 0 1px var(--nx-cell); }
+html.nx:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .gk-lg i.kAZ { background: var(--nx-az); } html.nx:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .gk-lg i.kAL { background: var(--nx-al); } html.nx:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .gk-lg i.kSTS { background: var(--nx-sts); } html.nx:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .gk-lg i.kMAC { background: var(--nx-mac); } html.nx:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .gk-lg i.kC { background: var(--nx-cc); }
+html.nx:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .gk-lg i.y { background: var(--nx-navy); } html.nx:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .gk-lg i.sp { background: var(--nx-stop); } html.nx:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .gk-lg i.we { background: var(--nx-we); } html.nx:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .gk-lg i.tdy { box-shadow: inset 0 0 0 2px var(--nx-acc) !important; }
+
+/* ── 8. 달력 판(소재 달력 등 .calg) ─────────────────────── */
+html.nx:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .calh { background: var(--nx-head) !important; color: var(--nx-ink) !important; font-weight: 700; }
+html.nx:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .calh.we { background: var(--nx-we) !important; color: var(--nx-bad) !important; }
+
+/* ── 9. 드래그 선택 · 복사 알림 ──────────────────────────── */
+html.nx:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .nx-copied { position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%); background: var(--nx-ink); color: #fff; font-size: 13.5px; font-weight: 600; padding: 9px 16px; border-radius: 10px; z-index: 9999; box-shadow: var(--shadow-up); animation: nx-pop .18s ease-out; }
+@keyframes nx-pop { from { opacity: 0; transform: translate(-50%, 6px); } to { opacity: 1; transform: translate(-50%, 0); } }
+@media (prefers-reduced-motion: reduce) { html.nx:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) * { transition: none !important; animation: none !important; } }

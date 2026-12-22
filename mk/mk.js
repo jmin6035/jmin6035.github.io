@@ -298,6 +298,7 @@
     if (t.id === 'mk-apply') return applyW(t.dataset.w);
     const tr = t.closest('.mk-o tbody tr');                              // 줄 아무 곳이나 누르면 체크(주차 · 요청량 칸은 빼고), Shift+클릭 = 앞서 누른 줄부터 여기까지
     if (tr && !t.closest('select, input.q')) {
+      if (String(window.getSelection && window.getSelection()).trim()) return;   // 글자를 끌어 고르는 중이면 체크를 바꾸지 않음(12/22 사용자 '계약번호 등 드래그해서 복사하게')
       const id = tr.dataset.id, R = rowsNow();
       if (e.shiftKey && cur) { const a = R.findIndex((o) => o.id === cur), b = R.findIndex((o) => o.id === id); if (a >= 0 && b >= 0) R.slice(Math.min(a, b), Math.max(a, b) + 1).forEach((o) => { if (!locked(o)) checked.add(o.id); }); }
       else if (!t.classList.contains('ck') && !locked(D.ord[id])) { if (checked.has(id)) checked.delete(id); else checked.add(id); }

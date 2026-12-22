@@ -9,6 +9,19 @@
   /* 11/18 사용자 '추천해준 안으로 예시 사이트 만들어봐': preview/ 예시(통합안)에서만 메뉴를 바꿈(preview/pv.js 가 PV_MENU 를 줌). 본 화면은 PV 없음 = 그대로 */
   const PV = window.PV_MENU || null;
   const V2 = PV ? true : (() => { const q = new URLSearchParams(location.search).get('ui'); try { if (q === 'old') localStorage.setItem('ui-old', '1'); if (q === 'v2') localStorage.removeItem('ui-old'); return localStorage.getItem('ui-old') !== '1'; } catch (e) { return q !== 'old'; } })();
+  /* 12/22 사용자 '전면 개편 시작 · 촌스럽다고 난리': 새 화면 틀(ui/nx.css)이 기본 — ?ui=nx0 옛 톤(이 브라우저에 기억) · ?ui=nx 다시 새 톤 */
+  const NX = (() => { const q = new URLSearchParams(location.search).get('ui'); try { if (q === 'nx') localStorage.removeItem('ui-nx0'); if (q === 'nx0') localStorage.setItem('ui-nx0', '1'); return localStorage.getItem('ui-nx0') !== '1'; } catch (e) { return q !== 'nx0'; } })();
+  if (NX) { document.documentElement.classList.add('nx'); const ln = document.createElement('link'); ln.rel = 'stylesheet'; ln.href = (/\/(pan|v3|preview)\//.test(location.pathname) ? '../' : '') + 'ui/nx.css?v=' + Date.now().toString(36).slice(0, -4); (document.head || document.documentElement).appendChild(ln); }
+  /* 새 톤: 머리 줄이 thead 밖에 있거나 화면마다 따로 칠한 어두운 표 머리 · 이름표를 찾아 밝은 머리(nx-h)로 바꾼다. 색 뜻이 있는 칸(가동표 gk · 강종 칩)은 건드리지 않는다 */
+  if (NX) (() => {
+    const dark = c => { const m = (c.match(/[\d.]+/g) || []).map(Number); if (m.length < 3 || (m.length > 3 && m[3] < .5)) return false; let [r, g, b] = m; if (c.startsWith('color(')) { r *= 255; g *= 255; b *= 255; } return (.299 * r + .587 * g + .114 * b) < 120; };
+    let t = 0;
+    const run = () => { t = 0; const mn = document.querySelector('main'); if (!mn) return;
+      for (const e of mn.querySelectorAll('table:not(.gk) th:not(.nx-h):not(.nx-k), table:not(.gk) thead td:not(.nx-h):not(.nx-k)')) { if (dark(getComputedStyle(e).backgroundColor)) e.classList.add('nx-h'); else e.classList.add('nx-k'); } };
+    const kick = () => { if (!t) t = setTimeout(run, 120); };
+    const go = () => { run(); new MutationObserver(kick).observe(document.body, { childList: true, subtree: true }); };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
+  })();
   if (V2) { document.documentElement.classList.add('v2'); const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'ui/v2.css?v=' + Date.now().toString(36).slice(0, -4); document.head.appendChild(l);  const l3 = document.createElement('link'); l3.rel = 'stylesheet'; l3.href = 'ui/v3.css?v=' + Date.now().toString(36).slice(0, -4); document.head.appendChild(l3); }   /* 12/6 사용자 '판생처럼 정리 — 가동포털 전면': v3 = 판생 표 · 판 · 탭 · 머리 숫자 칸 모양 */
   /* 암호 매번 입력(11/2 사용자 '매번 암호 치고 들어가게'): 브라우저에 암호를 남기지 않음 — 화면을 열 때마다 암호 칸이 뜸.
      shell.js 가 화면 스크립트보다 먼저 실행되므로 여기서 암호 키(…-pw) 저장·읽기를 막고, 예전에 저장된 암호도 지움. 되돌리기 = NO_PW_SAVE = false */
@@ -696,4 +709,4 @@
 })();
 
 /* 12/12 끌어다 놓기 공통(ui/drag.js): 드래그 선택 합계 · 담기 · 드롭존 · 리사이즈 핸들 — 모든 화면에 한 번만 */
-(function () { if (window.__cglDragL) return; window.__cglDragL = 1; var s = document.createElement('script'); s.src = 'ui/drag.js?v=2612121830'; s.defer = true; (document.head || document.documentElement).appendChild(s); })();
+(function () { if (window.__cglDragL) return; window.__cglDragL = 1; var s = document.createElement('script'); s.src = 'ui/drag.js?v=2612221900'; s.defer = true; (document.head || document.documentElement).appendChild(s); })();

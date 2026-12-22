@@ -100,6 +100,8 @@
   });
   document.addEventListener('click', (e) => { if (eatClick) { e.stopPropagation(); e.preventDefault(); eatClick = false; } }, true);   /* 끌고 난 뒤 손을 떼며 생기는 누르기는 버림(칸의 원래 누르기가 같이 나가지 않게) */
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && SEL.length) clearSel(); });
+  /* 12/22 사용자 '숫자 · 계약번호 등 모든 걸 드래그해서 복사하게': 칸을 끌어 고른 뒤 Ctrl+C(⌘C) = 바로 복사(엑셀에 붙는 꼴). 글자를 따로 긁어 고른 것이 있으면 그쪽이 먼저 */
+  document.addEventListener('keydown', (e) => { if ((e.ctrlKey || e.metaKey) && (e.key === 'c' || e.key === 'C') && SEL.length) { const g = window.getSelection && String(window.getSelection()); if (g) return; e.preventDefault(); copy(tsvOfSel(), rowsOf(SEL).length); } });
   setInterval(() => { if (SEL.length && !SEL.some((c) => c.isConnected)) clearSel(); }, 1500);   /* 화면이 다시 그려져 고른 칸이 사라지면 띠도 지움 */
 
   /* ── ② 담기 ─────────────────────────────────────────────────── */
