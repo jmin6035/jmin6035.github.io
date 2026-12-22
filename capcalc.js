@@ -61,7 +61,7 @@
       if (!(o.thk > 0)) { o.thk = g[0]; used.push('두께'); }
       if (!(o.wdt > 0)) { o.wdt = g[1]; used.push('폭'); }
       if (!(o.qv > 0)) { o.qv = g[3] > 0 ? g[3] : g[4]; o.qvKg = true; used.push(g[3] > 0 ? '잔량' : '주문량'); }
-      o.cgFam = g[2]; o.mesLine = g[5]; o.cgGrp = g[6]; o.cgMan = g[7]; o.aft = o.aft || g[8]; o.oil = o.oil || g[9]; o.usg = o.usg || g[10]; o.filled = used; return;
+      o.cgFam = g[2]; o.mesLine = g[5]; o.cgGrp = g[6]; o.cgMan = g[7]; o.aft = o.aft || g[8]; o.oil = o.oil || g[9]; o.usg = o.usg || g[10]; o.cot = g[11] || ''; o.filled = used; return;
     }
     const M = (B.ord || {}), m = find(M, o);
     if (/^PG/i.test(o.con) && !o.top) {   // 12/16 사용자 '도금 넣었는데 왜 컬러가 뜨노': 'PG…' = 도금 계약 — 도금 진행 주문에 없고 같은 번호 컬러 주문만 있어도 도금으로(붙여 넣은 표에 도료 칸이 있을 때만 컬러)
@@ -194,8 +194,12 @@
     return { cands: c.length ? c : LINES.slice(), src: `우선 ${r.prefer.map((l) => l[0]).join('·')}${r.backup.length ? ` · 백업 ${r.backup.map((l) => l[0]).join('·')}` : ''}` };
   }
   const bis = (arr, v) => arr.filter((x) => v >= x).length;   // bisect_right(tools/cg_rate_learn.py 와 같은 구간)
-  function cgRate(l, o) {   // 도금 t/분 = 1년 코일 실적(라인 · 강종 · 두께대 · 폭대 → 강종 · 두께대 → 두께대 → 라인)
-    const R = B.cg.rate, f = o.item === 'AL-STS' || o.item === 'AL-LG' ? 'AL' : o.item, tb = bis(B.cg.thk, o.thk), wb = bis(B.cg.wdt, o.wdt);
+  function cgRate(l, o) {   // 도금 t/분 = 올해 코일 실적(라인 · 강종 · 두께대 · 폭대 → 강종 · 두께대 → 두께대 → 라인)
+    const R = B.cg.rate, f = o.item === 'AL-STS' || o.item === 'AL-LG' ? 'AL' : o.item, tb = bis(B.cg.thk, o.thk), wb = bis(B.cg.wdt, o.wdt), Q = B.cg.fine;
+    if (Q) {   // 12/22 사용자 '도금 t/hr 좀 다른 것 같다 · MAC 도 확인': AL-STS 를 AL 과 나누고 도금량까지(tools/cg_rate_learn.py learn_fine — 키 순서 같음)
+      const g = o.item === 'AL-LG' ? 'AL' : o.item, zn = String(o.zn || '').toUpperCase().replace(/\s/g, ''), c = o.cot || (/^(A|AZ|M)\d{2,3}[A-Z]?$/.test(zn) ? zn : ''), t1 = `t${Math.floor((o.thk + 1e-9) * 10 + 0.5)}|w${Math.floor(o.wdt / 100)}`, b = `${l}|${g}`;
+      for (const [k, why] of [[c && `${b}|${t1}|${c}`, `두께 0.1 · 폭 100 · ${c}`], [c && `${b}|${tb}|${wb}|${c}`, `두께대 · 폭대 · ${c}`], [`${b}|${t1}`, '두께 0.1 · 폭 100'], [`${b}|${tb}|${wb}`, '두께대 · 폭대'], [`${b}|${tb}`, '두께대'], [b, '강종 평균']]) if (k && Q[k]) return [Q[k][0], `${g} 올해 실적 ${Q[k][1]}코일(${why})`];
+    }
     for (const [k, why] of [[`${l}|${f}|${tb}|${wb}`, '같은 강종 · 두께대 · 폭대'], [`${l}|${f}|${tb}`, '같은 강종 · 두께대'], [`${l}|${tb}`, '같은 두께대'], [l, '라인 평균']]) if (R[k]) return [R[k][0], `도금 실적 ${R[k][1]}코일(${why})`];
     return [0.5, '실적 없음 — 기본 0.5t/분'];
   }
@@ -435,7 +439,7 @@
       <div class="cc-kpi"><span><b>${n1(r.days)}일</b>${hm(r.run + r.dm)}</span><span><b>${r.tl.length}건</b>${n0(r.t)}t</span><span><b>${n1(r.tph)}</b>평균 t/hr</span><span><b>${hm(r.run)}</b>생산</span><span class="${r.dm > 0.5 ? 'dd' : ''}"><b>${r.dm > 0.5 ? hm(r.dm) : '0분'}</b>${cg ? '순서 더미' : '전환 휴지'}</span><span class="${nW ? 'bad' : ''}"><b>${nW}건</b>점검</span>${cg ? `<em>하루 ${n0(cap)}분(설비정지 ${n1(B.cg.equip[l])} · 비강종 더미 ${n1(B.cg.nonfam[l])}분 뺌)</em>` : (B.ccAdj || {})[l] ? `<em>하루 ${n0(cap)}분(실적 보정 ${n0(B.ccAdj[l])}분 뺌)</em>` : ''}</div>
       ${strip}
       <div class="scroll"><table class="dt-t v2-grid"><thead><tr><th>순서</th>${showG ? `<th>${gU.length > 1 ? '그룹' : '캘린더 부서'}</th>` : ''}${showM ? '<th>담당자</th>' : ''}<th>계약번호 · 행번</th><th>품명</th><th>두께 × 폭</th>${cg ? '<th>강종 · 도금량</th>' : '<th>색<small>앞면 / 뒷면</small></th><th>필름 · 슬리브</th>'}<th>요청량(t)</th><th>t/hr${cg ? '' : '<small>L/S m/분</small>'}</th><th>생산 시간</th><th>${cg ? '더미' : '전환 휴지'}</th><th>누계(일)</th><th>점검</th><th>라인</th></tr></thead><tbody>
-      ${r.tl.map((z, i) => { const o = z.x; return `<tr class="${i % 2 ? 'z' : ''}${z.warn ? ' wr' : ''}"><td><b>${i + 1}</b></td>${showG ? `<td title="그룹 근거: ${esc(o.gsrc)}">${gU.length > 1 ? `<b>${esc(o.grp)}</b>` : ''}${cg ? '' : `<select class="cls${o.cls !== o.clsAuto ? ' set' : ''}" data-cls="${o.id}" aria-label="캘린더 부서">${CLS.map((k) => `<option${k === o.cls ? ' selected' : ''}>${k}</option>`).join('')}</select>`}</td>` : ''}${showM ? `<td>${esc(o.man)}</td>` : ''}<td class="cn">${esc(o.con)}${o.ln ? '-' + esc(o.ln) : ''}</td><td><b>${esc(o.label || '?')}</b></td><td class="tw"><b>${o.thk.toFixed(2)}</b> × ${n0(o.wdt)}</td>${cg ? `<td><b>${esc(o.item)}</b>${o.zn ? ` <span class="zn">${esc(o.zn)}</span>` : ''}</td>` : `<td>${esc(o.top)}<small>${esc(o.back)}</small></td><td>${o.pf ? '<b>필름</b>' : '–'}${o.sl ? '<small>슬리브</small>' : ''}</td>`}<td>${n1(o.t)}</td>
+      ${r.tl.map((z, i) => { const o = z.x; return `<tr class="${i % 2 ? 'z' : ''}${z.warn ? ' wr' : ''}"><td><b>${i + 1}</b></td>${showG ? `<td title="그룹 근거: ${esc(o.gsrc)}">${gU.length > 1 ? `<b>${esc(o.grp)}</b>` : ''}${cg ? '' : `<select class="cls${o.cls !== o.clsAuto ? ' set' : ''}" data-cls="${o.id}" aria-label="캘린더 부서">${CLS.map((k) => `<option${k === o.cls ? ' selected' : ''}>${k}</option>`).join('')}</select>`}</td>` : ''}${showM ? `<td>${esc(o.man)}</td>` : ''}<td class="cn">${esc(o.con)}${o.ln ? '-' + esc(o.ln) : ''}</td><td><b>${esc(o.label || '?')}</b></td><td class="tw"><b>${o.thk.toFixed(2)}</b> × ${n0(o.wdt)}</td>${cg ? `<td><b>${esc(o.item)}</b>${o.zn || o.cot ? ` <span class="zn">${esc(o.zn || o.cot)}</span>` : ''}</td>` : `<td>${esc(o.top)}<small>${esc(o.back)}</small></td><td>${o.pf ? '<b>필름</b>' : '–'}${o.sl ? '<small>슬리브</small>' : ''}</td>`}<td>${n1(o.t)}</td>
         <td title="속도 근거: ${esc(z.src)}"><b>${n1(z.th)}</b>${cg ? '' : `<small>${z.ls}</small>`}</td><td>${hm(z.run)}</td>
         <td class="dz" title="${esc(z.dz.map((q) => `${(B.names[q[0]] || [q[0]])[0]} ${Math.round(q[1])}분`).join('\n'))}">${i && z.dm > 0.5 ? `<b>${hm(z.dm).replace('시간 ', '시간')}</b><small class="why">${esc((cg ? CGS : SHORT)[z.dz.slice().sort((a, b) => b[1] - a[1])[0][0]] || z.dz.slice().sort((a, b) => b[1] - a[1])[0][0])}${z.dz.length > 1 ? ` 외 ${z.dz.length - 1}` : ''}</small>` : '–'}</td>
         <td><b>${dd(z.cum, l)}</b></td><td class="ck">${z.warn ? `<span class="warn">${esc(z.warn.replace(' 한도 넘음', '').replace(' → ', '→').replace('같은 묶음에서 ', ''))}</span>` : ''}</td>
@@ -473,7 +477,7 @@
     hr.eachCell((c) => { c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: NAVY } }; c.font = { bold: true, color: { argb: 'FFFFFFFF' } }; c.alignment = { horizontal: 'center', vertical: 'middle', wrapText: true }; c.border = bd; });
     r.tl.forEach((z, i) => {
       const o = z.x, why = z.dz.slice().sort((a, b) => b[1] - a[1]).map((q) => `${(B.names[q[0]] || [q[0]])[0]} ${Math.round(q[1])}분`).join(' · ');
-      const v = { '순서': i + 1, '그룹': o.grp, '캘린더 부서': o.cls, '담당자': o.man, '계약번호-행번': o.con + (o.ln ? '-' + o.ln : ''), '품명': o.label || '', '두께': o.thk, '폭': o.wdt, '강종': o.item, '도금량': o.zn || '', '앞면 색': o.top || '', '뒷면 색': o.back || '', '필름': o.pf ? '필름' : '', '슬리브': o.sl ? '슬리브' : '',
+      const v = { '순서': i + 1, '그룹': o.grp, '캘린더 부서': o.cls, '담당자': o.man, '계약번호-행번': o.con + (o.ln ? '-' + o.ln : ''), '품명': o.label || '', '두께': o.thk, '폭': o.wdt, '강종': o.item, '도금량': o.zn || o.cot || '', '앞면 색': o.top || '', '뒷면 색': o.back || '', '필름': o.pf ? '필름' : '', '슬리브': o.sl ? '슬리브' : '',
         '요청량(t)': o.t, 't/hr': Math.round(z.th * 10) / 10, 'L/S(m/분)': z.ls, '생산 시간(분)': Math.round(z.run), '전환 휴지(분)': i ? Math.round(z.dm) : '', '전환 사유': i && z.dm > 0.5 ? why : '', '누계(일)': Math.round(z.cum / capOf(l) * 10) / 10, '점검': z.warn || '', '라인': LNO[l] };
       const row = ws.addRow(H.map((h) => v[h])); row.height = Math.max(18, 15 * Math.ceil(String(v['전환 사유'] || '').length / 30));   // 전환 사유가 길면 줄 높이를 늘려 겹치지 않게
       row.eachCell({ includeEmpty: true }, (c, k) => { const h = H[k - 1]; c.alignment = { horizontal: h === '전환 사유' ? 'left' : 'center', vertical: 'middle', wrapText: h === '전환 사유' }; c.border = bd; if (F[h]) c.numFmt = F[h];
