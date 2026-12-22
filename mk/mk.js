@@ -3,7 +3,8 @@
     · 일괄 선택 · 여러 개 한 번에 주차 선택 · 그룹 · 목적지 · 담당자 검색 및 필터 · 요청량 = 주문량 기본, 수정 가능 · 주 = 수~화, 12/23 마감부터 · 맨 위에 몇 시 기준 자료인지'
    누가 여나 = 마케팅 담당자. 맨 처음 알고 싶은 것 = '이 라인 · 품명은 이번 주에 몇 톤 해야 하고, 내 주문 중 무엇을 몇 주차에 넣을까'.
    위 = 주차별 도넛 | 고른 주의 품명 칸(선택 / 가동계획 / 부족) — 품명 칸을 누르면 아래 목록이 그 품명으로 걸러짐. 아래 = 그 라인의 작업지시대상 주문 목록(주차 · 요청량 고침).
-   자료 = published/wsel.enc.json(tools/wsel_data.py). 저장 = Supabase cgl_capcalc skey 'wsel'(암호화, 저장할 때 최신 저장본에 내가 고친 줄만 얹음 — 여럿이 같이 써도 남의 것을 덮지 않음). 마감된 주(skey 'wsel_close')는 잠김. */
+   자료 = published/wsel.enc.json(tools/wsel_data.py). 저장 = Supabase cgl_capcalc skey 'wsel'(암호화, 전원이 한 판, 바뀐 주문만 한 줄씩 기록 — 조정 이력에서 되돌림). 마감된 주(skey 'wsel_close')는 잠김.
+   들어가기 = 이름 + 암호(이름이 담당자면 내 주문부터), 관리자 = 다른 암호(published/wsel_admin.enc.json 을 풀어야 열림): 입력 현황 · 주차 마감 · 메일 초안(mail.js) */
 (function () {
   'use strict';
   const $ = (s, r) => (r || document).querySelector(s), $$ = (s, r) => [...(r || document).querySelectorAll(s)];
@@ -22,35 +23,72 @@
   const F0 = () => Object.assign(F, { grp: '', man: '', cus: '', lc: '', dst: '', p: '', q: '', none: false });
 
   // ---------- 자료 · 저장 ----------
+  // 저장 = 전원이 한 판(12/22 사용자 '몇십 명이라 하나하나 저장본을 만들면 너무 많다'): 한 번 저장 = 바뀐 주문만 한 줄(state 'log': 누가 · 전 → 후, 전부 암호화). 화면 = 옛 저장본(state 'save') 위에 log 를 차례로 얹은 값
+  let ME = '', ADM = null, BASE = {}, LOG = [], LAST = 0, SEEN = new Set(), RID = {}, CONF = new Map(), OKMAN = new Set(), LKEY = null;
+  const kst = (t) => new Date(new Date(t).getTime() + 9 * 3600e3).toISOString().slice(0, 16).replace('T', ' ');
+  const get = async (q) => { const r = await fetch(`${API}?${q}`, { headers: HD, cache: 'no-store' }); if (!r.ok) throw new Error('저장된 값 불러오기 실패'); return r.json(); };
+  const post = async (o) => { const r = await fetch(API, { method: 'POST', headers: Object.assign({ Prefer: 'return=minimal' }, HD), body: JSON.stringify(o) }); if (!r.ok) throw new Error('저장 실패 ' + r.status); };
   async function pull(skey) {
-    const r = await fetch(`${API}?select=id,at,who,payload&skey=eq.${skey}&state=eq.save&order=id.desc&limit=1`, { headers: HD });
-    if (!r.ok) throw new Error('저장된 값 불러오기 실패');
-    const a = await r.json(); if (!a.length) return null;
+    const a = await get(`select=id,at,who,payload&skey=eq.${skey}&state=eq.save&order=id.desc&limit=1`); if (!a.length) return null;
     return { at: a[0].at, who: a[0].who || '', d: await GP.decryptJSON(JSON.parse(a[0].payload), PW) };
   }
+  // log 는 줄이 많아 열쇠를 한 번만 만들어 씀(줄마다 60만 회를 돌리면 수십 초)
+  const b64 = (u) => btoa(String.fromCharCode(...new Uint8Array(u))), un64 = (t) => Uint8Array.from(atob(t), (c) => c.charCodeAt(0));
+  const lkey = () => LKEY || (LKEY = crypto.subtle.importKey('raw', new TextEncoder().encode(PW), 'PBKDF2', false, ['deriveKey']).then((k) => crypto.subtle.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt: new TextEncoder().encode('mk-wsel-log-v1'), iterations: 600000 }, k, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt'])));
+  const seal = async (o) => { const iv = crypto.getRandomValues(new Uint8Array(12)); return JSON.stringify({ iv: b64(iv), ct: b64(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, await lkey(), new TextEncoder().encode(JSON.stringify(o)))) }); };
+  const unseal = async (t) => { const e = JSON.parse(t); return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: un64(e.iv) }, await lkey(), un64(e.ct)))); };
+  const same = (a, b) => ((a && a.w) || '') === ((b && b.w) || '') && ((a && a.q) == null ? -1 : a.q) === ((b && b.q) == null ? -1 : b.q);
+  async function logs(back) {                                           // 새 log 만 받아 얹음. 내가 고치는 중인 주문은 화면 값을 두고 CONF 에 적음 → 새로 받은 줄 수
+    let n = 0;
+    for (;;) {
+      const a = await get(`select=id,at,payload&skey=eq.${SK}&state=eq.log&id=gt.${Math.max(0, LAST - (back || 0))}&at=gte.${new Date(Date.now() - 60 * 864e5).toISOString()}&order=id.asc&limit=1000`);
+      for (const r of a) {
+        LAST = Math.max(LAST, r.id); if (SEEN.has(r.id)) continue; SEEN.add(r.id);
+        let d; try { d = await unseal(r.payload); } catch (e) { continue; }
+        n++; LOG.push({ id: r.id, at: r.at, who: d.who, ch: d.ch, rv: d.rv });
+        for (const [id, , to] of d.ch) { if ((RID[id] || 0) > r.id) continue; RID[id] = r.id; if (to) BASE[id] = to; else delete BASE[id]; if (DIRTY.has(id)) { if (d.who !== ME) CONF.set(id, d.who); } else if (to) SEL[id] = { ...to }; else delete SEL[id]; }
+      }
+      if (a.length < 1000) break; back = 0;
+    }
+    LOG.sort((a, b) => a.id - b.id); if (LOG.length) { const e = LOG[LOG.length - 1]; SAVED = { at: e.at, who: e.who }; }
+    return n;
+  }
+  const CK = SK + '_close', closes = async () => { const c = await pull(CK); CLOSED = new Set((c && c.d && c.d.weeks) || []); };
   async function load() {
     const e = await (await fetch('../published/wsel.enc.json?t=' + Date.now(), { cache: 'no-store' })).json();
-    D = await GP.decryptJSON(e, PW);
-    const [s, c] = await Promise.all([pull(SK).catch(() => null), pull('wsel_close').catch(() => null)]);
-    SEL = (s && s.d && s.d.sel) || {}; SAVED = s ? { at: s.at, who: s.who } : null;
-    CLOSED = new Set((c && c.d && c.d.weeks) || []);
-    D.ord = Object.fromEntries(D.orders.map((o) => [o.id, o]));
+    D = await GP.decryptJSON(e, PW); D.ord = Object.fromEntries(D.orders.map((o) => [o.id, o]));
+    const s = await pull(SK); BASE = (s && s.d && s.d.sel) || {}; SEL = JSON.parse(JSON.stringify(BASE)); SAVED = s ? { at: s.at, who: s.who } : null;
+    await Promise.all([logs(), closes()]);
   }
   const who = () => (localStorage.getItem('mk-who') || '').trim();
+  const wkN = (k) => { if (!k) return '미정'; const i = D.weeks.findIndex((w) => w.k === k); return i >= 0 ? `${i + 1}주차` : `${md(k)} 주`; };
+  const vT = (v) => (v ? wkN(v.w) + (v.q != null ? ` ${n1(v.q)}톤` : '') : '미정');
+  // 묻는 창(고르면 그 값) · 넓은 창
+  function ask(html, btn) { return new Promise((ok) => { const g = document.createElement('dialog'); g.className = 'dq'; g.innerHTML = `<div>${html}</div><p>${btn.map((b, i) => `<button data-v="${i}"${i ? '' : ' class="mk-pri"'}>${b}</button>`).join('')}</p>`; g.addEventListener('click', (e) => { if (e.target.dataset.v != null) g.close(e.target.dataset.v); }); g.addEventListener('close', () => { g.remove(); ok(g.returnValue === '' ? -1 : +g.returnValue); }); document.body.appendChild(g); g.showModal(); }); }
+  const oT = (id) => { const o = D.ord[id]; return `<b>${esc(id)}</b> ${o ? esc(o.p) + ' ' + esc(cn(o.cus)) : ''}`; };
+  let busy = false;
   async function save() {
-    if (!who()) { alert('오른쪽 위에 이름을 먼저 적어 주세요.'); $('#mk-who').focus(); return; }
-    const b = $('#mk-save'); b.disabled = true; b.textContent = '저장 중';
+    if (busy || !DIRTY.size) return; busy = true; const b = $('#mk-save'); b.disabled = true; b.textContent = '저장 중';
     try {
-      const cur = await pull(SK).catch(() => null), base = (cur && cur.d && cur.d.sel) || {};
-      for (const id of DIRTY) { if (SEL[id]) base[id] = SEL[id]; else delete base[id]; }   // 최신 저장본에 내가 고친 줄만 얹음
-      const env = await GP.encryptJSON({ sel: base }, PW, '주차별 대상재 선정');
-      const r = await fetch(API, { method: 'POST', headers: Object.assign({ Prefer: 'return=minimal' }, HD), body: JSON.stringify({ who: who().slice(0, 40), skey: SK, state: 'save', payload: JSON.stringify(env) }) });
-      if (!r.ok) throw new Error('저장 실패 ' + r.status);
-      SEL = base; DIRTY = new Set(); SAVED = { at: new Date().toISOString(), who: who() };
-      draw();
+      await Promise.all([logs(10), closes()]);
+      const cf = [...CONF].filter(([id]) => DIRTY.has(id) && !same(SEL[id], BASE[id]));
+      if (cf.length) {
+        const v = await ask(`<h3>그사이 다른 사람이 바꾼 주문 ${cf.length}건</h3><ul>${cf.slice(0, 12).map(([id, w]) => `<li>${oT(id)}<br>${esc(w)} 저장: ${vT(BASE[id])}, 내 값: ${vT(SEL[id])}</li>`).join('')}</ul>`, ['내 값으로 저장', '저장된 값 유지', '취소']);
+        if (v < 0 || v === 2) { busy = false; return draw(true); }
+        if (v === 1) cf.forEach(([id]) => { DIRTY.delete(id); if (BASE[id]) SEL[id] = { ...BASE[id] }; else delete SEL[id]; });
+      }
+      const lk = [...DIRTY].filter((id) => !same(SEL[id], BASE[id]) && [SEL[id], BASE[id]].some((x) => x && CLOSED.has(x.w)));   // 고치는 사이 마감된 주
+      lk.forEach((id) => { DIRTY.delete(id); if (BASE[id]) SEL[id] = { ...BASE[id] }; else delete SEL[id]; });
+      const ch = [...DIRTY].filter((id) => !same(SEL[id], BASE[id])).map((id) => [id, BASE[id] || null, SEL[id] || null]);
+      if (ch.length) await post({ who: 'mk', skey: SK, state: 'log', payload: await seal({ who: ME, ch }) });
+      DIRTY = new Set(); CONF = new Map(); await logs(10);
+      if (lk.length) await ask(`<h3>마감된 주차라 저장하지 않은 주문 ${lk.length}건</h3><ul>${lk.slice(0, 12).map((id) => `<li>${oT(id)}</li>`).join('')}</ul>`, ['확인']);
     } catch (x) { alert(x.message || '저장 실패'); }
-    b.disabled = false; b.textContent = '저장';
+    busy = false; draw(true);
   }
+  // 1분마다 다른 사람이 저장한 것만 받아 옴(창이 보이고, 입력 · 끌기 · 창 열림이 아닐 때만 다시 그림)
+  setInterval(async () => { if (!D || busy || document.hidden) return; try { if (await logs()) { const a = document.activeElement; if (!drag && !$('dialog[open]') && !(a && a.matches('input:not([type=checkbox]),select'))) draw(true); else late = true; } } catch (e) { /* 다음 번에 */ } }, 60000);
+  let late = false; document.addEventListener('focusout', () => { if (late) setTimeout(() => { if (late && !$('dialog[open]') && !drag && !$('input:focus,select:focus')) { late = false; draw(true); } }, 200); });
 
   // ---------- 계산 ----------
   const tg = (o) => (o.tgt != null ? o.tgt : Math.max(0, o.rem));                 // 미지시량 = 아직 작업지시가 안 내려간 양(12/22 사용자 '작업지시 내려간 것은 빼야')
@@ -85,12 +123,12 @@
   }
   const pct = (v, c) => (v > 0.5 ? Math.round(c / v * 100) + '%' : c > 0.05 ? '계획 외' : '0%');
   function top() {
-    const st = DIRTY.size ? `<span class="mk-state d">저장 안 한 변경 ${DIRTY.size}건</span>` : `<span class="mk-state">${SAVED ? `마지막 저장 ${md(new Date(new Date(SAVED.at).getTime() + 9 * 3600e3).toISOString().slice(0, 16).replace('T', ' '))} ${esc(SAVED.who)}` : '저장된 선택 없음'}</span>`;
+    const st = DIRTY.size ? `<span class="mk-state d">저장 안 한 변경 ${DIRTY.size}건</span>` : `<span class="mk-state">${SAVED ? `마지막 저장 ${md(kst(SAVED.at))} ${esc(SAVED.who)}` : '저장된 선택 없음'}</span>`;
     return `<header class="mk-top"><h1>주차별 대상재 선정</h1>
       <p class="mk-asof" title="${esc(D.at.planSrc || '')}">주문 <b>${md(D.at.orders)}</b> 기준, 가동계획 <b>${md(D.at.plan)}</b> 반영</p>
       <span class="mk-sp"></span>${st}
-      <label class="mk-who">이름<input id="mk-who" value="${esc(who())}" placeholder="저장할 사람"></label>
-      <button id="mk-xl" title="고른 주문을 네 라인 전부 한 파일로">전 라인 엑셀</button>
+      <span class="mk-me"><b>${esc(ME)}</b><button id="mk-out" class="mk-link">나가기</button></span>
+      ${ADM ? '<button id="mk-adm" class="ht">관리</button>' : ''}<button id="mk-his" class="ht">조정 이력</button><button id="mk-xl" class="ht" title="고른 주문을 네 라인 전부 한 파일로">전 라인 엑셀</button>
       <button id="mk-save" class="mk-pri"${DIRTY.size ? '' : ' disabled'}>저장</button></header>`;
   }
   const SK_ = { w: (o) => wOf(o) || '9', q: (o) => req(o), cn: (o) => o.id, sq: (o) => +o.id.slice(o.id.lastIndexOf('-') + 1) || 0, man: (o) => o.man, tw: (o) => (o.thk || 0) * 1e5 + (o.wdt || 0), top: (o) => o.top || '', p: (o) => o.p || '',
@@ -136,7 +174,7 @@
       <label class="mk-tg"><input type="checkbox" id="mk-none"${F.none ? ' checked' : ''}>주차 미정만</label>
       ${any ? '<button id="mk-f0" class="mk-link">필터 초기화</button>' : ''}</div>`;
     h += bulkH(R);
-    if (!R.length) return `<section class="mk-right">${h}<div class="mk-empty">조건에 맞는 주문이 없습니다.</div></section>`;
+    if (!R.length) return `<section class="mk-right">${h}<div class="mk-empty">${F.man && !pick && !F.q ? `${line}에는 ${esc(F.man)} 담당 주문이 없습니다. 다른 라인을 고르거나 필터를 초기화해 주세요.` : '조건에 맞는 주문이 없습니다.'}</div></section>`;
     h += `<div class="mk-scroll"><table class="mk-t mk-o"><thead><tr><th></th>${[['w', '주차'], ['q', '요청량'], ['cn', '계약번호'], ['sq', '행번'], ['man', '담당자'], ['tw', '두께×폭'], ['top', '상도코드'], ['p', '품명'], ['cus', '고객사'], ['lc', '최종고객사'], ['dst', '목적지'], ['due', '납기'], ['ord', '주문량'], ['wo', '지시량'], ['prod', '생산량'], ['rem', '잔여량'], ['tgt', '미지시량'], ['mch', '소재']].map(([k, n]) => `<th class="so${sort && sort.k === k ? ' on' : ''}" data-so="${k}" title="${TIP[k] || '누르면 정렬'}">${n}<i>${sort && sort.k === k ? (sort.d > 0 ? '▲' : '▼') : ''}</i></th>`).join('')}</tr></thead><tbody>`;
     for (const o of R) {
       const q = req(o), ov = q > tg(o) + 0.05, m = o.mch >= o.rem - 0.05;
@@ -156,15 +194,15 @@
     const arc = (n, g) => `<circle class="${n}" cx="52" cy="52" r="40" stroke="${GC[g]}"/>`;
     return `<svg viewBox="0 0 104 104" class="co" data-i="${i}"><g fill="none" stroke-width="14" transform="rotate(-90 52 52)"><circle cx="52" cy="52" r="40" stroke="#dfe4ec"/>${arc('c0', '건재')}${arc('c1', '수출')}${arc('c2', '수요')}</g><text class="pc" x="52" y="59" text-anchor="middle"></text></svg>`;
   }
-  const lnT = (l) => { const w = D.weeks[week].k; return [D.targets.filter((t) => t.l === l).reduce((a, t) => a + t.w[week], 0), D.orders.filter((o) => o.l === l && wOf(o) === w).reduce((a, o) => a + req(o), 0), D.orders.filter((o) => o.l === l && !wOf(o)).length]; };
+  const lnT = (l) => { const w = D.weeks[week].k; return [D.targets.filter((t) => t.l === l).reduce((a, t) => a + t.w[week], 0), D.orders.filter((o) => o.l === l && wOf(o) === w).reduce((a, o) => a + req(o), 0), D.orders.filter((o) => o.l === l && !wOf(o) && (!F.man || o.man === F.man)).length]; };
   const num = (k, v, sg) => `<span data-k="${k}" data-v="${v}" data-s="${sg ? 1 : ''}"></span>`;
   function weeksH(T) {
-    const G = wkG(T), R = T.filter((t) => t.w[week] > 0.05 || t.ch[week] > 0.05).sort((a, b) => (a.gk === b.gk ? b.w[week] - a.w[week] : a.gk < b.gk ? -1 : 1));
+    const G = wkG(T), R = T.filter((t) => t.w[week] > 0.05 || t.ch[week] > 0.05).sort((a, b) => (a.w[week] < 0.05) - (b.w[week] < 0.05) || (a.gk === b.gk ? b.w[week] - a.w[week] || b.ch[week] - a.ch[week] : a.gk < b.gk ? -1 : 1));   // 계획에 있는 품명 먼저, 계획 외는 맨 뒤
     const gsU = ['건재', '수출', '수요'].filter((g) => T.some((t) => t.gk === g));
     return `
     <section class="cs"><div class="cs-h"><nav class="ln"><i class="ln-p"></i>${LINES.map((l) => `<button data-l="${l}" class="${l === line ? 'on' : ''}">${l}<small>미정 ${n0(lnT(l)[2])}</small></button>`).join('')}</nav><div class="lg">${gsU.map((g) => `<span><i style="background:${GC[g]}"></i>${GN[g]}</span>`).join('')}<span><i style="background:#d3d9e1"></i>남은 계획</span></div></div>
       <div class="cw">${G.map((z, i) => `<button data-wi="${i}" data-drop="${D.weeks[i].k}" class="cb${i === week ? ' on' : ''}">${shape(i, z)}<span class="cx"><span class="ct"><b>${i + 1}주차</b><em>${D.weeks[i].lab}</em></span><span class="cq"><b>${num(`${line}w${i}`, z.c)}</b> / ${n0(z.v)}톤</span><span class="cg ${z.c - z.v < -0.5 ? 'lo' : 'ok'}">${z.v < 0.5 && z.c < 0.5 ? '&nbsp;' : z.c - z.v < -0.5 ? `부족 ${num(`${line}g${i}`, z.v - z.c)}` : z.c - z.v > 0.5 ? `계획 초과 ${num(`${line}g${i}`, z.c - z.v)}` : '계획 충족'}</span></span></button>`).join('')}</div></section>
-    <section class="tl">${R.map((t) => { const on = pick && pick.pk === t.pk && pick.gk === t.gk, p = t.w[week] > 0.05 ? Math.min(1, t.ch[week] / t.w[week]) : 1, d = t.ch[week] - t.w[week]; return `<button class="mk-row tb${on ? ' on' : ''}" data-pk="${esc(t.pk)}" data-gk="${t.gk}" style="--g:${GC[t.gk]}"><i data-w="${line}${week}${t.gk}${esc(t.pk)}" data-p="${p}"></i><b class="nm">${esc(t.p)}</b><span>${GN[t.gk]}</span><strong>${num(`${line}${week}t${t.gk}${esc(t.pk)}`, t.ch[week])}<small> / ${t.w[week] < 0.05 ? '계획 외' : n0(t.w[week])}</small></strong><em class="${d < -0.5 ? 'lo' : ''}">${d < -0.5 ? `부족 ${n0(-d)}` : d > 0.5 ? `초과 ${n0(d)}` : '충족'}</em></button>`; }).join('') || `<p>${week + 1}주차에는 ${line} 생산 계획이 없습니다.</p>`}</section>`;
+    <section class="tl">${R.map((t) => { const on = pick && pick.pk === t.pk && pick.gk === t.gk, p = t.w[week] > 0.05 ? Math.min(1, t.ch[week] / t.w[week]) : 1, d = t.ch[week] - t.w[week]; return `<button class="mk-row tb${on ? ' on' : ''}" data-pk="${esc(t.pk)}" data-gk="${t.gk}" style="--g:${GC[t.gk]}"><i data-w="${line}${week}${t.gk}${esc(t.pk)}" data-p="${p}"></i><b class="nm">${esc(t.p)}</b><span>${GN[t.gk]}</span><strong>${num(`${line}${week}t${t.gk}${esc(t.pk)}`, t.ch[week])}<small>${t.w[week] < 0.05 ? '톤' : ' / ' + n0(t.w[week])}</small></strong><em class="${d < -0.5 ? 'lo' : t.w[week] < 0.05 ? 'ex' : ''}">${t.w[week] < 0.05 ? '계획 외' : d < -0.5 ? `부족 ${n0(-d)}` : d > 0.5 ? `초과 ${n0(d)}` : '충족'}</em></button>`; }).join('') || `<p class="nt">${week + 1}주차에는 ${line} 생산 계획이 없습니다.</p>`}</section>`;
   }
   const ease = (t) => 1 - Math.pow(1 - t, 3.2);
   function tween(ms, f) { if (RM || document.hidden) return f(1); const t0 = performance.now(), s = (t) => { const p = Math.min(1, (t - t0) / ms); f(ease(p)); if (p < 1) requestAnimationFrame(s); }; f(0); requestAnimationFrame(s); }
@@ -216,7 +254,7 @@
       const row = (o) => { const i = W.findIndex((w) => w.k === wOf(o)), k = o.id.lastIndexOf('-'); return [o.l, i >= 0 ? `${i + 1}주차` : '', i >= 0 ? W[i].lab : '', req(o), o.id.slice(0, k), o.id.slice(k + 1), o.man, o.thk, o.wdt, o.top || '', o.p, o.cus, o.lc || '', o.dst || '', o.due || '', o.ord, o.wo || 0, o.prod || 0, o.rem, tg(o), Math.min(o.mch, o.rem), o.grp]; };
       const sheet = (name, rows) => {
         const ws = wb.addWorksheet(name, { views: [{ state: 'frozen', ySplit: 2, xSplit: 6 }] });
-        ws.addRow([`주차별 대상재 선정 · 주문 자료 ${D.at.orders} 기준 · 가동계획 ${D.at.plan} 반영 · ${SAVED ? `마지막 저장 ${new Date(new Date(SAVED.at).getTime() + 9 * 3600e3).toISOString().slice(0, 16).replace('T', ' ')} ${SAVED.who}` : '저장된 선택 없음'}${DIRTY.size ? ` · 저장 안 한 변경 ${DIRTY.size}건 포함` : ''}`]);
+        ws.addRow([`주차별 대상재 선정 · 주문 자료 ${D.at.orders} 기준 · 가동계획 ${D.at.plan} 반영 · ${SAVED ? `마지막 저장 ${kst(SAVED.at)} ${SAVED.who}` : '저장된 선택 없음'}${DIRTY.size ? ` · 저장 안 한 변경 ${DIRTY.size}건 포함` : ''}`]);
         ws.addRow(HEAD); rows.forEach((o) => ws.addRow(row(o)));
         const n = ws.rowCount + 1; ws.addRow(['합계', '', '', { formula: `SUM(D3:D${n - 1})` }, ...Array(11).fill(''), ...['P', 'Q', 'R', 'S', 'T', 'U'].map((c) => ({ formula: `SUM(${c}3:${c}${n - 1})` })), '']);
         ws.getRow(2).eachCell((c) => { c.font = { bold: true, color: { argb: 'FFFFFFFF' } }; c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF172A45' } }; c.alignment = { horizontal: 'center' }; });
@@ -236,13 +274,22 @@
   }
 
   // ---------- 누르기 ----------
-  const applyW = (w) => { fxPre(w); rowsNow().filter((o) => checked.has(o.id) && !locked(o)).forEach((o) => setSel(o.id, { w: w === '-' ? '' : w })); checked = new Set(); draw(true); };
+  async function mine(os) {                                            // 다른 담당자 주문을 처음 고칠 때 한 번 물음(담당자로 들어온 사람만)
+    if (ADM || !D.orders.some((o) => o.man === ME)) return true;
+    const m = [...new Set(os.map((o) => o.man).filter((x) => x && x !== ME && !OKMAN.has(x)))]; if (!m.length) return true;
+    const v = await ask(`<h3>다른 담당자의 주문입니다</h3><p class="dt">${m.map(esc).join(', ')} 담당 주문을 바꿀까요?</p>`, ['바꾸기', '취소']); if (v === 0) m.forEach((x) => OKMAN.add(x)); return v === 0;
+  }
+  const applyW = async (w) => { const os = rowsNow().filter((o) => checked.has(o.id) && !locked(o)); if (!(await mine(os))) return; fxPre(w); os.forEach((o) => setSel(o.id, { w: w === '-' ? '' : w })); checked = new Set(); draw(true); };
   document.addEventListener('click', (e) => {
     const t = e.target;
     if (t.id === 'mk-save') return save();
     if (t.id === 'mk-xl') return excel();
+    if (t.id === 'mk-his') return history_();
+    if (t.id === 'mk-adm') return admin();
+    if (t.id === 'mk-out') { if (DIRTY.size && !confirm(`저장 안 한 변경 ${DIRTY.size}건이 있습니다. 나갈까요?`)) return; DIRTY = new Set(); localStorage.removeItem('mk-pw'); sessionStorage.removeItem('mk-apw'); return location.reload(); }
+    if (!D || t.closest('dialog')) return;
     const so = t.closest('th.so'); if (so) { const k = so.dataset.so; sort = !sort || sort.k !== k ? { k, d: 1 } : sort.d > 0 ? { k, d: -1 } : null; return draw(true); }
-    const lb = t.closest('.ln button'); if (lb) { line = lb.dataset.l; pick = null; checked = new Set(); F0(); return draw(); }
+    const lb = t.closest('.ln button'); if (lb) { const m = F.man; line = lb.dataset.l; pick = null; checked = new Set(); F0(); F.man = m; return draw(); }
     const wb = t.closest('.cb'); if (wb) { week = +wb.dataset.wi; checked = new Set(); return draw(true); }
     const c = t.closest('.mk-row'); if (c) { const p = $('.nm', c).textContent; pick = pick && pick.pk === c.dataset.pk && pick.gk === c.dataset.gk ? null : { pk: c.dataset.pk, gk: c.dataset.gk, p }; F.p = ''; checked = new Set(); return draw(true); }
     if (t.id === 'mk-unpick') { pick = null; checked = new Set(); return draw(true); }
@@ -261,7 +308,7 @@
   });
   document.addEventListener('keydown', (e) => {                         // Space = 지금 줄 체크만(12/22 사용자 '체크되고 다음 칸으로 넘어가더라' — 줄은 안 옮김), ↑↓ = 이동, Shift+↑↓ = 지나가며 체크, Enter = 고른 줄에 이 주차 넣기, Esc = 고른 것 풀기
     const a = document.activeElement, typing = a && (a.tagName === 'SELECT' || (a.tagName === 'INPUT' && a.type !== 'checkbox'));
-    if (!D || typing || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (!D || $('dialog[open]') || typing || e.ctrlKey || e.metaKey || e.altKey) return;
     const R = rowsNow(); if (!R.length) return;
     let i = R.findIndex((o) => o.id === cur);
     const tog = (o) => { if (locked(o)) return; if (checked.has(o.id)) checked.delete(o.id); else checked.add(o.id); };
@@ -277,25 +324,112 @@
     if (e.key === 'Enter' && checked.size && !CLOSED.has(D.weeks[week].k)) { e.preventDefault(); return applyW(D.weeks[week].k); }
     if (e.key === 'Escape' && checked.size) { checked = new Set(); return touch(); }
   });
-  document.addEventListener('change', (e) => {
-    const t = e.target;
-    if (t.id === 'mk-who') { localStorage.setItem('mk-who', t.value.trim()); return; }
+  document.addEventListener('change', async (e) => {
+    const t = e.target; if (!D || t.closest('dialog')) return;
     if (t.id === 'mk-bw') { if (t.value) applyW(t.value); return; }
     if (t.dataset.f) { F[t.dataset.f] = t.value; checked = new Set(); return draw(true); }
     if (t.id === 'mk-none') { F.none = t.checked; checked = new Set(); return draw(true); }
-    if (t.classList.contains('w')) { setSel(t.dataset.id, { w: t.value }); return draw(true); }
-    if (t.classList.contains('q')) { const v = parseFloat(String(t.value).replace(/,/g, '')); const o = D.ord[t.dataset.id]; setSel(o.id, { q: isNaN(v) || v < 0 ? tg(o) : Math.round(v * 10) / 10 }); return draw(true); }
+    if (t.classList.contains('w')) { if (await mine([D.ord[t.dataset.id]])) setSel(t.dataset.id, { w: t.value }); return draw(true); }
+    if (t.classList.contains('q')) { const v = parseFloat(String(t.value).replace(/,/g, '')); const o = D.ord[t.dataset.id]; if (await mine([o])) setSel(o.id, { q: isNaN(v) || v < 0 ? tg(o) : Math.round(v * 10) / 10 }); return draw(true); }
   });
   let qt = 0;
   document.addEventListener('input', (e) => { if (e.target.id === 'mk-q') { F.q = e.target.value; clearTimeout(qt); qt = setTimeout(() => draw(true), 250); } });
   window.addEventListener('beforeunload', (e) => { if (DIRTY.size) { e.preventDefault(); e.returnValue = ''; } });
 
-  async function open(pw) {
-    PW = pw; $('#mk-err').textContent = '여는 중';
-    try { await load(); localStorage.setItem('mk-pw', pw); draw(); }
-    catch (x) { localStorage.removeItem('mk-pw'); if ($('#mk-err')) $('#mk-err').textContent = x.message || '열 수 없습니다'; }
+  // ---------- 조정 이력(누가 · 언제 · 전 → 후, 한 줄 또는 저장 한 번 단위로 되돌림. 관리자가 아니면 내 저장만) ----------
+  function win(title, body, cls) { const g = document.createElement('dialog'); g.className = 'dw ' + (cls || ''); g.innerHTML = `<header><h2>${title}</h2><button class="x" aria-label="닫기">닫기</button></header><div class="db">${body}</div>`; g.addEventListener('close', () => { g.remove(); draw(true); }); $('.x', g).onclick = () => g.close(); document.body.appendChild(g); g.showModal(); return g; }
+  async function history_() {
+    const b = $('#mk-his'); b.disabled = true; try { await logs(10); } catch (e) { /* 가진 것으로 */ }
+    const f = { who: '', w: '', q: '' }, g = win('조정 이력', '');
+    const stop = (c) => { const now = BASE[c[0]]; return !D.ord[c[0]] ? '주문 종결' : !same(now, c[2]) ? '이후 변경' : [c[1], c[2]].some((x) => x && CLOSED.has(x.w)) ? '마감' : DIRTY.has(c[0]) ? '수정 중' : ''; };
+    const can = (e) => ADM || e.who === ME;
+    const paint = () => {
+      const q = f.q.trim().toUpperCase(), E = [...LOG].reverse().filter((e) => !f.who || e.who === f.who).map((e) => ({ e, c: e.ch.filter((c) => (!f.w || (c[1] && c[1].w === f.w) || (c[2] && c[2].w === f.w)) && (!q || [c[0], (D.ord[c[0]] || {}).cus, (D.ord[c[0]] || {}).lc, (D.ord[c[0]] || {}).p].some((x) => String(x || '').toUpperCase().includes(q)))) })).filter((x) => x.c.length);
+      let n = 0, h = '';
+      for (const { e, c } of E) { if (n > 400) break; c.forEach((x, i) => { n++; const o = D.ord[x[0]] || {}, s = stop(x); h += `<tr${i ? '' : ' class="g"'}>${i ? '' : `<td rowspan="${c.length}">${md(kst(e.at))}</td><td rowspan="${c.length}"><b>${esc(e.who)}</b>${e.rv ? '<br>되돌리기' : ''}</td><td rowspan="${c.length}">${c.length}건${can(e) && c.length > 1 ? `<br><button data-all="${e.id}"${c.some((y) => !stop(y)) ? '' : ' disabled'}>모두 되돌리기</button>` : ''}</td>`}<td class="cn">${esc(x[0])}</td><td>${esc(o.man || '-')}</td><td>${esc(o.p || '-')}</td><td title="${esc(o.cus)}">${esc(cn(o.cus) || '-')}</td><td>${vT(x[1])}</td><td class="to">${vT(x[2])}</td><td>${s || (can(e) ? `<button data-one="${e.id}|${esc(x[0])}">되돌리기</button>` : '-')}</td></tr>`; }); }
+      $('.ht_', g).innerHTML = h ? `<table class="mk-t dt_"><thead><tr>${['시각', '저장한 사람', '저장', '계약번호-행번', '담당자', '품명', '고객사', '전', '후', '되돌리기'].map((t) => `<th>${t}</th>`).join('')}</tr></thead><tbody>${h}</tbody></table>${n > 400 ? '<p class="dt">최근 400줄만 보입니다. 사람이나 계약번호로 찾아 주세요.</p>' : ''}` : `<div class="mk-empty">${LOG.length ? '조건에 맞는 이력이 없습니다.' : '아직 저장한 이력이 없습니다.'}</div>`;
+    };
+    const wh = [...new Set(LOG.map((e) => e.who))].sort((a, c) => a.localeCompare(c, 'ko'));
+    $('.db', g).innerHTML = `<div class="df"><select data-h="who"><option value="">저장한 사람 전체</option>${wh.map((x) => `<option>${esc(x)}</option>`).join('')}</select><select data-h="w"><option value="">주차 전체</option>${D.weeks.map((w, i) => `<option value="${w.k}">${i + 1}주차 ${w.lab}</option>`).join('')}</select><input type="text" data-h="q" placeholder="계약번호, 고객사, 품명 찾기"></div><div class="ht_"></div>`;
+    g.addEventListener('input', (e) => { if (e.target.dataset.h) { f[e.target.dataset.h] = e.target.value; paint(); } });
+    g.addEventListener('click', async (e) => {
+      const a = e.target.dataset.all, o = e.target.dataset.one; if (!a && !o) return;
+      const ent = LOG.find((x) => x.id === +(a || o.split('|')[0])), cs = ent.ch.filter((c) => (a || c[0] === o.slice(o.indexOf('|') + 1)) && !stop(c)); if (!cs.length) return;
+      if (a && (await ask(`<h3>${cs.length}건을 되돌릴까요?</h3>${cs.length < ent.ch.length ? `<p class="dt">이후에 바뀌었거나 마감된 ${ent.ch.length - cs.length}건은 그대로 둡니다.</p>` : ''}`, ['되돌리기', '취소'])) !== 0) return;
+      e.target.disabled = true;
+      try { await logs(10); const ok = cs.filter((c) => !stop(c)); if (ok.length) await post({ who: 'mk', skey: SK, state: 'log', payload: await seal({ who: ME, rv: ent.id, ch: ok.map((c) => [c[0], c[2], c[1]]) }) }); await logs(10); } catch (x) { alert(x.message); }
+      paint();
+    });
+    paint();
   }
-  $('#mk-go').addEventListener('click', () => open($('#mk-pw').value.trim()));
-  $('#mk-pw').addEventListener('keydown', (e) => { if (e.key === 'Enter') open($('#mk-pw').value.trim()); });
-  const sv = localStorage.getItem('mk-pw'); if (sv) open(sv);
+
+  // ---------- 관리(관리자 암호로 들어왔을 때만): 입력 현황 · 주차 마감 · 메일 초안 ----------
+  function admin(tab) {
+    const g = win('관리', '<nav class="at"><button data-t="s">입력 현황</button><button data-t="c">주차 마감</button><button data-t="m">메일 초안</button></nav><div class="ab"></div>', 'ad');
+    const go = (t) => { $$('.at button', g).forEach((b) => b.classList.toggle('on', b.dataset.t === t)); ({ s: stat, c: close_, m: mail })[t]($('.ab', g), g); };
+    $('.at', g).onclick = (e) => { if (e.target.dataset.t) go(e.target.dataset.t); }; go(tab || 's');
+  }
+  function stat(el, g) {
+    const M = new Map(), w0 = D.weeks[0].k;
+    for (const o of D.orders) { const k = o.man || '담당자 없음', m = M.get(k) || { k, n: 0, t: 0, s: 0, w: 0, ls: new Set() }; m.n++; m.t += tg(o); m.ls.add(o.l); if (wOf(o)) m.s++; if (wOf(o) === w0) m.w += req(o); M.set(k, m); }
+    const last = {}; LOG.forEach((e) => (last[e.who] = e.at)); const R = [...M.values()].sort((a, b) => (b.n - b.s) - (a.n - a.s) || b.t - a.t), S = (f) => R.reduce((a, r) => a + f(r), 0), mn = R.filter((r) => r.k !== '담당자 없음'), dn = mn.filter((r) => last[r.k]).length;
+    el.innerHTML = `<p class="as">저장한 담당자 <b>${dn}</b> / ${mn.length}명<span>주차 정한 주문 <b>${n0(S((r) => r.s))}</b> / ${n0(D.orders.length)}건</span></p><table class="mk-t dt_"><thead><tr>${['담당자', '라인', '주문', '미지시량', '주차 정함', '미정', '진행', `1주차 요청량`, '마지막 저장'].map((t) => `<th>${t}</th>`).join('')}</tr></thead><tbody>${R.map((r) => { const p = Math.round(r.s / r.n * 100); return `<tr data-m="${esc(r.k)}"><td><b>${esc(r.k)}</b></td><td>${[...r.ls].sort().join(', ')}</td><td>${r.n}건</td><td>${n0(r.t)}톤</td><td>${r.s}건</td><td><b>${r.n - r.s}건</b></td><td><span class="pb"><i style="width:${p}%"></i></span>${p}%</td><td>${n0(r.w)}톤</td><td class="${last[r.k] ? '' : 'sh'}">${last[r.k] ? md(kst(last[r.k])) : '없음'}</td></tr>`; }).join('')}</tbody><tfoot><tr><td colspan="2">합계</td><td>${n0(S((r) => r.n))}건</td><td>${n0(S((r) => r.t))}톤</td><td>${n0(S((r) => r.s))}건</td><td>${n0(S((r) => r.n - r.s))}건</td><td>${Math.round(S((r) => r.s) / Math.max(1, S((r) => r.n)) * 100)}%</td><td>${n0(S((r) => r.w))}톤</td><td></td></tr></tfoot></table>`;
+    el.onclick = (e) => { const t = e.target.closest('tbody tr'); if (!t || t.dataset.m === '담당자 없음') return; F0(); pick = null; F.man = t.dataset.m; const c = {}; D.orders.forEach((o) => { if (o.man === F.man) c[o.l] = (c[o.l] || 0) + 1; }); line = Object.keys(c).sort((a, b) => c[b] - c[a])[0] || line; g.close(); };
+  }
+  function close_(el) {
+    el.innerHTML = `<table class="mk-t dt_"><thead><tr>${['주차', '기간', '가동계획', '요청량', '주문', '상태', ''].map((t) => `<th>${t}</th>`).join('')}</tr></thead><tbody>${D.weeks.map((w, i) => { const os = D.orders.filter((o) => wOf(o) === w.k), c = CLOSED.has(w.k); return `<tr><td><b>${i + 1}주차</b></td><td>${w.lab}</td><td>${n0(D.targets.reduce((a, t) => a + t.w[i], 0))}톤</td><td>${n0(os.reduce((a, o) => a + req(o), 0))}톤</td><td>${os.length}건</td><td class="${c ? 'to' : ''}">${c ? '마감' : '입력 중'}</td><td><button data-c="${w.k}">${c ? '마감 해제' : '마감'}</button></td></tr>`; }).join('')}</tbody></table><p class="dt">마감한 주차는 담당자가 바꿀 수 없습니다.</p>`;
+    el.onclick = async (e) => { const k = e.target.dataset.c; if (!k) return; e.target.disabled = true;
+      try { await closes(); const s = new Set(CLOSED); if (s.has(k)) s.delete(k); else s.add(k); await post({ who: 'mk', skey: CK, state: 'save', payload: JSON.stringify(await GP.encryptJSON({ weeks: [...s] }, PW, '주차 마감')) }); CLOSED = s; } catch (x) { alert(x.message); } close_(el); };
+  }
+  async function mail(el) {
+    el.onclick = null; if (!ADM.cp) { el.innerHTML = '<div class="mk-empty">컬러진도율 자료가 없어 메일을 만들 수 없습니다.</div>'; return; }
+    if (!window.MKMail) await new Promise((ok, no) => { const e = document.createElement('script'); e.src = 'mail.js?v=41'; e.onload = ok; e.onerror = no; document.head.appendChild(e); });
+    await document.fonts.load("700 24px 'Pretendard Variable'", '가0').catch(() => 0);
+    const d0 = D.weeks[0].k, dow = '일월화수목금토'[new Date(d0 + 'T00:00:00Z').getUTCDay()], MK = SK + '_mail'; let M, txt = {};
+    try { const t = await pull(MK); txt = (t && t.d) || {}; } catch (e) { /* 기본 문구로 */ }
+    el.innerHTML = `<div class="df"><label>회신 기한<input type="text" id="ml-d" value="${md(d0)}(${dow})"></label><label class="gr">제목<input type="text" id="ml-s"></label></div>
+      <div class="df"><button data-x="bold"><b>굵게</b></button><button data-x="underline"><u>밑줄</u></button><button data-x="red" style="color:var(--bad)">빨간 글씨</button><button data-x="undo">실행 취소</button><button id="ml-0">처음 문구로</button><button id="ml-w">문구 저장</button><span class="mk-sp"></span><button id="ml-f">아웃룩 파일 받기</button><button id="ml-c" class="mk-pri">메일 내용 복사</button></div>
+      <p class="dt" id="ml-m">아래 메일을 눌러 바로 고치거나 더 적으세요. 문구 저장을 누르면 다음 주 메일에도 같은 문구가 들어갑니다.</p><iframe id="ml-v" title="메일 본문" sandbox="allow-same-origin"></iframe>`;
+    const say = (t) => ($('#ml-m').textContent = t), doc = () => $('#ml-v').contentDocument, due = () => $('#ml-d').value.trim(); let dd = due();
+    const html = () => [...doc().body.children].map((x) => x.outerHTML).join('').replace(M.png, 'cid:att0').replace(/ data-x="\w+"/g, '');
+    const grab = () => { const o = {}; doc().querySelectorAll('[data-x]').forEach((x) => (o[x.dataset.x] = x.innerHTML.split(M.wk).join('{주차}').split(dd).join('{기한}'))); return o; };   // 고친 문구(주차 · 기한은 자리표로)
+    const make = () => new Promise((ok) => { M = window.MKMail({ cp: ADM.cp, w: D, due: due(), url: 'https://jmin6035.github.io/mk/', txt }); dd = due(); $('#ml-s').value = M.subject; const v = $('#ml-v'); v.onload = () => { doc().body.contentEditable = 'true'; ok(); }; v.srcdoc = `<style>body{margin:20px 24px;outline:0}[data-x]{border-radius:6px;outline:1px dashed #b9c6de;outline-offset:6px}</style>${M.html.replace('cid:att0', M.png)}`; });
+    await make();
+    $('#ml-d').onchange = () => { txt = grab(); make(); };
+    $$('.df button[data-x]', el).forEach((b) => { b.onmousedown = (e) => e.preventDefault(); b.onclick = () => (b.dataset.x === 'red' ? doc().execCommand('foreColor', false, '#d42a1c') : doc().execCommand(b.dataset.x)); });
+    $('#ml-0').onclick = async () => { if ((await ask('<h3>처음 문구로 되돌릴까요?</h3><p class="dt">고친 내용이 지워집니다.</p>', ['되돌리기', '취소'])) === 0) { txt = {}; await make(); } };
+    $('#ml-w').onclick = async () => { try { txt = grab(); await post({ who: 'mk', skey: MK, state: 'save', payload: JSON.stringify(await GP.encryptJSON(txt, PW, '메일 문구')) }); say('문구를 저장했습니다. 표 안을 고친 것은 이번 메일에만 들어갑니다.'); } catch (x) { alert(x.message); } };
+    $('#ml-c').onclick = async () => { const h = html().replace('cid:att0', M.png); try { await navigator.clipboard.write([new ClipboardItem({ 'text/html': new Blob([h], { type: 'text/html' }), 'text/plain': new Blob([doc().body.innerText], { type: 'text/plain' }) })]); say('복사했습니다. 새 메일 본문에 붙여 넣으세요. 제목은 위 칸에서 따로 복사해 주세요.'); } catch (e) { say('복사하지 못했습니다. 아웃룩 파일을 받아 주세요.'); } };
+    $('#ml-f').onclick = () => { const u8 = (t) => new TextEncoder().encode(t), w76 = (t) => t.replace(/.{76}/g, '$&\r\n'), B = 'mk-' + Date.now(); let sub = '', buf = ''; const enc = (t) => `=?UTF-8?B?${b64(u8(t))}?=`; for (const c of $('#ml-s').value) { if (u8(buf + c).length > 42) { sub += enc(buf) + '\r\n '; buf = ''; } buf += c; } sub += enc(buf);
+      const bin = u8(`<html><head><meta charset="utf-8"></head><body>${html()}</body></html>`); let hb = ''; for (let i = 0; i < bin.length; i += 0x8000) hb += String.fromCharCode(...bin.subarray(i, i + 0x8000));
+      const eml = `Subject: ${sub}\r\nX-Unsent: 1\r\nMIME-Version: 1.0\r\nContent-Type: multipart/related; boundary="${B}"; type="text/html"\r\n\r\n--${B}\r\nContent-Type: text/html; charset=utf-8\r\nContent-Transfer-Encoding: base64\r\n\r\n${w76(btoa(hb))}\r\n--${B}\r\nContent-Type: image/png; name="progress.png"\r\nContent-Transfer-Encoding: base64\r\nContent-ID: <att0>\r\nContent-Disposition: inline; filename="progress.png"\r\n\r\n${w76(M.png.split(',')[1])}\r\n--${B}--\r\n`;
+      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([eml], { type: 'message/rfc822' })); a.download = `대상재_선정_요청_${d0.slice(5).replace('-', '')}.eml`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); };
+  }
+
+  // ---------- 들어가기: 담당자 = 이름 + 암호, 관리자 = 관리자 암호 ----------
+  let role = 'm', warned = '';
+  const setRole = (r) => { role = r; $$('.lgt button').forEach((b) => b.classList.toggle('on', b.dataset.r === r)); $('#mk-nl').hidden = r === 'a'; $('#mk-err').textContent = ''; $(r === 'a' || $('#mk-name').value ? '#mk-pw' : '#mk-name').focus(); };
+  async function open(pw, name, r) {
+    const err = (t) => { if ($('#mk-err')) $('#mk-err').textContent = t; };
+    if (r !== 'a' && !name) { err('이름을 적어 주세요'); $('#mk-name').focus(); return; }
+    if (!pw) { err('암호를 적어 주세요'); $('#mk-pw').focus(); return; }
+    err('여는 중'); $('#mk-go').disabled = true;
+    try {
+      if (r === 'a') { const e = await fetch('../published/wsel_admin.enc.json?t=' + Date.now(), { cache: 'no-store' }); if (!e.ok) throw new Error('관리자 자료가 없습니다'); ADM = await GP.decryptJSON(await e.json(), pw); PW = ADM.k; ME = '관리자'; }
+      else { ADM = null; PW = pw; ME = name; }
+      LKEY = null; LOG = []; LAST = 0; SEEN = new Set(); RID = {}; await load();
+      if (r === 'a') sessionStorage.setItem('mk-apw', pw);
+      else {
+        const my = D.orders.filter((o) => o.man === name);
+        if (!my.length && warned !== name && localStorage.getItem('mk-who') !== name) { warned = name; D = null; $('#mk-go').disabled = false; err(`주문 목록에 '${name}' 담당자가 없습니다. 이름이 맞으면 한 번 더 누르세요.`); return; }
+        localStorage.setItem('mk-pw', pw); localStorage.setItem('mk-who', name);
+        if (my.length) { F.man = name; const c = {}; my.forEach((o) => (c[o.l] = (c[o.l] || 0) + 1)); line = Object.keys(c).sort((a, b) => c[b] - c[a])[0]; }
+      }
+      draw();
+    } catch (x) { D = null; if (r === 'a') sessionStorage.removeItem('mk-apw'); else localStorage.removeItem('mk-pw'); err(x.message || '열 수 없습니다'); $('#mk-go').disabled = false; }
+  }
+  const enter = () => open($('#mk-pw').value.trim(), $('#mk-name').value.trim(), role);
+  $('#mk-name').value = who(); $$('.lgt button').forEach((b) => b.addEventListener('click', () => setRole(b.dataset.r)));
+  $('#mk-go').addEventListener('click', enter); $$('.mk-login input').forEach((i) => i.addEventListener('keydown', (e) => { if (e.key === 'Enter') enter(); }));
+  const ap = sessionStorage.getItem('mk-apw'), sv = localStorage.getItem('mk-pw'); if (ap) open(ap, '', 'a'); else if (sv && who()) open(sv, who(), 'm');
 })();
