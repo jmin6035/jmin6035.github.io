@@ -423,7 +423,7 @@
     const hrs = (l, d, c) => {                                           // 가동시간(01 hrs 와 같은 정의)
       const am = ((D.dayMin || {})[d] || {})[l]; if (c.act && am != null) return am / 60;
       if (c.t < 0.5 && !c.mc) return 0;
-      const x = c.x; if (x && x.e) return Math.max(0, 24 - ((x.bo || 0) + (x.mcd || 0)) / 60);
+      const x = c.x; if (x && x.e) { const xm = /추가정지 ([\d,.]+)분/.exec(x.ev || ''); return Math.max(0, 24 - ((x.bo || 0) + (x.mcd || 0) + (xm ? +xm[1].replace(/,/g, '') : 0)) / 60); }   // 12/22: 추가 정지 분도 뺌
       return c.mc ? 24 - ((D.SW || {})[l] || 0) / 60 : 24;
     };
     const tip = (l, d, c) => { const x = c.x; if (!x) return ''; const G = /CGL$/.test(l), tp = [`${md(d)} ${l}${G && x.fam ? ' ' + x.fam : ''} 생산 ${n0(x.t)}t${x.act ? '(실적)' : '(계획)'}`];
