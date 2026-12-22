@@ -488,3 +488,6 @@ html:root:not(#q1):not(#q2):not(#q3) body .sc table.g-m thead th.m-td{background
 .sc .tk3{border-radius:4px 0 0 4px}.sc .pgs{font-size:13.5px}
 .sc .g-m th.m-pre,.sc .g-m td.m-pre{background:#f4f6f9;border-right:2px solid var(--ink3);min-width:92px;white-space:nowrap}.sc .g-m td.m-pre .m-a i{display:block;font-style:normal;font-size:12px}
 .sc .g-m col.m-cp{width:104px}
+
+/* 12/22: 띠 = 투입 주문 · 도금 생산 · 컬러 생산(경과 뺌) */
+.sc .kp{grid-template-columns:repeat(3,1fr)}
