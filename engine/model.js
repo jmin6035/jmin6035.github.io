@@ -263,14 +263,14 @@
   // ---------------- 캘린더(더미·정지) ----------------
   GP.dayLoss = function (P, H, state, l, d, O = {}) {
     const st = (dd) => state[`${l}|${dd}`];
-    const xd = (O.extraDown || {})[`${l}|${d}`] || 0, xev = xd ? ` · 추가정지 ${GP.fmt(xd)}분` : '';
+    const x0 = (O.extraDown || {})[`${l}|${d}`] || 0, xn = Math.min(x0, 0), xd = Math.max(x0, 0), xev = xd ? ` · 추가정지 ${GP.fmt(xd)}분` : '';   // 12/22: 음수 = 가동 일정 화면의 M/C 날 정지가 기준 M/C 분보다 짧음 → 그날 M/C 분에서 뺌
     if (GP.isBlackout(P, l, d)) return { blackout: 1440, equip: 0, nonfam: 0, mcdummy: 0, event: '정기수리(S/D)' };
     const p = GP.addDays(d, -1), RST = GP.restartDays(P, H), first = GP.planDays(P, H, O)[0];
     if (RST[`${l}|${d}`] && d > first) {
       const pf = st(p), chg = pf !== st(d);
-      return { blackout: 0, equip: P.equipDown[l] + xd, nonfam: 0, mcdummy: chg ? P.restartFamchg[l] : P.restartSame[l], event: (chg ? `S/D 재가동(${pf}→${st(d)})` : 'S/D 재가동') + xev };
+      return { blackout: 0, equip: P.equipDown[l] + xd, nonfam: 0, mcdummy: Math.max(0, (chg ? P.restartFamchg[l] : P.restartSame[l]) + xn), event: (chg ? `S/D 재가동(${pf}→${st(d)})` : 'S/D 재가동') + xev };
     }
-    if (d !== first && st(p) && st(p) !== st(d)) return { blackout: 0, equip: P.equipDown[l] + xd, nonfam: 0, mcdummy: P.switchDummy[l], event: `M/C(${st(p)}→${st(d)})` + xev };
+    if (d !== first && st(p) && st(p) !== st(d)) return { blackout: 0, equip: P.equipDown[l] + xd, nonfam: 0, mcdummy: Math.max(0, P.switchDummy[l] + xn), event: `M/C(${st(p)}→${st(d)})` + xev };
     return { blackout: 0, equip: P.equipDown[l] + xd, nonfam: P.nonfamDummy[l], mcdummy: 0, event: xev ? xev.slice(3) : '' };
   };
 

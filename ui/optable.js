@@ -117,7 +117,7 @@
         };
         let ev = `<tr class="ev${!o.hrs && fams.length === 1 ? ' le' : ''}"><th class="c1"></th>`;
         for (let i = 0; i < ds.length; i++) {
-          const c = C[i], t = inStop[i] ? '' : c.mc ? 'M/C' : c.sd ? 'S/D' : '';
+          const c = C[i], t = inStop[i] ? '' : c.mc ? (/S\/D/.test(c.lab || '') ? 'S/D' : 'M/C') : c.sd ? 'S/D' : '';   // 12/22: 강종이 바뀌는 날이라도 가동 일정 화면이 S/D 로 적은 날은 S/D
           ev += t ? `<td class="y ${t === 'M/C' ? 'ymc' : 'ysd'}${dc(i)}" ${at_(l, i)}${c.evTip ? ` title="${esc(c.evTip)}"` : ''}>${t}</td>` : empty(i);
         }
         ev += '<td class="tot">-</td></tr>';

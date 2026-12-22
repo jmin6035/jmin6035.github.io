@@ -252,7 +252,8 @@
     const am = A.actMin && A.actMin[`${l}|${d}`];
     if (t0 && d <= t0 && am != null) return Math.min(1440, am) / 60;
     if ((A.prodLD[`${l}|${d}`] || 0) < 0.5 && !GP.isSwitch(c)) return 0;
-    return Math.max(0, 24 - ((c.blackout || 0) + (c.mcdummy || 0)) / 60);
+    const xm = /추가정지 ([\d,.]+)분/.exec(c.event || '');               // 12/22: 추가 정지 분도 가동시간에서 뺌
+    return Math.max(0, 24 - ((c.blackout || 0) + (c.mcdummy || 0) + (xm ? +xm[1].replace(/,/g, '') : 0)) / 60);
   }
   const DSHORT = { '도금수출': '도금수출', '자동차수출': '자동차수출', '도금국내': '도금국내', '자동차내수': '자동차내수', '자가재': '자가재' };
   function renderGantt(mi) {
