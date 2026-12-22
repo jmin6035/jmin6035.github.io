@@ -197,6 +197,20 @@ html.nx:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) main tab
 html.nx:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) main table th.x-we { background: var(--nx-we) !important; color: var(--nx-bad) !important; }
 html.nx:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) main table td.x-chg { box-shadow: inset 0 0 0 2px var(--nx-acc) !important; }
 
+
+/* ── 8-2. 화면마다 남아 있던 진한 줄 · 단추 · 알약(전 화면 훑어 찾은 것) ── */
+html.nx:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) main table tr:is(.stp, .sp-tt) > :is(td, th) { background: var(--nx-sum) !important; color: var(--nx-ink) !important; font-weight: 800; }
+html.nx:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) main table tr:is(.stp, .sp-tt) > :is(td, th) :is(b, span, small, em) { color: inherit !important; }
+html.nx:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) main .pill.warn { background: var(--nx-warn-bg) !important; color: var(--nx-warn) !important; }
+html.nx:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) main :is(.wh, .wl) { background: var(--nx-head) !important; color: var(--nx-ink) !important; }
+html.nx:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) main .wh.on { background: var(--nx-acc-bg) !important; color: var(--nx-acc) !important; box-shadow: inset 0 -2px 0 var(--nx-acc); }
+html.nx:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) main :is(.wh, .wl) * { color: inherit !important; }
+html.nx:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) main :is(.ps-tabs, .mp-tabs, .gp-mo, .lt-seg, .an-seg) { background: var(--nx-head) !important; border: 0 !important; border-radius: 9px; padding: 3px; gap: 2px; display: inline-flex; }
+html.nx:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) main :is(.ps-tabs, .mp-tabs, .gp-mo, .lt-seg, .an-seg) button { border: 0 !important; background: transparent !important; color: var(--nx-mu) !important; font-weight: 600; border-radius: 7px !important; box-shadow: none !important; }
+html.nx:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) main :is(.ps-tabs, .mp-tabs, .gp-mo, .lt-seg, .an-seg) button:is(.on, .active, [aria-pressed="true"], [aria-selected="true"]) { background: #fff !important; color: var(--nx-ink) !important; font-weight: 800; box-shadow: 0 1px 2px rgba(11, 18, 32, .10), 0 0 0 1px rgba(11, 18, 32, .05) !important; }
+html.nx:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) main .mp-tab small { color: var(--nx-bad) !important; }
+html.nx:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) main button.primary { background: var(--nx-acc); border-color: var(--nx-acc); color: #fff; border-radius: 8px; }
+
 /* ── 9. 드래그 선택 · 복사 알림 ──────────────────────────── */
 html.nx:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .nx-copied { position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%); background: var(--nx-ink); color: #fff; font-size: 13.5px; font-weight: 600; padding: 9px 16px; border-radius: 10px; z-index: 9999; box-shadow: var(--shadow-up); animation: nx-pop .18s ease-out; }
 @keyframes nx-pop { from { opacity: 0; transform: translate(-50%, 6px); } to { opacity: 1; transform: translate(-50%, 0); } }
