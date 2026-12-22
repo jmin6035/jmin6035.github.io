@@ -51,7 +51,7 @@
   }
 
   // ---------- 계산 ----------
-  const req = (o) => { const s = SEL[o.id]; return s && s.q != null ? s.q : o.rem; };      // 요청량 기본 = 주문잔여량(12/22 사용자 '잔여량 기준으로 무조건')
+  const req = (o) => { const s = SEL[o.id]; return s && s.q != null ? s.q : Math.max(0, o.rem); };      // 요청량 기본 = 주문잔여량(12/22 사용자 '잔여량 기준으로 무조건')
   const wOf = (o) => (SEL[o.id] && SEL[o.id].w) || '';
   const gkT = (g) => (g === '컬러건재' ? '건재' : g === '신수요개발' ? '수요' : '수출');   // 가동계획 그룹 → 주문을 붙이는 열쇠(같은 품명이라도 건재 주문과 수출 주문은 따로)
   const gkO = (o) => (o.grp === '컬러건재' ? '건재' : o.grp === '수요개발' ? '수요' : '수출');
@@ -63,7 +63,7 @@
   function setSel(id, patch) {
     const o = D.ord[id], cur = Object.assign({}, SEL[id] || {});
     Object.assign(cur, patch);
-    if (cur.q != null && Math.abs(cur.q - o.rem) < 0.05) delete cur.q;
+    if (cur.q != null && Math.abs(cur.q - Math.max(0, o.rem)) < 0.05) delete cur.q;
     if (!cur.w && cur.q == null) delete SEL[id]; else SEL[id] = cur;
     DIRTY.add(id);
   }
@@ -249,7 +249,7 @@
     if (t.id === 'mk-none') { F.none = t.checked; checked = new Set(); return draw(true); }
     if (t.id === 'mk-hall') { rowsNow().forEach((o) => { if (t.checked && !locked(o)) checked.add(o.id); else checked.delete(o.id); }); return touch(); }
     if (t.classList.contains('w')) { setSel(t.dataset.id, { w: t.value }); return draw(true); }
-    if (t.classList.contains('q')) { const v = parseFloat(String(t.value).replace(/,/g, '')); const o = D.ord[t.dataset.id]; setSel(o.id, { q: isNaN(v) || v < 0 ? o.rem : Math.round(v * 10) / 10 }); return draw(true); }
+    if (t.classList.contains('q')) { const v = parseFloat(String(t.value).replace(/,/g, '')); const o = D.ord[t.dataset.id]; setSel(o.id, { q: isNaN(v) || v < 0 ? Math.max(0, o.rem) : Math.round(v * 10) / 10 }); return draw(true); }
   });
   let qt = 0;
   document.addEventListener('input', (e) => { if (e.target.id === 'mk-q') { F.q = e.target.value; clearTimeout(qt); qt = setTimeout(() => draw(true), 250); } });
