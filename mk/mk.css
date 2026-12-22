@@ -114,3 +114,10 @@ table.mk-o td.tx { max-width: 128px !important; } table.mk-o input.q { width: 54
 @media (max-width: 1440px) { .mk-state { display: none; } .mk-state.d { display: inline; } }
 
 table.mk-o thead th.so { cursor: pointer; user-select: none; } table.mk-o thead th.so:hover { background: #dfe5ee; } table.mk-o thead th.so.on { background: #d5e0f7; color: var(--acc); } table.mk-o thead th.so i { font-style: normal; font-size: 10px; margin-left: 2px; }
+
+table.mk-o td.tg { font-weight: 800; color: var(--acc); }
+@media (max-width: 1700px) { table.mk-o td.tx { max-width: 54px !important; } }
+@media (max-width: 1440px) { table.mk-o td.tx { max-width: 34px !important; } table.mk-o { font-size: 11.5px !important; } }
+
+@media (max-width: 1700px) { table.mk-o td.tx { max-width: 50px !important; } }
+@media (max-width: 1440px) { table.mk-o td.tx { max-width: 30px !important; } }

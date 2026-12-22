@@ -51,7 +51,8 @@
   }
 
   // ---------- 계산 ----------
-  const req = (o) => { const s = SEL[o.id]; return s && s.q != null ? s.q : o.rem; };      // 요청량 기본 = 주문잔여량(12/22 사용자 '잔여량 기준으로 무조건')
+  const tg = (o) => (o.tgt != null ? o.tgt : Math.max(0, o.rem));                 // 미지시량 = 아직 작업지시가 안 내려간 양(12/22 사용자 '작업지시 내려간 것은 빼야')
+  const req = (o) => { const s = SEL[o.id]; return s && s.q != null ? s.q : tg(o); };      // 요청량 기본 = 주문잔여량(12/22 사용자 '잔여량 기준으로 무조건')
   const wOf = (o) => (SEL[o.id] && SEL[o.id].w) || '';
   const gkT = (g) => (g === '컬러건재' ? '건재' : g === '신수요개발' ? '수요' : '수출');   // 가동계획 그룹 → 주문을 붙이는 열쇠(같은 품명이라도 건재 주문과 수출 주문은 따로)
   const gkO = (o) => (o.grp === '컬러건재' ? '건재' : o.grp === '수요개발' ? '수요' : '수출');
@@ -63,7 +64,7 @@
   function setSel(id, patch) {
     const o = D.ord[id], cur = Object.assign({}, SEL[id] || {});
     Object.assign(cur, patch);
-    if (cur.q != null && Math.abs(cur.q - o.rem) < 0.05) delete cur.q;
+    if (cur.q != null && Math.abs(cur.q - tg(o)) < 0.05) delete cur.q;
     if (!cur.w && cur.q == null) delete SEL[id]; else SEL[id] = cur;
     DIRTY.add(id);
   }
@@ -115,7 +116,7 @@
     return `<aside class="mk-card mk-left"><h2>품명별 가동계획 <small>${week + 1}주차 · 선택 / 가동계획 · 톤</small></h2><div class="mk-leg"><i class="ok"></i>맞음<i class="sh"></i>부족<i class="ov"></i>초과<i class="ex"></i>계획 외 품명<u></u>가동계획</div>${rows.length ? h : '<div class="mk-empty">이 주에는 가동계획에 생산이 없습니다.</div>'}</aside>`;
   }
   const SK_ = { w: (o) => wOf(o) || '9', q: (o) => req(o), cn: (o) => o.id, sq: (o) => +o.id.slice(o.id.lastIndexOf('-') + 1) || 0, man: (o) => o.man, tw: (o) => (o.thk || 0) * 1e5 + (o.wdt || 0), top: (o) => o.top || '', p: (o) => o.p || '',
-    cus: (o) => o.cus || '', dst: (o) => o.dst || '', due: (o) => o.due || '9', ord: (o) => o.ord, wo: (o) => o.wo || 0, prod: (o) => o.prod || 0, rem: (o) => o.rem, mch: (o) => Math.min(o.mch, o.rem) };
+    cus: (o) => o.cus || '', dst: (o) => o.dst || '', due: (o) => o.due || '9', ord: (o) => o.ord, wo: (o) => o.wo || 0, prod: (o) => o.prod || 0, rem: (o) => o.rem, tgt: (o) => tg(o), mch: (o) => Math.min(o.mch, o.rem) };
   let sort = null;                                                      // {k, d: 1 오름 | -1 내림}
   function rowsNow() {
     const q = F.q.trim().toUpperCase();
@@ -135,7 +136,7 @@
       <button id="mk-apply" class="mk-pri" data-w="${wkK}"${ck.length && !CLOSED.has(wkK) ? '' : ' disabled'}>${week + 1}주차에 넣기</button>
       <select id="mk-bw"${ck.length ? '' : ' disabled'}><option value="">다른 주차</option>${W.map((w, i) => (i === week ? '' : `<option value="${w.k}"${CLOSED.has(w.k) ? ' disabled' : ''}>${i + 1}주차 ${w.lab}</option>`)).join('')}<option value="-">주차 지우기</option></select></div>`;
   }
-  const footT = (R) => { const ck = R.filter((o) => checked.has(o.id)); return ck.length ? `고른 ${n0(ck.length)}건 — 요청량 ${n1(ck.reduce((x, o) => x + req(o), 0))} · 주문량 ${n1(ck.reduce((x, o) => x + o.ord, 0))} · 잔여량 ${n1(ck.reduce((x, o) => x + o.rem, 0))}` : '보이는 줄 합계 · MES 작업지시대상선정과 같은 칸'; };
+  const footT = (R) => { const ck = R.filter((o) => checked.has(o.id)); return ck.length ? `고른 ${n0(ck.length)}건 — 요청량 ${n1(ck.reduce((x, o) => x + req(o), 0))} · 주문량 ${n1(ck.reduce((x, o) => x + o.ord, 0))} · 미지시량 ${n1(ck.reduce((x, o) => x + tg(o), 0))}` : '보이는 줄 합계 · MES 작업지시대상선정과 같은 칸'; };
   function touch() {                                                    // 체크 · 줄 이동 = 표를 다시 그리지 않고 바뀐 것만(12/22 사용자 '렉이 왜 이렇게 걸리노' — 누를 때마다 수백 줄을 통째로 다시 그렸음)
     const R = rowsNow(), b = $('.mk-scroll');
     for (const tr of $$('.mk-o tbody tr')) { const id = tr.dataset.id, on = checked.has(id); if (tr.classList.contains('sel') !== on) { tr.classList.toggle('sel', on); tr.firstElementChild.firstElementChild.checked = on; } const c = id === cur; if (tr.classList.contains('cur') !== c) tr.classList.toggle('cur', c); }
@@ -153,15 +154,15 @@
       <span class="mk-sp"></span><span class="mk-cnt"><b>${n0(R.length)}</b>건 · ${n0(R.reduce((a, o) => a + req(o), 0))}톤</span></div>`;
     h += bulkH(R);
     if (!R.length) return `<section class="mk-card mk-right"><h2>작업지시대상 주문 <small>${line}</small></h2>${h}<div class="mk-empty">조건에 맞는 주문이 없습니다.</div></section>`;
-    h += `<div class="mk-scroll"><table class="mk-t mk-o"><thead><tr><th></th>${[['w', '주차'], ['q', '요청량'], ['cn', '계약번호'], ['sq', '행번'], ['man', '담당자'], ['tw', '두께×폭'], ['top', '상도코드'], ['p', '품명'], ['cus', '고객사'], ['dst', '목적지'], ['due', '납기'], ['ord', '주문량'], ['wo', '기지시량'], ['prod', '생산량'], ['rem', '잔여량'], ['mch', '소재']].map(([k, n]) => `<th class="so${sort && sort.k === k ? ' on' : ''}" data-so="${k}" title="누르면 오름차순 → 내림차순 → 원래 순서">${n}<i>${sort && sort.k === k ? (sort.d > 0 ? '▲' : '▼') : ''}</i></th>`).join('')}</tr></thead><tbody>`;
+    h += `<div class="mk-scroll"><table class="mk-t mk-o"><thead><tr><th></th>${[['w', '주차'], ['q', '요청량'], ['cn', '계약번호'], ['sq', '행번'], ['man', '담당자'], ['tw', '두께×폭'], ['top', '상도코드'], ['p', '품명'], ['cus', '고객사'], ['dst', '목적지'], ['due', '납기'], ['ord', '주문량'], ['wo', '지시량'], ['prod', '생산량'], ['rem', '잔여량'], ['tgt', '미지시량'], ['mch', '소재']].map(([k, n]) => `<th class="so${sort && sort.k === k ? ' on' : ''}" data-so="${k}" title="누르면 오름차순 → 내림차순 → 원래 순서">${n}<i>${sort && sort.k === k ? (sort.d > 0 ? '▲' : '▼') : ''}</i></th>`).join('')}</tr></thead><tbody>`;
     for (const o of R) {
-      const q = req(o), ov = q > o.rem + 0.05, m = o.mch >= o.rem - 0.05;
+      const q = req(o), ov = q > tg(o) + 0.05, m = o.mch >= o.rem - 0.05;
       h += `<tr data-id="${esc(o.id)}" class="${checked.has(o.id) ? 'sel' : ''}${locked(o) ? ' lock' : ''}${cur === o.id ? ' cur' : ''}"><td><input type="checkbox" class="ck" data-id="${esc(o.id)}"${checked.has(o.id) ? ' checked' : ''}${locked(o) ? ' disabled' : ''}></td>
-        <td>${wsel(o)}</td><td><input class="q${ov ? ' ov' : ''}" data-id="${esc(o.id)}" value="${q}"${locked(o) ? ' disabled' : ''} title="${ov ? '잔여량보다 많음' : ''}"></td>
+        <td>${wsel(o)}</td><td><input class="q${ov ? ' ov' : ''}" data-id="${esc(o.id)}" value="${q}"${locked(o) ? ' disabled' : ''} title="${ov ? '미지시량보다 많음' : ''}"></td>
         <td class="cn">${esc(o.id.slice(0, o.id.lastIndexOf('-')))}</td><td class="cn">${esc(o.id.slice(o.id.lastIndexOf('-') + 1))}</td><td>${esc(o.man)}</td><td>${o.thk || '-'}×${o.wdt || '-'}</td><td>${esc(o.top || '-')}</td><td><b>${esc(o.p)}</b></td><td class="tx" title="${esc(o.cus)}">${esc(o.cus)}</td><td class="tx" title="${esc(o.dst)}">${esc(o.dst || '-')}</td><td>${md(o.due)}</td>
-        <td>${n1(o.ord)}</td><td class="mu">${n1(o.wo || 0)}</td><td class="mu">${n1(o.prod || 0)}</td><td>${n1(o.rem)}</td><td><span class="mk-m ${m ? 'ok' : o.mch > 0.05 ? 'pt' : 'no'}">${o.mch > 0.05 ? n0(Math.min(o.mch, o.rem)) + '톤 매치' : '미매치'}</span></td></tr>`;
+        <td>${n1(o.ord)}</td><td class="mu">${n1(o.wo || 0)}</td><td class="mu">${n1(o.prod || 0)}</td><td>${n1(o.rem)}</td><td class="tg">${n1(tg(o))}</td><td><span class="mk-m ${m ? 'ok' : o.mch > 0.05 ? 'pt' : 'no'}">${o.mch > 0.05 ? n0(Math.min(o.mch, o.rem)) + '톤 매치' : '미매치'}</span></td></tr>`;
     }
-    return `<section class="mk-card mk-right"><h2>작업지시대상 주문 <small>${line} · 요청량 기본 = 주문잔여량(빨강 = 잔여량보다 많음) · 소재: 잔여량 중 매치된 톤(초록 = 잔여량 전부 · 노랑 = 일부)</small></h2>${h}</tbody><tfoot><tr><td colspan="2">합계 ${n0(R.length)}건</td><td>${n1(R.reduce((x, o) => x + req(o), 0))}</td><td colspan="9" class="ft">${esc(footT(R))}</td><td>${n1(R.reduce((x, o) => x + o.ord, 0))}</td><td>${n1(R.reduce((x, o) => x + (o.wo || 0), 0))}</td><td>${n1(R.reduce((x, o) => x + (o.prod || 0), 0))}</td><td>${n1(R.reduce((x, o) => x + o.rem, 0))}</td><td>${n1(R.reduce((x, o) => x + Math.min(o.mch, o.rem), 0))}</td></tr></tfoot></table></div></section>`;
+    return `<section class="mk-card mk-right"><h2>작업지시대상 주문 <small>${line} · 작업지시가 다 내려간 주문은 빠짐 · 요청량 기본 = 미지시량(주문잔여량 − 지시량, 빨강 = 미지시량보다 많음) · 소재: 잔여량 중 매치된 톤(초록 = 잔여량 전부 · 노랑 = 일부)</small></h2>${h}</tbody><tfoot><tr><td colspan="2">합계 ${n0(R.length)}건</td><td>${n1(R.reduce((x, o) => x + req(o), 0))}</td><td colspan="9" class="ft">${esc(footT(R))}</td><td>${n1(R.reduce((x, o) => x + o.ord, 0))}</td><td>${n1(R.reduce((x, o) => x + (o.wo || 0), 0))}</td><td>${n1(R.reduce((x, o) => x + (o.prod || 0), 0))}</td><td>${n1(R.reduce((x, o) => x + o.rem, 0))}</td><td>${n1(R.reduce((x, o) => x + tg(o), 0))}</td><td>${n1(R.reduce((x, o) => x + Math.min(o.mch, o.rem), 0))}</td></tr></tfoot></table></div></section>`;
   }
   function draw(keep) {
     const sc = keep && $('.mk-scroll') ? $('.mk-scroll').scrollTop : 0, sl = keep && $('.mk-left') ? $('.mk-left').scrollTop : 0, y = window.scrollY, foc = keep && document.activeElement && document.activeElement.id === 'mk-q';
@@ -178,17 +179,17 @@
     try {
       await lazy('../vendor/exceljs.min.js');
       const W = D.weeks, wb = new ExcelJS.Workbook();
-      const HEAD = ['라인', '주차', '주차 기간', '요청량', '계약번호', '행번', '담당자', '두께', '폭', '상도코드', '품명', '고객사', '목적지', '납기', '주문량', '기지시량', '생산량', '잔여량', '소재 매치량', '그룹'];
-      const row = (o) => { const i = W.findIndex((w) => w.k === wOf(o)), k = o.id.lastIndexOf('-'); return [o.l, i >= 0 ? `${i + 1}주차` : '', i >= 0 ? W[i].lab : '', req(o), o.id.slice(0, k), o.id.slice(k + 1), o.man, o.thk, o.wdt, o.top || '', o.p, o.cus, o.dst || '', o.due || '', o.ord, o.wo || 0, o.prod || 0, o.rem, Math.min(o.mch, o.rem), o.grp]; };
+      const HEAD = ['라인', '주차', '주차 기간', '요청량', '계약번호', '행번', '담당자', '두께', '폭', '상도코드', '품명', '고객사', '목적지', '납기', '주문량', '지시량', '생산량', '잔여량', '미지시량', '소재 매치량', '그룹'];
+      const row = (o) => { const i = W.findIndex((w) => w.k === wOf(o)), k = o.id.lastIndexOf('-'); return [o.l, i >= 0 ? `${i + 1}주차` : '', i >= 0 ? W[i].lab : '', req(o), o.id.slice(0, k), o.id.slice(k + 1), o.man, o.thk, o.wdt, o.top || '', o.p, o.cus, o.dst || '', o.due || '', o.ord, o.wo || 0, o.prod || 0, o.rem, tg(o), Math.min(o.mch, o.rem), o.grp]; };
       const sheet = (name, rows) => {
         const ws = wb.addWorksheet(name, { views: [{ state: 'frozen', ySplit: 2, xSplit: 6 }] });
         ws.addRow([`주차별 대상재 선정 · 주문 자료 ${D.at.orders} 기준 · 가동계획 ${D.at.plan} 반영 · ${SAVED ? `마지막 저장 ${new Date(new Date(SAVED.at).getTime() + 9 * 3600e3).toISOString().slice(0, 16).replace('T', ' ')} ${SAVED.who}` : '저장된 선택 없음'}${DIRTY.size ? ` · 저장 안 한 변경 ${DIRTY.size}건 포함` : ''}`]);
         ws.addRow(HEAD); rows.forEach((o) => ws.addRow(row(o)));
-        const n = ws.rowCount + 1; ws.addRow(['합계', '', '', { formula: `SUM(D3:D${n - 1})` }, '', '', '', '', '', '', '', '', '', '', { formula: `SUM(O3:O${n - 1})` }, { formula: `SUM(P3:P${n - 1})` }, { formula: `SUM(Q3:Q${n - 1})` }, { formula: `SUM(R3:R${n - 1})` }, { formula: `SUM(S3:S${n - 1})` }, '']);
+        const n = ws.rowCount + 1; ws.addRow(['합계', '', '', { formula: `SUM(D3:D${n - 1})` }, '', '', '', '', '', '', '', '', '', '', { formula: `SUM(O3:O${n - 1})` }, { formula: `SUM(P3:P${n - 1})` }, { formula: `SUM(Q3:Q${n - 1})` }, { formula: `SUM(R3:R${n - 1})` }, { formula: `SUM(S3:S${n - 1})` }, { formula: `SUM(T3:T${n - 1})` }, '']);
         ws.getRow(2).eachCell((c) => { c.font = { bold: true, color: { argb: 'FFFFFFFF' } }; c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF172A45' } }; c.alignment = { horizontal: 'center' }; });
         ws.getRow(n).font = { bold: true }; ws.getRow(1).font = { bold: true };
-        [7, 8, 14, 9, 16, 6, 9, 7, 7, 11, 10, 24, 16, 11, 9, 9, 9, 9, 11, 10].forEach((w, i) => (ws.getColumn(i + 1).width = w));
-        [4, 15, 16, 17, 18, 19].forEach((c) => (ws.getColumn(c).numFmt = '#,##0.0'));
+        [7, 8, 14, 9, 16, 6, 9, 7, 7, 11, 10, 24, 16, 11, 9, 9, 9, 9, 9, 11, 10].forEach((w, i) => (ws.getColumn(i + 1).width = w));
+        [4, 15, 16, 17, 18, 19, 20].forEach((c) => (ws.getColumn(c).numFmt = '#,##0.0'));
         ws.eachRow((r, i) => { if (i > 1) r.eachCell({ includeEmpty: true }, (c, j) => { if (j <= HEAD.length) { c.border = { top: { style: 'thin' }, bottom: { style: 'thin' }, left: { style: 'thin' }, right: { style: 'thin' } }; if (i > 2 && !c.alignment) c.alignment = { horizontal: 'center' }; } }); });
         ws.autoFilter = { from: { row: 2, column: 1 }, to: { row: 2, column: HEAD.length } };
       };
@@ -249,7 +250,7 @@
     if (t.id === 'mk-none') { F.none = t.checked; checked = new Set(); return draw(true); }
     if (t.id === 'mk-hall') { rowsNow().forEach((o) => { if (t.checked && !locked(o)) checked.add(o.id); else checked.delete(o.id); }); return touch(); }
     if (t.classList.contains('w')) { setSel(t.dataset.id, { w: t.value }); return draw(true); }
-    if (t.classList.contains('q')) { const v = parseFloat(String(t.value).replace(/,/g, '')); const o = D.ord[t.dataset.id]; setSel(o.id, { q: isNaN(v) || v < 0 ? o.rem : Math.round(v * 10) / 10 }); return draw(true); }
+    if (t.classList.contains('q')) { const v = parseFloat(String(t.value).replace(/,/g, '')); const o = D.ord[t.dataset.id]; setSel(o.id, { q: isNaN(v) || v < 0 ? tg(o) : Math.round(v * 10) / 10 }); return draw(true); }
   });
   let qt = 0;
   document.addEventListener('input', (e) => { if (e.target.id === 'mk-q') { F.q = e.target.value; clearTimeout(qt); qt = setTimeout(() => draw(true), 250); } });
