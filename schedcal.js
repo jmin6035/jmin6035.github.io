@@ -2,12 +2,12 @@
    SCAL(host, D) — D = { start, N, lines, ev[라인][날] = [표시…], jobs[{ k, no, l, it, seg, v(이어진 도금 일), lots[[소재 묶음 id, 비율]], dst, top, thk, wdt, due, m, ms, p, ps }], lots{ id: { nm, c, o, d } }, shp } */
 (function () {
   'use strict';
-  const BH = 34, GP = 14, LW = 78, RW = 66, MINC = 36;
+  const BH = 42, GP = 10, EH = 40, LW = 78, RW = 66, MINC = 36;
   const COL = { AZ: '#A9774E', MAC: '#77698F', AL: '#5E8A86', 'AL-STS': '#6E7F5B', cc: '#4B6B85' };
   // 막대 색 = 부서(12/22 사용자 '다른 부서 것도 넣으면 부서 구분이 되어야')
-  const DEP = [['컬러수출', '#4B6B85'], ['컬러건재', '#4F8A7B'], ['수요개발', '#7E8046'], ['도금수출', '#A9774E'], ['자동차', '#5D6FA8'], ['도금국내', '#9A7F78']], DC = Object.fromEntries(DEP), DO = (d) => { const i = DEP.findIndex((x) => x[0] === d); return i < 0 ? 99 : i; }, dcol = (d) => DC[d] || '#6B7685';
-  const EV = { 휴지: ['#FBF0C4', '#6B5A1E'], 'M/C': ['#2B3442', '#fff'], 'S/D': ['#8C4F4C', '#fff'], TEST: ['#8F6580', '#fff'], STS: ['#6E7F5B', '#fff'] }, EV0 = ['#7C8796', '#fff'];
-  const evc = (v) => EV[v.replace(/[ ·].*$/, '')] || EV0, evt = (v) => esc(v).replace(/ (\S+h)$/, '<br><em>$1</em>').replace('·', '<br>');
+  const DEP = [['컬러수출', '#2F6BDE'], ['컬러건재', '#0E9384'], ['수요개발', '#7A8B1F'], ['도금수출', '#D9730D'], ['자동차', '#6E56CF'], ['도금국내', '#C2528B']], DC = Object.fromEntries(DEP), DO = (d) => { const i = DEP.findIndex((x) => x[0] === d); return i < 0 ? 99 : i; }, dcol = (d) => DC[d] || '#6B7685';
+  const EV = { 휴지: ['#FFF3BF', '#6B5200'], 'M/C': ['#111827', '#fff'], 'S/D': ['#DC2626', '#fff'], TEST: ['#fff', '#6D28D9'], STS: ['#0369A1', '#fff'] }, EV0 = ['#64748B', '#fff'];
+  const evc = (v) => EV[v.replace(/[ ·].*$/, '')] || EV0, evt = (v) => esc(v).replace(/·/g, '<br>').replace(/ (\S+h)$/, '<br><em>$1</em>');
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const f = (v) => Math.round(v).toLocaleString('ko-KR'), G = (l) => /CGL/.test(l);
   const BN = ['1~5일', '6~10일', '11~15일', '16~20일', '21~25일', '26~말일'];
@@ -43,11 +43,11 @@ let base = 0; [...new Set(runs.filter((r) => r.l === l).map((r) => r.dep))].sort
   }
 
   function draw() {
-    const vw = host.clientWidth, N = D.N, fw = (vw - LW - RW) / N, cw = fw >= MINC ? fw : 43, W = Math.max(vw, Math.round(LW + RW + cw * N)), x = (i) => LW + i * cw, over = W > vw + 1;
+    const vw = host.clientWidth, N = Math.min(D.NE, Math.max(D.N, Math.min(31, Math.floor((vw - LW - RW) / 40)))), fw = (vw - LW - RW) / N, cw = fw >= MINC ? fw : 43, W = Math.max(vw, Math.round(LW + RW + cw * N)), x = (i) => LW + i * cw, over = W > vw + 1;
     const box = host.querySelector('.cal'), scr = host.querySelector('.scr');
     const L0 = Object.values(D.lots).filter((z) => z.t > 0.5), da = L0.filter((z) => z.d != null && z.d >= 0 && z.d < N).sort((a, b) => a.d - b.d || b.t - a.t), un = L0.filter((z) => !da.includes(z)).sort((a, b) => a.o - b.o || (a.nm < b.nm ? -1 : 1));
     da.forEach((z, i) => { z.n = da.slice(0, i).filter((q) => q.d === z.d).length; });
-    const pre = vw < 1200 ? 'nar' : ''; host.classList.toggle('nar', !!pre); const PER = Math.max(4, Math.floor((vw - LW - RW) / 156)), CW = (vw - LW - RW) / PER, ROW = Math.max(1, Math.ceil(un.length / PER));
+    const pre = vw < 1200 ? 'nar' : ''; host.classList.toggle('nar', !!pre); const PER = Math.max(4, Math.floor((vw - LW - RW) / 182)), CW = (vw - LW - RW) / PER, ROW = Math.max(1, Math.ceil(un.length / PER));
     const uh = 30, sh = ROW * uh + 34, hy = sh; let y = hy + 60, h = ''; box.style.setProperty('--hy', hy + 'px');
     for (let i = 0; i < N;) { let j = i; while (j + 1 < N && dt(j + 1).getUTCMonth() === dt(i).getUTCMonth()) j++; h += `<div class="mn" style="left:${x(i)}px;width:${(j - i + 1) * cw}px">${dt(i).getUTCMonth() + 1}월</div>`; i = j + 1; }
     for (let i = 0; i < N; i++) { const we = /[토일]/.test(dw(i)); h += `${we ? `<div class="zwe" style="left:${x(i)}px;width:${cw}px"></div>` : ''}<div class="${i === 0 ? 'v0' : dw(i) === '월' ? 'zwk' : 'zdy'}" style="left:${x(i)}px"></div><div class="zhd${we ? ' r' : ''}" style="left:${x(i)}px;width:${cw}px">${dt(i).getUTCDate()}<u>${dw(i)}</u></div>`; }
@@ -61,13 +61,18 @@ let base = 0; [...new Set(runs.filter((r) => r.l === l).map((r) => r.dep))].sort
     h += `<div class="zrl" style="top:${y - 1}px"></div>`;
     const dT = D.lines.map((l) => [...Array(N)].map((_, i) => sumBy(runs.filter((r) => r.l === l && r.s <= i && r.e >= i), (r) => r.q[i])));
     D.lines.forEach((l, li) => {
-      const eh = (v) => (/h$/.test(v) ? (v.includes('·') ? 43 : 30) : 20), E = D.ev[l], RR = runs.filter((r) => r.l === l), n = Math.max(1, ...RR.map((r) => r.n + 1)), yy = y, sm = E.map((e, i) => (dT[li][i] > 0.5 ? e.length : 0)), low = (i) => Math.max(...RR.filter((r) => r.s <= i && r.e >= i).map((r) => r.n)) + 1;
-      const H = Math.max(n * (BH + GP) + 6, ...sm.map((c, i) => (c ? low(i) * (BH + GP) + 6 + sumBy(E[i], eh) : 0)));
-      for (let i = 0; i < N; i++) { const e = E[i]; if (!e.length) continue; const st = (v) => `--c:${evc(v)[0]};color:${evc(v)[1]}`;
-        if (sm[i]) { let yt = y + low(i) * (BH + GP) + 3; e.forEach((v) => { const H1 = eh(v); h += `<div class="ev s1" style="left:${x(i) + 1}px;width:${cw - 2}px;top:${yt}px;height:${H1 - 2}px;${st(v)}"><span>${evt(v)}</span></div>`; yt += H1; }); continue; }
-        const same = (j) => j >= 0 && j < N && !sm[j] && dT[li][j] <= 0.5 && E[j].join() === e.join(); if (same(i - 1)) continue; let z = i; while (same(z + 1)) z++;
-        h += `<div class="ev${z === i ? ' s1' : ''}" style="left:${x(i) + 1}px;width:${(z - i + 1) * cw - 2}px;top:${y + GP}px;height:${z === i ? BH : n * (BH + GP) - GP}px;${st(e[0])}"><span>${e.map(evt).join('<br>')}${z > i ? ` ${z - i + 1}일` : ''}</span></div>`; }
-      RR.forEach((r) => { r.y = y + GP + r.n * (BH + GP); r.x0 = x(r.s) + 1; r.x1 = x(r.e + 1) - 1;
+      /* 정지(12/22 사용자 'M/C 랑 S/D 더 확실하게'): 라인마다 맨 윗줄 = 정지 전용 자리(늘 같은 높이) + M/C · S/D · 수리는 그날 칸 전체에 빗금. 하루 종일 휴지 = 노란 칸으로 묶음 */
+      const E = D.ev[l], RR = runs.filter((r) => r.l === l), n = Math.max(1, ...RR.map((r) => r.n + 1)), yy = y, full = (i) => E[i].length && E[i].every((v) => v === '휴지') && dT[li][i] <= 0.5, tl = (e) => 8 + 16 * e.join('·').split('·').length + (/\dh/.test(e.join()) ? 15 : 0), e0 = Math.max(0, ...E.slice(0, N).map((e, i) => (e.length && !full(i) ? Math.max(EH, tl(e)) : 0)));   // 표시가 둘(S/D · TEST)이면 줄을 나눠 적음
+      const nn = Math.max(2, n), H = e0 + nn * (BH + GP) + GP, mid = (nn - n) * (BH + GP) / 2;   // 막대가 한 줄뿐인 라인도 두 줄 높이 이상(12/22 사용자 '4라인 찌그러짐')
+      for (let i = 0; i < N; i++) { const e = E[i]; if (!e.length) continue;
+        if (full(i)) { if (i && full(i - 1)) continue; let z = i; while (z + 1 < N && full(z + 1)) z++; h += `<div class="ev rest" style="left:${x(i) + 1}px;width:${(z - i + 1) * cw - 2}px;top:${y + 6}px;height:${H - 12}px"><span>휴지${z > i ? ` ${z - i + 1}일` : ''}</span></div>`; continue; }
+        const v = e.join('·'), k = v.replace(/[ ·].*$/, ''), c = evc(v), hard = !/^(TEST|휴지|STS)$/.test(k);
+        if (k === 'TEST' && e.length === 1) {   // 이어지는 TEST = 한 덩어리, 날마다 시간
+          const one = (q) => q >= 0 && q < N && E[q].length === 1 && /^TEST/.test(E[q][0]) && !/·/.test(E[q][0]), hr = (q) => (E[q][0].match(/([\d.]+h)$/) || ['', ''])[1]; if (one(i - 1)) continue; let z = i; while (one(z + 1)) z++;
+          h += `<div class="ev tst" style="left:${x(i) + 1}px;width:${(z - i + 1) * cw - 2}px;top:${y + 4}px;height:${EH - 4}px"><b>TEST</b><p>${[...Array(z - i + 1)].map((_, j) => `<em>${hr(i + j)}</em>`).join('')}</p></div>`; continue; }
+        if (hard) h += `<div class="evc" style="left:${x(i)}px;width:${cw}px;top:${y + 2}px;height:${H - 2}px;--c:${c[0]}"></div>`;
+        h += `<div class="ev tag${hard ? ' hard' : ''}${k === 'TEST' ? ' test' : ''}" style="left:${x(i) + (hard ? 0 : 1)}px;width:${cw - (hard ? 0 : 2)}px;top:${y + 2}px;height:${Math.max(EH, tl(e)) - 2}px;--c:${c[0]};color:${c[1]}"><span>${evt(v)}</span></div>`; }
+      RR.forEach((r) => { r.y = y + e0 + GP + mid + r.n * (BH + GP); r.x0 = x(r.s) + 1; r.x1 = x(r.e + 1) - 1;
         h += `<button type="button" class="pb${r.s === r.e ? ' d1' : ''}" data-id="${esc(r.id)}" style="left:${r.x0}px;width:${r.x1 - r.x0}px;top:${r.y}px;height:${BH}px;--c:${r.c}"><b>${esc(r.it)}</b>${[...Array(r.e - r.s + 1)].map((_, j) => `<i data-d="${r.s + j}" style="left:${j * cw - 1}px;width:${cw}px"><u>${f(r.q[r.s + j])}</u></i>`).join('')}</button>`; });
       y += H; h += lab(l, yy, H, G(l) ? 'lz g' : 'lz') + tot(sumBy(dT[li], (t) => t), yy, H) + `<div class="zrl" style="top:${y}px"></div>`;
     });
@@ -92,7 +97,7 @@ let base = 0; [...new Set(runs.filter((r) => r.l === l).map((r) => r.dep))].sort
       F.forEach(({ o, only }) => { const gs = (sr && G(sr.l) && o.v ? [sr] : pgOf(o)).slice(0, 1), tg = tgOf(o), L = o.lots.filter(([id]) => (!only || id === only) && D.lots[id].t > 0.5);
         const mat = (r, d) => L.forEach(([id]) => { const k = id + '>' + r.id, q = M[k] || (M[k] = { z: D.lots[id], r, d }); q.d = Math.min(q.d, d); });
         if (gs.length) { L.forEach(([id]) => { const g0 = gs[0], dd = da.includes(D.lots[id]) || (sr === g0 && fd !== null) ? first(D.by[o.v], g0) : g0.s, k = id + '>' + g0.id, q = M[k] || (M[k] = { z: D.lots[id], r: g0, d: dd }); q.d = Math.min(q.d, dd); }); tg.forEach((r) => { const k = gs[0].id + '>' + r.id, q = K[k] || (K[k] = { g: gs[0], r, d: 9999 }); q.d = Math.min(q.d, first(o, r)); }); } else tg.forEach((r) => mat(r, first(o, r))); });
-      const col = ['#B4443A', '#7F8B9B', '#2B3442'], cl = (z) => (z.id === 'x' ? 0 : z.id === 'q' || z.id === 'dn' ? 1 : 2);
+      const col = ['#DC2626', '#7F8B9B', '#0b1f33'], cl = (z) => (z.id === 'x' ? 0 : z.id === 'q' || z.id === 'dn' ? 1 : 2);
       Object.values(M).sort((a, b) => cl(b.z) - cl(a.z)).forEach(({ z, r, d }) => { const c = cl(z), dd = da.includes(z), yb = (dd ? by2 : by) + c * 7, X = x(d) + cw * [0.1, 0.9, 0.2][c], zx = dd ? z.x + z.w / 2 : z.gx, Y0 = z.y + z.h / 2, st = dd ? `M${zx} ${z.y + z.h}V${yb}` : `M${z.x + z.w} ${Y0}H${zx}V${yb}`; put(Math.abs(zx - X) < 10 ? `${st}H${X}V${r.y - 9}` : `${st}H${zx > X ? X + 8 : X - 8}Q${X} ${yb} ${X} ${yb + 8}V${r.y - 9}`, col[c], c < 2); tip(X, r.y, col[c]); });
       const many = new Set(Object.values(K).map((k) => k.g.id)).size > 1;
       Object.values(K).forEach(({ g, r, d }) => { const X = x(d) + cw / 2 + (many ? (g.l === '1CGL' ? -cw * 0.14 : cw * 0.14) : 0), Y = g.y + BH / 2; put(d <= g.e ? `M${X} ${g.y + BH}V${r.y - 9}` : `M${g.x1} ${Y}H${X - 9}Q${X} ${Y} ${X} ${Y + 9}V${r.y - 9}`, g.c); tip(X, r.y, g.c); });
@@ -100,7 +105,7 @@ let base = 0; [...new Set(runs.filter((r) => r.l === l).map((r) => r.dep))].sort
     box.classList.toggle('sel', S); box.classList.toggle('pin', sel !== null);
     box.querySelectorAll('.pb').forEach((b) => { const id = b.dataset.id; b.classList.toggle('f', S && !on.has(id)); b.classList.toggle('on', id === id0); b.querySelectorAll('i').forEach((i) => i.classList.toggle('pk', id === id0 && fd !== null && +i.dataset.d === fd)); });
     box.querySelectorAll('.lo').forEach((b) => { const z = D.lots[b.dataset.id]; b.classList.toggle('f', S && !(lt[z.id] > 0.05)); b.classList.toggle('on', z.id === id0); b.querySelector('u').textContent = f(S && lt[z.id] > 0.05 ? lt[z.id] : z.t); });
-    box.querySelectorAll('.ev').forEach((b) => b.classList.toggle('f', S));
+    box.querySelectorAll('.ev,.evc').forEach((b) => b.classList.toggle('f', S));
     const sv = box.querySelectorAll('svg'); sv[0].innerHTML = s0 + s1; sv[1].innerHTML = s2;
     onSel(sel === null ? '' : sr ? `${sr.l} ${sr.dep} ${sr.it} ${fd !== null ? md(fd) : rg(sr.s, sr.e)}` : sl.nm);
   }
