@@ -48,6 +48,11 @@ html:not(#q1):not(#q2):not(#q3) body main #ca-main table.cp-x tr.gs > td { box-s
 html:not(#q1):not(#q2):not(#q3) body main #ca-main table.cp-x tr.sub > td { background: #f6f8fb; font-weight: 700; } html:not(#q1):not(#q2):not(#q3) body main #ca-main table.cp-x tr.sub > td.dom { font-size: 13.5px !important; color: #5b6575; font-weight: 700; }
 html:not(#q1):not(#q2):not(#q3) body main #ca-main table.cp-x tr.sum > td { background: #eaf0f7; font-weight: 800; box-shadow: inset 0 2px 0 #2b3442; } html:not(#q1):not(#q2):not(#q3) body main #ca-main table.cp-x tr.sum > td.s2 { box-shadow: inset 2px 0 0 #2f6b6b, inset 0 2px 0 #2b3442; }
 html:not(#q1):not(#q2):not(#q3) body main #ca-main table.cp-x tbody tr:hover > td { background: #f1f6fd; }
+html:not(#q1):not(#q2):not(#q3) body main #ca-main table.cp-x thead tr.cpg th.cpg3 { background: #8a5a1c !important; } html:not(#q1):not(#q2):not(#q3) body main #ca-main table.cp-x thead tr.cpg th.cpg3 small { display: inline; color: #f6e3c8; margin-left: 6px; }
+html:not(#q1):not(#q2):not(#q3) body main #ca-main table.cp-x :is(th, td).s3 { box-shadow: inset 2px 0 0 #8a5a1c, inset 0 -1px 0 #e6e9ef; } html:not(#q1):not(#q2):not(#q3) body main #ca-main table.cp-x thead tr.cpg th.s3 { box-shadow: inset 2px 0 0 #fff; }
+html:not(#q1):not(#q2):not(#q3) body main #ca-main table.cp-x td.dl { background: #fdf1df; font-weight: 700; } html:not(#q1):not(#q2):not(#q3) body main #ca-main table.cp-x td.dl2 { background: #fbe6c8; } html:not(#q1):not(#q2):not(#q3) body main #ca-main table.cp-x tr.sum > td.dl, html:not(#q1):not(#q2):not(#q3) body main #ca-main table.cp-x tr.sum > td.dl2 { background: #f3dcb8; }
+html:not(#q1):not(#q2):not(#q3) body main #ca-main table.cp-x.cp-d thead th.ld { box-shadow: inset 0 0 0 2px #f0a03c; }
+#ca-main table.cp-x col.c-dl { width: 62px; }
 #ca-main table.cp-x col.c-dom { width: 92px; } #ca-main table.cp-x col.c-pr { width: 210px; }
 .cp-pr { display: flex; align-items: center; gap: 10px; justify-content: center; } .cp-pr .cp-bar { flex: 1 1 auto; margin: 0; min-width: 90px; height: 10px; } .cp-pr span { font-weight: 800; min-width: 52px; text-align: right; } .cp-pr span.lo { color: var(--bad); }
 @media (max-width: 1440px) { html:not(#q1):not(#q2):not(#q3) body main #ca-main table.cp-x :is(th, td) { padding: 0 7px !important; font-size: 14px !important; } #ca-main table.cp-x col.c-pr { width: 170px; } .cp-pr .cp-bar { min-width: 64px; } }
@@ -56,6 +61,8 @@ html:not(#q1):not(#q2):not(#q3) body main #ca-main table.cp-d thead th { height:
 html:not(#q1):not(#q2):not(#q3) body main #ca-main table.cp-d td.z { color: #b8c0cc; } html:not(#q1):not(#q2):not(#q3) body main #ca-main table.cp-d td.b { font-weight: 800; color: #13325b; }
 html:not(#q1):not(#q2):not(#q3) body main #ca-main table.cp-d td.nm small { font-size: 12px; color: #7a8494; font-weight: 500; }
 html:not(#q1):not(#q2):not(#q3) body main #ca-main table.cp-d thead th.we { color: var(--bad) !important; }
+@media (max-width: 1800px) { html:not(#q1):not(#q2):not(#q3) body main #ca-main #cp-main table.cp-x :is(th, td) { padding: 0 5px !important; font-size: 13.5px !important; } #ca-main #cp-main table.cp-x col.c-pr { width: 132px; } #ca-main #cp-main table.cp-x col.c-dom { width: 52px; } #ca-main #cp-main table.cp-x col.c-dl { width: 46px; } #cp-main .cp-pr { gap: 6px; } #cp-main .cp-pr .cp-bar { min-width: 50px; } #cp-main .cp-pr span { min-width: 46px; } html:not(#q1):not(#q2):not(#q3) body main #ca-main #cp-main table.cp-x thead th small { font-size: 12px !important; } }
+@media (max-width: 1440px) { html:not(#q1):not(#q2):not(#q3) body main #ca-main #cp-main table.cp-x :is(th, td) { padding: 0 3px !important; font-size: 13px !important; } #ca-main #cp-main table.cp-x col.c-pr { width: 112px; } #ca-main #cp-main table.cp-x col.c-dl { width: 40px; } #cp-main .cp-pr .cp-bar { min-width: 40px; } }
 </style>
 </head>
 <body>
@@ -75,6 +82,6 @@ html:not(#q1):not(#q2):not(#q3) body main #ca-main table.cp-d thead th.we { colo
 <div class="tipbox" id="ca-tip" role="tooltip"></div>
 <script src="ui/shell.js?v=0644903225"></script>
 <script src="engine/crypto.js?v=9400621833"></script>
-<script src="cprog.js?v=6873543200"></script>
+<script src="cprog.js?v=4707500083"></script>
 </body>
 </html>
