@@ -53,10 +53,25 @@
     LOG.sort((a, b) => a.id - b.id); if (LOG.length) { const e = LOG[LOG.length - 1]; SAVED = { at: e.at, who: e.who }; }
     return n;
   }
+  // 켜 둔 화면도 새 자료로(12/23 사용자 '왜 어제 21:19가 끝이냐'): 5분마다 · 창으로 돌아올 때 주문 파일을 보고 바뀌었을 때만 다시 그림. 저장 안 한 변경은 그대로 둠
+  let DSTAMP = '', dAt = 0, dBusy = false;
+  const idle = () => { const a = document.activeElement; return !busy && !drag && !$('dialog[open]') && !checked.size && !(a && a.matches('input:not([type=checkbox]),select')); };
+  async function fresh() {
+    if (!D || dBusy || document.hidden || Date.now() - dAt < 5 * 60e3 || !idle()) return; dBusy = true; dAt = Date.now();
+    try {
+      const e = await (await fetch('../published/wsel.enc.json?t=' + Date.now(), { cache: 'no-store' })).json(); if ((e.created || e.ct) === DSTAMP) return;
+      const d = await GP.decryptJSON(e, PW), ap = sessionStorage.getItem('mk-apw'); let adm = null;
+      if (ADM && ap) try { adm = await GP.decryptJSON(await (await fetch('../published/wsel_admin.enc.json?t=' + Date.now(), { cache: 'no-store' })).json(), ap); } catch (x) { /* 있던 것으로 */ }
+      if (!idle()) { dAt = 0; return; }                                 // 받는 사이 누르기 시작했으면 다음 번에
+      const wk0 = D.weeks[week] && D.weeks[week].k; d.ord = Object.fromEntries(d.orders.map((o) => [o.id, o])); D = d; DSTAMP = e.created || e.ct; if (adm) ADM = adm;
+      week = Math.max(0, D.weeks.findIndex((w) => w.k === wk0)); if (!D.ord[cur]) cur = ''; draw(true);
+    } catch (x) { /* 다음 번에 */ } finally { dBusy = false; }
+  }
+  setInterval(fresh, 60e3); document.addEventListener('visibilitychange', fresh);
   const CK = SK + '_close', closes = async () => { const c = await pull(CK); CLOSED = new Set((c && c.d && c.d.weeks) || []); };
   async function load() {
     const e = await (await fetch('../published/wsel.enc.json?t=' + Date.now(), { cache: 'no-store' })).json();
-    D = await GP.decryptJSON(e, PW); D.ord = Object.fromEntries(D.orders.map((o) => [o.id, o]));
+    DSTAMP = e.created || e.ct; D = await GP.decryptJSON(e, PW); D.ord = Object.fromEntries(D.orders.map((o) => [o.id, o]));
     const s = await pull(SK); BASE = (s && s.d && s.d.sel) || {}; SEL = JSON.parse(JSON.stringify(BASE)); SAVED = s ? { at: s.at, who: s.who } : null;
     await Promise.all([logs(), closes()]);
   }
@@ -386,7 +401,7 @@
   }
   async function mail(el) {
     el.onclick = null; if (!ADM.cp) { el.innerHTML = '<div class="mk-empty">컬러진도율 자료가 없어 메일을 만들 수 없습니다.</div>'; return; }
-    if (!window.MKMail) await new Promise((ok, no) => { const e = document.createElement('script'); e.src = 'mail.js?v=44'; e.onload = ok; e.onerror = no; document.head.appendChild(e); });
+    if (!window.MKMail) await new Promise((ok, no) => { const e = document.createElement('script'); e.src = 'mail.js?v=45'; e.onload = ok; e.onerror = no; document.head.appendChild(e); });
     await document.fonts.load("700 24px 'Pretendard Variable'", '가0').catch(() => 0);
     const d0 = D.weeks[0].k, dow = '일월화수목금토'[new Date(d0 + 'T00:00:00Z').getUTCDay()], MK = SK + '_mail'; let M, txt = {};
     try { const t = await pull(MK); txt = (t && t.d) || {}; } catch (e) { /* 기본 문구로 */ }
