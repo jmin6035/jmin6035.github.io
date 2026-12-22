@@ -147,8 +147,8 @@
       <button id="mk-save" class="mk-pri"${DIRTY.size ? '' : ' disabled'}>저장</button></header>`;
   }
   const SK_ = { w: (o) => wOf(o) || '9', q: (o) => req(o), cn: (o) => o.id, sq: (o) => +o.id.slice(o.id.lastIndexOf('-') + 1) || 0, man: (o) => o.man, tw: (o) => (o.thk || 0) * 1e5 + (o.wdt || 0), top: (o) => o.top || '', p: (o) => o.p || '',
-    cus: (o) => o.cus || '', lc: (o) => o.lc || '', dst: (o) => o.dst || '', due: (o) => o.due || '9', ord: (o) => o.ord, wo: (o) => o.wo || 0, prod: (o) => o.prod || 0, rem: (o) => o.rem, tgt: (o) => tg(o), mch: (o) => Math.min(o.mch, o.rem) };
-  const TIP = { q: '기본값 = 미지시량. 미지시량보다 많으면 빨강', tgt: '주문잔여량에서 지시량을 뺀 것', mch: '잔여량 중 소재가 매치된 양' };
+    cus: (o) => o.cus || '', lc: (o) => o.lc || '', dst: (o) => o.dst || '', due: (o) => o.due || '9', ord: (o) => o.ord, wo: (o) => o.wo || 0, prod: (o) => o.prod || 0, rem: (o) => o.rem, mch: (o) => Math.min(o.mch, o.rem) };
+  const TIP = { q: '기본값 = 주문잔여량 − 지시량. 이보다 많으면 빨강', rem: '주문량 − 생산량(MES 1010 과 같음)', mch: '주문잔여량 중 소재가 매치된 양' };
   let sort = null;                                                      // {k, d: 1 오름 | -1 내림}
   function rowsNow() {
     const q = F.q.trim().toUpperCase();
@@ -169,7 +169,7 @@
       <button id="mk-unw"${ck.some((o) => wOf(o) && !locked(o)) ? '' : ' disabled'} title="체크한 주문의 주차를 미정으로">주차 해제</button><span class="mk-sp"></span>
       <span class="mk-cnt">조회 <b>${n0(R.length)}</b>건 <b>${n1(R.reduce((a, o) => a + req(o), 0))}</b>톤</span></div>`;
   }
-  const footT = (R) => { const ck = R.filter((o) => checked.has(o.id)); return ck.length ? `체크 ${n0(ck.length)}건: 요청량 ${n1(ck.reduce((x, o) => x + req(o), 0))}, 주문량 ${n1(ck.reduce((x, o) => x + o.ord, 0))}, 미지시량 ${n1(ck.reduce((x, o) => x + tg(o), 0))}` : ''; };
+  const footT = (R) => { const ck = R.filter((o) => checked.has(o.id)); return ck.length ? `체크 ${n0(ck.length)}건: 요청량 ${n1(ck.reduce((x, o) => x + req(o), 0))}, 주문량 ${n1(ck.reduce((x, o) => x + o.ord, 0))}, 주문잔여량 ${n1(ck.reduce((x, o) => x + o.rem, 0))}` : ''; };
   function touch() {                                                    // 체크 · 줄 이동 = 표를 다시 그리지 않고 바뀐 것만(12/22 사용자 '렉이 왜 이렇게 걸리노' — 누를 때마다 수백 줄을 통째로 다시 그렸음)
     const R = rowsNow(), b = $('.mk-scroll');
     for (const tr of $$('.mk-o tbody tr')) { const id = tr.dataset.id, on = checked.has(id); if (tr.classList.contains('sel') !== on) { tr.classList.toggle('sel', on); tr.firstElementChild.firstElementChild.checked = on; } const c = id === cur; if (tr.classList.contains('cur') !== c) tr.classList.toggle('cur', c); }
@@ -191,15 +191,15 @@
       ${any ? '<button id="mk-f0" class="mk-link">필터 초기화</button>' : ''}<span class="mk-sp"></span><button id="mk-off"${checked.size ? '' : ' disabled'} title="체크한 줄을 모두 풀기(정한 주차는 그대로)">체크 일괄 해제</button></div>`;
     h += bulkH(R);
     if (!R.length) return `<section class="mk-right">${h}<div class="mk-empty">${F.man && !pick && !F.q ? `${line}에는 ${esc(F.man)} 담당 주문이 없습니다. 다른 라인을 고르거나 필터를 초기화해 주세요.` : '조건에 맞는 주문이 없습니다.'}</div></section>`;
-    h += `<div class="mk-scroll"><table class="mk-t mk-o"><thead><tr><th></th>${[['w', '주차'], ['q', '요청량'], ['cn', '계약번호'], ['sq', '행번'], ['man', '담당자'], ['tw', '두께×폭'], ['top', '상도코드'], ['p', '품명'], ['cus', '고객사'], ['lc', '최종고객사'], ['dst', '목적지'], ['due', '납기'], ['ord', '주문량'], ['wo', '지시량'], ['prod', '생산량'], ['rem', '잔여량'], ['tgt', '미지시량'], ['mch', '소재']].map(([k, n]) => `<th class="so${sort && sort.k === k ? ' on' : ''}" data-so="${k}" title="${TIP[k] || '누르면 정렬'}">${n}<i>${sort && sort.k === k ? (sort.d > 0 ? '▲' : '▼') : ''}</i></th>`).join('')}</tr></thead><tbody>`;
+    h += `<div class="mk-scroll"><table class="mk-t mk-o"><thead><tr><th></th>${[['w', '주차'], ['q', '요청량'], ['cn', '계약번호'], ['sq', '행번'], ['man', '담당자'], ['tw', '두께×폭'], ['top', '상도코드'], ['p', '품명'], ['cus', '고객사'], ['lc', '최종고객사'], ['dst', '목적지'], ['due', '납기'], ['ord', '주문량'], ['wo', '지시량'], ['prod', '생산량'], ['rem', '주문잔여량'], ['mch', '소재']].map(([k, n]) => `<th class="so${sort && sort.k === k ? ' on' : ''}" data-so="${k}" title="${TIP[k] || '누르면 정렬'}">${n}<i>${sort && sort.k === k ? (sort.d > 0 ? '▲' : '▼') : ''}</i></th>`).join('')}</tr></thead><tbody>`;
     for (const o of R) {
       const q = req(o), ov = q > tg(o) + 0.05, m = o.mch >= o.rem - 0.05;
       h += `<tr data-id="${esc(o.id)}" class="${checked.has(o.id) ? 'sel' : ''}${locked(o) ? ' lock' : ''}${cur === o.id ? ' cur' : ''}"><td><input type="checkbox" class="ck" data-id="${esc(o.id)}"${checked.has(o.id) ? ' checked' : ''}${locked(o) ? ' disabled' : ''}></td>
-        <td>${wsel(o)}</td><td><input class="q${ov ? ' ov' : ''}" data-id="${esc(o.id)}" value="${Math.round(q * 10) / 10}"${locked(o) ? ' disabled' : ''} title="${ov ? '미지시량보다 많음' : ''}"></td>
+        <td>${wsel(o)}</td><td><input class="q${ov ? ' ov' : ''}" data-id="${esc(o.id)}" value="${Math.round(q * 10) / 10}"${locked(o) ? ' disabled' : ''} title="${ov ? '주문잔여량 − 지시량보다 많음' : ''}"></td>
         <td class="cn">${esc(o.id.slice(0, o.id.lastIndexOf('-')))}</td><td class="cn">${esc(o.id.slice(o.id.lastIndexOf('-') + 1))}</td><td>${esc(o.man)}</td><td>${o.thk || '-'}×${o.wdt || '-'}</td><td>${esc(o.top || '-')}</td><td><b>${esc(o.p)}</b></td><td class="tx" title="${esc(o.cus)}">${esc(cn(o.cus))}</td><td class="tx" title="${esc(o.lc)}">${esc(cn(o.lc) || '-')}</td><td class="tx" title="${esc(o.dst)}">${esc(o.dst || '-')}</td><td>${md(o.due)}</td>
-        <td>${n1(o.ord)}</td><td class="mu">${n1(o.wo || 0)}</td><td class="mu">${n1(o.prod || 0)}</td><td>${n1(o.rem)}</td><td class="tg">${n1(tg(o))}</td><td><span class="mk-m ${m ? 'ok' : o.mch > 0.05 ? 'pt' : 'no'}">${o.mch > 0.05 ? n0(Math.min(o.mch, o.rem)) + '톤 매치' : '미매치'}</span></td></tr>`;
+        <td>${n1(o.ord)}</td><td class="mu">${n1(o.wo || 0)}</td><td class="mu">${n1(o.prod || 0)}</td><td class="tg">${n1(o.rem)}</td><td><span class="mk-m ${m ? 'ok' : o.mch > 0.05 ? 'pt' : 'no'}">${o.mch > 0.05 ? n0(Math.min(o.mch, o.rem)) + '톤 매치' : '미매치'}</span></td></tr>`;
     }
-    return `<section class="mk-right">${h}</tbody><tfoot><tr><td colspan="2">합계 ${n0(R.length)}건</td><td>${n1(R.reduce((x, o) => x + req(o), 0))}</td><td colspan="10" class="ft">${esc(footT(R))}</td><td>${n1(R.reduce((x, o) => x + o.ord, 0))}</td><td>${n1(R.reduce((x, o) => x + (o.wo || 0), 0))}</td><td>${n1(R.reduce((x, o) => x + (o.prod || 0), 0))}</td><td>${n1(R.reduce((x, o) => x + o.rem, 0))}</td><td>${n1(R.reduce((x, o) => x + tg(o), 0))}</td><td>${n1(R.reduce((x, o) => x + Math.min(o.mch, o.rem), 0))}</td></tr></tfoot></table></div></section>`;
+    return `<section class="mk-right">${h}</tbody><tfoot><tr><td colspan="2">합계 ${n0(R.length)}건</td><td>${n1(R.reduce((x, o) => x + req(o), 0))}</td><td colspan="10" class="ft">${esc(footT(R))}</td><td>${n1(R.reduce((x, o) => x + o.ord, 0))}</td><td>${n1(R.reduce((x, o) => x + (o.wo || 0), 0))}</td><td>${n1(R.reduce((x, o) => x + (o.prod || 0), 0))}</td><td>${n1(R.reduce((x, o) => x + o.rem, 0))}</td><td>${n1(R.reduce((x, o) => x + Math.min(o.mch, o.rem), 0))}</td></tr></tfoot></table></div></section>`;
   }
   // ---------- 주차 도넛(12/22 사용자 '도넛 차트' · 9번 승인): 찬 색 = 고른 톤(그룹별), 주문을 끌어다 주차에 놓으면 날아가 들어감 ----------
   const RM = matchMedia('(prefers-reduced-motion:reduce)').matches, GC = { 건재: '#2a5be8', 수출: '#0fae9c', 수요: '#f2b233' };
@@ -266,17 +266,17 @@
     try {
       await lazy('../vendor/exceljs.min.js');
       const W = D.weeks, wb = new ExcelJS.Workbook();
-      const HEAD = ['라인', '주차', '주차 기간', '요청량', '계약번호', '행번', '담당자', '두께', '폭', '상도코드', '품명', '고객사', '최종고객사', '목적지', '납기', '주문량', '지시량', '생산량', '잔여량', '미지시량', '소재 매치량', '그룹'];
-      const row = (o) => { const i = W.findIndex((w) => w.k === wOf(o)), k = o.id.lastIndexOf('-'); return [o.l, i >= 0 ? `${i + 1}주차` : '', i >= 0 ? W[i].lab : '', req(o), o.id.slice(0, k), o.id.slice(k + 1), o.man, o.thk, o.wdt, o.top || '', o.p, o.cus, o.lc || '', o.dst || '', o.due || '', o.ord, o.wo || 0, o.prod || 0, o.rem, tg(o), Math.min(o.mch, o.rem), o.grp]; };
+      const HEAD = ['라인', '주차', '주차 기간', '요청량', '계약번호', '행번', '담당자', '두께', '폭', '상도코드', '품명', '고객사', '최종고객사', '목적지', '납기', '주문량', '지시량', '생산량', '주문잔여량', '소재 매치량', '그룹'];
+      const row = (o) => { const i = W.findIndex((w) => w.k === wOf(o)), k = o.id.lastIndexOf('-'); return [o.l, i >= 0 ? `${i + 1}주차` : '', i >= 0 ? W[i].lab : '', req(o), o.id.slice(0, k), o.id.slice(k + 1), o.man, o.thk, o.wdt, o.top || '', o.p, o.cus, o.lc || '', o.dst || '', o.due || '', o.ord, o.wo || 0, o.prod || 0, o.rem, Math.min(o.mch, o.rem), o.grp]; };
       const sheet = (name, rows) => {
         const ws = wb.addWorksheet(name, { views: [{ state: 'frozen', ySplit: 2, xSplit: 6 }] });
         ws.addRow([`주차별 대상재 선정 · 주문 자료 ${D.at.orders} 기준 · 가동계획 ${D.at.plan} 반영 · ${SAVED ? `마지막 저장 ${kst(SAVED.at)} ${SAVED.who}` : '저장된 선택 없음'}${DIRTY.size ? ` · 저장 안 한 변경 ${DIRTY.size}건 포함` : ''}`]);
         ws.addRow(HEAD); rows.forEach((o) => ws.addRow(row(o)));
-        const n = ws.rowCount + 1; ws.addRow(['합계', '', '', { formula: `SUM(D3:D${n - 1})` }, ...Array(11).fill(''), ...['P', 'Q', 'R', 'S', 'T', 'U'].map((c) => ({ formula: `SUM(${c}3:${c}${n - 1})` })), '']);
+        const n = ws.rowCount + 1; ws.addRow(['합계', '', '', { formula: `SUM(D3:D${n - 1})` }, ...Array(11).fill(''), ...['P', 'Q', 'R', 'S', 'T'].map((c) => ({ formula: `SUM(${c}3:${c}${n - 1})` })), '']);
         ws.getRow(2).eachCell((c) => { c.font = { bold: true, color: { argb: 'FFFFFFFF' } }; c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF172A45' } }; c.alignment = { horizontal: 'center' }; });
         ws.getRow(n).font = { bold: true }; ws.getRow(1).font = { bold: true };
-        [7, 8, 14, 9, 16, 6, 9, 7, 7, 11, 10, 24, 24, 16, 11, 9, 9, 9, 9, 9, 11, 10].forEach((w, i) => (ws.getColumn(i + 1).width = w));
-        [4, 16, 17, 18, 19, 20, 21].forEach((c) => (ws.getColumn(c).numFmt = '#,##0.0'));
+        [7, 8, 14, 9, 16, 6, 9, 7, 7, 11, 10, 24, 24, 16, 11, 9, 9, 9, 11, 11, 10].forEach((w, i) => (ws.getColumn(i + 1).width = w));
+        [4, 16, 17, 18, 19, 20].forEach((c) => (ws.getColumn(c).numFmt = '#,##0.0'));
         ws.eachRow((r, i) => { if (i > 1) r.eachCell({ includeEmpty: true }, (c, j) => { if (j <= HEAD.length) { c.border = { top: { style: 'thin' }, bottom: { style: 'thin' }, left: { style: 'thin' }, right: { style: 'thin' } }; if (i > 2 && !c.alignment) c.alignment = { horizontal: 'center' }; } }); });
         ws.autoFilter = { from: { row: 2, column: 1 }, to: { row: 2, column: HEAD.length } };
       };
@@ -389,9 +389,9 @@
   }
   function stat(el, g) {
     const M = new Map(), w0 = D.weeks[0].k;
-    for (const o of D.orders) { const k = o.man || '담당자 없음', m = M.get(k) || { k, n: 0, t: 0, s: 0, w: 0, ls: new Set() }; m.n++; m.t += tg(o); m.ls.add(o.l); if (wOf(o)) m.s++; if (wOf(o) === w0) m.w += req(o); M.set(k, m); }
+    for (const o of D.orders) { const k = o.man || '담당자 없음', m = M.get(k) || { k, n: 0, t: 0, s: 0, w: 0, ls: new Set() }; m.n++; m.t += o.rem; m.ls.add(o.l); if (wOf(o)) m.s++; if (wOf(o) === w0) m.w += req(o); M.set(k, m); }
     const last = {}; LOG.forEach((e) => (last[e.who] = e.at)); const R = [...M.values()].sort((a, b) => (b.n - b.s) - (a.n - a.s) || b.t - a.t), S = (f) => R.reduce((a, r) => a + f(r), 0), mn = R.filter((r) => r.k !== '담당자 없음'), dn = mn.filter((r) => last[r.k]).length;
-    el.innerHTML = `<p class="as">저장한 담당자 <b>${dn}</b> / ${mn.length}명<span>주차 정한 주문 <b>${n0(S((r) => r.s))}</b> / ${n0(D.orders.length)}건</span></p><table class="mk-t dt_"><thead><tr>${['담당자', '라인', '주문', '미지시량', '주차 정함', '미정', '진행', `1주차 요청량`, '마지막 저장'].map((t) => `<th>${t}</th>`).join('')}</tr></thead><tbody>${R.map((r) => { const p = Math.round(r.s / r.n * 100); return `<tr data-m="${esc(r.k)}"><td><b>${esc(r.k)}</b></td><td>${[...r.ls].sort().join(', ')}</td><td>${r.n}건</td><td>${n0(r.t)}톤</td><td>${r.s}건</td><td><b>${r.n - r.s}건</b></td><td><span class="pb"><i style="width:${p}%"></i></span>${p}%</td><td>${n0(r.w)}톤</td><td class="${last[r.k] ? '' : 'sh'}">${last[r.k] ? md(kst(last[r.k])) : '없음'}</td></tr>`; }).join('')}</tbody><tfoot><tr><td colspan="2">합계</td><td>${n0(S((r) => r.n))}건</td><td>${n0(S((r) => r.t))}톤</td><td>${n0(S((r) => r.s))}건</td><td>${n0(S((r) => r.n - r.s))}건</td><td>${Math.round(S((r) => r.s) / Math.max(1, S((r) => r.n)) * 100)}%</td><td>${n0(S((r) => r.w))}톤</td><td></td></tr></tfoot></table>`;
+    el.innerHTML = `<p class="as">저장한 담당자 <b>${dn}</b> / ${mn.length}명<span>주차 정한 주문 <b>${n0(S((r) => r.s))}</b> / ${n0(D.orders.length)}건</span></p><table class="mk-t dt_"><thead><tr>${['담당자', '라인', '주문', '주문잔여량', '주차 정함', '미정', '진행', `1주차 요청량`, '마지막 저장'].map((t) => `<th>${t}</th>`).join('')}</tr></thead><tbody>${R.map((r) => { const p = Math.round(r.s / r.n * 100); return `<tr data-m="${esc(r.k)}"><td><b>${esc(r.k)}</b></td><td>${[...r.ls].sort().join(', ')}</td><td>${r.n}건</td><td>${n0(r.t)}톤</td><td>${r.s}건</td><td><b>${r.n - r.s}건</b></td><td><span class="pb"><i style="width:${p}%"></i></span>${p}%</td><td>${n0(r.w)}톤</td><td class="${last[r.k] ? '' : 'sh'}">${last[r.k] ? md(kst(last[r.k])) : '없음'}</td></tr>`; }).join('')}</tbody><tfoot><tr><td colspan="2">합계</td><td>${n0(S((r) => r.n))}건</td><td>${n0(S((r) => r.t))}톤</td><td>${n0(S((r) => r.s))}건</td><td>${n0(S((r) => r.n - r.s))}건</td><td>${Math.round(S((r) => r.s) / Math.max(1, S((r) => r.n)) * 100)}%</td><td>${n0(S((r) => r.w))}톤</td><td></td></tr></tfoot></table>`;
     el.onclick = (e) => { const t = e.target.closest('tbody tr'); if (!t || t.dataset.m === '담당자 없음') return; F0(); pick = null; F.man = t.dataset.m; const c = {}; D.orders.forEach((o) => { if (o.man === F.man) c[o.l] = (c[o.l] || 0) + 1; }); line = Object.keys(c).sort((a, b) => c[b] - c[a])[0] || line; g.close(); };
   }
   function close_(el) {
@@ -401,7 +401,7 @@
   }
   async function mail(el) {
     el.onclick = null; if (!ADM.cp) { el.innerHTML = '<div class="mk-empty">컬러진도율 자료가 없어 메일을 만들 수 없습니다.</div>'; return; }
-    if (!window.MKMail) await new Promise((ok, no) => { const e = document.createElement('script'); e.src = 'mail.js?v=45'; e.onload = ok; e.onerror = no; document.head.appendChild(e); });
+    if (!window.MKMail) await new Promise((ok, no) => { const e = document.createElement('script'); e.src = 'mail.js?v=46'; e.onload = ok; e.onerror = no; document.head.appendChild(e); });
     await document.fonts.load("700 24px 'Pretendard Variable'", '가0').catch(() => 0);
     const d0 = D.weeks[0].k, dow = '일월화수목금토'[new Date(d0 + 'T00:00:00Z').getUTCDay()], MK = SK + '_mail'; let M, txt = {};
     try { const t = await pull(MK); txt = (t && t.d) || {}; } catch (e) { /* 기본 문구로 */ }
