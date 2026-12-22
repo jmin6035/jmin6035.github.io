@@ -120,3 +120,4 @@ table.mk-o td.tg { font-weight: 800; color: var(--acc); }
 @media (max-width: 1440px) { table.mk-o td.tx { max-width: 34px !important; } table.mk-o { font-size: 11.5px !important; } }
 
 @media (max-width: 1700px) { table.mk-o td.tx { max-width: 50px !important; } }
+@media (max-width: 1440px) { table.mk-o td.tx { max-width: 30px !important; } }
