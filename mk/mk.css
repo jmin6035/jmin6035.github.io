@@ -103,3 +103,4 @@ dialog{border:0;padding:0;color:var(--ink);border-radius:20px;background:#fff;bo
 .tb :is(strong,em,span,.nm){white-space:nowrap}.tb em.ex{color:var(--mu)}
 dialog button:not(.mk-pri,.at button){border-color:var(--strong);background:#fff}dialog button:not(.mk-pri,.at button):hover:not(:disabled){background:var(--hov)}
 .mk-o tfoot td,.dt_ tfoot td{box-shadow:0 24px 0 var(--head)}
+[data-v=fx] #mk-clr{height:34px;border-color:var(--strong);white-space:nowrap}

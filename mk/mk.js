@@ -86,6 +86,14 @@
     } catch (x) { alert(x.message || '저장 실패'); }
     busy = false; draw(true);
   }
+  async function clearAll() {                                           // 전체 지우기(12/22 사용자): 정한 주차를 미정으로. 마감된 주는 그대로, 저장을 눌러야 반영
+    const A = D.orders.filter((o) => wOf(o) && my(o)), a = A.filter((o) => !locked(o)), l = a.filter((o) => o.l === line), t = (x) => `${n0(x.length)}건 ${n0(x.reduce((s, o) => s + req(o), 0))}톤`;
+    if (!a.length) { await ask('<h3>지울 주문이 없습니다</h3><p class="dt">마감된 주차의 주문은 지울 수 없습니다.</p>', ['확인']); return; }
+    const all = l.length !== a.length, B_ = l.length && all ? [`${line}만 지우기`, '전 라인 지우기', '취소'] : ['지우기', '취소'];
+    const v = await ask(`<h3>정한 주차를 지울까요?</h3><p class="dt">${ADM ? '모든 담당자' : esc(ME)} 주문 ${l.length && all ? `${line} ${t(l)}, 전 라인 ${t(a)}` : t(a)}이 미정으로 바뀝니다.${A.length > a.length ? ` 마감된 ${A.length - a.length}건은 그대로 둡니다.` : ''} 저장을 눌러야 반영됩니다.</p>`, B_);
+    if (v < 0 || v === B_.length - 1) return;
+    (B_.length === 3 && v === 0 ? l : a).forEach((o) => { delete SEL[o.id]; DIRTY.add(o.id); }); checked = new Set(); draw(true);
+  }
   // 1분마다 다른 사람이 저장한 것만 받아 옴(창이 보이고, 입력 · 끌기 · 창 열림이 아닐 때만 다시 그림)
   setInterval(async () => { if (!D || busy || document.hidden) return; try { if (await logs()) { const a = document.activeElement; if (!drag && !$('dialog[open]') && !(a && a.matches('input:not([type=checkbox]),select'))) draw(true); else late = true; } } catch (e) { /* 다음 번에 */ } }, 60000);
   let late = false; document.addEventListener('focusout', () => { if (late) setTimeout(() => { if (late && !$('dialog[open]') && !drag && !$('input:focus,select:focus')) { late = false; draw(true); } }, 200); });
@@ -162,6 +170,7 @@
     const ft = $('.mk-o tfoot td.ft'); if (ft) ft.textContent = footT(R);
     const cr = cur && $('.mk-o tr.cur'); if (cr && b) { const hd = 30, t = cr.offsetTop, bt = t + cr.offsetHeight + 30; if (t - hd < b.scrollTop) b.scrollTop = t - hd; else if (bt > b.scrollTop + b.clientHeight) b.scrollTop = bt - b.clientHeight; }
   }
+  const my = (o) => ADM || !D.orders.some((x) => x.man === ME) || o.man === ME;   // 담당자 = 내 주문, 관리자 = 전부
   function list() {
     const R = rowsNow(), W = D.weeks, wkK = W[week].k;
     const opt = (k, lab) => {                                            // 고를 값 = 다른 필터까지 적용했을 때 남는 주문의 값만
@@ -172,7 +181,7 @@
     let h = `<div class="mk-f">${opt('grp', '그룹')}${opt('man', '담당자')}${opt('cus', '고객사')}${opt('lc', '최종고객사')}${opt('dst', '목적지')}${pick ? `<button id="mk-unpick" class="on" title="품명 필터 풀기">${esc(pick.p)} ×</button>` : opt('p', '품명')}
       <input type="text" id="mk-q" placeholder="계약번호, 고객사 찾기" value="${esc(F.q)}">
       <label class="mk-tg"><input type="checkbox" id="mk-none"${F.none ? ' checked' : ''}>주차 미정만</label>
-      ${any ? '<button id="mk-f0" class="mk-link">필터 초기화</button>' : ''}</div>`;
+      ${any ? '<button id="mk-f0" class="mk-link">필터 초기화</button>' : ''}<span class="mk-sp"></span><button id="mk-clr"${D.orders.some((o) => wOf(o) && my(o)) ? '' : ' disabled'} title="정한 주차를 한 번에 지움">전체 지우기</button></div>`;
     h += bulkH(R);
     if (!R.length) return `<section class="mk-right">${h}<div class="mk-empty">${F.man && !pick && !F.q ? `${line}에는 ${esc(F.man)} 담당 주문이 없습니다. 다른 라인을 고르거나 필터를 초기화해 주세요.` : '조건에 맞는 주문이 없습니다.'}</div></section>`;
     h += `<div class="mk-scroll"><table class="mk-t mk-o"><thead><tr><th></th>${[['w', '주차'], ['q', '요청량'], ['cn', '계약번호'], ['sq', '행번'], ['man', '담당자'], ['tw', '두께×폭'], ['top', '상도코드'], ['p', '품명'], ['cus', '고객사'], ['lc', '최종고객사'], ['dst', '목적지'], ['due', '납기'], ['ord', '주문량'], ['wo', '지시량'], ['prod', '생산량'], ['rem', '잔여량'], ['tgt', '미지시량'], ['mch', '소재']].map(([k, n]) => `<th class="so${sort && sort.k === k ? ' on' : ''}" data-so="${k}" title="${TIP[k] || '누르면 정렬'}">${n}<i>${sort && sort.k === k ? (sort.d > 0 ? '▲' : '▼') : ''}</i></th>`).join('')}</tr></thead><tbody>`;
@@ -285,6 +294,7 @@
     if (t.id === 'mk-save') return save();
     if (t.id === 'mk-xl') return excel();
     if (t.id === 'mk-his') return history_();
+    if (t.id === 'mk-clr') return clearAll();
     if (t.id === 'mk-adm') return admin();
     if (t.id === 'mk-out') { if (DIRTY.size && !confirm(`저장 안 한 변경 ${DIRTY.size}건이 있습니다. 나갈까요?`)) return; DIRTY = new Set(); localStorage.removeItem('mk-pw'); sessionStorage.removeItem('mk-apw'); return location.reload(); }
     if (!D || t.closest('dialog')) return;
@@ -384,7 +394,7 @@
   }
   async function mail(el) {
     el.onclick = null; if (!ADM.cp) { el.innerHTML = '<div class="mk-empty">컬러진도율 자료가 없어 메일을 만들 수 없습니다.</div>'; return; }
-    if (!window.MKMail) await new Promise((ok, no) => { const e = document.createElement('script'); e.src = 'mail.js?v=41'; e.onload = ok; e.onerror = no; document.head.appendChild(e); });
+    if (!window.MKMail) await new Promise((ok, no) => { const e = document.createElement('script'); e.src = 'mail.js?v=42'; e.onload = ok; e.onerror = no; document.head.appendChild(e); });
     await document.fonts.load("700 24px 'Pretendard Variable'", '가0').catch(() => 0);
     const d0 = D.weeks[0].k, dow = '일월화수목금토'[new Date(d0 + 'T00:00:00Z').getUTCDay()], MK = SK + '_mail'; let M, txt = {};
     try { const t = await pull(MK); txt = (t && t.d) || {}; } catch (e) { /* 기본 문구로 */ }
