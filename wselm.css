@@ -1,0 +1,24 @@
+/* 주차별 대상재(가동포털) — 톤은 마케팅 사이트 mk/ 와 같게. theme/v3 가 표를 !important 로 덮어 #wm-main 으로 이김 */
+.wm{--ink:#1b2130;--mu:#5b6475;--ln:#dfe4ec;--acc:#2a5be8;--bad:#d42a1c;max-width:none!important}
+#wm-main .card{background:#fff;border:0;border-radius:18px;padding:16px;margin:0;box-shadow:none;overflow:auto}#wm-main .wm-e{padding:60px;text-align:center;color:var(--mu)}
+.wm-top{margin-top:16px;display:flex;align-items:center;gap:20px;margin-bottom:12px}.wm-at{color:var(--mu);font-size:14px}.wm-at b{color:var(--ink);font-weight:600}
+.wm-seg{display:inline-flex;gap:4px;background:#e4e8ef;border-radius:12px;padding:4px;margin-bottom:12px}.wm-top .wm-seg,.wm-lh .wm-seg{margin:0}
+#wm-main .wm-seg button{border:0;background:none;border-radius:9px;height:38px;padding:0 18px;font:600 15px/1 inherit;font-family:inherit;color:var(--mu);cursor:pointer;box-shadow:none}#wm-main .wm-seg button.on{background:#fff;color:var(--ink);font-weight:700;box-shadow:0 1px 3px #1b213026}.wm-seg small{font-size:13px;font-weight:400;margin-left:7px}
+.wm-lh{display:flex;align-items:center;gap:8px;margin-bottom:12px}.wm-lh .sp{flex:1}
+.wm-k{display:grid;grid-template-columns:1.3fr 1.3fr repeat(5,1fr);gap:8px;margin-bottom:12px}.wm-k>div{background:#fff;border-radius:14px;padding:12px 16px}.wm-k b{display:block;font-size:22px;font-weight:700;line-height:28px;white-space:nowrap;color:var(--ink)}.wm-k .m b{color:var(--acc)}.wm-k small{font-size:14px;font-weight:400;color:var(--mu)}.wm-k span{font-size:13.5px;color:var(--mu)}.wm-k .lo b{color:var(--bad)}
+html body main #wm-main table.wm-t{width:100%;border-collapse:separate!important;border-spacing:0;border:0;border-top:1px solid #aeb7c5;border-left:1px solid var(--ln);font-variant-numeric:tabular-nums}
+html:not(#a):not(#b):not(#c) body main #wm-main table.wm-t :is(th,td){border:0!important;border-right:1px solid var(--ln)!important;border-bottom:1px solid var(--ln)!important;text-align:center!important;vertical-align:middle;height:36px;padding:2px 8px!important;font-size:14.5px!important;color:var(--ink);background:#fff;white-space:nowrap;box-shadow:none}
+html:not(#a):not(#b):not(#c) body main #wm-main table.wm-t thead th{background:#eef1f6!important;color:var(--ink)!important;font-weight:700}
+#wm-main .wm-t th small{display:block;font-weight:400;font-size:13px;color:var(--mu)}#wm-main .wm-t td small{font-size:13px;color:var(--mu)}#wm-main .con td small{display:block;line-height:14px}
+html:not(#a):not(#b):not(#c) body main #wm-main table.wm-t{td.ln{font-weight:700;font-size:16px!important;background:#f6f7fa}td.rh{color:var(--mu)}tr.k td:not(.ln),td.kk{font-weight:700}td.lo{color:var(--bad);font-weight:600}td.hi{color:#0a7d70;font-weight:600}td.mu{color:var(--mu)}tbody tr:last-child td,tbody td.ln{border-bottom-color:#aeb7c5!important}
+  tbody.sum td,tr.wsum td,tfoot td{background:#eaeffa;font-weight:700}td.cn,td.dd{font-weight:700}td.tx{max-width:112px;overflow:hidden;text-overflow:ellipsis}tr.df td{border-top:1px solid #aeb7c5!important}tr.ov td{background:#fdeceb;color:var(--bad);font-weight:700;height:32px}td.m-ok{color:#0a7d70}td.m-no{color:var(--bad)}}
+html:not(#a):not(#b):not(#c) body main #wm-main table.con :is(th,td){padding:2px 5px!important;font-size:13.5px!important}
+.wm-n{color:var(--mu);font-size:13.5px;margin:10px 4px 0}
+@media (min-width:1700px){html:not(#a):not(#b):not(#c) body main #wm-main table.con td.tx{max-width:220px}}
+@media (max-width:1640px){html:not(#a):not(#b):not(#c) body main #wm-main table.con :is(th,td){padding:2px 3px!important;font-size:13px!important;letter-spacing:-.03em}html:not(#a):not(#b):not(#c) body main #wm-main table.con td.tx{max-width:88px}}
+#wm-main .con td.tx small{overflow:hidden;text-overflow:ellipsis}
+@media (max-width:1440px){html:not(#a):not(#b):not(#c) body main #wm-main table.con :is(th,td){padding:2px 1px!important;font-size:12.5px!important}html:not(#a):not(#b):not(#c) body main #wm-main table.con td.tx{max-width:74px}}
+
+/* 이 화면은 컬러 4개 라인만 다뤄 위쪽 전체/도금/컬러 단추 · 이전 양식이 필요 없다 */
+body:has(#shell[data-page="wselm"]) .shell-head :is(.hd-scope, #v2-flag) { display: none !important; }
+.wm-t thead th small { display: block; font-weight: 500; font-size: 12px; }
