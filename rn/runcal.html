@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>가동 일정 · 가동포털</title>
+<link rel="stylesheet" href="rn.css">
+<style>
+.kp a { cursor: default; }
+.kp .trk { --e: var(--ln); --es: color-mix(in srgb, var(--ink) 9%, transparent); height: 6px; }
+.kp .l { display: flex; align-items: center; gap: 7px; font-size: 14.5px; font-weight: 720; color: var(--ink); } .kp .l i { width: 8px; height: 8px; border-radius: 50%; background: var(--ln); }
+.kp .s { display: flex; gap: 12px; } .kp .s span { display: inline; } .kp .s b { font-weight: 700; color: var(--ink); } .kp .s .stp b { color: var(--bad); } .kp .s .sht b { color: var(--warn); }
+.kp a.off { display: none; }
+.gt th.c1 { width: 94px; }
+.gt th.c0 { box-shadow: inset 4px 0 0 var(--g); } .gt th.c0.lnC { box-shadow: inset 4px 0 0 var(--c); } .gt thead th.c0 { box-shadow: none; }
+.gt .tot { width: 62px; }
+.gt td { cursor: cell; }
+.gt td.f { height: 30px; } .gt td.kSTS { background: var(--cc); }
+.gt th.wk0, .gt td.wk0 { border-left: 1px solid var(--sep); }
+.gt tr.hrs td.hp { color: var(--warn); font-weight: 720; background: var(--warn-soft); }
+.gt tr.hrs td.z { background: var(--bad-soft); }
+.gt tr.hrs td.tot { color: var(--ink); font-weight: 740; font-size: 13px; }
+.gt td.y.ts b { background: var(--g-soft); color: var(--g); border: 1px solid var(--g-mid); }
+.gt tr.mark td, .gt tr.test td { height: 28px; }
+.gt th.k0::before { content: ''; display: inline-block; width: 9px; height: 9px; border-radius: 3px; margin-right: 5px; border: 1px solid var(--cell); }
+.gt th.kAZ::before, .gt th.kAL::before, .gt th.kMAC::before, .gt th.kSTS::before { content: ''; display: inline-block; width: 9px; height: 9px; border-radius: 3px; margin-right: 5px; border: 1px solid var(--cell); }
+.gt th.kSTS::before { background: var(--cc); }
+.legend b.pl { display: inline-block; padding: 1px 6px; border-radius: 5px; font-size: 12px; font-weight: 720; background: var(--ink); color: var(--card); }
+.legend b.pl.sd { background: var(--warn-soft); color: var(--warn); border: 1px solid color-mix(in srgb, var(--warn) 40%, transparent); } .legend b.pl.ts { background: var(--g-soft); color: var(--g); border: 1px solid var(--g-mid); }
+.legend i.hat { background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--ink) 9%, var(--card)) 0 4px, var(--card) 4px 8px); }
+.two { display: grid; grid-template-columns: 1.5fr 1fr; gap: 16px; margin-top: 16px; }
+.pan { padding: 16px 20px 18px; min-width: 0; }
+.pan h2 { margin: 0 0 12px; font-size: 16px; font-weight: 740; letter-spacing: -.02em; display: flex; align-items: baseline; gap: 10px; } .pan h2 small { font-size: 13.5px; font-weight: 500; color: var(--ink3); }
+.pan .row { display: flex; gap: 10px; align-items: stretch; }
+.pan textarea { flex: 1; min-height: 84px; resize: vertical; padding: 11px 13px; border: 1px dashed var(--cell); border-radius: 10px; background: var(--card2); font: inherit; font-size: 13.5px; color: var(--ink); outline: none; transition: border-color .15s, box-shadow .15s; }
+.pan textarea:focus { border-color: var(--g); border-style: solid; box-shadow: 0 0 0 3px color-mix(in srgb, var(--g) 18%, transparent); } .pan textarea::placeholder { color: var(--ink3); }
+.btn.pri { background: var(--ink); color: var(--card); border-color: var(--ink); } .btn.pri:hover { border-color: var(--ink); opacity: .9; }
+.pan .row .btn { align-self: flex-end; min-width: 76px; justify-content: center; }
+.hist { list-style: none; margin: 0; padding: 0; } .hist li { display: grid; grid-template-columns: 96px 1fr; gap: 10px; padding: 9px 0; border-top: 1px solid var(--line); font-size: 13.5px; color: var(--ink2); } .hist li:first-child { border-top: 0; padding-top: 0; }
+.hist time { color: var(--ink3); white-space: nowrap; } .hist b { color: var(--ink); font-weight: 700; }
+</style></head><body>
+<main class="page" id="pg"></main><div class="tip" id="tip"></div>
+<script src="rn.js"></script>
+<script>
+(async function () {
+  const { $, $$, esc, num } = RN, CUR = 'runcal.html';
+  const [D, R] = await Promise.all([fetch('data.json').then((r) => r.json()), fetch('d_runcal.json').then((r) => r.json())]);
+  const gi = RN.shell(D.nav, CUR, D.fresh);
+  const full = R.days.length * 24, isC = (l) => /CCL/.test(l), moN = R.sub.match(/\d{4}-(\d\d)/) ? +R.sub.match(/\d{4}-(\d\d)/)[1] : 1;
+  const kp = R.kpi.map((k) => { const m = k.s.match(/정지 (\d+)일 · 단축 (\d+)일/) || [0, '0', '0']; return '<a data-kd="' + (isC(k.l) ? 'cc' : 'cg') + '" style="--ln:var(--' + (isC(k.l) ? 'c' : 'g') + ')"><div class="l"><i></i>' + esc(k.l) + '</div><div class="n"><b data-n="' + num(k.v) + '">' + esc(k.v) + '</b><small>' + esc(k.u) + '</small></div><div class="trk"><i style="width:' + (num(k.v) / full * 100).toFixed(1) + '%"></i></div><div class="s"><span class="' + (+m[1] ? 'stp' : '') + '">정지 <b>' + m[1] + '</b>일</span><span class="' + (+m[2] ? 'sht' : '') + '">단축 <b>' + m[2] + '</b>일</span></div></a>'; }).join('');
+  const dcl = (i) => { const d = R.days[i]; return (d.we ? ' we' : '') + (d.mo ? ' wk0' : ''); };
+  const KC = { AZ: 'kAZ', AL: 'kAL', MAC: 'kMAC', MACOSTA: 'kMAC', 'AL-STS': 'kSTS' };
+  const head = '<tr><th class="c0" rowspan="2">라인</th><th class="c1" rowspan="2">구분</th>' + R.days.map((d, i) => '<th class="' + dcl(i) + '">' + d.d + '</th>').join('') + '<th class="tot" rowspan="2">계</th></tr><tr>' + R.days.map((d, i) => '<th class="' + dcl(i) + '">' + d.w + '</th>').join('') + '</tr>';
+  const rowH = (r) => { const at = (i, n) => ' data-col="' + i + '" data-line="' + r.line + '" data-k="' + esc(r.lab) + '"' + (n > 1 ? ' colspan="' + n + '"' : '');
+    const isH = r.lab === '가동시간', isM = r.lab === '표시', isT = r.lab === 'Test'; let tds = '';
+    for (let i = 0; i < r.cells.length; i++) { const c = r.cells[i];
+      if (isM && c.t === '휴지') { let n = 1; while (i + n < r.cells.length && r.cells[i + n].t === '휴지') n++; tds += '<td class="sp' + (R.days[i].mo ? ' wk0' : '') + '"' + at(i, n) + '>휴지' + (n > 1 ? ' ' + n + '일' : '') + '</td>'; i += n - 1; continue; }
+      if (isM || isT) { tds += '<td class="' + (c.t ? 'y' + (c.t === 'M/C' ? '' : c.t === 'S/D' ? ' sd' : c.t === 'T' ? ' ts' : ' cl') : '') + dcl(i) + '"' + at(i) + '>' + (c.t ? '<b>' + esc(c.t) + '</b>' : '') + '</td>'; continue; }
+      if (isH) { tds += '<td class="' + (c.k === 'h0' ? 'z' : c.k === 'hp' ? 'hp' : '') + dcl(i) + '"' + at(i) + '>' + esc(c.t) + '</td>'; continue; }
+      tds += '<td class="f ' + (c.k ? 'd a ' + (KC[c.k] || '') : '') + dcl(i) + '"' + at(i) + '></td>'; }
+    return '<tr data-kd="' + r.kd + '" class="' + (r.rs ? 'gr ' : '') + (isH ? 'hrs' : isM ? 'mark' : isT ? 'test' : '') + '">' + (r.rs ? '<th class="c0' + (isC(r.line) ? ' lnC' : '') + '" rowspan="' + r.rs + '">' + r.line + '</th>' : '') + '<th class="c1 ' + (KC[r.lab] || '') + '">' + esc(r.lab) + '</th>' + tds + '<td class="tot">' + esc(r.tot) + '</td></tr>'; };
+  const lg = '<div class="legend"><span><i style="background:var(--az)"></i>AZ</span><span><i style="background:var(--al)"></i>AL</span><span><i style="background:var(--mac)"></i>MACOSTA</span><span><b class="pl">M/C</b></span><span><b class="pl sd">S/D</b></span><span><b class="pl ts">T</b>Test</span><span><i class="hat"></i>휴지</span><span><b style="color:var(--warn)">주황</b> 단축</span><span><b style="color:var(--bad)">0</b> 정지</span></div>';
+  $('#pg').innerHTML = '<div class="ph en"><h1>가동 일정</h1><span class="as">' + esc(R.sub.split(' · ')[0]) + ' · <b>' + esc(R.upd) + '</b></span><span class="sp"></span><div class="seg" id="kd"><button data-kd="" aria-pressed="true">전체</button><button data-kd="cg" aria-pressed="false">도금</button><button data-kd="cc" aria-pressed="false">컬러</button></div><div class="seg" id="mon">' + R.mo.map((m, i) => '<button aria-pressed="' + (i === 0) + '">' + esc(m) + '</button>').join('') + '</div><button class="btn pri" type="button">저장</button></div>'
+    + RN.tabs(D.nav, gi, CUR)
+    + '<section class="card kp en" style="--i:1" id="kp">' + kp + '</section>'
+    + '<section class="card calc en" style="--i:2"><div class="calh"><h2 id="ttl"></h2>' + lg + '</div><div class="gw"><table class="gt"><thead>' + head + '</thead><tbody>' + R.rows.map(rowH).join('') + '</tbody></table></div></section>'
+    + '<div class="two en" style="--i:3"><section class="card pan"><h2>' + esc(R.in.h) + '<small>도금가동 · 컬러가동 시트 · 제목 ~ 가동시간 줄</small></h2><div class="row"><textarea placeholder="' + esc(R.in.ph) + '" aria-label="엑셀 가동계획"></textarea><button class="btn pri" type="button">읽기</button></div></section>'
+    + '<section class="card pan"><h2>조정 이력</h2><ul class="hist">' + R.hist.map((h) => { const p = h.t.split(' · '); return '<li><time>' + esc(h.at) + '</time><span><b>' + esc(p[0]) + '</b> · ' + esc(p.slice(1).join(' · ')) + '</span></li>'; }).join('') + '</ul></section></div>';
+  const setKd = (kd) => { $$('.gt tbody tr').forEach((tr) => { tr.hidden = !!kd && tr.dataset.kd !== kd; }); $$('#kp a').forEach((a) => a.classList.toggle('off', !!kd && a.dataset.kd !== kd)); $('#kp').style.gridTemplateColumns = 'repeat(' + $$('#kp a:not(.off)').length + ', 1fr)';
+    $('#ttl').innerHTML = (kd ? esc(R.title[kd]) : esc(R.title.cg.replace('도금공장 ', ''))) + '<small>가동시간 · 강종 구간 · 정지</small>'; };
+  setKd(''); RN.ink(); RN.seg($('#kd')); RN.seg($('#mon')); RN.count($('#pg'));
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { RN.ink(); $$('.seg').forEach((el) => { const p = $('.pill', el), b = $('button[aria-pressed="true"]', el); if (p && b) { p.style.left = b.offsetLeft + 'px'; p.style.width = b.offsetWidth + 'px'; } }); });
+  $('#kd').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) setKd(b.dataset.kd); });
+  // 십자 강조 + 값 풍선
+  const tb = $('.gt'), tip = $('#tip'); let last = null;
+  const clear = () => { $$('.hv, .hx', tb).forEach((x) => x.classList.remove('hv', 'hx')); tip.classList.remove('on'); };
+  tb.addEventListener('mousemove', (e) => {
+    const td = e.target.closest('td[data-col]'); if (!td) { if (last) { clear(); last = null; } return; }
+    if (td !== last) { clear(); last = td; const c0 = +td.dataset.col, c1 = c0 + (td.colSpan || 1) - 1;
+      $$('td[data-col]', tb).forEach((x) => { const a = +x.dataset.col, b = a + (x.colSpan || 1) - 1; if (a <= c1 && b >= c0) x.classList.add('hv'); });
+      [...td.parentNode.children].forEach((x) => x.classList.add('hv')); td.classList.add('hx');
+      const ths = $$('thead tr:first-child th', tb); if (ths[c0 + 2]) ths[c0 + 2].classList.add('hv');
+      const d = R.days[c0], k = td.dataset.k, t = td.textContent.trim(), fill = td.classList.contains('a');
+      const v = k === '가동시간' ? t + '시간' : t ? (t === 'T' ? 'Test' : t) : fill ? k : '';
+      if (v) { tip.innerHTML = '<span>' + [td.dataset.line, k === '가동시간' ? k : '', moN + '/' + d.d + ' ' + d.w].filter(Boolean).map(esc).join(' · ') + '</span><b>' + esc(v) + '</b>'; tip.classList.add('on'); } }
+    tip.style.left = Math.min(innerWidth - tip.offsetWidth - 12, e.clientX + 14) + 'px'; tip.style.top = (e.clientY + 16) + 'px';
+  });
+  tb.addEventListener('mouseleave', () => { clear(); last = null; });
+})();
+</script></body></html>

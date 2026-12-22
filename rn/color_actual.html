@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>컬러 실적 · 가동포털</title>
+<link rel="stylesheet" href="rn.css">
+<style>
+/* 실적 화면(도금 · 컬러 같은 틀) — 이 화면에만 쓰는 모양. 색은 rn.css 토큰만 */
+.pa { --e: var(--g); --es: var(--g-soft); --em: var(--g-mid); } .pa.C { --e: var(--c); --es: var(--c-soft); --em: var(--c-mid); }
+.pa .ent { grid-template-columns: 236px minmax(0, 1fr); }
+.pa .ent .who .est + .est { margin-top: 4px; }
+.pa .ent .rt { min-width: 0; display: flex; flex-direction: column; }
+.hd { display: flex; align-items: center; gap: 14px; padding: 14px 18px 12px; flex-wrap: wrap; min-height: 58px; }
+.hd h2 { margin: 0; font-size: 18px; font-weight: 740; letter-spacing: -.02em; white-space: nowrap; } .hd h2 small { font-size: 13.5px; font-weight: 500; color: var(--ink3); margin-left: 6px; }
+.hd .sp { flex: 1; } .hd .segw { order: -1; margin-right: auto; } .hd .segw.w2 { order: 9; flex-basis: 100%; margin-top: -4px; } .hd h2 { order: -2; }
+.hd .lgd { display: flex; gap: 16px; font-size: 13.5px; color: var(--ink2); flex-wrap: wrap; } .hd .lgd span { display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; } .hd .lgd b { font-weight: 720; color: var(--ink); }
+.lgd.in { display: flex; gap: 18px; padding: 0 18px 2px; font-size: 13.5px; color: var(--ink2); } .lgd.in span { display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; } .lgd.in b { font-weight: 720; color: var(--ink); }
+.lgd i { display: inline-block; width: 18px; height: 0; border-top: 2px solid var(--ink); } .lgd i.pl { border-top: 2px dashed var(--ink3); } .lgd i.tk { width: 2px; height: 14px; border: 0; background: var(--ink); } .lgd i.bx { width: 12px; height: 12px; border: 0; border-radius: 3px; background: var(--e); } .lgd i.bx.dm { background: var(--em); }
+.tw { border-top: 1px solid var(--sep); overflow: auto; flex: 1; }
+table.tb { border-collapse: separate; border-spacing: 0; width: 100%; font-size: 13.5px; }
+.tb th, .tb td { border-right: 1px solid var(--cell); border-bottom: 1px solid var(--cell); height: 36px; padding: 0 8px; text-align: center; white-space: nowrap; font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
+.tb thead th { background: var(--card2); font-weight: 650; color: var(--ink2); height: 30px; }
+.tb thead tr:last-child th, .tb thead th[rowspan] { border-bottom: 2px solid var(--sep); }
+.tb thead tr:nth-child(2) th { font-weight: 560; color: var(--ink3); font-size: 13px; }
+.tb th.gs, .tb td.gs { border-left: 2px solid var(--sep); }
+.tb tr > :last-child { border-right: 0; } .tb tbody tr:last-child > * { border-bottom: 0; }
+.tb tbody th { background: var(--card2); font-weight: 720; color: var(--ink); border-right: 2px solid var(--sep); }
+.tb tbody tr:hover > td { background: color-mix(in srgb, var(--e) 8%, transparent); }
+.tb tr.sumr > * { background: color-mix(in srgb, var(--ink) 5%, var(--card)); font-weight: 740; border-top: 2px solid var(--sep); }
+.tb td b { font-weight: 740; } .tb td .ar { color: var(--ink3); margin: 0 3px; } .tb td .mu, .tb td small { color: var(--ink3); font-weight: 500; font-size: 13px; }
+.tb.big2 tbody th, .tb.big2 tbody td { height: 46px; } .tb.sm th, .tb.sm td { height: 30px; } .tb.sm thead th { height: 28px; }
+.up { color: var(--ok); font-weight: 700; } .down { color: var(--bad); font-weight: 700; } .muted { color: var(--ink3); font-weight: 600; }
+.pg { display: grid; grid-template-columns: minmax(70px, 1fr) 44px auto; align-items: center; gap: 10px; min-width: 250px; padding: 0 4px; }
+.pg .trk { margin: 0; height: 8px; } .pg b { font-size: 15px; text-align: right; } .pg .vs { font-size: 13px; color: var(--ink3); text-align: left; white-space: nowrap; } .pg .vs em { font-style: normal; font-weight: 720; color: var(--ok); } .pg .vs em.bad { color: var(--bad); } .pg .vs em.warn { color: var(--warn); }
+.hb { height: 10px; border-radius: 6px; background: var(--es); position: relative; min-width: 90px; } .hb i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 6px; background: var(--e); transform-origin: left; animation: grow .9s var(--ease) both .2s; }
+.g2 { display: grid; grid-template-columns: minmax(0, 1.62fr) minmax(0, 1fr); gap: 16px; margin-bottom: 16px; align-items: stretch; }
+.g2 > .col { display: flex; flex-direction: column; gap: 16px; min-width: 0; } .g2 > .col > .card { flex: 1; }
+.g3 { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) minmax(0, 1fr); gap: 16px; margin-bottom: 16px; }
+.card.bx { overflow: hidden; display: flex; flex-direction: column; min-width: 0; margin-bottom: 0; } .blk { margin-bottom: 16px; }
+.ch { padding: 0 14px 6px; } .ch svg { display: block; width: 100%; overflow: visible; }
+.ch text { font-size: 12.5px; fill: var(--ink3); font-variant-numeric: tabular-nums; } .ch text.we { fill: var(--bad); } .ch text.bv { fill: var(--ink2); font-weight: 650; font-size: 12px; letter-spacing: -.04em; paint-order: stroke; stroke: var(--card); stroke-width: 3px; stroke-linejoin: round; } .ch text.bv.hi { fill: var(--ink); font-weight: 760; } .ch text.rl { fill: var(--ink2); font-weight: 650; }
+.ch .gl { stroke: var(--line); stroke-width: 1; } .ch .ax { stroke: var(--cell); stroke-width: 1; }
+.ch .br { fill: var(--e); transform-box: fill-box; transform-origin: 50% 100%; animation: up .7s var(--ease) both; animation-delay: calc(var(--k, 0) * 14ms + 120ms); } .ch .br.dm { fill: var(--em); }
+@keyframes up { from { transform: scaleY(0); } }
+.ch .hit { fill: transparent; } .ch g.b:hover .hit { fill: color-mix(in srgb, var(--ink) 6%, transparent); }
+.ch .avg { stroke: var(--ink); stroke-width: 1.5; } .ch .pln { stroke: var(--ink3); stroke-width: 2; stroke-dasharray: 6 5; }
+details.dt { border-top: 1px solid var(--line); } details.dt > summary { list-style: none; cursor: pointer; padding: 10px 18px; font-size: 13.5px; font-weight: 650; color: var(--ink2); display: flex; align-items: center; gap: 8px; } details.dt > summary::-webkit-details-marker { display: none; }
+details.dt > summary::before { content: ''; width: 7px; height: 7px; border-right: 2px solid var(--ink3); border-bottom: 2px solid var(--ink3); transform: rotate(-45deg); transition: transform .18s var(--ease); } details.dt[open] > summary::before { transform: rotate(45deg); }
+details.dt > summary:hover { color: var(--ink); } details.dt .nt { padding: 0 18px 12px; font-size: 13.5px; color: var(--ink2); line-height: 1.6; }
+.tb.dy { table-layout: fixed; font-size: 12.5px; } .tb.dy th, .tb.dy td { padding: 0; height: 28px; letter-spacing: -.03em; } .tb.dy th.we { color: var(--bad); background: var(--we); } .tb.dy td.we { background: var(--we); } .tb.dy th:first-child { width: 62px; }
+.wkg { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); border-top: 1px solid var(--line); }
+.wkc { padding: 12px 6px 4px; border-right: 1px solid var(--line); min-width: 0; } .wkc:last-child { border-right: 0; }
+.wkc h3 { margin: 0 12px 8px; font-size: 16px; font-weight: 750; letter-spacing: -.02em; display: flex; align-items: baseline; gap: 8px; } .wkc h3 small { font-size: 13.5px; font-weight: 500; color: var(--ink3); }
+.wkc .two { display: grid; grid-template-columns: repeat(var(--m), minmax(0, 1fr)); }
+.wkc .mh { margin: 0 12px 2px; display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; font-size: 13.5px; color: var(--ink3); white-space: nowrap; } .wkc .mh .l { font-weight: 650; color: var(--ink2); } .wkc .mh b { font-size: 22px; font-weight: 760; letter-spacing: -.03em; color: var(--ink); line-height: 1.15; } .wkc .mh b.off { color: var(--ink3); font-size: 18px; } .wkc .mh .av { margin-left: auto; }
+.wkc .ch { padding: 0 6px 4px; }
+.src { font-size: 13.5px; color: var(--ink3); padding: 2px 4px; }
+@media (max-width: 1420px) { .pg { min-width: 200px; gap: 6px; } .tb th, .tb td { padding: 0 5px; } .tb { font-size: 13px; } .g3 { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 1fr); } .wkc .mh .av { margin-left: 0; } .tb.dy { font-size: 12px; } }
+</style></head><body>
+<main class="page pa" id="pg"></main><div class="tip" id="tip"></div>
+<script src="rn.js"></script>
+<script>
+(async function () {
+  const { $, $$, esc, num } = RN, CUR = 'color_actual.html';
+  const [D, A] = await Promise.all([fetch('data.json').then((r) => r.json()), fetch('d_color_actual.json').then((r) => r.json())]);
+  const gi = RN.shell(D.nav, CUR, D.fresh), G = A.plant === 'G', L = A.daily.keys.slice(1);
+  $('#pg').classList.add(A.plant);
+  const arrow = (s, bold) => { const m = String(s).match(/^(.*?) → (.*?)( 평균)?$/); if (!m) return esc(s); const b = m[2] === '휴지' ? '<span class="mu">휴지</span>' : bold ? '<b>' + esc(m[2]) + '</b>' : esc(m[2]); return esc(m[1]) + '<span class="ar">→</span>' + b + (m[3] ? ' <small>평균</small>' : ''); };
+  const delta = (t, c) => t === '휴지' ? '<span class="muted">휴지</span>' : t ? '<span class="' + (c || 'muted') + '">' + esc(t) + '</span>' : '';
+  const pcn = (s) => parseFloat(s) || 0;
+  const xl = '<button class="btn" type="button"><svg viewBox="0 0 24 24"><path d="M12 4v11M7.5 11 12 15.5 16.5 11M5 19.5h14"/></svg>엑셀</button>';
+
+  /* ① 결론: 이달 진도 + 라인별 진도 · 주간 비교 */
+  const T = A.lines.find((x) => x.tot), R = 56, C = 2 * Math.PI * R, tk = (x) => num(x.plan) ? Math.min(100, num(x.m0) / num(x.plan) * 100) : 0;
+  const lineRows = A.lines.map((x) => '<tr class="' + (x.tot ? 'sumr' : '') + '"><th>' + esc(x.n) + '</th><td>' + esc(x.plan) + '</td><td>' + esc(x.m0) + '</td><td><b>' + esc(x.act) + '</b></td>'
+    + '<td><div class="pg"><div class="trk"><i style="width:' + esc(x.w) + '"></i>' + (x.vs ? '<u style="left:' + tk(x).toFixed(1) + '%"></u>' : '') + '</div><b>' + esc(x.pct) + '</b><span class="vs">' + (x.vs ? '월차 대비 <em class="' + esc(x.vsc) + '">' + esc(x.vs) + '</em>' : '') + '</span></div></td>'
+    + '<td class="gs">' + esc(x.tpd0) + '</td><td><b>' + esc(x.tpd1) + '</b></td><td>' + delta(x.d, x.dc) + '</td><td class="gs">' + arrow(x.tph, 1) + '</td><td>' + arrow(x.thk, 0) + '</td><td>' + arrow(x.stop, 1) + '</td><td>' + esc(x.days) + '</td></tr>').join('');
+  const top = '<section class="card ent ' + A.plant + ' en" style="--i:1"><div class="who"><h2>' + esc(T.n) + '<small>' + L.join(' · ').replace(/(\d)CCL · .* · (\d)CCL/, '$1 ~ $2CCL') + '</small></h2>'
+    + '<div class="ring"><svg viewBox="0 0 132 132"><circle class="bg" cx="66" cy="66" r="' + R + '"/><circle class="fg" cx="66" cy="66" r="' + R + '" stroke-dasharray="' + C + '" stroke-dashoffset="' + C + '" data-to="' + (C * (1 - pcn(T.w) / 100)) + '"/><circle class="tk" cx="66" cy="66" r="' + R + '" stroke-dasharray="2 ' + (C - 2) + '" stroke-dashoffset="' + (-C * tk(T) / 100) + '"/></svg><div class="in"><b>' + pcn(T.pct) + '<small>%</small></b><span>' + esc(A.mon) + '</span></div></div>'
+    + '<span class="verd' + (T.vsc === 'ok' ? '' : ' bad') + '">월차 대비 ' + esc(T.vs) + '</span>'
+    + '<div class="est">실적 <b data-n="' + num(T.act) + '">' + esc(T.act) + '</b> / 월 계획 ' + esc(T.plan) + '톤</div><div class="est">지난주 <b>' + esc(T.tpd1) + '</b> t/일 ' + delta(T.d, T.dc) + '</div></div>'
+    + '<div class="rt"><div class="hd"><h2>라인별 진도 · 주간 비교<small>톤</small></h2><div class="lgd"><span><i class="tk"></i>월차 누계</span><span>주간 = 지난주 ' + esc(A.meta.w1) + ' / ' + esc(A.bw) + ' ' + esc(A.meta.cmp.replace(/ \(.*$/, '')) + '</span></div><span class="sp"></span>' + xl + '</div>'
+    + '<div class="tw"><table class="tb' + (G ? ' big2' : '') + '"><thead><tr><th rowspan="2">라인</th><th colspan="4">' + esc(A.mon) + '</th><th colspan="3" class="gs">생산 t/일</th><th rowspan="2" class="gs">속도 t/시간</th><th rowspan="2">두께 mm</th><th rowspan="2">휴지 시간/일</th><th rowspan="2">가동일</th></tr><tr><th>월 계획</th><th>월차 누계</th><th>실적 누계</th><th>진도</th><th class="gs">' + esc(A.bw) + '</th><th>지난주</th><th>증감</th></tr></thead><tbody>' + lineRows + '</tbody></table></div>'
+    + '<details class="dt"><summary>기준</summary><div class="nt">' + esc(A.lineNote) + '</div></details></div></section>';
+
+  /* 표 부품 */
+  const tbl = (t, o) => { o = o || {}; return '<table class="tb sm"><thead><tr>' + t.head.map((h) => '<th>' + esc(h) + '</th>').join('') + '</tr></thead><tbody>' + t.rows.map((r) => '<tr>' + r.map((c, i) => i === 0 ? '<th>' + esc(c) + '</th>' : '<td>' + (o.f ? o.f(c, i, r) : esc(c)) + '</td>').join('') + '</tr>').join('') + '</tbody></table>'; };
+  const box = (title, sm, body, right, note) => '<section class="card bx"><div class="hd"><h2>' + esc(title) + (sm ? '<small>' + esc(sm) + '</small>' : '') + '</h2>' + (right || '') + '<span class="sp"></span>' + xl + '</div><div class="tw">' + body + '</div>' + (note ? '<details class="dt"><summary>기준</summary><div class="nt">' + esc(note) + '</div></details>' : '') + '</section>';
+
+  /* ② 일별 생산 */
+  const dseg = '<div class="seg" id="dsel">' + A.daily.keys.map((k, i) => '<button type="button" data-k="' + esc(k) + '" aria-pressed="' + (i === 0) + '">' + esc(k) + '</button>').join('') + '</div>';
+  const dayTb = '<table class="tb dy"><thead><tr><th>라인</th>' + A.daily.days.map((d, i) => '<th class="' + (A.daily.we[i] ? 'we' : '') + '">' + esc(d.split('/')[1]) + '</th>').join('') + '</tr></thead><tbody>'
+    + L.map((l) => '<tr><th>' + esc(l) + '</th>' + A.daily.v[l].map((v, i) => '<td class="' + (A.daily.we[i] ? 'we' : '') + '">' + esc(v) + '</td>').join('') + '</tr>').join('')
+    + '<tr class="sumr"><th>합계</th>' + A.daily.v[A.daily.keys[0]].map((v, i) => '<td class="' + (A.daily.we[i] ? 'we' : '') + '">' + esc(v) + '</td>').join('') + '</tr></tbody></table>';
+  const daily = '<section class="card bx"><div class="hd"><h2>일별 생산<small>' + esc(A.daily.days[0]) + ' ~ ' + esc(A.daily.days[A.daily.days.length - 1]) + ' · 톤</small></h2>' + dseg + '<span class="sp"></span>' + xl + '</div><div class="lgd in" id="dlg"></div><div class="ch" id="dch"></div>'
+    + '<details class="dt"><summary>표로 보기</summary><div class="tw">' + dayTb + '</div></details></section>';
+
+  /* 휴지 구성 · 제품(품명)별 */
+  const stop = box(A.stop.h.t, '시간/일 · ' + A.bw + ' → 지난주', tbl(A.stop, { f: (c) => arrow(c, 1) }), '', A.stop.note);
+  let pl = L[0];
+  const prodTb = () => '<table class="tb sm"><thead><tr>' + A.prodHead.map((h, i) => '<th' + (i === 1 ? ' style="width:38%"' : '') + '>' + esc(h) + '</th>').join('') + '</tr></thead><tbody>' + (A.prod[pl] || []).map((p) => '<tr><th>' + esc(p[0]) + '</th><td><div class="hb"><i style="width:' + esc(p[1]) + '"></i></div></td><td><b>' + esc(p[2]) + '</b></td><td>' + esc(p[3]) + '</td><td>' + esc(p[4]) + '</td></tr>').join('') + '</tbody></table>';
+  const prod = '<section class="card bx"><div class="hd"><h2>' + esc(A.prodH.t) + '<small>최근 4주 · 톤</small></h2><span class="sp"></span>' + xl + '<div class="segw' + (L.length > 2 ? ' w2' : '') + '"><div class="seg" id="psel">' + L.map((l, i) => '<button type="button" data-l="' + l + '" aria-pressed="' + (i === 0) + '">' + l + '</button>').join('') + '</div></div></div><div class="tw" id="ptb">' + prodTb() + '</div></section>';
+
+  /* ③ 라인별 주간 추이 */
+  const wk = '<section class="card blk en" style="--i:3;overflow:hidden"><div class="hd"><h2>라인별 주간 추이<small>' + esc(A.wkNote.split(' · ')[0]) + '</small></h2><div class="lgd"><span><i class="bx"></i>지난주</span><span><i class="bx dm"></i>앞 주</span><span><i class="pl"></i>' + esc(A.bw) + '</span></div></div>'
+    + '<div class="wkg" style="--n:' + A.wk.length + '">' + A.wk.map((k, i) => '<div class="wkc"><h3>' + esc(k.n) + '<small>' + esc(k.since) + '</small></h3><div class="two" style="--m:' + (A.wk.length > 2 ? 1 : 2) + '">' + k.ch.map((c, j) => '<div><div class="mh"><span class="l">' + esc(c.l) + '</span><b' + (c.last === '휴지' ? ' class="off"' : '') + '>' + esc(c.last) + '</b>' + delta(c.d, c.dc) + '</div><div class="ch" data-wk="' + i + '-' + j + '"></div></div>').join('') + '</div></div>').join('') + '</div></section>';
+
+  /* ④ 강종 전환 · 월별 */
+  const mon1 = box(A.monH.t, '라인별 · 톤', tbl(A.monTb[0], { f: (c, i, r) => i === r.length - 1 ? '<b>' + esc(c) + '</b>' : esc(c) }));
+  const mon2 = box(A.monH.t, '부서별 · 톤', tbl(A.monTb[1]));
+  const mc = A.mc ? box(A.mc.h.t, A.mc.h.sm.replace(' · MES 휴지 시간', '') + ' · 시간', tbl({ head: ['날짜', '라인', '전환', '정지 시간', '구분'], rows: A.mc.rows }, { f: (c, i) => i === 3 ? '<b>' + esc(c) + '</b>' : /없음/.test(c) ? '<span class="mu">' + esc(c) + '</span>' : esc(c) }), '', A.mc.note) : '';
+
+  const help = { G: '도금 1·2CGL: 이번 달 진도, 일별·주별 생산, 속도, 제품·강종, 휴지·강종 전환 (MES 원자료 재계산)', C: '컬러 1~4CCL: 이번 달 진도, 일별·주별 생산, 속도, 품명, 휴지 (MES 원자료 재계산)' }[A.plant];
+  $('#pg').innerHTML = '<div class="ph en"><h1>' + esc(A.title) + '</h1><span class="as">실적 <b>' + esc(A.meta.act.replace('까지', '')) + '</b>까지 · 계산 ' + esc(A.meta.built) + '</span><span class="sp"></span><button class="ico" type="button" title="' + esc(help) + '" aria-label="도움말">?</button><button class="btn" type="button">이전 양식</button></div>'
+    + RN.tabs(D.nav, gi, CUR) + top
+    + (G ? '<div class="g2 en" style="--i:2">' + daily + '<div class="col">' + stop + prod + '</div></div>' + wk + '<div class="g2 en" style="--i:4;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr)">' + mc + '<div class="col">' + mon1 + mon2 + '</div></div>'
+         : '<div class="g2 en" style="--i:2">' + daily + prod + '</div>' + wk + '<div class="g3 en" style="--i:4">' + stop + mon1 + mon2 + '</div>')
+    + '<div class="src en" style="--i:5">' + esc(A.src) + '</div>';
+  RN.ink(); RN.count($('#pg')); RN.seg($('#dsel')); RN.seg($('#psel'));
+  requestAnimationFrame(() => setTimeout(() => $$('.ring .fg').forEach((c) => { c.style.strokeDashoffset = c.dataset.to; }), 250));
+
+  /* 막대 그림(SVG 직접): 축 하나, 계획 = 회색 점선, 평균 = 실선 */
+  const tip = $('#tip');
+  const scale = (mx, nt) => { const raw = mx / (nt || 5), p = Math.pow(10, Math.floor(Math.log10(raw || 1))), st = [1, 2, 2.5, 5, 10].map((k) => k * p).find((s) => s >= raw) || p * 10; const hi = Math.ceil(mx / st) * st || st; const t = []; for (let v = 0; v <= hi + 1e-9; v += st) t.push(+v.toFixed(6)); return { hi, t }; };
+  function bars(el, data, o) {
+    const W = el.clientWidth - (parseFloat(getComputedStyle(el).paddingLeft) + parseFloat(getComputedStyle(el).paddingRight)) || 600, H = o.H, pl0 = 44, pr = o.pr || 10, pt = 22, pb = 24, n = data.length, bw = (W - pl0 - pr) / n;
+    const mx = Math.max(1, ...data.map((d) => d.v || 0), ...(o.refs || []).map((r) => r.v || 0)), sc = scale(mx * 1.04, H < 200 ? 3 : 5), y = (v) => pt + (H - pt - pb) * (1 - v / sc.hi);
+    let g = '';
+    sc.t.forEach((v) => { g += '<line class="' + (v ? 'gl' : 'ax') + '" x1="' + pl0 + '" x2="' + (W - pr) + '" y1="' + y(v) + '" y2="' + y(v) + '"/><text x="' + (pl0 - 8) + '" y="' + (y(v) + 4) + '" text-anchor="end">' + v.toLocaleString('en-US') + '</text>'; });
+    const every = Math.max(1, Math.ceil(n / ((W - pl0 - pr) / 44)));
+    let bs = '', lb = '';
+    data.forEach((d, i) => { const v = d.v || 0, w = Math.max(3, Math.min(46, bw * 0.66)), x = pl0 + i * bw + (bw - w) / 2;
+      bs += '<g class="b" data-i="' + i + '"><rect class="hit" x="' + (pl0 + i * bw) + '" y="' + pt + '" width="' + bw + '" height="' + (H - pt - pb) + '"/>' + (v > 0 ? '<rect class="br' + (d.dim ? ' dm' : '') + '" style="--k:' + i + '" x="' + x + '" y="' + y(v) + '" width="' + w + '" height="' + Math.max(1, y(0) - y(v)) + '" rx="' + Math.min(3, w / 2) + '"/>' : '') + '</g>';
+      if (v > 0 && (o.all || !d.dim)) lb += '<text class="bv' + (d.dim ? '' : ' hi') + '" x="' + (x + w / 2) + '" y="' + (y(v) - 5) + '" text-anchor="middle">' + esc(d.t) + '</text>';
+      if ((n - 1 - i) % every === 0) g += '<text class="' + (d.we ? 'we' : '') + '" x="' + (x + w / 2) + '" y="' + (H - 6) + '" text-anchor="middle">' + esc(d.x) + '</text>'; });
+    let rf = '';
+    (o.refs || []).forEach((r) => { if (r.v == null) return; rf += '<line class="' + r.c + '" x1="' + pl0 + '" x2="' + (W - pr) + '" y1="' + y(r.v) + '" y2="' + y(r.v) + '"/>' + (r.lab ? '<text class="rl" x="' + (W - pr + 6) + '" y="' + (y(r.v) + 4) + '">' + esc(r.lab) + '</text>' : ''); });
+    el.innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" height="' + H + '" role="img" aria-label="' + esc(o.label || '') + '">' + g + bs + rf + lb + '</svg>';
+    el.onmousemove = (e) => { const b = e.target.closest('g.b'); if (!b) { tip.classList.remove('on'); return; } tip.innerHTML = o.tip(data[+b.dataset.i], +b.dataset.i); tip.classList.add('on'); tip.style.left = Math.min(innerWidth - tip.offsetWidth - 12, e.clientX + 14) + 'px'; tip.style.top = (e.clientY + 16) + 'px'; };
+    el.onmouseleave = () => tip.classList.remove('on');
+  }
+  let dk = A.daily.keys[0];
+  const wd = ['일', '월', '화', '수', '목', '금', '토'], dow = (s) => wd[new Date(2026, +s.split('/')[0] - 1, +s.split('/')[1]).getDay()];
+  const drawDaily = () => { const all = dk === A.daily.keys[0], rf = A.daily.refs[dk];
+    const avg = rf.find((r) => /평균$/.test(r.n) && !/계획/.test(r.n)), pln = rf.find((r) => /계획/.test(r.n));
+    $('#dlg').innerHTML = (avg ? '<span><i></i>' + esc(avg.n) + ' <b>' + esc(avg.v) + '</b></span>' : '') + (pln ? '<span><i class="pl"></i>' + esc(pln.n) + ' <b>' + esc(pln.v) + '</b></span>' : '');
+    bars($('#dch'), A.daily.days.map((d, i) => ({ x: d, t: A.daily.v[dk][i], v: num(A.daily.v[dk][i]), we: A.daily.we[i] })), { H: G ? 300 : 326, all: 1, label: '일별 생산 ' + dk, refs: [avg && { v: num(avg.v), c: 'avg' }, pln && { v: num(pln.v), c: 'pln' }].filter(Boolean),
+      tip: (d, i) => '<span>' + esc(d.x) + ' ' + dow(d.x) + ' · ' + esc(all ? '합계' : dk) + '</span><b>' + esc(d.t) + '톤</b>' + (all ? '<span>' + L.map((l) => l + ' ' + A.daily.v[l][i]).join(' · ') + '</span>' : '') }); };
+  const drawWk = () => $$('[data-wk]').forEach((el) => { const [i, j] = el.dataset.wk.split('-').map(Number), c = A.wk[i].ch[j], n = c.bars.length;
+    bars(el, c.bars.map((b, k) => ({ x: b[0], t: b[1], v: num(b[1]) || 0, dim: k !== n - 1 })), { H: A.wk.length > 2 ? 106 : 150, pr: 40, label: A.wk[i].n + ' ' + c.l, refs: [{ v: num(c.avg), c: 'pln', lab: c.avg }],
+      tip: (d) => '<span>' + esc(A.wk[i].n) + ' · ' + esc(d.x) + ' 주</span><b>' + esc(d.t === '-' ? '휴지' : d.t + ' ' + c.unit) + '</b>' }); });
+  drawDaily(); drawWk();
+  $('#dsel').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { dk = b.dataset.k; drawDaily(); } });
+  $('#psel').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { pl = b.dataset.l; $('#ptb').innerHTML = prodTb(); } });
+  let rt = 0, lw = innerWidth; addEventListener('resize', () => { if (innerWidth === lw) return; lw = innerWidth; clearTimeout(rt); rt = setTimeout(() => { drawDaily(); drawWk(); }, 120); });
+})();
+</script></body></html>

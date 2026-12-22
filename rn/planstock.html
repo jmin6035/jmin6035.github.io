@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>계획재 · 가동포털</title>
+<link rel="stylesheet" href="rn.css">
+<style>
+.pn { padding: 0; overflow: hidden; margin-bottom: 16px; }
+.calh .sp { flex: 1; } .calh .nt { font-size: 13.5px; color: var(--ink3); white-space: nowrap; } .calh .nt b { color: var(--ink); font-weight: 700; }
+.gw.mx { max-height: var(--mx, 560px); }
+table.xt { border-collapse: separate; border-spacing: 0; width: 100%; font-size: 13px; }
+.xt th, .xt td { border-right: 1px solid var(--cell); border-bottom: 1px solid var(--cell); height: 30px; padding: 0 8px; text-align: center; white-space: nowrap; letter-spacing: -.02em; font-variant-numeric: tabular-nums; background: var(--card); }
+.xt tbody tr > :last-child, .xt thead tr:first-child > :last-child { border-right: 0; }
+.xt thead th { position: sticky; z-index: 3; background: var(--card2); font-weight: 650; color: var(--ink2); height: 28px; font-size: 13px; }
+.xt thead th small { font-weight: 500; color: var(--ink3); font-size: 12px; margin-left: 5px; }
+.xt thead th.lastr { border-bottom: 2px solid var(--sep); }
+.xt .gs { border-left: 2px solid var(--sep); }
+.xt .c0 { position: sticky; left: 0; z-index: 2; background: var(--card2); font-weight: 700; color: var(--ink); border-right: 2px solid var(--sep); }
+.xt thead th.c0 { z-index: 5; }
+.xt td b { font-weight: 730; } .xt td small { color: var(--ink3); font-size: 12px; margin-left: 3px; font-weight: 500; }
+.xt i { font-style: normal; } .xt .bad, .bad { color: var(--bad); font-weight: 700; } .xt .warn, .warn { color: var(--warn); font-weight: 700; } .xt .ok { color: var(--ok); }
+.pl { display: inline-block; font-style: normal; padding: 1px 9px; border-radius: 99px; font-size: 12px; font-weight: 700; line-height: 18px; background: color-mix(in srgb, var(--ink) 8%, transparent); color: var(--ink2); white-space: nowrap; }
+.pl.bad { background: var(--bad-soft); color: var(--bad); } .pl.warn { background: var(--warn-soft); color: var(--warn); } .pl.ok { background: color-mix(in srgb, var(--ok) 13%, transparent); color: var(--ok); }
+.xt tr.sumr > * { background: color-mix(in srgb, var(--ink) 5%, var(--card)); font-weight: 740; color: var(--ink); border-top: 2px solid var(--sep); border-bottom: 2px solid var(--sep); }
+.xt tr.sumr + tr.sumr > * { border-top: 0; }
+.xt tr.grh > * { background: color-mix(in srgb, var(--ink) 9%, var(--card)); font-weight: 720; color: var(--ink); border-top: 2px solid var(--sep); height: 28px; }
+.xt tr.grh small { font-size: 12.5px; margin-left: 8px; }
+.xt tbody tr:hover > td, .xt tbody tr:hover > th { background-image: linear-gradient(color-mix(in srgb, var(--g) 9%, transparent), color-mix(in srgb, var(--g) 9%, transparent)); }
+.xt tbody tr.tall > * { height: 40px; line-height: 1.25; }
+.xt select, .xt input { font: inherit; font-size: 12.5px; height: 24px; width: 100%; min-width: 46px; max-width: 110px; border: 1px solid var(--cell); border-radius: 6px; background: var(--card); color: var(--ink); padding: 0 4px; text-align: center; }
+.xt thead tr.flt th { height: 32px; padding: 0 4px; }
+.mb { position: relative; display: inline-block; vertical-align: middle; width: 100%; min-width: 90px; height: 8px; border-radius: 5px; background: color-mix(in srgb, var(--ink) 8%, transparent); }
+.mb i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 5px; background: var(--e, var(--ink2)); transform-origin: left; animation: grow .9s var(--ease) both .2s; }
+.mb i.o { background: var(--bad); } .mb i.w { background: var(--warn); }
+.mb s { position: absolute; top: 0; bottom: 0; background: color-mix(in srgb, var(--ok) 22%, transparent); border-radius: 2px; }
+.mb u { position: absolute; top: -4px; bottom: -4px; width: 2px; background: var(--ink); border-radius: 1px; }
+.fd { margin-bottom: 12px; } .fd > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 10px; height: 46px; padding: 0 20px; font-size: 15px; font-weight: 720; }
+.fd > summary::-webkit-details-marker { display: none; }
+.fd > summary::before { content: ''; width: 7px; height: 7px; border-right: 2px solid var(--ink2); border-bottom: 2px solid var(--ink2); transform: rotate(-45deg); transition: transform .2s var(--ease); }
+.fd[open] > summary::before { transform: rotate(45deg); }
+.fd > summary small { font-size: 13.5px; font-weight: 500; color: var(--ink3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fd > summary:hover { background: var(--card2); }
+.fd .in { padding: 4px 20px 18px; } .fd .in h3 { margin: 14px 0 8px; font-size: 14.5px; font-weight: 720; } .fd .in h3 small { font-weight: 500; color: var(--ink3); font-size: 13.5px; margin-left: 6px; }
+.fd .in .gw { border: 1px solid var(--cell); border-top: 1px solid var(--sep); border-radius: 8px; }
+.dl { display: grid; grid-template-columns: max-content 1fr; gap: 6px 14px; font-size: 13.5px; color: var(--ink2); margin: 0; } .dl dt { font-weight: 700; color: var(--ink); white-space: nowrap; } .dl dd { margin: 0; }
+.ul { margin: 0; padding-left: 18px; font-size: 13.5px; color: var(--ink2); display: grid; gap: 4px; } .ul b { color: var(--ink); }
+.xt td.wr, .xt th.wr { white-space: normal; text-align: center; line-height: 1.35; padding: 5px 8px; }
+.lc { display: block; width: 100%; } .lc text { font-family: inherit; fill: var(--ink3); font-size: 12px; font-variant-numeric: tabular-nums; }
+.lc .gl { stroke: var(--line); } .lc .ax { stroke: var(--cell); }
+.lc .act { fill: none; stroke: var(--e); stroke-width: 2.4; stroke-linejoin: round; stroke-linecap: round; }
+.lc .pln { fill: none; stroke: var(--e); stroke-width: 2.2; stroke-dasharray: 2 5; stroke-linecap: round; }
+.lc .tgt { stroke: var(--ink); stroke-width: 1.4; stroke-dasharray: 7 5; fill: none; }
+.lc .saf { stroke: var(--bad); stroke-width: 1.2; stroke-dasharray: 2 4; }
+.lc .bnd { fill: color-mix(in srgb, var(--ok) 13%, transparent); }
+.lc .tdl { stroke: var(--ink3); stroke-width: 1; } .lc .dot { fill: var(--e); } .lc .dot.bad { fill: var(--bad); } .lc .dot.warn { fill: var(--warn); } .lc .dot.p { stroke: var(--card); stroke-width: 2; }
+.lc text.la { fill: var(--e); font-weight: 720; font-size: 12.5px; paint-order: stroke; stroke: var(--card); stroke-width: 4px; } .lc text.la.ink, .lc text.la.base { fill: var(--ink); } .lc text.la.cap { fill: var(--bad); font-weight: 600; font-size: 12px; } .lc text.la.big { font-size: 14.5px; font-weight: 760; } .lc text.td { fill: var(--ink2); font-weight: 650; }
+.lc .draw { stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw 1.1s var(--ease) forwards .25s; } @keyframes draw { to { stroke-dashoffset: 0; } }
+.lc .hit { fill: transparent; }
+.lgd { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13.5px; color: var(--ink2); align-items: center; } .lgd span { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.lgd i { width: 18px; height: 0; border-top: 2.4px solid var(--ink2); } .lgd i.d { border-top-style: dotted; } .lgd i.t { border-top: 1.4px dashed var(--ink); } .lgd i.s { border-top: 1.2px dotted var(--bad); } .lgd i.b { height: 12px; border: 0; border-radius: 3px; background: color-mix(in srgb, var(--ok) 16%, transparent); }
+[hidden] { display: none !important; }
+@media (max-width: 1420px) { table.xt { font-size: 12.5px; } .xt th, .xt td { padding: 0 5px; } .xt thead th { font-size: 12.5px; } }
+
+.sub { display: flex; align-items: center; gap: 14px; margin: -4px 0 16px; } .sub .mt { font-size: 13.5px; color: var(--ink3); white-space: nowrap; } .sub .mt b { color: var(--ink2); font-weight: 650; margin-right: 4px; } .sub .sp { flex: 1; }
+.hero { display: grid; grid-template-columns: 330px 1fr; } .hero .hl { padding: 20px 22px 18px 24px; border-right: 1px solid var(--line); position: relative; --e: var(--c); }
+.hero .hl::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--c); }
+.hero h2 { margin: 0; font-size: 18px; font-weight: 740; letter-spacing: -.02em; } .hero h2 small { font-size: 13.5px; font-weight: 500; color: var(--ink3); margin-left: 6px; }
+.hero .n { display: flex; align-items: baseline; gap: 6px; margin-top: 10px; white-space: nowrap; } .hero .n b { font-size: 38px; font-weight: 760; letter-spacing: -.03em; line-height: 1.1; color: var(--bad); } .hero .n small { font-size: 14px; color: var(--ink3); } .hero .n em { margin-left: auto; align-self: center; }
+.hero .kb { margin-top: 12px; height: 10px; } .hero .cap { display: flex; justify-content: space-between; font-size: 13.5px; color: var(--ink3); margin-top: 8px; } .hero .cap b { color: var(--ink2); font-weight: 650; }
+.hero .rows { margin-top: 14px; padding-top: 12px; border-top: 1px dashed var(--line); display: grid; gap: 9px; }
+.hero .rw { display: grid; grid-template-columns: 74px 1fr auto; align-items: center; gap: 10px; font-size: 13.5px; } .hero .rw .k { font-weight: 650; color: var(--ink2); white-space: nowrap; } .hero .rw .v { color: var(--ink3); white-space: nowrap; } .hero .rw .v b { color: var(--ink); font-weight: 720; font-size: 14.5px; }
+.hero .rw .trk { margin: 0; height: 7px; --es: color-mix(in srgb, var(--ink) 8%, transparent); }
+.hero .end { display: flex; align-items: baseline; gap: 8px; font-size: 13.5px; color: var(--ink2); font-weight: 650; white-space: nowrap; } .hero .end b { font-size: 20px; font-weight: 750; color: var(--bad); letter-spacing: -.02em; } .hero .end span { color: var(--bad); font-weight: 700; margin-left: auto; }
+.hero .hr { padding: 16px 12px 8px 14px; min-width: 0; --e: var(--c); } .hero .hr .lgd { padding: 0 8px 4px; }
+.mxl { padding: 0 20px 12px; font-size: 13.5px; color: var(--ink2); } .mxl b { color: var(--ink); font-weight: 720; } .mxl b.bad { color: var(--bad); }
+.xt .mb { width: 70px; min-width: 60px; margin-left: 8px; --e: var(--c); } .xt tr.srow { cursor: pointer; } .xt .vw { color: var(--g); font-weight: 650; }
+.xt tr.sdet > td { height: auto; padding: 12px 20px; background: var(--card2); white-space: normal; } .xt tr.sdet:hover > td { background-image: none; }
+.shd { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; text-align: left; animation: en .3s var(--ease) both; } .shd h4 { margin: 0 0 8px; font-size: 13.5px; font-weight: 700; color: var(--ink2); }
+.chs { display: flex; flex-wrap: wrap; gap: 6px; } .chs span { display: inline-flex; gap: 6px; align-items: baseline; padding: 3px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); font-size: 13px; color: var(--ink2); white-space: nowrap; } .chs b { color: var(--ink); font-weight: 700; } .chs em { font-style: normal; color: var(--ink3); font-size: 12px; }
+.g2 { display: grid; grid-template-columns: 1fr 1.25fr; gap: 16px; margin-bottom: 16px; align-items: stretch; } .g2 > .pn { margin: 0; min-width: 0; display: flex; flex-direction: column; } .g2 > .pn > .gw { flex: 1; display: flex; } .g2 .xt { height: 100%; } .g2 > .pn:first-child .xt td { font-size: 15px; }
+.pn > details.in { border-top: 1px solid var(--line); } .pn > details.in > summary { list-style: none; cursor: pointer; padding: 11px 20px; font-size: 13.5px; font-weight: 650; color: var(--ink2); } .pn > details.in > summary::-webkit-details-marker { display: none; } .pn > details.in > summary::before { content: '+'; margin-right: 8px; color: var(--ink3); } .pn > details.in[open] > summary::before { content: '−'; }
+.pn > details.in h3 { margin: 4px 20px 8px; font-size: 13.5px; font-weight: 700; } .pn > details.in .gw { margin-bottom: 10px; border-bottom: 1px solid var(--cell); }
+.fb { display: flex; align-items: center; gap: 12px; padding: 0 20px 14px; flex-wrap: wrap; } .fb .seg button small { font-weight: 600; color: var(--ink3); margin-left: 4px; font-size: 12.5px; } .fb label { font-size: 13.5px; color: var(--ink2); font-weight: 600; display: inline-flex; gap: 6px; align-items: center; }
+.fb select { height: 30px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); color: var(--ink); font: inherit; font-size: 13.5px; padding: 0 8px; } .fb .cnt { font-size: 13.5px; color: var(--ink3); margin-left: auto; } .fb .cnt b { color: var(--ink); }
+.cbar { display: flex; align-items: center; gap: 14px; padding: 0 20px 14px; flex-wrap: wrap; } .cbar .sp { flex: 1; }
+.klg { display: flex; gap: 6px; } .klg button { height: 30px; padding: 0 12px 0 10px; border: 1px solid var(--line); border-radius: 99px; font-size: 13.5px; font-weight: 600; color: var(--ink2); display: inline-flex; align-items: center; gap: 7px; background: var(--card); transition: opacity .15s, border-color .15s; white-space: nowrap; }
+.klg button i { width: 9px; height: 9px; border-radius: 3px; background: var(--kc); } .klg button small { color: var(--ink3); font-weight: 600; } .klg button[aria-pressed="false"] { opacity: .45; }
+.order { --kc: var(--bad); --ks: var(--bad-soft); } .arrive { --kc: var(--warn); --ks: var(--warn-soft); } .prod { --kc: var(--g); --ks: var(--g-soft); } .done { --kc: var(--ink3); --ks: color-mix(in srgb, var(--ink) 6%, transparent); }
+.cg { display: grid; grid-template-columns: repeat(7, 1fr); border-top: 2px solid var(--sep); }
+.cg .wh { height: 28px; display: grid; place-items: center; font-size: 13px; font-weight: 650; color: var(--ink2); background: var(--card2); border-right: 1px solid var(--cell); border-bottom: 2px solid var(--sep); } .cg .wh.we { color: var(--bad); background: var(--we); }
+.cg .dc { min-height: 116px; padding: 7px 8px 8px; border-right: 1px solid var(--cell); border-bottom: 1px solid var(--cell); display: flex; flex-direction: column; gap: 4px; text-align: left; align-items: stretch; min-width: 0; background: var(--card); transition: background-color .15s; position: relative; cursor: default; }
+.cg > :nth-child(7n) { border-right: 0; } .cg .dc.e { background: var(--card2); } .cg .dc.we { background: var(--we); }
+.cg button.dc.has { cursor: pointer; } .cg button.dc.has:hover { background: color-mix(in srgb, var(--g) 7%, var(--card)); }
+.cg .dc.today { background: var(--today); box-shadow: inset 0 0 0 2px var(--ink); } .cg .dc.on { box-shadow: inset 0 0 0 2px var(--g); }
+.cg .top1 { display: flex; align-items: baseline; justify-content: space-between; } .cg .dn { font-size: 14px; font-weight: 700; color: var(--ink2); } .cg .dc.we .dn { color: var(--bad); } .cg .dc.past .dn { color: var(--ink3); }
+.cg .dt { font-size: 16px; font-weight: 750; letter-spacing: -.02em; } .cg .dt small { font-size: 12px; font-weight: 600; color: var(--ink3); margin-left: 1px; } .cg .dc.past .dt { color: var(--ink2); }
+.chp { display: block; padding: 3px 7px; border-radius: 6px; border-left: 3px solid var(--kc); background: var(--ks); font-size: 12.5px; line-height: 1.3; color: var(--ink2); white-space: nowrap; overflow: hidden; } .chp b { display: block; font-weight: 700; color: var(--ink); } .chp.order, .chp.arrive { font-weight: 700; color: var(--kc); }
+.cg .mo { font-size: 12.5px; color: var(--ink3); font-weight: 600; padding-left: 4px; }
+.cg.h-order .chp.order, .cg.h-arrive .chp.arrive, .cg.h-prod .chp.prod, .cg.h-done .chp.done { display: none; }
+.drw { position: fixed; top: 56px; right: 0; bottom: 0; width: min(780px, 94vw); z-index: 40; background: var(--card); border-left: 1px solid var(--line); box-shadow: var(--pop); transform: translateX(104%); transition: transform .28s var(--ease); display: flex; flex-direction: column; }
+.drw.on { transform: none; } .drw .dh { display: flex; align-items: center; gap: 10px; padding: 16px 20px 12px; border-bottom: 1px solid var(--line); } .drw .dh h3 { margin: 0; font-size: 18px; font-weight: 740; } .drw .dh small { color: var(--ink3); font-size: 13.5px; } .drw .dh button { margin-left: auto; }
+.drw .db { overflow: auto; padding: 6px 20px 24px; } .drw .gh { display: flex; align-items: center; gap: 8px; margin: 14px 0 8px; font-size: 14.5px; font-weight: 720; } .drw .gh i { width: 10px; height: 10px; border-radius: 3px; background: var(--kc); }
+.drw .gw { border: 1px solid var(--cell); border-top: 1px solid var(--sep); border-radius: 8px; } .drw .xt td.wr { text-align: left; color: var(--ink2); } .drw .xt th, .drw .xt td { padding: 0 6px; } .drw .xt .pl { white-space: normal; line-height: 1.3; padding: 2px 9px; border-radius: 10px; }
+@media (max-width: 1420px) { .hero { grid-template-columns: 322px 1fr; } .hero .hl { padding: 18px 16px 16px 22px; } .hero .rw { grid-template-columns: 62px 1fr auto; gap: 8px; } .hero .n b { font-size: 32px; } .chp { font-size: 12px; padding: 3px 5px; } .cg .dc { padding: 6px 5px 7px; } .g2 { grid-template-columns: 1fr; } .klg button { padding: 0 8px; } }
+</style></head><body>
+<main class="page" id="pg"></main>
+<script src="rn.js"></script>
+<script>
+const K = (function () {
+  const esc = RN.esc, $ = RN.$, $$ = RN.$$;
+  const seg = (s, th) => { let h = esc(s.t); if (s.pl) h = '<em class="pl ' + (s.tn || '') + '">' + h.trim() + '</em>'; else { if (s.sm) h = '<small>' + h + '</small>'; else if (s.b && !th) h = '<b>' + h + '</b>'; if (s.tn) h = '<i class="' + s.tn + '">' + h + '</i>'; } return (s.br ? '<br>' : '') + h; };
+  const cellH = (c, th) => c.sel ? '<select aria-label="거르기">' + c.sel.map((o) => '<option>' + esc(o) + '</option>').join('') + '</select>' : c.inp != null ? '<input type="text" placeholder="' + esc(c.inp) + '" aria-label="거르기">' : c.s ? c.s.map((s) => seg(s, th)).join('') : seg(c, th);
+  const isSum = (r) => /(^|[\s-])(sum|tot|sub|total)(\s|$)/.test(r.c || '') || /^(합계|계|소계|전체 합계.*|.+ 계|.+ 합계|.+ 소계|.+ 합)$/.test((r.cells[0] || {}).t || '');
+  function T(tb, o) {
+    o = o || {}; const N = (c) => typeof c === 'string' ? { t: c } : c; tb = { head: tb.head, body: tb.body.map((r) => r.n ? r : Object.assign(r, { cells: r.cells.map(N), n: 1 })) }; const nh = tb.head.length, ncol = tb.head[0].cells.reduce((a, c) => a + (c.cs || 1), 0);
+    const at = (c) => (c.cs ? ' colspan="' + c.cs + '"' : '') + (c.rs ? ' rowspan="' + c.rs + '"' : '') + (c.ttl ? ' title="' + esc(c.ttl) + '"' : '');
+    const head = tb.head.map((r, ri) => '<tr class="' + (r.cells.some((c) => c.sel || c.inp != null) ? 'flt' : '') + '">' + r.cells.map((c, ci) => '<th class="' + (c.g ? 'gs ' : '') + (ri === 0 && ci === 0 && o.name !== 0 ? 'c0 ' : '') + (ri + (c.rs || 1) === nh ? 'lastr' : '') + '" style="top:' + (ri * 28) + 'px"' + at(c) + '>' + cellH(c, 1) + '</th>').join('') + '</tr>').join('');
+    const body = tb.body.map((r, ri) => {
+      if (r.hid && !o.hidden) return ''; const full = r.cells.length === 1 && (r.cells[0].cs || 1) >= ncol - 1 && !(o.nogrh && o.nogrh(r)), sum = !full && (o.sum ? o.sum(r, ri) : isSum(r));
+      const cls = (full ? 'grh ' : '') + (sum ? 'sumr ' : '') + (o.rc ? o.rc(r, ri) : '') + (r.cells.some((c) => c.s && c.s.some((s) => s.br)) ? ' tall' : '');
+      return '<tr class="' + cls + '" data-i="' + ri + '"' + (r.hid ? ' hidden' : '') + (o.ra ? o.ra(r, ri) : '') + '>' + r.cells.map((c, ci) => { const tag = c.h ? 'th' : 'td'; const inner = (o.fmt && o.fmt(c, ci, r, ri)) || cellH(c); return '<' + tag + ' class="' + (c.g ? 'gs ' : '') + (ci === 0 && !full && o.name !== 0 && (!c.cs || c.cs < 3 || sum) ? 'c0 ' : '') + (o.cc ? o.cc(c, ci, r) : '') + '"' + at(c) + '>' + inner + '</' + tag + '>'; }).join('') + '</tr>'; }).join('');
+    return '<table class="xt ' + (o.cls || '') + '"' + (o.min ? ' style="min-width:' + o.min + 'px"' : '') + '><thead>' + head + '</thead><tbody>' + body + '</tbody></table>';
+  }
+  const pn = (title, note, inner, o) => { o = o || {}; return '<section class="card pn en' + (o.cls ? ' ' + o.cls : '') + '" style="--i:' + (o.i || 2) + '"' + (o.at || '') + '><div class="calh"><h2>' + esc(title) + (o.unit ? '<small>' + esc(o.unit) + '</small>' : '') + '</h2>' + (note ? '<span class="nt">' + note + '</span>' : '') + '<span class="sp"></span>' + (o.act || '') + '</div>' + inner + '</section>'; };
+  const xl = '<button class="btn" type="button"><svg viewBox="0 0 24 24"><path d="M12 4v11M7.5 11 12 15.5 16.5 11M5 19.5h14"/></svg>엑셀</button>';
+  // 선 그래프: el 폭에 맞춰 그린다
+  const charts = [];
+  function draw(el, c) {
+    const W = Math.max(240, el.clientWidth), H = c.h || 168, L = c.L || 46, R = c.R == null ? 74 : c.R, Tp = 20, B = 24, X = (f) => L + f * (W - L - R), Y = (v) => Tp + (1 - v / c.ymax) * (H - Tp - B), P = (a) => a.map((p, i) => (i ? 'L' : 'M') + X(p[0]).toFixed(1) + ',' + Y(p[1]).toFixed(1)).join('');
+    let s = '';
+    c.yt.forEach((t) => { s += '<line class="gl" x1="' + L + '" x2="' + (W - R) + '" y1="' + Y(t[0]) + '" y2="' + Y(t[0]) + '"/><text x="' + (L - 7) + '" y="' + (Y(t[0]) + 4) + '" text-anchor="end">' + esc(t[1]) + '</text>'; });
+    c.xt.forEach((t, i) => { if (c.xskip && i % c.xskip) return; s += '<text x="' + X(t[0]) + '" y="' + (H - 6) + '" text-anchor="middle">' + esc(t[1]) + '</text>'; });
+    if (c.band) s += '<rect class="bnd" x="' + X(0) + '" width="' + (X(1) - X(0)) + '" y="' + Y(c.band[1]) + '" height="' + (Y(c.band[0]) - Y(c.band[1])) + '"/>';
+    if (c.safe != null) s += '<line class="saf" x1="' + X(0) + '" x2="' + X(1) + '" y1="' + Y(c.safe) + '" y2="' + Y(c.safe) + '"/>';
+    if (c.target != null) s += '<line class="tgt" x1="' + X(0) + '" x2="' + X(1) + '" y1="' + Y(c.target) + '" y2="' + Y(c.target) + '"/>';
+    if (c.base) s += '<path class="tgt" d="' + P(c.base) + '"/>';
+    if (c.today != null) s += '<line class="tdl" x1="' + X(c.today) + '" x2="' + X(c.today) + '" y1="' + Tp + '" y2="' + (H - B) + '"/><text class="td" x="' + (X(c.today) + 4) + '" y="12">오늘</text>';
+    if (c.plan && c.plan.length) s += '<path class="pln" d="' + P(c.plan) + '"/>';
+    if (c.act.length) s += '<path class="act draw" pathLength="1" d="' + P(c.act) + '"/>';
+    const tips = [];
+    c.act.forEach((p, i) => { if (i === c.act.length - 1) s += '<circle class="dot" r="3.6" cx="' + X(p[0]) + '" cy="' + Y(p[1]) + '"/>'; if (p[2]) tips.push(p); });
+    (c.plan || []).forEach((p, i) => { if (i || !c.act.length || p[0] > c.act[c.act.length - 1][0] + .001) { if (!c.nodot || i === c.plan.length - 1) s += '<circle class="dot p ' + (p[3] || '') + '" r="4.2" cx="' + X(p[0]) + '" cy="' + Y(p[1]) + '"/>'; if (p[2]) tips.push(p); } });
+    if (c.cap != null) s += '<line class="saf" style="stroke-dasharray:6 4" x1="' + X(0) + '" x2="' + X(1) + '" y1="' + Y(c.cap) + '" y2="' + Y(c.cap) + '"/>';
+    const thin = (c.lab || []).length > 12 && W < 1000; let li = 0;
+    (c.lab || []).forEach((t) => { if (thin && t.k !== 'cap' && t.f <= 1.001 && (li++ % 2)) return; const end = t.f > 1.001, y = t.k === 'cap' ? Y(c.cap) + 15 : t.pv == null ? Y(t.v) : end ? Y(t.pv) + (t.t === '월말' ? -3 : t.big ? 13 : 4) : Y(t.pv) - 9, side = c.base && t.k === 'act' && t.pv != null; s += '<text class="la ' + t.k + (t.big ? ' big' : '') + '" x="' + (t.k === 'cap' ? X(0) + 5 : end ? X(1) + 12 : side ? X(t.f) + 8 : X(t.f)) + '" y="' + (side ? Y(t.pv) + 15 : y) + '" text-anchor="' + (t.k === 'cap' || end || side ? 'start' : t.a) + '">' + esc(t.t).replace(/(\d)t(?![a-z])/g, '$1톤') + '</text>'; });
+    tips.forEach((p) => { s += '<circle class="hit" r="9" cx="' + X(p[0]) + '" cy="' + Y(p[1]) + '" data-tip="' + esc(p[2]) + '"/>'; });
+    el.innerHTML = '<svg class="lc" viewBox="0 0 ' + W + ' ' + H + '" height="' + H + '" role="img" aria-label="' + esc(c.label || '') + '">' + s + '</svg>';
+  }
+  function chart(el, c) { charts.push([el, c]); draw(el, c); }
+  let rt = 0; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => charts.forEach((x) => { if (x[0].isConnected && x[0].clientWidth) draw(x[0], x[1]); }), 120); });
+  const redraw = () => charts.forEach((x) => { if (x[0].isConnected && x[0].clientWidth) draw(x[0], x[1]); });
+  function tip() { const t = document.createElement('div'); t.className = 'tip'; document.body.append(t); document.addEventListener('mousemove', (e) => { const h = e.target.closest && e.target.closest('[data-tip]'); if (!h) { t.classList.remove('on'); return; } t.innerHTML = '<span>' + esc(h.dataset.tip) + '</span>'; t.classList.add('on'); t.style.left = Math.min(innerWidth - t.offsetWidth - 12, e.clientX + 14) + 'px'; t.style.top = (e.clientY + 16) + 'px'; }); }
+  const segH = (id, items, cur) => '<div class="seg" id="' + id + '">' + items.map((t, i) => '<button type="button" data-v="' + esc(Array.isArray(t) ? t[0] : t) + '" aria-pressed="' + ((cur || 0) === i) + '">' + (Array.isArray(t) ? t[1] : esc(t)) + '</button>').join('') + '</div>';
+  const pills = () => $$('.seg').forEach((s) => { const on = $('button[aria-pressed="true"]', s), p = $('.pill', s); if (on && p && on.offsetWidth) { p.style.left = on.offsetLeft + 'px'; p.style.width = on.offsetWidth + 'px'; } });
+  const refit = () => { pills(); const t = $('.tabs'), c = t && $('a.cur', t), k = t && $('.ink', t); if (c && k) { k.style.left = (c.offsetLeft + 14) + 'px'; k.style.width = (c.offsetWidth - 28) + 'px'; } };
+  if (document.fonts) { document.fonts.addEventListener && document.fonts.addEventListener('loadingdone', refit); document.fonts.ready && document.fonts.ready.then(refit); } [300, 900, 2000].forEach((ms) => setTimeout(refit, ms));
+  return { T, cellH, pn, xl, chart, redraw, tip, segH, isSum, pills };
+})();
+
+(async function () {
+  const { $, $$, esc, num } = RN, D = await (await fetch('data.json')).json(), V = await (await fetch('d_planstock.json')).json(), CUR = 'planstock.html';
+  const gi = RN.shell(D.nav, CUR, D.fresh); K.tip();
+  const ton = (s) => esc(s).replace(/(\d)t(?![a-z0-9])/gi, '$1톤'), f = (n) => n.toLocaleString('en-US'), Sx = V.secs;
+  const P = (id, inner, o) => K.pn(Sx[id][0], (o && o.note) || '', inner, Object.assign({ unit: '톤', act: K.xl }, o || {}));
+  // ── 재고 수준
+  const t = V.trend, mx = Math.max(t.now, t.end) * 1.06, w = (v) => (v / mx * 100).toFixed(1);
+  const rw = (k, a, e) => '<div class="rw"><span class="k">' + k + '</span><div class="trk"><i style="width:' + Math.min(100, a / e * 100).toFixed(1) + '%"></i></div><span class="v"><b>' + f(a) + '</b> / 예상 ' + f(e) + '</span></div>';
+  const hero = '<section class="card pn hero en" style="--i:1"><div class="hl"><h2>' + esc(Sx['ps-trend'][0].replace(' 추이', '')) + '<small>' + esc(t.nowL) + '</small></h2><div class="n"><b data-n="' + t.now + '">' + f(t.now) + '</b><small>톤</small><em class="pl bad">적정 재고의 ' + t.pct + '%</em></div>'
+    + '<div class="kb"><i style="width:' + w(t.tgt) + '%"></i><i class="ov" style="left:' + w(t.tgt) + '%;width:' + w(t.now - t.tgt) + '%"></i><u style="left:' + w(t.tgt) + '%"></u></div><div class="cap"><span>적정 재고 <b>' + f(t.tgt) + '톤</b></span><span class="bad">초과 ' + f(t.now - t.tgt) + '톤</span></div>'
+    + '<div class="rows">' + rw(t.mon + ' 생산', t.prodA, t.prodE) + rw(t.mon + ' 출하', t.shipA, t.shipE) + '<div class="end">' + esc(t.endL) + '<b>' + f(t.end) + '</b>톤<span>적정 재고의 ' + t.endPct + '%</span></div></div></div>'
+    + '<div class="hr"><div class="lgd"><span><i style="border-color:var(--c)"></i>' + esc(t.lg[0]) + '</span><span><i class="d" style="border-color:var(--c)"></i>' + esc(t.endL) + '</span><span><i class="t"></i>' + ton(t.lg[1].replace('목표', '적정 재고')) + '</span></div><div class="cv" id="trend"></div></div></section>';
+  const stock = hero + P('ps-mst', '<div class="gw">' + K.T(V.mst) + '</div>', { i: 2 }) + K.pn(Sx['ps-mix'][0], '', '<div class="mxl">' + V.mix.line.replace(/(\d)t/g, '$1톤') + '</div><div class="gw">' + K.T(V.mix.tb) + '</div>', { i: 3, unit: '톤', act: K.xl });
+  // ── 월별 생산량
+  const kn = { order: '소재 발주 마감', arrive: '소재 입고 필요', prod: '생산 계획', done: '생산 실적' };
+  const calH = (m) => '<div class="wh">월</div><div class="wh">화</div><div class="wh">수</div><div class="wh">목</div><div class="wh">금</div><div class="wh we">토</div><div class="wh we">일</div>' + m.cells.map((c, i) => { if (c.e) return '<div class="dc e"></div>'; const we = i % 7 >= 5, has = c.chips.length || c.dt;
+    return '<button type="button" class="dc ' + c.k + (we ? ' we' : '') + (has ? ' has' : '') + '" data-i="' + i + '"' + (has ? '' : ' tabindex="-1"') + '><span class="top1"><span class="dn">' + (+c.d.slice(8)) + '</span>' + (c.tot ? '<b class="dt">' + esc(c.tot) + '<small>톤</small></b>' : '') + '</span>' + c.chips.map((x) => '<span class="chp ' + x.k + '">' + (x.t.length > 1 ? '<b>' + esc(x.t[0]) + '</b>' + ton(x.t[1]) : ton(x.t[0])) + '</span>').join('') + (c.more ? '<span class="mo">' + esc(c.more) + '</span>' : '') + '</button>'; }).join('');
+  const prod = P('ps-mon', '<div class="gw">' + K.T(V.mon) + '</div>', { i: 1 })
+    + '<section class="card pn en" style="--i:2"><div class="calh"><h2>' + esc(Sx['ps-cal'][0]) + '<small>톤</small></h2><span class="sp"></span>' + K.xl + '</div><div class="cbar">' + K.segH('cm', V.cal.map((m) => [m.m, (+m.m.slice(5)) + '월' + (m.m < '2027' ? '' : "<small style=\"margin-left:2px;color:var(--ink3)\">'27</small>")]), V.cal.findIndex((m) => m.cells.some((c) => c.k === 'today'))) + '<span class="sp"></span><div class="klg" id="klg"></div></div><div class="cg" id="cg"></div></section>';
+  // ── 소재 재고 수준
+  const mat = K.pn(Sx['ps-osum'][0], esc(V.osum.h3), '<div class="gw">' + K.T(V.osum.tb) + '</div>', { i: 1, unit: '톤', act: K.xl }) + P('ps-mat', '<div class="gw">' + K.T(V.mat) + '</div>', { i: 2 });
+  // ── 계획재 비율
+  const share = P('ps-share', '<div class="gw">' + K.T(V.share.tb, { hidden: 1, name: 0, nogrh: (r) => /ps-sdet/.test(r.c || ''), rc: (r) => /ps-srow/.test(r.c || '') ? 'srow' : /ps-sdet/.test(r.c || '') ? 'sdet' : '', ra: (r) => r.x ? ' data-x="' + r.x + '"' : r.id ? ' id="' + r.id + '"' : '',
+    fmt: (c, ci, r) => /ps-sdet/.test(r.c || '') ? '<div class="shd">' + V.share.det[r.id].map((g) => '<div><h4>' + ton(g.h) + '</h4><div class="chs">' + g.chips.map((x) => '<span><b>' + esc(x[0]) + '</b>' + ton(x[1]) + '<em>' + esc(x[2]) + '</em></span>').join('') + '</div></div>').join('') + '</div>' : c.bar ? '<b>' + esc(c.t) + '</b><span class="mb"><i style="width:' + c.bar + '"></i></span>' : /보기/.test(c.t) ? '<span class="vw">보기</span>' : '' }) + '</div>', { i: 1 });
+  // ── 사양
+  const L = V.list;
+  const spec = '<div class="g2"><section class="card pn en" style="--i:1"><div class="calh"><h2>' + esc(Sx['ps9-rule'][0]) + '</h2><span class="sp"></span>' + K.xl + '</div><div class="gw">' + K.T(V.rule) + '</div><details class="in"><summary>' + esc(V.more.sum) + '</summary><h3>' + esc(V.more.h[0]) + '</h3><div class="gw">' + K.T({ head: [{ cells: [{ t: '항목' }, { t: '내용' }] }], body: V.more.t1.body }, { cc: (c, ci) => ci ? 'wr' : '' }) + '</div><h3>' + esc(V.more.h[1]) + '</h3><div class="gw">' + K.T(V.more.t2, { cc: (c, ci) => ci === 1 ? 'wr' : '' }) + '</div></details></section>'
+    + P('ps9-ord', '<div class="gw">' + K.T(V.ord, { name: 0 }) + '</div>', { i: 2 }) + '</div>'
+    + '<section class="card pn en" style="--i:3"><div class="calh"><h2>' + esc(Sx['ps9-list'][0]) + '<small>톤</small></h2><span class="sp"></span>' + K.xl + '</div><div class="fb">' + K.segH('pf', L.filt.map((x) => [x[0], esc(x[1]) + '<small>' + x[2] + '</small>'])) + '<label>두께<select id="ft">' + L.th.map((o) => '<option>' + esc(o) + '</option>').join('') + '</select></label><label>폭<select id="fw">' + L.wd.map((o) => '<option>' + esc(o) + '</option>').join('') + '</select></label><span class="cnt"><b id="cnt"></b>사양</span></div><div class="gw mx" style="--mx:620px">' + K.T(L.tb, { cls: 'pl9', name: 0 }) + '</div></section>';
+  const R = V.ref, fold = (t, s, inner) => '<details class="card fd"><summary>' + esc(t) + (s ? '<small>' + esc(s) + '</small>' : '') + '</summary><div class="in">' + inner + '</div></details>';
+  const panes = { stock, prod, mat, share, spec };
+  $('#pg').innerHTML = '<div class="ph en"><h1>계획재</h1><span class="as">' + V.meta.map((m, i) => (i ? '' : esc(m[0]) + ' <b>' + esc(m[1].replace('까지', '')) + '</b>까지')).join('') + ' · ' + V.meta.slice(1).map((m) => esc(m[0]) + ' ' + esc(m[1].replace('사양 89개 사양', '사양 89개'))).join(' · ') + '</span><span class="sp"></span></div>'
+    + RN.tabs(D.nav, gi, CUR)
+    + '<div class="sub en">' + K.segH('pt', V.tabs) + '</div>'
+    + V.tabs.map((x, i) => '<div class="tp" data-tp="' + x[0] + '"' + (i ? ' hidden' : '') + '>' + panes[x[0]] + '</div>').join('')
+    + fold('기준·사양', R.sum, '<h3>' + esc(R.h[0]) + '</h3><ul class="ul">' + R.calc.map((x) => '<li>' + ton(x) + '</li>').join('') + '</ul><h3>표 · 그래프 기준</h3><dl class="dl">' + R.notes.map((x) => '<dt>' + esc(x[0]) + '</dt><dd>' + ton(x[1]) + '</dd>').join('') + '</dl><h3>계획재 사양표<small>' + esc(R.specSum) + '</small></h3><div class="gw mx" style="--mx:420px">' + K.T(R.spec, { sum: (r) => /ref-g/.test(r.c || '') }) + '</div><h3>' + esc(R.h[1]) + '</h3><div class="gw mx" style="--mx:360px">' + K.T(R.lead, { cc: (c, ci) => ci === 2 ? 'wr' : '' }) + '</div><h3>' + esc(R.h[2]) + '</h3><div class="gw">' + K.T(R.days, { cc: (c, ci) => ci === 2 ? 'wr' : '' }) + '</div>')
+    + '<aside class="drw" id="drw"><div class="dh"><h3></h3><small></small><button class="btn" type="button">닫기</button></div><div class="db"></div></aside>';
+  RN.ink(); RN.seg($('#pt')); RN.seg($('#pf')); RN.seg($('#cm')); RN.count($('#pg'));
+  K.chart($('#trend'), Object.assign({ h: 250, xskip: innerWidth < 1420 ? 2 : 0 }, t.c));
+  $('#pt').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; $$('.tp').forEach((p) => { p.hidden = p.dataset.tp !== b.dataset.v; }); $('#drw').classList.remove('on'); K.redraw(); K.pills(); });
+  // 계획재 비율: 줄을 누르면 사양별 출하
+  $$('tr.srow').forEach((r) => r.addEventListener('click', () => { const d = document.getElementById(r.dataset.x); if (d) d.hidden = !d.hidden; }));
+  // 사양별 생산 판단: 거르기
+  const rows = $$('.pl9 tbody tr'); let pf = L.filt[0][0];
+  const flt = () => { const set = new Set(L.filt.find((x) => x[0] === pf)[3]), a = $('#ft').value, b = $('#fw').value, fa = a !== '전체', fb = b !== '전체'; let n = 0;
+    rows.forEach((r) => { const i = +r.dataset.i, d = L.tb.body[i], data = d.cells.length === 14; let ok = set.has(i); if (ok && data && ((fa && d.cells[0].t !== a) || (fb && d.cells[1].t !== b))) ok = false; if (ok && !data && (fa || fb)) ok = false; r.hidden = !ok; if (ok && data) n++; });
+    if (fa || fb) rows.forEach((r, j) => { if (r.classList.contains('grh')) { let any = false; for (let k = j + 1; k < rows.length && !rows[k].classList.contains('grh'); k++) if (!rows[k].hidden) any = true; r.hidden = !any || !set.has(+r.dataset.i); } });
+    $('#cnt').textContent = n; };
+  $('#pf').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { pf = b.dataset.v; flt(); } }); $('#ft').addEventListener('change', flt); $('#fw').addEventListener('change', flt); flt();
+  // 계획재 캘린더
+  let cm = V.cal[Math.max(0, V.cal.findIndex((m) => m.cells.some((c) => c.k === 'today')))]; const off = new Set();
+  const drawCal = () => { $('#cg').innerHTML = calH(cm); $('#cg').className = 'cg ' + [...off].map((k) => 'h-' + k).join(' '); $('#klg').innerHTML = cm.lg.map((l) => '<button type="button" class="' + l.k + '" data-k="' + l.k + '" aria-pressed="' + !off.has(l.k) + '"><i></i>' + esc(l.t) + '<small>' + esc(l.n) + '</small></button>').join(''); };
+  drawCal();
+  $('#cm').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { cm = V.cal.find((m) => m.m === b.dataset.v); drawCal(); $('#drw').classList.remove('on'); } });
+  $('#klg').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; off.has(b.dataset.k) ? off.delete(b.dataset.k) : off.add(b.dataset.k); drawCal(); });
+  $('#cg').addEventListener('click', (e) => { const b = e.target.closest('button.dc.has'); if (!b) return; const c = cm.cells[+b.dataset.i]; if (!c.dt) return; $$('#cg .dc.on').forEach((x) => x.classList.remove('on')); b.classList.add('on');
+    const m = c.dt.h.match(/^(.*?)\s*(\d+건)?$/); $('#drw h3').textContent = m[1]; $('#drw .dh small').textContent = m[2] || '';
+    $('#drw .db').innerHTML = c.dt.g.map((g) => '<div class="gh ' + g.k + '"><i></i>' + ton(g.t) + '</div>' + (g.tb ? '<div class="gw">' + K.T(g.tb, { name: 0, nogrh: () => true, cc: (cc, ci, r) => /why/.test(r.c || '') ? 'wr' : '' }) + '</div>' : '')).join(''); $('#drw').classList.add('on'); });
+  $('#drw .dh button').addEventListener('click', () => { $('#drw').classList.remove('on'); $$('#cg .dc.on').forEach((x) => x.classList.remove('on')); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') $('#drw').classList.remove('on'); });
+})();
+</script></body></html>

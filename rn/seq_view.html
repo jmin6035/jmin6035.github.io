@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>작업 순서 조회 · 가동포털</title>
+<link rel="stylesheet" href="rn.css">
+<style>
+.stc { display: inline-flex; align-items: center; height: 26px; padding: 0 11px; border-radius: 99px; font-size: 13.5px; font-weight: 700; background: var(--warn-soft); color: var(--warn); white-space: nowrap; align-self: center; margin-bottom: 1px; }
+.fnd { height: 34px; width: 200px; padding: 0 12px; border: 1px solid var(--line); border-radius: 9px; background: var(--card); font: inherit; font-size: 14px; color: var(--ink); outline: none; transition: border-color .15s; } .fnd:focus { border-color: var(--g); } .fnd::placeholder { color: var(--ink3); }
+.lnS { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; overflow: hidden; margin-bottom: 16px; }
+.lnS > * { position: relative; padding: 13px 18px 12px; border-right: 1px solid var(--line); text-align: left; min-width: 0; transition: background-color .15s; } .lnS > *:last-child { border-right: 0; } .lnS button:hover { background: var(--card2); }
+.lnS button[aria-pressed="true"] { background: var(--card2); box-shadow: inset 0 3px 0 var(--e); } .lnS .G { --e: var(--g); } .lnS .C { --e: var(--c); }
+.lnS .l { font-size: 13.5px; font-weight: 600; color: var(--ink2); white-space: nowrap; } .lnS button .l { font-size: 15px; font-weight: 740; color: var(--ink); } .lnS button .l::before { content: ''; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--e); margin-right: 7px; }
+.lnS .n { display: flex; align-items: baseline; gap: 5px; margin-top: 2px; white-space: nowrap; } .lnS .n b { font-size: 24px; font-weight: 760; letter-spacing: -.03em; } .lnS .n small { font-size: 13.5px; color: var(--ink3); } .lnS .n em { margin-left: auto; font-style: normal; font-size: 13.5px; color: var(--ink2); font-weight: 600; }
+.lnS .bx { background: var(--card2); }
+.calc { margin-bottom: 16px; } .calh .cnt { font-size: 13.5px; color: var(--ink3); }
+table.sq { font-size: 13.5px; } .sq th, .sq td { height: 30px; } .sq thead th { border-bottom: 2px solid var(--sep); height: 32px; }
+.sq td.cn { font-weight: 700; letter-spacing: 0; } .sq td.n1 { color: var(--ink3); } .sq td.w { font-weight: 720; }
+.sq tr.wk > td { height: 34px; background: var(--ink); color: var(--card); font-weight: 720; font-size: 14px; border-color: var(--ink); } .sq tr.wk small { font-weight: 500; opacity: .75; margin-left: 10px; font-size: 13.5px; }
+.sq tr.dy > td { background: color-mix(in srgb, var(--ink) 6%, var(--card)); font-weight: 740; border-top: 2px solid var(--sep); cursor: pointer; height: 34px; } .sq tr.dy td.dd { font-size: 14.5px; } .sq tr.dy td.we { color: var(--bad); } .sq tr.dy.z > td { color: var(--ink3); font-weight: 560; cursor: default; } .sq tr.dy small { font-weight: 500; color: var(--ink3); margin-left: 6px; font-size: 13.5px; }
+.sq tr.dy:not(.z):hover > td { background: color-mix(in srgb, var(--g) 12%, var(--card)); } .cv { display: inline-block; color: var(--ink3); font-size: 12px; transition: transform .2s var(--ease); } .sq tr.dy.op .cv { transform: rotate(180deg); }
+.sq tr.sp > td { background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--ink) 7%, var(--card)) 0 6px, var(--card) 6px 12px); color: var(--ink2); font-weight: 650; height: 26px; font-size: 13px; } .sq tr.sp.y > td:first-child { color: var(--warn); }
+.sq tr.jb:hover > td { background-image: linear-gradient(color-mix(in srgb, var(--g) 9%, transparent), color-mix(in srgb, var(--g) 9%, transparent)); } .sq tr.dm > td { color: var(--ink3); font-style: normal; background: var(--card2); }
+.sq tr.mo > td { color: var(--ink2); font-weight: 650; cursor: pointer; height: 28px; } .sq tr.mo:hover > td { background: var(--card2); } .sq tr[hidden] { display: none; } .sq tr.hit > td { background: var(--today); }
+.chip { display: inline-flex; align-items: center; height: 21px; padding: 0 8px; border-radius: 6px; font-size: 12.5px; font-weight: 700; background: var(--g-soft); color: var(--g); white-space: nowrap; } .chip.fx, .chip.kw { background: color-mix(in srgb, var(--ok) 15%, transparent); color: var(--ok); }
+@media (max-width: 1420px) { table.sq { font-size: 12.5px; } .lnS > * { padding: 11px 12px; } .lnS .n b { font-size: 20px; } .fnd { width: 150px; } }
+@media print { .ph .seg, .fnd, .btn, .tabs { display: none !important; } .sq tr[hidden] { display: table-row; } .sq tr.mo { display: none; } }
+</style></head><body>
+<main class="page" id="pg"></main>
+<script src="rn.js"></script>
+<script>
+(async function () {
+  const { $, $$, esc, num } = RN, CUR = 'seq_view.html';
+  const [D, V] = await Promise.all([fetch('data.json').then((r) => r.json()), fetch('d_seq_view.json').then((r) => r.json())]);
+  const gi = RN.shell(D.nav, CUR, D.fresh);
+  const S = { fam: '도금', ln: 0, open: null, q: '' }, N = 8;
+  const lc = (l) => /CCL/.test(l) ? 'C' : 'G';
+  const strip = () => { const F = V[S.fam], L = F.L[S.ln];
+    return F.lines.map((l, i) => { const m = l[1].match(/([\d,]+)건 · ([\d,]+)t/) || [0, '', '']; return '<button class="' + lc(l[0]) + '" data-l="' + i + '" aria-pressed="' + (i === S.ln) + '"><div class="l">' + esc(l[0]) + '</div><div class="n"><b>' + esc(m[2]) + '</b><small>톤</small><em>' + esc(m[1]) + '건</em></div></button>'; }).join('')
+      + L.box.map((b) => '<div class="bx"><div class="l">' + esc(b[0]) + '</div><div class="n"><b>' + esc(b[1].replace('t', '')) + '</b><small>톤</small><em>' + esc(b[2]) + '</em></div></div>').join(''); };
+  const table = () => { const F = V[S.fam], L = F.L[S.ln], H = F.head, nc = H.length, iS = H.indexOf('시작'), iE = H.indexOf('종료'), iSt = H.indexOf('상태'), iD = H.indexOf('목적지');
+    // 날 묶음 만들기
+    const days = []; let cur = null; L.rows.forEach((r) => { if (r.k === 'w') { days.push({ w: r }); cur = null; } else if (r.k === 'd') { cur = { d: r, rows: [] }; days.push(cur); } else if (cur) cur.rows.push(r); });
+    const dl = days.filter((x) => x.d); if (S.open === null) { S.open = {}; let k = 0; dl.forEach((x, i) => { if (k < 3 && x.rows.some((r) => r.k === 'j')) { S.open[i] = 1; k++; } }); }
+    const q = S.q.trim().toUpperCase(); let di = -1, hits = 0;
+    const body = days.map((x) => { if (x.w) return '<tr class="wk"><td colspan="' + nc + '">' + esc(x.w.t) + '<small>' + esc(x.w.s.replace(/(\d)t/, '$1톤')) + '</small></td></tr>';
+      di++; const jobs = x.rows.filter((r) => r.k === 'j'), z = !jobs.length, m = x.d.s.match(/([\d,]+)건 · ([\d,]+)t/) || [0, '', ''], hit = q ? x.rows.some((r) => r.c && r.c[1] && r.c[1].includes(q)) : false, op = !!S.open[di] || hit;
+      const stops = x.rows.filter((r) => r.k === 's').map((r) => r.c[0]);
+      let o = '<tr class="dy' + (z ? ' z' : '') + (op ? ' op' : '') + '" data-d="' + di + '"><td class="dd' + (x.d.we ? ' we' : '') + '" colspan="2">' + esc(x.d.t) + '</td><td colspan="' + (iS - 2) + '">' + (z ? '<small style="margin:0">' + esc(stops.join(' · ') || '0건') + '</small>' : esc(m[1]) + '건<small>·</small> ' + esc(m[2]) + '톤') + '</td><td>' + (jobs[0] ? esc(jobs[0].c[iS]) : '–') + '</td><td>' + (jobs.length ? esc(jobs[jobs.length - 1].c[iE]) : '–') + '</td><td>' + (z ? '' : '<i class="cv">▾</i>') + '</td></tr>';
+      if (z || !op) return o; let jn = 0;
+      o += x.rows.map((r) => { if (r.k === 's') return '<tr class="sp' + (r.y ? ' y' : '') + '"' + (jn >= N && !q ? ' hidden data-x="' + di + '"' : '') + '><td colspan="' + iS + '">' + esc(r.c[0]) + '</td><td>' + esc(r.c[1]) + '</td><td>' + esc(r.c[2]) + '</td><td></td></tr>';
+        jn++; const h = q && r.c[1].includes(q); if (h) hits++;
+        return '<tr class="' + (r.k === 'm' ? 'jb dm' : 'jb') + (h ? ' hit' : '') + '"' + (jn > N && !q ? ' hidden data-x="' + di + '"' : '') + '>' + r.c.map((v, i) => i === iSt ? '<td>' + (r.st ? '<span class="chip ' + esc(r.st) + '">' + esc(v) + '</span>' : esc(v)) + '</td>' : '<td class="' + (i === 1 ? 'cn' : i === 0 ? 'n1' : i === iD && !v ? 'n1' : '') + '">' + esc(v || '–') + '</td>').join('') + '</tr>'; }).join('');
+      if (jobs.length > N && !q) o += '<tr class="mo" data-m="' + di + '"><td colspan="' + nc + '">더 보기 ' + (jobs.length - N) + '건 <i class="cv">▾</i></td></tr>';
+      return o; }).join('');
+    const w = { '순번': 52, '계약번호': 0, '행번': 56, '두께': 60, '폭': 64, '중량': 66, '길이': 74, '상태': 92, 't/시간': 66, '기준 속도': 76 };
+    return '<section class="card calc en" style="--i:2"><div class="calh"><h2>' + esc(F.lines[S.ln][0]) + ' 작업 순서<small>중량 톤 · 길이 m</small></h2><span class="cnt">' + (q ? '찾음 ' + hits + '건' : '') + '</span><span style="flex:1"></span><button class="btn" id="all">모두 펴기</button></div><div class="gw"><table class="gt sq"><colgroup>' + H.map((h) => '<col' + (w[h] ? ' style="width:' + w[h] + 'px"' : '') + '>').join('') + '</colgroup><thead><tr>' + H.map((h) => '<th>' + esc(h) + '</th>').join('') + '</tr></thead><tbody>' + body + '</tbody></table></div></section>'; };
+  const F0 = V['도금'];
+  $('#pg').innerHTML = '<div class="ph en"><h1>작업 순서 조회</h1><span class="stc" id="stc"></span><span class="as" id="as"></span><span class="sp"></span><div class="seg" id="fam"><button aria-pressed="true">도금</button><button aria-pressed="false">컬러</button></div><input class="fnd" id="q" placeholder="계약번호 찾기" aria-label="계약번호 찾기"><button class="btn"><svg viewBox="0 0 24 24"><path d="M12 4v11M7.5 11 12 15.5 16.5 11M5 19.5h14"/></svg>엑셀</button><button class="btn" id="prt">인쇄</button></div>'
+    + RN.tabs(D.nav, gi, CUR) + '<section class="card lnS en" style="--i:1" id="ln"></section><div id="body"></div>';
+  const draw = () => { const F = V[S.fam]; $('#stc').textContent = F.st; $('#as').innerHTML = esc(F.wk).replace(/^(.*?) · /, '<b>$1</b> · '); $('#ln').innerHTML = strip(); $('#body').innerHTML = table(); };
+  draw(); RN.ink(); RN.seg($('#fam'));
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { $$('.seg').forEach((el) => { const b = $('button[aria-pressed="true"]', el), p = $('.pill', el); if (b && p) { p.style.left = b.offsetLeft + 'px'; p.style.width = b.offsetWidth + 'px'; } }); RN.ink(); });
+  $('#fam').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; S.fam = b.textContent; S.ln = 0; S.open = null; draw(); });
+  $('#ln').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; S.ln = +b.dataset.l; S.open = null; draw(); });
+  $('#q').addEventListener('input', (e) => { S.q = e.target.value; $('#body').innerHTML = table(); });
+  $('#prt').addEventListener('click', () => print());
+  $('#body').addEventListener('click', (e) => { let b;
+    if (e.target.closest('#all')) { const n = V[S.fam].L[S.ln].rows.filter((r) => r.k === 'd').length; const allOpen = Object.keys(S.open).length >= n; S.open = {}; if (!allOpen) for (let i = 0; i < n; i++) S.open[i] = 1; $('#body').innerHTML = table(); $('#all').textContent = allOpen ? '모두 펴기' : '모두 접기'; return; }
+    if ((b = e.target.closest('tr.mo'))) { $$('tr[data-x="' + b.dataset.m + '"]').forEach((r) => { r.hidden = false; }); b.remove(); return; }
+    if ((b = e.target.closest('tr.dy:not(.z)'))) { const d = +b.dataset.d; if (S.open[d]) delete S.open[d]; else S.open[d] = 1; const y = scrollY; $('#body').innerHTML = table(); scrollTo(0, y); } });
+})();
+</script></body></html>

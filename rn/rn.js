@@ -3,8 +3,8 @@
   const $ = (s, r) => (r || document).querySelector(s), $$ = (s, r) => [...(r || document).querySelectorAll(s)];
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const RN = window.RN = { $, $$, esc };
-  const NEW = { 'hy.html': 'home.html', 'hy.html?new': 'home.html', 'gyehoek.html': 'cal.html' };
-  RN.href = (h) => NEW[h] || ('../' + h);
+  const NEW = { 'hy.html': 'home.html', 'hy.html?new': 'home.html', 'gyehoek.html': 'cal.html', 'gyehoek.html#mat': 'mat.html', 'suju.html#dash': 'suju.html', 'ct_prod.html#run': 'run.html', 'ct_plan.html#load': 'load.html', 'plating_actual.html?new': 'plating_actual.html' };
+  RN.href = (h) => NEW[h] || String(h).replace(/[?#].*$/, '');
   try { const t = localStorage.getItem('rn-theme'); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
   const I = { find: '<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg>', sun: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M18.4 5.6 17 7M7 17l-1.4 1.4"/></svg>', moon: '<svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>' };
   RN.shell = function (nav, cur, fresh) {
@@ -46,6 +46,7 @@
     document.addEventListener('copy', () => { const n = String(getSelection()).trim(); if (!n) return; toast.textContent = '복사됨'; toast.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => toast.classList.remove('on'), 1300); });
     return gi;
   };
+  RN.setFresh = function (f) { const el = $('.top .fresh'); if (el && f) el.innerHTML = '<i></i><span>실적 <b>' + esc(f.act) + '</b>까지</span><span>자료 ' + esc(f.data) + '</span>'; };
   RN.tabs = function (nav, gi, cur) {
     const g = nav[gi]; if (!g) return '';
     return '<div class="tabs">' + g.sub.map((s) => '<a href="' + esc(RN.href(s.href)) + '" class="' + (RN.href(s.href) === cur ? 'cur' : '') + '">' + esc(s.t) + '</a>').join('') + '<i class="ink"></i></div>';

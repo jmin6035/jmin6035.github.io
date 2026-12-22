@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>가동·휴지 · 가동포털</title>
+<link rel="stylesheet" href="rn.css">
+<style>
+.G { --e: var(--g); --es: var(--g-soft); } .C { --e: var(--c); --es: var(--c-soft); }
+.bx { padding: 0; overflow: hidden; margin-bottom: 16px; }
+.bx h3 { margin: 0; padding: 14px 20px 12px; font-size: 17px; font-weight: 740; letter-spacing: -.02em; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; } .bx h3 small { font-size: 13.5px; font-weight: 500; color: var(--ink3); letter-spacing: 0; } .bx h3 small b { color: var(--ink); font-weight: 720; font-size: 15px; }
+.bx h3 .legend { margin-left: auto; font-weight: 500; letter-spacing: 0; } .bx h3 .btn { margin-left: auto; } .bx h3 .legend + .btn { margin-left: 4px; }
+/* 라인 상태 */
+.ls { display: grid; grid-template-columns: repeat(var(--n), 1fr); border-top: 1px solid var(--sep); }
+.ls > div { position: relative; padding: 14px 16px 13px 18px; border-right: 1px solid var(--line); min-width: 0; transition: background-color .15s; }
+.ls > div:hover { background: var(--card2); }
+.ls > div:last-child { border-right: 0; } .ls > div.cut { border-left: 2px solid var(--sep); margin-left: -1px; }
+.ls > div::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--e); }
+.ls .nm { display: flex; align-items: center; gap: 8px; font-size: 18px; font-weight: 760; letter-spacing: -.02em; } .ls .nm small { font-size: 13.5px; font-weight: 500; color: var(--ink3); letter-spacing: 0; }
+.ls .st { margin-left: auto; height: 24px; padding: 0 10px; border-radius: 99px; display: inline-flex; align-items: center; font-size: 13.5px; font-weight: 700; letter-spacing: 0; color: var(--ink2); background: color-mix(in srgb, var(--ink) 6%, transparent); white-space: nowrap; }
+.ls .st.w { color: var(--warn); background: var(--warn-soft); }
+.ls .rt { display: flex; align-items: baseline; gap: 6px; margin-top: 10px; white-space: nowrap; } .ls .rt b { font-size: 31px; font-weight: 760; letter-spacing: -.03em; line-height: 1.1; } .ls .rt b small { font-size: 16px; font-weight: 650; } .ls .rt span { font-size: 13.5px; color: var(--ink3); }
+.ls .trk { height: 8px; margin-top: 8px; }
+.ls dl { display: grid; grid-template-columns: auto 1fr 1fr; gap: 5px 10px; margin: 12px 0 0; padding-top: 10px; border-top: 1px dashed var(--line); font-size: 13.5px; align-items: baseline; }
+.ls dt { color: var(--ink3); font-weight: 600; white-space: nowrap; } .ls dd { margin: 0; text-align: right; white-space: nowrap; color: var(--ink3); } .ls dd b { font-size: 15px; font-weight: 740; color: var(--ink); letter-spacing: -.01em; }
+.ls dt.hd { grid-column: 2; text-align: right; font-weight: 500; } .ls dt.hd + dt.hd { grid-column: 3; }
+.ls .nx { margin-top: 10px; padding-top: 9px; border-top: 1px dashed var(--line); font-size: 13.5px; color: var(--ink2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .ls .nx span { display: block; color: var(--ink3); margin-bottom: 1px; } .ls .nx b { color: var(--ink); font-weight: 740; margin-right: 4px; }
+/* 달력 */
+.gt tr.hr td { font-weight: 500; color: var(--ink3); } .gt tr.hr td.a { font-weight: 700; color: var(--ink2); } .gt tr.hr td.lo { color: var(--ink); } .gt tr.hr td.z { color: var(--bad); font-weight: 740; background-color: var(--bad-soft); }
+.gt tr.hr td.tot { color: var(--ink); font-weight: 740; }
+.gt tr.evr td { height: 30px; }
+.gt tbody tr:hover > td:not(.tdy):not(.sp), .gt tbody tr:hover > th.c1 { background-image: linear-gradient(color-mix(in srgb, var(--e) 9%, transparent), color-mix(in srgb, var(--e) 9%, transparent)); }
+/* 손실 표 */
+.tw { overflow: auto; border-top: 1px solid var(--sep); }
+table.mt { border-collapse: separate; border-spacing: 0; width: 100%; table-layout: fixed; font-size: 13px; font-variant-numeric: tabular-nums; }
+.mt th, .mt td { border-right: 1px solid var(--cell); border-bottom: 1px solid var(--cell); height: 32px; padding: 0 4px; text-align: center; white-space: nowrap; letter-spacing: -.02em; }
+.mt tr > *:last-child { border-right: 0; } .mt tbody tr:last-child > * { border-bottom: 0; }
+.mt thead th { background: var(--card2); font-weight: 650; color: var(--ink2); height: 30px; }
+.mt thead tr:first-child th { font-size: 14px; font-weight: 740; color: var(--ink); } .mt thead tr:first-child th small { font-size: 12.5px; font-weight: 500; color: var(--ink3); margin-left: 6px; }
+.mt thead tr:first-child th.lG { box-shadow: inset 0 3px 0 var(--g); } .mt thead tr:first-child th.lC { box-shadow: inset 0 3px 0 var(--c); }
+.mt thead tr:last-child th { border-bottom: 2px solid var(--sep); font-size: 12.5px; font-weight: 500; color: var(--ink3); }
+.mt .k0 { width: 190px; background: var(--card2); font-weight: 700; color: var(--ink); border-right: 2px solid var(--sep); }
+.mt .gb { border-right: 2px solid var(--sep); }
+.mt td { color: var(--ink3); font-weight: 500; } .mt td.t { color: var(--ink); font-weight: 740; }
+.mt .tt { font-weight: 760; color: var(--ink); background: color-mix(in srgb, var(--ink) 5%, var(--card)); }
+.mt tr.sumr > * { border-top: 2px solid var(--sep); font-weight: 760; color: var(--ink); background: color-mix(in srgb, var(--ink) 5%, var(--card)); height: 34px; }
+.mt tbody tr:hover > * { background-image: linear-gradient(color-mix(in srgb, var(--ink) 5%, transparent), color-mix(in srgb, var(--ink) 5%, transparent)); }
+.swap { animation: en .32s var(--ease) both; }
+@media (max-width: 1420px) { .ls > div { padding: 12px 10px 12px 14px; } .ls .rt b { font-size: 26px; } .ls dl { gap: 5px 6px; } .ls .st { padding: 0 8px; } .mt { font-size: 12.5px; } .mt .k0 { width: 150px; } .mt thead tr:first-child th small { display: block; margin: 0; } .mt thead tr:first-child th { height: 42px; line-height: 1.25; } }
+</style></head><body>
+<main class="page" id="pg"></main><div class="tip" id="tip"></div>
+<script src="rn.js"></script>
+<script>
+(async function () {
+  const { $, $$, esc } = RN, CUR = 'run.html';
+  const [D, R] = await Promise.all([fetch('data.json').then((r) => r.json()), fetch('d_run.json').then((r) => r.json())]);
+  const gi = RN.shell(D.nav, CUR, D.fresh), f1 = (v) => (Math.round(v * 10) / 10).toLocaleString('en-US'), n0 = (v) => Math.round(v).toLocaleString('en-US');
+  const dl = '<svg viewBox="0 0 24 24"><path d="M12 4v11M7.5 11 12 15.5 16.5 11M5 19.5h14"/></svg>';
+  let ent = '';
+  $('#pg').innerHTML = '<div class="ph en"><h1>가동·휴지</h1><span class="as">' + R.basis.map((b) => esc(b).replace(/(\d+\/\d+)/, '<b>$1</b>')).join(' · ') + '</span><span class="sp"></span><div class="seg" id="ent"><button aria-pressed="true" data-e="">전체</button><button aria-pressed="false" data-e="G">도금</button><button aria-pressed="false" data-e="C">컬러</button></div><button class="btn">이전 양식</button></div>'
+    + RN.tabs(D.nav, gi, CUR) + '<div id="body"></div>';
+  RN.ink(); RN.seg($('#ent'));
+
+  function draw(first) {
+    const L = R.lines.filter((l) => !ent || l.ent === ent), names = L.map((l) => l.line), en = (i) => first ? ' en" style="--i:' + i : ' swap';
+    // 라인 상태
+    const tiles = L.map((l, i) => { const p = parseFloat(l.rate) || 0;
+      return '<div class="' + l.ent + (i && L[i - 1].ent !== l.ent ? ' cut' : '') + '"><div class="nm">' + esc(l.line) + '<small>' + (l.ent === 'G' ? '도금' : '컬러') + '</small><span class="st' + (l.warn ? ' w' : '') + '">' + esc(l.state) + '</span></div>'
+        + '<div class="rt"><b>' + p + '<small>%</small></b><span>7일 가동률</span></div><div class="trk"><i style="width:' + p + '%"></i></div>'
+        + '<dl><dt class="hd">생산</dt><dt class="hd">비가동</dt><dt>하루</dt><dd><b>' + esc(l.d1) + '</b> 톤</dd><dd><b>' + esc(l.d1off) + '</b> 시간</dd><dt>7일</dt><dd><b>' + esc(l.d7) + '</b> 톤</dd><dd><b>' + esc(l.d7off) + '</b> 시간</dd></dl>'
+        + '<div class="nx"><span>다음 일정</span><b>' + esc(l.nextD) + '</b>' + esc(l.next) + '</div></div>'; }).join('');
+    // 12월 가동 · 휴지 달력
+    const days = R.cal.days, dc = (d) => (d.we ? ' we' : '') + (d.tdy ? ' tdy' : ''), ti = days.findIndex((d) => d.tdy);
+    const evc = (t) => /M\/C/.test(t) ? '' : /S\/D/.test(t) ? ' sd' : ' cl';
+    const crow = R.cal.rows.filter((r) => names.includes(r.line)).map((r) => { const l = R.lines.find((x) => x.line === r.line), ln = l.ent === 'G' ? 'lnG' : 'lnC';
+      let ev = '', c = 0; while (c < days.length) { const e = r.ev.find((x) => x.c === c), at = ' data-col="' + c + '" data-line="' + esc(r.line) + '"';
+        if (e && e.cs > 1) { ev += '<td class="sp" colspan="' + e.cs + '"' + at + ' data-k="' + esc(e.t) + '">' + esc(e.t) + '</td>'; c += e.cs; }
+        else { ev += '<td class="' + (e ? 'y' + evc(e.t) : '') + dc(days[c]) + '"' + at + (e ? ' data-k="' + esc(e.t) + '"><b>' + esc(e.t) + '</b>' : '>') + '</td>'; c++; } }
+      const hr = r.h ? '<tr class="gr hr ' + l.ent + '"><th class="c0 ' + ln + '" rowspan="2">' + esc(r.line) + '</th><th class="c1">가동시간</th>' + r.h.map((h, i) => { const v = parseFloat(h); return '<td class="' + (i < ti ? 'a' : '') + (v === 0 ? ' z' : v < 24 ? ' lo' : '') + dc(days[i]) + '" data-col="' + i + '" data-line="' + esc(r.line) + '" data-k="가동시간"' + (v > 0 && v < 24 ? ' style="background-color:color-mix(in srgb, var(--warn) ' + Math.min(40, Math.round((24 - v) / 24 * 70) + 6) + '%, var(--card))"' : '') + '>' + esc(h) + '</td>'; }).join('') + '<td class="tot">' + esc(r.tot) + '</td></tr>' : '';
+      return hr + '<tr class="evr ' + l.ent + (r.h ? '' : ' gr') + '">' + (r.h ? '' : '<th class="c0 ' + ln + '">' + esc(r.line) + '</th>') + '<th class="c1">정지</th>' + ev + '<td class="tot"></td></tr>'; }).join('');
+    const head = '<tr><th class="c0" rowspan="2">라인</th><th class="c1" rowspan="2">구분</th>' + days.map((d) => '<th class="' + dc(d) + '">' + d.d + '</th>').join('') + '<th class="tot" rowspan="2">계</th></tr><tr>' + days.map((d) => '<th class="' + dc(d) + '">' + d.w + '</th>').join('') + '</tr>';
+    // 휴지 유형별 손실
+    const LS = R.loss.filter((x) => names.includes(x.line)), types = [...new Set(LS.map((x) => x.type))].map((t) => { const xs = LS.filter((x) => x.type === t); return { t, h: xs.reduce((a, x) => a + x.h, 0), l: xs.reduce((a, x) => a + x.t, 0) }; }).sort((a, b) => b.l - a.l || b.h - a.h);
+    const mx = Math.max(1, ...LS.map((x) => x.t)), tph = (n) => (R.loss.find((x) => x.line === n) || {}).tph;
+    const gb = (i) => (i === L.length - 1 || L[i].ent !== L[i + 1].ent ? ' gb' : '');
+    const mhead = '<tr><th class="k0" rowspan="2">휴지 유형</th>' + L.map((l, i) => '<th colspan="2" class="l' + l.ent + gb(i) + '">' + esc(l.line) + '<small>' + tph(l.line) + '톤/시간</small></th>').join('') + '<th colspan="2" class="tt">계</th></tr><tr>' + L.map((l, i) => '<th>시간</th><th class="' + gb(i).trim() + '">추정 손실</th>').join('') + '<th class="tt">시간</th><th class="tt">추정 손실</th></tr>';
+    const mrows = types.map((ty) => '<tr><th class="k0">' + esc(ty.t) + '</th>' + L.map((l, i) => { const x = LS.find((q) => q.type === ty.t && q.line === l.line); return x ? '<td>' + f1(x.h) + '</td><td class="t' + gb(i) + '"' + (x.t ? ' style="background-color:color-mix(in srgb, var(--bad) ' + Math.round(4 + 22 * x.t / mx) + '%, var(--card))"' : '') + '>' + n0(x.t) + '</td>' : '<td></td><td class="' + gb(i).trim() + '"></td>'; }).join('') + '<td class="tt">' + f1(ty.h) + '</td><td class="tt">' + n0(ty.l) + '</td></tr>').join('')
+      + '<tr class="sumr"><th class="k0">계</th>' + L.map((l, i) => { const xs = LS.filter((x) => x.line === l.line); return '<td>' + esc(l.d7off) + '</td><td class="' + gb(i).trim() + '">' + n0(xs.reduce((a, x) => a + x.t, 0)) + '</td>'; }).join('') + '<td>' + (ent ? f1(LS.reduce((a, x) => a + x.h, 0)) : esc(R.lossH)) + '</td><td>' + (ent ? n0(LS.reduce((a, x) => a + x.t, 0)) : esc(R.lossT)) + '</td></tr>';
+    const sumH = ent ? f1(LS.reduce((a, x) => a + x.h, 0)) : R.lossH, sumT = ent ? n0(LS.reduce((a, x) => a + x.t, 0)) : R.lossT;
+    $('#body').innerHTML = '<section class="card bx' + en(1) + '"><h3>라인 상태<small>' + esc(R.lines[0].asof) + ' · 실시간 아님</small><button class="btn">' + dl + '엑셀</button></h3><div class="ls" style="--n:' + L.length + '">' + tiles + '</div></section>'
+      + '<section class="card bx calc' + en(2) + '"><h3>12월 가동 · 휴지<small>가동시간 · 일별 가동계획</small><span class="legend"><span><b style="font-weight:720">굵게</b> = 실적</span><span><i style="background:var(--bad-soft)"></i>0시간</span><span><i style="background:color-mix(in srgb, var(--warn) 30%, var(--card))"></i>24시간 미만</span><span><i style="background:repeating-linear-gradient(135deg, color-mix(in srgb, var(--ink) 14%, var(--card)) 0 4px, var(--card) 4px 8px)"></i>휴지 · 정기수리</span></span></h3><div class="gw"><table class="gt" id="gt"><thead>' + head + '</thead><tbody>' + crow + '</tbody></table></div></section>'
+      + '<section class="card bx' + en(3) + '"><h3>휴지 유형별 손실<small>최근 7일 · 합 <b>' + esc(sumH) + '</b>시간 · 추정 <b>' + esc(sumT) + '</b>톤</small><button class="btn">' + dl + '엑셀</button></h3><div class="tw"><table class="mt"><thead>' + mhead + '</thead><tbody>' + mrows + '</tbody></table></div></section>';
+    hover();
+  }
+  function hover() {
+    const tb = $('#gt'), tip = $('#tip'), days = R.cal.days; let last = null;
+    const clear = () => { $$('.hv, .hx', tb).forEach((x) => x.classList.remove('hv', 'hx')); tip.classList.remove('on'); };
+    tb.addEventListener('mousemove', (e) => {
+      const td = e.target.closest('td[data-col]'); if (!td) { if (last) { clear(); last = null; } return; }
+      if (td !== last) { clear(); last = td; const c0 = +td.dataset.col, c1 = c0 + (td.colSpan || 1) - 1;
+        $$('td[data-col]', tb).forEach((x) => { const a = +x.dataset.col, b = a + (x.colSpan || 1) - 1; if (a <= c1 && b >= c0) x.classList.add('hv'); }); td.classList.add('hx');
+        const t = td.textContent.trim(), d = days[c0]; if (t) { const hr = td.dataset.k === '가동시간'; tip.innerHTML = '<span>' + esc(td.dataset.line) + ' · 12/' + d.d + ' ' + d.w + (hr ? ' · 가동시간' : '') + '</span><b>' + esc(t) + (hr ? '시간' : '') + '</b>'; tip.classList.add('on'); } }
+      tip.style.left = Math.min(innerWidth - tip.offsetWidth - 12, e.clientX + 14) + 'px'; tip.style.top = (e.clientY + 16) + 'px';
+    });
+    tb.addEventListener('mouseleave', () => { clear(); last = null; });
+  }
+  draw(true);
+  $('#ent').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b || b.dataset.e === ent) return; ent = b.dataset.e; draw(false); });
+})();
+</script></body></html>

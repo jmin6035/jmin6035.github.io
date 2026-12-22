@@ -2,34 +2,61 @@
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>현황 · 가동포털</title>
 <link rel="stylesheet" href="rn.css"></head><body>
 <main class="page" id="pg"></main>
-<script src="rn.js"></script>
+<script src="rn.js"></script><script src="bridge.js"></script>
 <script>
 (async function () {
-  const { $, $$, esc, num } = RN, D = await (await fetch('data.json')).json(), H = D.home, K = D.cal.kpi, CUR = 'home.html';
-  const gi = RN.shell(D.nav, CUR, D.fresh);
-  const st = H.st.slice(0, 4).map((s) => Object.assign({}, s, { name: s.name.replace(' ›', '') }));
+  const { $, $$, esc, num, T } = RN, CUR = 'home.html';
+  const NAV = (await (await fetch('nav.json')).json()).nav, gi = RN.shell(NAV, CUR, { act: '–', data: '–' });
+  const pg = $('#pg'); RN.loading(pg);
+  /* 옛 현황 화면(hy)에서 읽기 */
+  function readHy(doc) {
+    const W = (e) => e ? (e.style.width || e.style.left || null) : null;
+    const cell = (c) => { const q = (s) => c.querySelector(s); return { val: T(q('.hy-num > b')), pct: T(q('.hy-num .pc')), d1: T(q('.d1')), fill: W(q('.hy-trk:not(.sm) .fl')), rm: W(q('.hy-trk:not(.sm) .rm')), td: W(q('.hy-trk:not(.sm) .td')), tg: W(q('.hy-trk:not(.sm) .tg')), cap: [...c.querySelectorAll('.hy-cap > span')].map(T), subs: [...c.querySelectorAll('.sr')].map((r) => ({ n: T(r.querySelector('.sn')), v: T(r.querySelector('.sv')), fill: W(r.querySelector('.fl')), td: W(r.querySelector('.td')) })) }; };
+    const stk = (c) => { const w = c.querySelector('.sk-w'); return { cap: T(c.querySelector('.sk-cap')), xc: parseFloat(w ? w.style.getPropertyValue('--xc') : 0) || 0, mn: T(c.querySelector('.hy-mn')), rows: [...c.querySelectorAll('.sk-r')].map((r) => { const i = r.querySelector('.sk-b .in'), o = r.querySelector('.sk-b .ov'), b = r.querySelector('.sk-v > b'), em = r.querySelector('.sk-v > em'); return { l: T(r.querySelector('.sk-l')), in: parseFloat(i ? i.style.width : 0) || 0, ov: parseFloat(o ? o.style.width : 0) || 0, v: T(b), pct: T(em), bad: !!(b && b.classList.contains('bad')), d1: T(r.querySelector('.d1')) }; }) }; };
+    const kids = [...doc.querySelectorAll('.hy-g > *')].slice(3), st = [], stock = [], work = { g: [], c: [] };
+    for (let i = 0; i + 2 < kids.length; i += 3) { const nm = T(kids[i].querySelector('b')).replace(' ›', ''), sub = T(kids[i].querySelector('small')), g = kids[i + 1], c = kids[i + 2];
+      if (g.querySelector('.hy-num')) st.push({ name: nm, sub, g: cell(g), c: cell(c) });
+      else if (g.querySelector('.sk-r')) stock.push({ name: nm, g: stk(g), c: stk(c) });
+      else if (g.querySelector('.hy-cv')) { const wk = (x) => [...x.querySelectorAll('.hy-cv > .c')].map((e) => ({ r: e.classList.contains('r'), n: T(e.querySelector('.n')), v: T(e.querySelector('.v')).replace('톤', ''), d: T(e.querySelector('.d')) })); work.g = wk(g); work.c = wk(c); } }
+    return { title: T(doc.querySelector('.hy-top h1')), asof: T(doc.querySelector('.hy-top > span')), months: [...doc.querySelectorAll('.hy-tabs button')].map((b) => ({ t: T(b), on: b.classList.contains('on'), mi: b.dataset.mi })), st, stock, work };
+  }
+  /* 옛 일별 가동계획 화면에서 확인할 것 · 오늘까지 목표 대비 읽기 */
+  function readGk(doc) {
+    return { chk: [...doc.querySelectorAll('.hb-c')].map((a) => ({ href: a.getAttribute('href'), lv: a.className.replace('hb-c ', ''), t: T(a.querySelector('.t')), d: T(a.querySelector('.d1')), b: T(a.querySelector('.rw b')) })),
+      kpi: [...doc.querySelectorAll('.hb-w')].map((a) => ({ l: T(a.querySelector('.l')), d: T(a.querySelector('.n > b')) })) };
+  }
   const pcn = (s) => parseFloat(s) || 0;
-  const bar = (x, sm) => '<div class="trk">' + (x.rm ? '<i class="rm" style="width:' + x.rm + '"></i>' : '') + '<i style="width:' + (x.fill || '0%') + '"></i>' + (x.td ? '<u style="left:' + x.td + '"></u>' : '') + (x.tg ? '<u class="tg" style="left:' + x.tg + '"></u>' : '') + '</div>';
-  const stage = (s, k, i) => { const x = s[k]; let n = i;
-    return '<div class="stg"><div class="l">' + esc(s.name) + '<small>' + esc(s.sub) + '</small></div>'
-      + '<div class="n"><b data-n="' + num(x.val) + '">' + esc(x.val) + '</b><small>톤</small><span class="pc">' + pcn(x.pct) + '<small>%</small></span></div>' + bar(x)
-      + '<div class="cap"><span class="up">' + esc(x.d1) + '</span><span>' + esc(x.cap[1] || '') + '</span></div>'
-      + (x.subs.length ? '<div class="subs">' + x.subs.map((r) => { const m = r.v.match(/^(.*?)\s*\((.*?)\)$/) || [0, r.v, '']; const low = r.td && pcn(r.fill) < pcn(r.td) - 5; return '<div class="sr' + (low ? ' low' : '') + '"><span class="sn">' + esc(r.n) + '</span>' + bar(r) + '<span class="sv">' + esc(m[1].replace('톤', '')) + ' <b>' + esc(m[2]) + '</b></span></div>'; }).join('') + '</div>' : '') + '</div>'; };
-  const ent = (k, nm, lines, kp, i) => { const p = st[1][k], pct = pcn(p.pct), td = pcn(p.subs[0] && p.subs[0].td) || 0, R = 56, C = 2 * Math.PI * R, bad = /−|-/.test(kp.d);
-    return '<section class="card ent ' + (k === 'g' ? 'G' : 'C') + ' en" style="--i:' + i + '"><div class="who"><h2>' + nm + '<small>' + lines + '</small></h2>'
-      + '<div class="ring"><svg viewBox="0 0 132 132"><circle class="bg" cx="66" cy="66" r="' + R + '"/><circle class="fg" cx="66" cy="66" r="' + R + '" stroke-dasharray="' + C + '" stroke-dashoffset="' + C + '" data-to="' + (C * (1 - pct / 100)) + '"/><circle class="tk" cx="66" cy="66" r="' + R + '" stroke-dasharray="2 ' + (C - 2) + '" stroke-dashoffset="' + (-C * td / 100) + '"/></svg><div class="in"><b>' + pct + '<small>%</small></b><span>생산 진도</span></div></div>'
-      + '<span class="verd' + (bad ? ' bad' : '') + '">오늘까지 목표 대비 ' + esc(kp.d) + '톤</span><div class="est">' + esc(p.cap[0]).replace(/([\d,~]+톤)/, '<b>$1</b>') + '</div></div>'
-      + st.map((s, j) => stage(s, k, j)).join('')
-      + H.stock.map((t) => { const x = t[k]; return '<div class="stk"><div class="l">' + esc(t.name) + '<small>' + esc(x.cap) + (x.mn ? ' · ' + esc(x.mn) : '') + '</small></div>' + x.rows.map((r) => '<div class="kr' + (r.bad ? ' bad' : '') + '"><span class="kl">' + esc(r.l) + '</span><div class="kb"><i style="width:' + r.in + '%"></i>' + (r.ov ? '<i class="ov" style="left:' + r.in + '%;width:' + r.ov + '%"></i>' : '') + '<u style="left:' + x.xc + '%"></u></div><span class="kv"><b>' + esc(r.v) + '</b> <em>' + esc(r.pct) + '</em></span></div>').join('') + '<div class="cap"><span class="up">' + esc(x.rows[0].d1) + '</span><span></span></div></div>'; }).join('')
-      + '<div class="stk wk"><div class="l">작업 가능 주문<small>기준 7일치</small></div>' + H.work[k].map((w) => { const dd = parseFloat(w.d) || 0; return '<div class="kr wr' + (w.r ? ' bad' : '') + '"><span class="kl">' + esc(w.n) + '</span><div class="kb"><i' + (w.r ? ' class="ov" style="border-radius:5px;' : ' style="') + 'width:' + Math.min(100, dd / 14 * 100).toFixed(1) + '%"></i><u style="left:50%"></u></div><span class="kv"><b>' + esc(w.d.replace('일치', '')) + '</b><em>일치</em> · ' + esc(w.v) + '톤</span></div>'; }).join('') + '</div>'
-      + '</section>'; };
-  const chk = D.cal.chk;
-  $('#pg').innerHTML = '<div class="ph en"><h1>' + esc(H.title) + '</h1><span class="as">' + esc(H.asof).replace(/(\d+\/\d+)/, '<b>$1</b>') + '</span><span class="sp"></span><div class="seg" id="mon"><button aria-pressed="true">12월</button><button aria-pressed="false">1월</button><button aria-pressed="false">2월</button></div></div>'
-    + RN.tabs(D.nav, gi, CUR)
-    + '<section class="card chk en" style="--i:1;--n:' + chk.length + '"><div class="h"><span>확인할 것</span><b>' + chk.length + '</b></div>' + chk.map((a) => '<a class="' + a.lv + '" href="' + esc(RN.href(a.href)) + '"><span class="t">' + esc(a.t) + '</span><span class="v">' + esc(a.b) + '</span><span class="d">' + esc(a.d) + '</span><span class="go">→</span></a>').join('') + '</section>'
-    + ent('g', '도금', '1CGL · 2CGL', K[0], 2) + ent('c', '컬러', '1 ~ 4CCL', K[1], 3)
-    + '<div class="lg en" style="--i:4"><span><i></i>오늘까지 목표</span><span><i class="r"></i>판생 계획</span><span>옅은 막대 = 이달 예상</span><span><i class="r"></i>재고 상한</span><span class="bd">빨강 = 상한 초과 · 7일치 미만</span></div>';
-  RN.ink(); RN.seg($('#mon')); RN.count($('#pg'));
-  requestAnimationFrame(() => setTimeout(() => $$('.ring .fg').forEach((c) => { c.style.strokeDashoffset = c.dataset.to; }), 250));
+  const bar = (x) => '<div class="trk">' + (x.rm ? '<i class="rm" style="width:' + x.rm + '"></i>' : '') + '<i style="width:' + (x.fill || '0%') + '"></i>' + (x.td ? '<u style="left:' + x.td + '"></u>' : '') + (x.tg ? '<u class="tg" style="left:' + x.tg + '"></u>' : '') + '</div>';
+  function render(H, G, first) {
+    const st = H.st, cur = !!(H.months[0] && H.months[0].on);
+    const stage = (s, k) => { const x = s[k];
+      return '<div class="stg"><div class="l">' + esc(s.name) + '<small>' + esc(s.sub) + '</small></div>'
+        + '<div class="n"><b data-n="' + num(x.val) + '">' + esc(x.val || '–') + '</b><small>톤</small><span class="pc">' + (x.pct ? pcn(x.pct) + '<small>%</small>' : '') + '</span></div>' + bar(x)
+        + '<div class="cap"><span class="up">' + esc(x.d1) + '</span><span>' + esc(x.cap[1] || x.cap[0] || '') + '</span></div>'
+        + (x.subs.length ? '<div class="subs">' + x.subs.map((r) => { const m = r.v.match(/^(.*?)\s*\((.*?)\)$/) || [0, r.v, '']; const low = r.td && pcn(r.fill) < pcn(r.td) - 5; return '<div class="sr' + (low ? ' low' : '') + '"><span class="sn">' + esc(r.n) + '</span>' + bar(r) + '<span class="sv">' + esc(m[1].replace('톤', '')) + ' <b>' + esc(m[2]) + '</b></span></div>'; }).join('') + '</div>' : '') + '</div>'; };
+    const ent = (k, nm, lines, kp, i) => { const ps = st.find((s) => s.name === '생산') || st[0]; if (!ps) return ''; const p = ps[k], pct = pcn(p.pct), td = pcn(p.subs[0] && p.subs[0].td) || 0, R = 56, C = 2 * Math.PI * R, bad = kp && /−|-/.test(kp.d);
+      return '<section class="card ent ' + (k === 'g' ? 'G' : 'C') + ' en" style="--i:' + i + '"><div class="who"><h2>' + nm + '<small>' + lines + '</small></h2>'
+        + '<div class="ring"><svg viewBox="0 0 132 132"><circle class="bg" cx="66" cy="66" r="' + R + '"/><circle class="fg" cx="66" cy="66" r="' + R + '" stroke-dasharray="' + C + '" stroke-dashoffset="' + C + '" data-to="' + (C * (1 - Math.min(100, pct) / 100)) + '"/>' + (td ? '<circle class="tk" cx="66" cy="66" r="' + R + '" stroke-dasharray="2 ' + (C - 2) + '" stroke-dashoffset="' + (-C * td / 100) + '"/>' : '') + '</svg><div class="in"><b>' + pct + '<small>%</small></b><span>생산 진도</span></div></div>'
+        + (cur && kp && kp.d ? '<span class="verd' + (bad ? ' bad' : '') + '">오늘까지 목표 대비 ' + esc(kp.d) + '톤</span>' : '') + (p.cap[0] ? '<div class="est">' + esc(p.cap[0]).replace(/([\d,~]+톤)/, '<b>$1</b>') + '</div>' : '') + '</div>'
+        + st.map((s) => stage(s, k)).join('')
+        + H.stock.map((t) => { const x = t[k]; return '<div class="stk"><div class="l">' + esc(t.name) + '<small>' + esc(x.cap) + (x.mn ? ' · ' + esc(x.mn) : '') + '</small></div>' + x.rows.map((r) => '<div class="kr' + (r.bad ? ' bad' : '') + '"><span class="kl">' + esc(r.l) + '</span><div class="kb"><i style="width:' + r.in + '%"></i>' + (r.ov ? '<i class="ov" style="left:' + r.in + '%;width:' + r.ov + '%"></i>' : '') + '<u style="left:' + x.xc + '%"></u></div><span class="kv"><b>' + esc(r.v) + '</b> <em>' + esc(r.pct) + '</em></span></div>').join('') + '<div class="cap"><span class="up">' + esc((x.rows[0] || {}).d1 || '') + '</span><span></span></div></div>'; }).join('')
+        + (H.work[k].length ? '<div class="stk wk"><div class="l">작업 가능 주문<small>기준 7일치</small></div>' + H.work[k].map((w) => { const dd = parseFloat(w.d) || 0; return '<div class="kr wr' + (w.r ? ' bad' : '') + '"><span class="kl">' + esc(w.n) + '</span><div class="kb"><i' + (w.r ? ' class="ov" style="border-radius:5px;' : ' style="') + 'width:' + Math.min(100, dd / 14 * 100).toFixed(1) + '%"></i><u style="left:50%"></u></div><span class="kv"><b>' + esc(w.d.replace('일치', '')) + '</b><em>일치</em> · ' + esc(w.v) + '톤</span></div>'; }).join('') + '</div>' : '')
+        + '</section>'; };
+    const chk = G.chk, kd = (l) => G.kpi.find((k) => k.l === l);
+    pg.innerHTML = '<div class="ph' + (first ? ' en' : '') + '"><h1>' + esc(H.title) + '</h1><span class="as">' + esc(H.asof).replace(/(\d+\/\d+)/, '<b>$1</b>') + '</span><span class="sp"></span><div class="seg" id="mon">' + H.months.map((m) => '<button data-mi="' + esc(m.mi) + '" aria-pressed="' + m.on + '">' + esc(m.t) + '</button>').join('') + '</div></div>'
+      + RN.tabs(NAV, gi, CUR)
+      + (cur && chk.length ? '<section class="card chk en" style="--i:1;--n:' + chk.length + '"><div class="h"><span>확인할 것</span><b>' + chk.length + '</b></div>' + chk.map((a) => '<a class="' + a.lv + '" href="' + esc(RN.href(a.href)) + '"><span class="t">' + esc(a.t) + '</span><span class="v">' + esc(a.b) + '</span><span class="d">' + esc(a.d) + '</span><span class="go">→</span></a>').join('') + '</section>' : '')
+      + ent('g', '도금', '1CGL · 2CGL', kd('도금 생산'), 2) + ent('c', '컬러', '1 ~ 4CCL', kd('컬러 생산'), 3)
+      + '<div class="lg en" style="--i:4"><span><i></i>오늘까지 목표</span><span><i class="r"></i>판생 계획</span><span>옅은 막대 = 이달 예상</span><span><i class="r"></i>재고 상한</span><span class="bd">빨강 = 상한 초과 · 7일치 미만</span></div>';
+    RN.ink(); RN.seg($('#mon')); RN.count(pg);
+    requestAnimationFrame(() => setTimeout(() => $$('.ring .fg').forEach((c) => { c.style.strokeDashoffset = c.dataset.to; }), 250));
+    $('#mon').addEventListener('click', async (e) => { const b = e.target.closest('button'); if (!b || busy) return; busy = true; pg.style.opacity = '.55'; await hy.click('.hy-tabs button[data-mi="' + b.dataset.mi + '"]'); pg.style.opacity = ''; busy = false; render(readHy(hy.doc), G, false); });
+  }
+  let hy, busy = false;
+  try {
+    const [a, b] = await Promise.all([RN.old('hy.html', { ready: '.hy-g .hy-num', root: '#ct-main' }), RN.old('gyehoek.html', { ready: '.hb-wall', root: '#gk-plan' })]);
+    hy = a; RN.setFresh(RN.frame(a.doc, { nav: NAV, fresh: null }).fresh);
+    const G = readGk(b.doc); b.close(); render(readHy(a.doc), G, true);
+  } catch (e) { RN.fail(pg, e); }
 })();
 </script></body></html>

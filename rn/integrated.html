@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>제품 재고/출하 · 가동포털</title>
+<link rel="stylesheet" href="rn.css">
+<style>
+.pn { padding: 0; overflow: hidden; margin-bottom: 16px; }
+.calh .sp { flex: 1; } .calh .nt { font-size: 13.5px; color: var(--ink3); white-space: nowrap; } .calh .nt b { color: var(--ink); font-weight: 700; }
+.gw.mx { max-height: var(--mx, 560px); }
+table.xt { border-collapse: separate; border-spacing: 0; width: 100%; font-size: 13px; }
+.xt th, .xt td { border-right: 1px solid var(--cell); border-bottom: 1px solid var(--cell); height: 30px; padding: 0 8px; text-align: center; white-space: nowrap; letter-spacing: -.02em; font-variant-numeric: tabular-nums; background: var(--card); }
+.xt tbody tr > :last-child, .xt thead tr:first-child > :last-child { border-right: 0; }
+.xt thead th { position: sticky; z-index: 3; background: var(--card2); font-weight: 650; color: var(--ink2); height: 28px; font-size: 13px; }
+.xt thead th small { font-weight: 500; color: var(--ink3); font-size: 12px; margin-left: 5px; }
+.xt thead th.lastr { border-bottom: 2px solid var(--sep); }
+.xt .gs { border-left: 2px solid var(--sep); }
+.xt .c0 { position: sticky; left: 0; z-index: 2; background: var(--card2); font-weight: 700; color: var(--ink); border-right: 2px solid var(--sep); }
+.xt thead th.c0 { z-index: 5; }
+.xt td b { font-weight: 730; } .xt td small { color: var(--ink3); font-size: 12px; margin-left: 3px; font-weight: 500; }
+.xt i { font-style: normal; } .xt .bad, .bad { color: var(--bad); font-weight: 700; } .xt .warn, .warn { color: var(--warn); font-weight: 700; } .xt .ok { color: var(--ok); }
+.pl { display: inline-block; font-style: normal; padding: 1px 9px; border-radius: 99px; font-size: 12px; font-weight: 700; line-height: 18px; background: color-mix(in srgb, var(--ink) 8%, transparent); color: var(--ink2); white-space: nowrap; }
+.pl.bad { background: var(--bad-soft); color: var(--bad); } .pl.warn { background: var(--warn-soft); color: var(--warn); } .pl.ok { background: color-mix(in srgb, var(--ok) 13%, transparent); color: var(--ok); }
+.xt tr.sumr > * { background: color-mix(in srgb, var(--ink) 5%, var(--card)); font-weight: 740; color: var(--ink); border-top: 2px solid var(--sep); border-bottom: 2px solid var(--sep); }
+.xt tr.sumr + tr.sumr > * { border-top: 0; }
+.xt tr.grh > * { background: color-mix(in srgb, var(--ink) 9%, var(--card)); font-weight: 720; color: var(--ink); border-top: 2px solid var(--sep); height: 28px; }
+.xt tr.grh small { font-size: 12.5px; margin-left: 8px; }
+.xt tbody tr:hover > td, .xt tbody tr:hover > th { background-image: linear-gradient(color-mix(in srgb, var(--g) 9%, transparent), color-mix(in srgb, var(--g) 9%, transparent)); }
+.xt tbody tr.tall > * { height: 40px; line-height: 1.25; }
+.xt select, .xt input { font: inherit; font-size: 12.5px; height: 24px; width: 100%; min-width: 46px; max-width: 110px; border: 1px solid var(--cell); border-radius: 6px; background: var(--card); color: var(--ink); padding: 0 4px; text-align: center; }
+.xt thead tr.flt th { height: 32px; padding: 0 4px; }
+.mb { position: relative; display: inline-block; vertical-align: middle; width: 100%; min-width: 90px; height: 8px; border-radius: 5px; background: color-mix(in srgb, var(--ink) 8%, transparent); }
+.mb i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 5px; background: var(--e, var(--ink2)); transform-origin: left; animation: grow .9s var(--ease) both .2s; }
+.mb i.o { background: var(--bad); } .mb i.w { background: var(--warn); }
+.mb s { position: absolute; top: 0; bottom: 0; background: color-mix(in srgb, var(--ok) 22%, transparent); border-radius: 2px; }
+.mb u { position: absolute; top: -4px; bottom: -4px; width: 2px; background: var(--ink); border-radius: 1px; }
+.fd { margin-bottom: 12px; } .fd > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 10px; height: 46px; padding: 0 20px; font-size: 15px; font-weight: 720; }
+.fd > summary::-webkit-details-marker { display: none; }
+.fd > summary::before { content: ''; width: 7px; height: 7px; border-right: 2px solid var(--ink2); border-bottom: 2px solid var(--ink2); transform: rotate(-45deg); transition: transform .2s var(--ease); }
+.fd[open] > summary::before { transform: rotate(45deg); }
+.fd > summary small { font-size: 13.5px; font-weight: 500; color: var(--ink3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fd > summary:hover { background: var(--card2); }
+.fd .in { padding: 4px 20px 18px; } .fd .in h3 { margin: 14px 0 8px; font-size: 14.5px; font-weight: 720; } .fd .in h3 small { font-weight: 500; color: var(--ink3); font-size: 13.5px; margin-left: 6px; }
+.fd .in .gw { border: 1px solid var(--cell); border-top: 1px solid var(--sep); border-radius: 8px; }
+.dl { display: grid; grid-template-columns: max-content 1fr; gap: 6px 14px; font-size: 13.5px; color: var(--ink2); margin: 0; } .dl dt { font-weight: 700; color: var(--ink); white-space: nowrap; } .dl dd { margin: 0; }
+.ul { margin: 0; padding-left: 18px; font-size: 13.5px; color: var(--ink2); display: grid; gap: 4px; } .ul b { color: var(--ink); }
+.xt td.wr, .xt th.wr { white-space: normal; text-align: center; line-height: 1.35; padding: 5px 8px; }
+.lc { display: block; width: 100%; } .lc text { font-family: inherit; fill: var(--ink3); font-size: 12px; font-variant-numeric: tabular-nums; }
+.lc .gl { stroke: var(--line); } .lc .ax { stroke: var(--cell); }
+.lc .act { fill: none; stroke: var(--e); stroke-width: 2.4; stroke-linejoin: round; stroke-linecap: round; }
+.lc .pln { fill: none; stroke: var(--e); stroke-width: 2.2; stroke-dasharray: 2 5; stroke-linecap: round; }
+.lc .tgt { stroke: var(--ink); stroke-width: 1.4; stroke-dasharray: 7 5; fill: none; }
+.lc .saf { stroke: var(--bad); stroke-width: 1.2; stroke-dasharray: 2 4; }
+.lc .bnd { fill: color-mix(in srgb, var(--ok) 13%, transparent); }
+.lc .tdl { stroke: var(--ink3); stroke-width: 1; } .lc .dot { fill: var(--e); } .lc .dot.bad { fill: var(--bad); } .lc .dot.warn { fill: var(--warn); } .lc .dot.p { stroke: var(--card); stroke-width: 2; }
+.lc text.la { fill: var(--e); font-weight: 720; font-size: 12.5px; paint-order: stroke; stroke: var(--card); stroke-width: 4px; } .lc text.la.ink, .lc text.la.base { fill: var(--ink); } .lc text.la.cap { fill: var(--bad); font-weight: 600; font-size: 12px; } .lc text.la.big { font-size: 14.5px; font-weight: 760; } .lc text.td { fill: var(--ink2); font-weight: 650; }
+.lc .draw { stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw 1.1s var(--ease) forwards .25s; } @keyframes draw { to { stroke-dashoffset: 0; } }
+.lc .hit { fill: transparent; }
+.lgd { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13.5px; color: var(--ink2); align-items: center; } .lgd span { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.lgd i { width: 18px; height: 0; border-top: 2.4px solid var(--ink2); } .lgd i.d { border-top-style: dotted; } .lgd i.t { border-top: 1.4px dashed var(--ink); } .lgd i.s { border-top: 1.2px dotted var(--bad); } .lgd i.b { height: 12px; border: 0; border-radius: 3px; background: color-mix(in srgb, var(--ok) 16%, transparent); }
+[hidden] { display: none !important; }
+@media (max-width: 1420px) { table.xt { font-size: 12.5px; } .xt th, .xt td { padding: 0 5px; } .xt thead th { font-size: 12.5px; } }
+
+.two { display: grid; grid-template-columns: 1.08fr 1fr; gap: 16px; align-items: stretch; } .two { margin-bottom: 16px; } .two > .pn { min-width: 0; margin: 0; display: flex; flex-direction: column; } .two > .pn > .gw { flex: 1; display: flex; } .two .xt { height: 100%; }
+.xt.iv th, .xt.iv td { height: 34px; padding: 0 7px; } .xt.iv thead th { height: 30px; }
+.xt.iv td.nm, .xt.iv th.nm { font-weight: 700; color: var(--ink); } .xt.iv .nm small { display: block; margin: 0; line-height: 1; }
+.xt.iv th.gp { width: 40px; font-size: 14px; font-weight: 740; color: var(--ink); background: var(--card2); } .xt.iv th.gp.G { box-shadow: inset 4px 0 0 var(--g); } .xt.iv th.gp.C { box-shadow: inset 4px 0 0 var(--c); }
+.xt.iv tr.G { --e: var(--g); } .xt.iv tr.C { --e: var(--c); } .xt.iv tr.gr > * { border-top: 2px solid var(--sep); }
+.xt.iv td.bx { min-width: 108px; padding: 0 10px; } .xt.iv td.big { font-size: 14.5px; font-weight: 740; }
+.xt.iv tr.tot > td, .xt.iv tr.tot > th.nm { background: color-mix(in srgb, var(--ink) 5%, var(--card)); font-weight: 740; }
+.xt.iv tr.all > * { border-top: 2px solid var(--sep); background: color-mix(in srgb, var(--ink) 5%, var(--card)); font-weight: 740; }
+.spk { display: block; margin: 0 auto; } .spk .ln { fill: none; stroke: var(--e); stroke-width: 2; stroke-linejoin: round; } .spk .tg { fill: none; stroke: var(--ink3); stroke-width: 1.2; stroke-dasharray: 3 2; } .spk circle { fill: var(--e); } .spk circle.bad { fill: var(--bad); }
+.tl { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--sep); }
+.ct { padding: 14px 16px 12px; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); min-width: 0; position: relative; } .ct.G { --e: var(--g); } .ct.C { --e: var(--c); }
+.ct::before { content: ''; position: absolute; left: 0; top: 14px; height: 20px; width: 3px; border-radius: 0 3px 3px 0; background: var(--e); }
+.cth { display: flex; align-items: center; gap: 8px; height: 22px; white-space: nowrap; } .cth b { font-size: 15px; font-weight: 740; } .cth small { font-size: 13.5px; color: var(--ink3); overflow: hidden; text-overflow: ellipsis; } .cth .pl { margin-left: auto; }
+.ctn { display: flex; align-items: baseline; gap: 6px; margin-top: 6px; white-space: nowrap; } .ctn b { font-size: 25px; font-weight: 760; letter-spacing: -.03em; line-height: 1.1; } .ctn small { font-size: 13.5px; color: var(--ink3); }
+.ctc { font-size: 13.5px; color: var(--ink3); line-height: 1.4; min-height: 38px; margin-top: 3px; } .ctc span { display: block; } .ctc b { color: var(--ink2); font-weight: 650; }
+.ctf { font-size: 13.5px; font-weight: 650; color: var(--ink3); margin-top: 2px; min-height: 19px; } 
+@media (max-width: 1479px) { .two { grid-template-columns: 1fr; } }
+@media (max-width: 1420px) { .ct { padding: 12px 12px 10px; } .ctn b { font-size: 22px; } }
+</style></head><body>
+<main class="page" id="pg"></main>
+<script src="rn.js"></script>
+<script>
+const K = (function () {
+  const esc = RN.esc, $ = RN.$, $$ = RN.$$;
+  const seg = (s, th) => { let h = esc(s.t); if (s.pl) h = '<em class="pl ' + (s.tn || '') + '">' + h.trim() + '</em>'; else { if (s.sm) h = '<small>' + h + '</small>'; else if (s.b && !th) h = '<b>' + h + '</b>'; if (s.tn) h = '<i class="' + s.tn + '">' + h + '</i>'; } return (s.br ? '<br>' : '') + h; };
+  const cellH = (c, th) => c.sel ? '<select aria-label="거르기">' + c.sel.map((o) => '<option>' + esc(o) + '</option>').join('') + '</select>' : c.inp != null ? '<input type="text" placeholder="' + esc(c.inp) + '" aria-label="거르기">' : c.s ? c.s.map((s) => seg(s, th)).join('') : seg(c, th);
+  const isSum = (r) => /(^|[\s-])(sum|tot|sub|total)(\s|$)/.test(r.c || '') || /^(합계|계|소계|전체 합계.*|.+ 계|.+ 합계|.+ 소계|.+ 합)$/.test((r.cells[0] || {}).t || '');
+  function T(tb, o) {
+    o = o || {}; const N = (c) => typeof c === 'string' ? { t: c } : c; tb = { head: tb.head, body: tb.body.map((r) => r.n ? r : Object.assign(r, { cells: r.cells.map(N), n: 1 })) }; const nh = tb.head.length, ncol = tb.head[0].cells.reduce((a, c) => a + (c.cs || 1), 0);
+    const at = (c) => (c.cs ? ' colspan="' + c.cs + '"' : '') + (c.rs ? ' rowspan="' + c.rs + '"' : '') + (c.ttl ? ' title="' + esc(c.ttl) + '"' : '');
+    const head = tb.head.map((r, ri) => '<tr class="' + (r.cells.some((c) => c.sel || c.inp != null) ? 'flt' : '') + '">' + r.cells.map((c, ci) => '<th class="' + (c.g ? 'gs ' : '') + (ri === 0 && ci === 0 && o.name !== 0 ? 'c0 ' : '') + (ri + (c.rs || 1) === nh ? 'lastr' : '') + '" style="top:' + (ri * 28) + 'px"' + at(c) + '>' + cellH(c, 1) + '</th>').join('') + '</tr>').join('');
+    const body = tb.body.map((r, ri) => {
+      if (r.hid && !o.hidden) return ''; const full = r.cells.length === 1 && (r.cells[0].cs || 1) >= ncol - 1 && !(o.nogrh && o.nogrh(r)), sum = !full && (o.sum ? o.sum(r, ri) : isSum(r));
+      const cls = (full ? 'grh ' : '') + (sum ? 'sumr ' : '') + (o.rc ? o.rc(r, ri) : '') + (r.cells.some((c) => c.s && c.s.some((s) => s.br)) ? ' tall' : '');
+      return '<tr class="' + cls + '" data-i="' + ri + '"' + (r.hid ? ' hidden' : '') + (o.ra ? o.ra(r, ri) : '') + '>' + r.cells.map((c, ci) => { const tag = c.h ? 'th' : 'td'; const inner = (o.fmt && o.fmt(c, ci, r, ri)) || cellH(c); return '<' + tag + ' class="' + (c.g ? 'gs ' : '') + (ci === 0 && !full && o.name !== 0 && (!c.cs || c.cs < 3 || sum) ? 'c0 ' : '') + (o.cc ? o.cc(c, ci, r) : '') + '"' + at(c) + '>' + inner + '</' + tag + '>'; }).join('') + '</tr>'; }).join('');
+    return '<table class="xt ' + (o.cls || '') + '"' + (o.min ? ' style="min-width:' + o.min + 'px"' : '') + '><thead>' + head + '</thead><tbody>' + body + '</tbody></table>';
+  }
+  const pn = (title, note, inner, o) => { o = o || {}; return '<section class="card pn en' + (o.cls ? ' ' + o.cls : '') + '" style="--i:' + (o.i || 2) + '"' + (o.at || '') + '><div class="calh"><h2>' + esc(title) + (o.unit ? '<small>' + esc(o.unit) + '</small>' : '') + '</h2>' + (note ? '<span class="nt">' + note + '</span>' : '') + '<span class="sp"></span>' + (o.act || '') + '</div>' + inner + '</section>'; };
+  const xl = '<button class="btn" type="button"><svg viewBox="0 0 24 24"><path d="M12 4v11M7.5 11 12 15.5 16.5 11M5 19.5h14"/></svg>엑셀</button>';
+  // 선 그래프: el 폭에 맞춰 그린다
+  const charts = [];
+  function draw(el, c) {
+    const W = Math.max(240, el.clientWidth), H = c.h || 168, L = c.L || 46, R = c.R == null ? 74 : c.R, Tp = 20, B = 24, X = (f) => L + f * (W - L - R), Y = (v) => Tp + (1 - v / c.ymax) * (H - Tp - B), P = (a) => a.map((p, i) => (i ? 'L' : 'M') + X(p[0]).toFixed(1) + ',' + Y(p[1]).toFixed(1)).join('');
+    let s = '';
+    c.yt.forEach((t) => { s += '<line class="gl" x1="' + L + '" x2="' + (W - R) + '" y1="' + Y(t[0]) + '" y2="' + Y(t[0]) + '"/><text x="' + (L - 7) + '" y="' + (Y(t[0]) + 4) + '" text-anchor="end">' + esc(t[1]) + '</text>'; });
+    c.xt.forEach((t, i) => { if (c.xskip && i % c.xskip) return; s += '<text x="' + X(t[0]) + '" y="' + (H - 6) + '" text-anchor="middle">' + esc(t[1]) + '</text>'; });
+    if (c.band) s += '<rect class="bnd" x="' + X(0) + '" width="' + (X(1) - X(0)) + '" y="' + Y(c.band[1]) + '" height="' + (Y(c.band[0]) - Y(c.band[1])) + '"/>';
+    if (c.safe != null) s += '<line class="saf" x1="' + X(0) + '" x2="' + X(1) + '" y1="' + Y(c.safe) + '" y2="' + Y(c.safe) + '"/>';
+    if (c.target != null) s += '<line class="tgt" x1="' + X(0) + '" x2="' + X(1) + '" y1="' + Y(c.target) + '" y2="' + Y(c.target) + '"/>';
+    if (c.base) s += '<path class="tgt" d="' + P(c.base) + '"/>';
+    if (c.today != null) s += '<line class="tdl" x1="' + X(c.today) + '" x2="' + X(c.today) + '" y1="' + Tp + '" y2="' + (H - B) + '"/><text class="td" x="' + (X(c.today) + 4) + '" y="12">오늘</text>';
+    if (c.plan && c.plan.length) s += '<path class="pln" d="' + P(c.plan) + '"/>';
+    if (c.act.length) s += '<path class="act draw" pathLength="1" d="' + P(c.act) + '"/>';
+    const tips = [];
+    c.act.forEach((p, i) => { if (i === c.act.length - 1) s += '<circle class="dot" r="3.6" cx="' + X(p[0]) + '" cy="' + Y(p[1]) + '"/>'; if (p[2]) tips.push(p); });
+    (c.plan || []).forEach((p, i) => { if (i || !c.act.length || p[0] > c.act[c.act.length - 1][0] + .001) { if (!c.nodot || i === c.plan.length - 1) s += '<circle class="dot p ' + (p[3] || '') + '" r="4.2" cx="' + X(p[0]) + '" cy="' + Y(p[1]) + '"/>'; if (p[2]) tips.push(p); } });
+    if (c.cap != null) s += '<line class="saf" style="stroke-dasharray:6 4" x1="' + X(0) + '" x2="' + X(1) + '" y1="' + Y(c.cap) + '" y2="' + Y(c.cap) + '"/>';
+    const thin = (c.lab || []).length > 12 && W < 1000; let li = 0;
+    (c.lab || []).forEach((t) => { if (thin && t.k !== 'cap' && t.f <= 1.001 && (li++ % 2)) return; const end = t.f > 1.001, y = t.k === 'cap' ? Y(c.cap) + 15 : t.pv == null ? Y(t.v) : end ? Y(t.pv) + (t.t === '월말' ? -3 : t.big ? 13 : 4) : Y(t.pv) - 9, side = c.base && t.k === 'act' && t.pv != null; s += '<text class="la ' + t.k + (t.big ? ' big' : '') + '" x="' + (t.k === 'cap' ? X(0) + 5 : end ? X(1) + 12 : side ? X(t.f) + 8 : X(t.f)) + '" y="' + (side ? Y(t.pv) + 15 : y) + '" text-anchor="' + (t.k === 'cap' || end || side ? 'start' : t.a) + '">' + esc(t.t).replace(/(\d)t(?![a-z])/g, '$1톤') + '</text>'; });
+    tips.forEach((p) => { s += '<circle class="hit" r="9" cx="' + X(p[0]) + '" cy="' + Y(p[1]) + '" data-tip="' + esc(p[2]) + '"/>'; });
+    el.innerHTML = '<svg class="lc" viewBox="0 0 ' + W + ' ' + H + '" height="' + H + '" role="img" aria-label="' + esc(c.label || '') + '">' + s + '</svg>';
+  }
+  function chart(el, c) { charts.push([el, c]); draw(el, c); }
+  let rt = 0; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => charts.forEach((x) => { if (x[0].isConnected && x[0].clientWidth) draw(x[0], x[1]); }), 120); });
+  const redraw = () => charts.forEach((x) => { if (x[0].isConnected && x[0].clientWidth) draw(x[0], x[1]); });
+  function tip() { const t = document.createElement('div'); t.className = 'tip'; document.body.append(t); document.addEventListener('mousemove', (e) => { const h = e.target.closest && e.target.closest('[data-tip]'); if (!h) { t.classList.remove('on'); return; } t.innerHTML = '<span>' + esc(h.dataset.tip) + '</span>'; t.classList.add('on'); t.style.left = Math.min(innerWidth - t.offsetWidth - 12, e.clientX + 14) + 'px'; t.style.top = (e.clientY + 16) + 'px'; }); }
+  const segH = (id, items, cur) => '<div class="seg" id="' + id + '">' + items.map((t, i) => '<button type="button" data-v="' + esc(Array.isArray(t) ? t[0] : t) + '" aria-pressed="' + ((cur || 0) === i) + '">' + (Array.isArray(t) ? t[1] : esc(t)) + '</button>').join('') + '</div>';
+  const pills = () => $$('.seg').forEach((s) => { const on = $('button[aria-pressed="true"]', s), p = $('.pill', s); if (on && p && on.offsetWidth) { p.style.left = on.offsetLeft + 'px'; p.style.width = on.offsetWidth + 'px'; } });
+  const refit = () => { pills(); const t = $('.tabs'), c = t && $('a.cur', t), k = t && $('.ink', t); if (c && k) { k.style.left = (c.offsetLeft + 14) + 'px'; k.style.width = (c.offsetWidth - 28) + 'px'; } };
+  if (document.fonts) { document.fonts.addEventListener && document.fonts.addEventListener('loadingdone', refit); document.fonts.ready && document.fonts.ready.then(refit); } [300, 900, 2000].forEach((ms) => setTimeout(refit, ms));
+  return { T, cellH, pn, xl, chart, redraw, tip, segH, isSum, pills };
+})();
+
+(async function () {
+  const { $, $$, esc, num } = RN, D = await (await fetch('data.json')).json(), V = await (await fetch('d_integrated.json')).json(), CUR = 'integrated.html';
+  const gi = RN.shell(D.nav, CUR, D.fresh); K.tip();
+  const ton = (s) => esc(s).replace(/(\d)t(?![a-z])/g, '$1톤');
+  const mb = (b, cls) => '<span class="mb">' + (b.s ? '<s style="left:' + b.s[0] + '%;width:' + b.s[1] + '%"></s>' : '') + (b.i != null ? '<i class="' + (cls || '') + '" style="width:' + Math.min(100, b.i) + '%"></i>' : '') + (b.u != null ? '<u style="left:' + b.u + '%"></u>' : '') + '</span>';
+  const tk = (t) => t === 'over' ? 'bad' : t === 'warn' ? 'warn' : '';
+  const spk = (s) => { if (!s) return ''; const W = 96, Hh = 26, P = (a) => a.map((p) => (p[0] * W).toFixed(1) + ',' + (p[1] * Hh).toFixed(1)).join(' '), e = s.ln[s.ln.length - 1]; return '<svg class="spk" width="' + W + '" height="' + Hh + '" viewBox="0 0 ' + W + ' ' + Hh + '" data-tip="' + ton(s.tip) + '">' + (s.tg ? '<polyline class="tg" points="' + P(s.tg) + '"/>' : '') + '<polyline class="ln" points="' + P(s.ln) + '"/><circle class="' + s.dot + '" r="3" cx="' + (e[0] * W).toFixed(1) + '" cy="' + (e[1] * Hh).toFixed(1) + '"/></svg>'; };
+  let lastG = '';
+  const sRows = V.stock.map((r) => { const first = r.grp !== lastG; lastG = r.grp; const n = V.stock.filter((x) => x.grp === r.grp).length, k = tk(r.tone);
+    return '<tr class="' + r.e + (r.tot ? ' tot' : '') + (first ? ' gr' : '') + '" data-e="' + r.e + '">' + (first ? '<th class="gp ' + r.e + '" rowspan="' + n + '">' + esc(r.grp) + '</th>' : '') + '<th class="nm">' + esc(r.name) + (r.sub ? '<small>' + esc(r.sub) + '</small>' : '') + '</th><td class="big">' + esc(r.act) + '</td><td>' + esc(r.tgt) + '</td><td>' + (k ? '<em class="pl ' + k + '">' + esc(r.pct) + '</em>' : esc(r.pct)) + '</td><td class="bx">' + (r.bar.i != null ? mb(r.bar, r.tone === 'over' ? 'o' : r.tone === 'warn' ? 'w' : '') : '') + '</td><td' + (k ? ' class="' + k + '"' : '') + '>' + esc(r.diff) + '</td><td>' + esc(r.wk) + '</td><td>' + spk(r.sp) + '</td></tr>'; }).join('');
+  const hRows = V.ship.map((r) => { const k = tk(r.tone); return '<tr class="' + (r.e || 'all') + '" data-e="' + r.e + '"><th class="nm">' + esc(r.name) + '</th><td>' + esc(r.plan) + '</td><td>' + esc(r.base) + '</td><td class="big">' + esc(r.act) + '</td><td' + (k ? ' class="' + k + '"' : '') + '>' + esc(r.diff) + '</td><td>' + (k ? '<em class="pl ' + k + '">' + esc(r.rate) + '</em>' : esc(r.rate)) + '</td><td>' + esc(r.prog) + '</td><td class="bx">' + mb(r.bar, k ? 'o' : '') + '</td></tr>'; }).join('');
+  const th = (a) => '<tr>' + a.map((t) => '<th class="lastr' + (t[2] || '') + '" style="top:0"' + (t[1] ? ' colspan="' + t[1] + '"' : '') + '>' + t[0] + '</th>').join('') + '</tr>';
+  const stockT = '<table class="xt iv"><thead>' + th([['제품 재고', 2], ['실재고'], ['목표 재고'], ['목표 대비', 2], ['차이'], [esc(V.stockH[6])], ['주말 재고 추이']]) + '</thead><tbody>' + sRows + '</tbody></table>';
+  const shipT = '<table class="xt iv"><thead>' + th([['출하'], ['월 출하계획'], ['오늘까지 기준'], ['출하 실적'], ['기준 대비'], ['달성률'], ['월 진도'], ['진도 막대']]) + '</thead><tbody>' + hRows + '</tbody></table>';
+  const tile = (t, i, kind) => '<div class="ct ' + t.e + '" data-e="' + t.e + '"' + (t.ttl ? ' title="' + ton(t.ttl) + '"' : '') + '><div class="cth"><b>' + esc(t.name) + '</b>' + (t.sub ? '<small>' + esc(t.sub) + '</small>' : '') + (t.badge ? '<em class="pl ' + t.st + '">' + esc(t.badge) + '</em>' : '') + '</div><div class="ctn"><b>' + esc(t.n.replace(/t$/, '')) + '</b><small>톤</small></div><div class="ctc">' + t.cap.map((s) => '<span>' + ton(s).replace(/(실제 [\d/]+ )([\d,]+톤)/, '$1<b>$2</b>') + '</span>').join('') + '</div><div class="cv" data-k="' + kind + '" data-i="' + i + '"></div><div class="ctf ' + t.ftk + '">' + ton(t.ft) + '</div></div>';
+  const lg = { stock: '<span><i></i>실제</span><span><i class="d"></i>주말 재고 계획</span><span><i class="t"></i>목표</span><span><i class="b"></i>정상 범위(목표의 90~130%)</span><span><i class="s"></i>안전재고</span>', ship: '<span><i></i>실제 출하 누계</span><span><i class="t"></i>기준선(오늘까지 기준 → 월 출하계획)</span>' };
+  const R = V.ref, fold = (t, s, inner, cls) => '<details class="card fd ' + (cls || '') + '"><summary>' + esc(t) + (s ? '<small>' + esc(s) + '</small>' : '') + '</summary><div class="in">' + inner + '</div></details>';
+  $('#pg').innerHTML = '<div class="ph en"><h1>제품 재고/출하</h1><span class="as">' + esc(V.as).replace(/(\d+\/\d+)/, '<b>$1</b>') + '</span><span class="sp"></span>' + K.segH('ent', ['전체', '도금', '컬러']) + K.xl + '</div>'
+    + RN.tabs(D.nav, gi, CUR)
+    + '<div class="two">' + K.pn('제품 재고', '띠 = 정상 90~130% · 세로선 = 목표', '<div class="gw">' + stockT + '</div>', { i: 1, unit: '톤' }) + K.pn('출하', '끝 = 월 계획 · 세로선 = 오늘까지 기준', '<div class="gw">' + shipT + '</div>', { i: 2, unit: '톤' }) + '</div>'
+    + '<section class="card pn en" style="--i:3"><div class="calh"><h2>추이</h2>' + K.segH('kind', [['stock', '재고'], ['ship', '출하']]) + '<span class="sp"></span><div class="lgd" id="lgd"></div></div><div class="tl" id="tl"></div></section>'
+    + fold(V.weekT.replace(/\s*\(.*$/, ''), '주말 재고 · 단위 천톤', '<div class="gw">' + K.T(V.week) + '</div>')
+    + fold('기준·사양', R.sum, '<h3>재고 기준</h3><ul class="ul">' + R.ul.map((l) => '<li>' + l + '</li>').join('') + V.notes.map((n) => '<li>' + esc(n) + '</li>').filter((x, i, a) => a.indexOf(x) === i).join('') + '</ul><h3>상한 · 목표 일수<small>' + esc(R.n1) + '</small></h3><div class="gw">' + K.T(R.t1) + '</div><h3>계획재 사양표<small>' + esc(R.specSum) + '</small></h3><div class="gw mx" style="--mx:420px">' + K.T(R.spec, { sum: (r) => /ref-g/.test(r.c || '') }) + '</div><h3>일별 배치 기준</h3><div class="gw">' + K.T(R.rule, { cc: (c, ci) => ci === 2 ? 'wr' : '' }) + '</div><h3>추가 필요 자료</h3><div class="gw">' + K.T(R.need, { cc: (c, ci) => ci >= 1 ? 'wr' : '' }) + '</div>');
+  let kind = 'stock', ent = '전체';
+  const paint = () => { $('#lgd').innerHTML = lg[kind]; $('#tl').innerHTML = V.tiles[kind].map((t, i) => tile(t, i, kind)).join(''); apply(); };
+  const apply = () => { const e = ent === '도금' ? 'G' : ent === '컬러' ? 'C' : ''; $$('[data-e]').forEach((x) => { x.hidden = !!e && x.dataset.e !== e && !(x.dataset.e === '' && x.tagName === 'TR' && false); }); $$('tr[data-e=""]').forEach((x) => { x.hidden = !!e; });
+    $$('#tl .cv').forEach((el) => { const t = V.tiles[el.dataset.k][+el.dataset.i]; if (!el.closest('.ct').hidden) K.chart(el, Object.assign({ h: 158 }, t.c)); }); };
+  paint(); RN.ink(); RN.seg($('#ent')); RN.seg($('#kind')); RN.count($('#pg'));
+  $('#ent').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { ent = b.dataset.v; apply(); } });
+  $('#kind').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { kind = b.dataset.v; paint(); } });
+})();
+</script></body></html>

@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>생산 가능일 계산 · 가동포털</title>
+<link rel="stylesheet" href="rn.css">
+<style>
+.top3 { display: grid; grid-template-columns: 372px minmax(0, 1fr) minmax(0, 1.42fr); gap: 16px; align-items: stretch; margin-bottom: 16px; }
+.pan { padding: 16px 20px 18px; min-width: 0; display: flex; flex-direction: column; }
+.pan h2 { margin: 0 0 12px; font-size: 16px; font-weight: 740; letter-spacing: -.02em; display: flex; align-items: baseline; gap: 10px; white-space: nowrap; } .pan h2 small { font-size: 13.5px; font-weight: 500; color: var(--ink3); }
+.pan textarea { flex: 1; min-height: 148px; resize: vertical; padding: 11px 13px; border: 1px dashed var(--cell); border-radius: 10px; background: var(--card2); font: inherit; font-size: 13.5px; line-height: 1.55; color: var(--ink); outline: none; transition: border-color .15s, box-shadow .15s; white-space: pre; overflow: auto; }
+.pan textarea:focus, .inp:focus { border-color: var(--g); border-style: solid; box-shadow: 0 0 0 3px color-mix(in srgb, var(--g) 18%, transparent); } .pan textarea::placeholder { color: var(--ink3); white-space: pre-wrap; }
+.rd { min-height: 20px; margin: 7px 0 0; font-size: 13.5px; font-weight: 600; color: var(--g); }
+.brow { display: flex; gap: 8px; align-items: center; margin-top: 8px; flex-wrap: wrap; }
+.btn.pri { background: var(--ink); color: var(--card); border-color: var(--ink); } .btn.pri:hover { opacity: .9; border-color: var(--ink); }
+.btn.sm { height: 26px; padding: 0 9px; font-size: 13px; border-radius: 7px; } .btn.del { color: var(--bad); }
+.inp { flex: 1; min-width: 0; height: 34px; padding: 0 12px; border: 1px solid var(--line); border-radius: 9px; background: var(--card2); font: inherit; font-size: 13.5px; color: var(--ink); outline: none; transition: border-color .15s, box-shadow .15s; }
+.sw { display: inline-flex; align-items: center; gap: 8px; font-size: 13.5px; font-weight: 600; color: var(--ink2); margin-left: auto; cursor: pointer; white-space: nowrap; }
+.sw input { position: absolute; opacity: 0; } .sw i { width: 34px; height: 20px; border-radius: 99px; background: var(--cell); position: relative; transition: background-color .2s var(--ease); } .sw i::after { content: ''; position: absolute; left: 2px; top: 2px; width: 16px; height: 16px; border-radius: 50%; background: #fff; transition: transform .2s var(--ease); }
+.sw input:checked + i { background: var(--g); } .sw input:checked + i::after { transform: translateX(14px); }
+/* 생산 일수 */
+.ans { align-items: center; text-align: center; }
+.ans h2 { align-self: flex-start; }
+.ans .big { font-size: 76px; font-weight: 780; letter-spacing: -.045em; line-height: 1; margin-top: 6px; white-space: nowrap; } .ans .big small { font-size: 30px; font-weight: 720; letter-spacing: -.02em; margin-left: 4px; }
+.ans .hr { font-size: 17px; font-weight: 700; margin-top: 6px; } .ans .sub { font-size: 13.5px; color: var(--ink3); margin-top: 3px; }
+.ans .bar { display: flex; width: 100%; height: 12px; border-radius: 7px; overflow: hidden; margin-top: 16px; background: color-mix(in srgb, var(--ink) 8%, transparent); }
+.ans .bar i { height: 100%; transform-origin: left; animation: grow .9s var(--ease) both .15s; } .bar i.p, .lgd i.p { background: var(--ln); } .bar i.d, .lgd i.d { background: var(--warn); }
+.lgd { display: flex; gap: 18px; justify-content: center; font-size: 13.5px; color: var(--ink2); margin-top: 8px; } .lgd i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; } .lgd b { font-weight: 700; color: var(--ink); }
+.ans .mt { width: 100%; margin-top: auto; padding-top: 14px; }
+.ans.wait .big { color: var(--cell); font-weight: 500; margin-top: 40px; } .ans.wait .hr { color: var(--ink3); font-weight: 600; font-size: 14.5px; }
+.ans.wait .ghost { width: 100%; height: 12px; border-radius: 7px; margin-top: 16px; background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--ink) 8%, var(--card)) 0 6px, var(--card) 6px 12px); border: 1px solid var(--line); }
+/* 표 */
+table.xt { border-collapse: separate; border-spacing: 0; width: 100%; font-size: 13px; }
+.xt th, .xt td { border-right: 1px solid var(--cell); border-bottom: 1px solid var(--cell); height: 30px; padding: 0 7px; text-align: center; white-space: nowrap; font-variant-numeric: tabular-nums; font-weight: 500; }
+.xt tr > :last-child { border-right: 0; }
+.xt thead th { position: sticky; top: 0; z-index: 3; background: var(--card2); font-weight: 650; color: var(--ink2); height: 32px; border-bottom: 2px solid var(--sep); }
+.xt thead th small { display: block; font-size: 12px; font-weight: 500; color: var(--ink3); line-height: 1.1; }
+.xt .nm { background: var(--card2); font-weight: 720; color: var(--ink); border-right: 2px solid var(--sep); }
+.xt td b { font-weight: 740; color: var(--ink); } .xt td small { font-size: 12px; color: var(--ink3); margin-left: 3px; }
+.xt tr.gr > * { border-top: 2px solid var(--sep); }
+.xt tbody tr:hover > td { background-image: linear-gradient(color-mix(in srgb, var(--g) 8%, transparent), color-mix(in srgb, var(--g) 8%, transparent)); }
+.mini { border: 1px solid var(--cell); border-radius: 10px; overflow: hidden; } .mini + .mini { margin-top: 8px; } .mini tr:last-child > * { border-bottom: 0; } .mini .xt thead th { border-bottom-width: 1px; height: 28px; }
+/* 저장한 계산 */
+.pan.sv { padding: 0; overflow: hidden; } .sv h2 { padding: 16px 20px 0; }
+.sv .xw { border-top: 1px solid var(--sep); flex: 1; }
+.sv .xt .g0 { width: 54px; font-size: 14px; font-weight: 740; color: var(--ink); background: var(--card2); } .sv .xt .g0.G { box-shadow: inset 4px 0 0 var(--g); } .sv .xt .g0.C { box-shadow: inset 4px 0 0 var(--c); }
+.sv .xt td.n0 { font-weight: 650; color: var(--ink); white-space: normal; line-height: 1.25; padding: 3px 8px; border-right: 2px solid var(--sep); }
+.sv .xt tbody tr { cursor: pointer; } .sv .xt tr.on > td { background: color-mix(in srgb, var(--g) 12%, var(--card)); } .sv .xt tr.on td.n0 { font-weight: 760; }
+.sv .xt td.act { padding: 0 6px; width: 1%; } .sv .xt td.act .btn + .btn { margin-left: 4px; }
+/* 일괄 · 작업 순서 */
+.bulk { display: flex; align-items: center; gap: 10px; padding: 12px 20px; margin-bottom: 16px; flex-wrap: wrap; }
+.bulk b { font-size: 14.5px; font-weight: 720; margin-right: 4px; white-space: nowrap; } .bulk .ar { color: var(--ink3); } .bulk .sp { flex: 1; }
+select.sel { height: 34px; padding: 0 30px 0 12px; border: 1px solid var(--line); border-radius: 9px; background: var(--card2) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 4.5 6 8l3.5-3.5' fill='none' stroke='%236b7686' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 10px center / 11px; font: inherit; font-size: 13.5px; font-weight: 600; color: var(--ink); appearance: none; outline: none; cursor: pointer; }
+.xt select.sel { height: 24px; padding: 0 24px 0 8px; font-size: 13px; border-radius: 6px; background-position: right 7px center; }
+.calc { overflow: clip; } .calh .who { display: inline-flex; align-items: center; height: 26px; padding: 0 10px; border-radius: 99px; background: var(--es); color: var(--ln); font-size: 13.5px; font-weight: 700; white-space: nowrap; } .calh .srch { font-size: 13.5px; color: var(--ink3); white-space: nowrap; }
+.calh .rt { margin-left: auto; display: flex; gap: 8px; align-items: center; font-size: 13.5px; color: var(--ink2); white-space: nowrap; }
+.lk { display: grid; grid-template-columns: repeat(6, auto) 1fr; border-top: 1px solid var(--line); }
+.lk div { padding: 11px 20px 10px; border-right: 1px solid var(--line); white-space: nowrap; } .lk b { display: block; font-size: 21px; font-weight: 760; letter-spacing: -.025em; line-height: 1.2; } .lk span { font-size: 13.5px; color: var(--ink3); }
+.lk div:first-child { background: color-mix(in srgb, var(--ln) 9%, var(--card)); } .lk div:first-child b { color: var(--ln); font-size: 24px; }
+.lk .dd b { color: var(--warn); } .lk .bad { background: var(--bad-soft); } .lk .bad b { color: var(--bad); }
+.lk em { align-self: center; justify-self: end; padding: 0 20px; font-style: normal; font-size: 13.5px; color: var(--ink3); white-space: nowrap; }
+.tl { display: flex; height: 16px; margin: 0; background: color-mix(in srgb, var(--ink) 8%, transparent); border-top: 1px solid var(--line); }
+.tl i { height: 100%; box-shadow: inset -1px 0 0 var(--card); transform-origin: left; animation: grow .8s var(--ease) both .1s; transition: filter .12s; } .tl i:hover { filter: brightness(1.25); }
+.tl i.p { background: var(--ln); } .tl i.d { background: var(--warn); box-shadow: none; } .tl i.w { background: var(--bad); }
+.xw { border-top: 1px solid var(--sep); max-height: 692px; overflow: auto; } .sv .xw { max-height: none; }
+.seq td.cn { font-weight: 720; color: var(--ink); letter-spacing: -.01em; } .seq td.no { font-weight: 740; color: var(--ink); width: 46px; border-right: 2px solid var(--sep); background: var(--card2); }
+.seq tr.w td.no { box-shadow: inset 4px 0 0 var(--bad); } .seq tr.w > td { background-color: var(--bad-soft); } .seq tr.w td.no { background: var(--bad-soft); }
+.seq .chip { display: inline-flex; align-items: center; height: 22px; padding: 0 9px; border-radius: 99px; background: var(--bad); color: #fff; font-size: 12.5px; font-weight: 700; }
+.seq td.dz b { color: var(--warn); } .seq td.col { font-size: 12.5px; letter-spacing: -.01em; }
+.lsec { display: none; } .lsec.on { display: block; animation: en .35s var(--ease) both; }
+details.base { margin-top: 14px; font-size: 13.5px; color: var(--ink2); } details.base summary { display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); font-weight: 600; cursor: pointer; list-style: none; } details.base summary::-webkit-details-marker { display: none; }
+details.base summary::before { content: '+'; font-weight: 700; color: var(--ink3); } details.base[open] summary::before { content: '−'; }
+details.base p { margin: 10px 2px 0; line-height: 1.6; max-width: 1100px; }
+.res { animation: en .4s var(--ease) both; }
+@media (max-width: 1420px) { .top3 { grid-template-columns: 318px minmax(0, .86fr) minmax(0, 1.5fr); gap: 12px; } .pan { padding: 14px 14px 16px; } .ans .big { font-size: 62px; } .sv h2 { padding: 14px 14px 0; } table.xt { font-size: 12px; } .xt th, .xt td { padding: 0 4px; } .sv .xt td.act { padding: 0 3px; } .btn.sm { padding: 0 6px; font-size: 12px; } .lk div { padding: 10px 13px; } .lk b { font-size: 18px; } .lk em { padding: 0 12px; font-size: 12.5px; } .seq td.col { font-size: 12px; } .xt select.sel { font-size: 12px; padding: 0 20px 0 6px; } .seq .chip { font-size: 12px; padding: 0 6px; } .brow { gap: 6px; } .brow .btn { padding: 0 10px; } }
+</style></head><body>
+<main class="page" id="pg"></main>
+<script src="rn.js"></script>
+<script>
+(async function () {
+  const { $, $$, esc } = RN, CUR = 'capcalc.html';
+  const [D, C] = await Promise.all([fetch('data.json').then((r) => r.json()), fetch('d_capcalc.json').then((r) => r.json())]);
+  const gi = RN.shell(D.nav, CUR, D.fresh);
+  const isC = (s, i) => C.res[i] ? /컬러/.test(C.res[i].lines[0].h) : /컬러|건재/.test(s), dl = '<svg viewBox="0 0 24 24"><path d="M12 4v11M7.5 11 12 15.5 16.5 11M5 19.5h14"/></svg>';
+  const sel = (opts, cur) => '<select class="sel">' + opts.map((o) => '<option' + (o === cur ? ' selected' : '') + '>' + esc(o) + '</option>').join('') + '</select>';
+  // 저장한 계산: 도금 → 컬러
+  const grp = [['도금', 'G', C.saves.map((s, i) => [s, i]).filter((x) => !isC(x[0].n, x[1]))], ['컬러', 'C', C.saves.map((s, i) => [s, i]).filter((x) => isC(x[0].n, x[1]))]];
+  const svRows = grp.map(([g, k, list]) => list.map(([s, i], j) => '<tr data-i="' + i + '" class="' + (j ? '' : 'gr') + '">' + (j ? '' : '<th class="g0 ' + k + '" rowspan="' + list.length + '">' + g + '</th>') + '<td class="n0">' + esc(s.n) + '</td><td>' + esc(s.at) + '</td><td>' + esc(s.cnt) + '</td><td>' + esc(s.ton.replace('t', '')) + '</td><td><b>' + esc(s.day) + '</b></td><td class="act"><button class="btn sm" type="button">묶음으로 넣기</button><button class="btn sm del" type="button">삭제</button></td></tr>').join('')).join('');
+  const ansWait = '<h2>생산 일수</h2><div class="big">–<small>일</small></div><div class="hr">주문 표 · 저장한 계산</div><div class="ghost"></div><div class="mt"></div>';
+  const mini = (head, rows) => '<div class="mini"><table class="xt">' + (head ? '<thead><tr>' + head.map((h) => '<th>' + h + '</th>').join('') + '</tr></thead>' : '') + '<tbody>' + rows.map((r) => '<tr><th class="nm">' + esc(r[0]) + '</th>' + r.slice(1).map((c, i) => '<td>' + (i === 0 ? '<b>' + esc(c) + '</b>' : esc(c)) + '</td>').join('') + '</tr>').join('') + '</tbody></table></div>';
+  const ans = (r, col) => '<h2>생산 일수</h2><div class="big">' + esc(r.n) + '<small>' + esc(r.u) + '</small></div><div class="hr">' + esc(r.s[0]) + '</div><div class="sub">' + esc(r.s[1] || '') + '</div>'
+    + '<div class="bar">' + r.bar.map((b) => '<i class="' + b.k + '" style="width:' + b.w + '"></i>').join('') + '</div><div class="lgd">' + r.leg.map((l) => { const m = l.t.match(/^(\S+(?: 휴지)?) (.*)$/); return '<span><i class="' + l.k + '"></i>' + esc(m[1]) + ' <b>' + esc(m[2]) + '</b></span>'; }).join('') + '</div>'
+    + '<div class="mt">' + mini(['그룹', '톤', '건'], r.grp.map((g) => [g[0], g[1].replace('t', ''), g[2]])) + (r.lns.length ? mini(['라인', '일수', '시간', '톤', '건'], r.lns.map((l) => [l[0], l[1], l[2], l[3].replace('t', ''), l[4]])) : '') + '</div>';
+  const dz = (t) => { const m = t.match(/^((?:\d+시간)?\s?(?:\d+분)?)\s*(.*)$/); return m && m[1] ? '<b>' + esc(m[1]) + '</b>' + (m[2] ? '<small>' + esc(m[2]) + '</small>' : '') : esc(t); };
+  const tw = (t) => { const p = t.split(' × '); return '<b>' + esc(p[0]) + '</b> × ' + esc(p[1] || ''); };
+  const lineSec = (l, i, col) => { const H = l.head;
+    const hd = H.map((h) => { const m = h.match(/^(색) (앞면 \/ 뒷면)$|^(t\/hr) (L\/S m\/분)$/); return '<th>' + (m ? esc(m[1] || m[3]) + '<small>' + esc(m[2] || m[4]) + '</small>' : esc(h)) + '</th>'; }).join('');
+    const rows = l.rows.map((r) => '<tr class="' + (r.w ? 'w' : '') + '">' + r.x.map((c, j) => { const h = H[j], ti = c.ti ? ' title="' + esc(c.ti) + '"' : '';
+      if (h === '순서') return '<td class="no">' + esc(c.t) + '</td>';
+      if (/계약번호/.test(h)) return '<td class="cn">' + esc(c.t) + '</td>';
+      if (/두께 × 폭/.test(h)) return '<td>' + tw(c.t) + '</td>';
+      if (/강종 · 도금량/.test(h)) { const p = c.t.split(' '); return '<td><b>' + esc(p[0]) + '</b> ' + esc(p.slice(1).join(' ')) + '</td>'; }
+      if (/^t\/hr/.test(h)) { const p = c.t.split(' '); return '<td' + ti + '><b>' + esc(p[0]) + '</b>' + (p[1] ? '<small>' + esc(p[1]) + '</small>' : '') + '</td>'; }
+      if (h === '더미' || h === '전환 휴지') return '<td class="dz"' + ti + '>' + dz(c.t) + '</td>';
+      if (h === '점검') return '<td>' + (c.t ? '<span class="chip">' + esc(c.t) + '</span>' : '') + '</td>';
+      if (h === '라인') return '<td' + ti + '>' + sel([c.t].concat(l.mv.slice(1)), c.t) + '</td>';
+      if (/^색/.test(h)) return '<td class="col">' + esc(c.t) + '</td>';
+      if (h === '품명' || /누계/.test(h)) return '<td><b>' + esc(c.t) + '</b></td>';
+      return '<td' + ti + '>' + esc(c.t) + '</td>'; }).join('') + '</tr>').join('');
+    return '<div class="lsec' + (i ? '' : ' on') + '" data-l="' + i + '"><div class="lk">' + l.kpi.map((k) => '<div class="' + esc(k.cls) + '"><b>' + esc(k.b) + '</b><span>' + esc(k.t) + '</span></div>').join('') + '<em>' + esc(l.em) + '</em></div>'
+      + '<div class="tl">' + l.tl.map((s) => '<i class="' + esc(s.k) + '" style="width:' + s.w + '" title="' + esc(s.t) + '"></i>').join('') + '</div>'
+      + '<div class="xw"><table class="xt seq"><thead><tr>' + hd + '</tr></thead><tbody>' + rows + '</tbody></table></div></div>'; };
+  const result = (r) => { const col = /컬러/.test(r.lines[0].h), L = r.lines;
+    const head = (l) => '<span class="who">' + esc(l.who.filter(Boolean).join(' · ') || '여러 그룹') + '</span><span class="srch">' + esc(l.srch) + '</span>';
+    return '<div class="res" style="--ln:var(--' + (col ? 'c' : 'g') + ');--es:var(--' + (col ? 'c' : 'g') + '-soft)"><section class="card bulk"><b>일괄 라인 바꾸기</b>' + sel(r.bulk.by) + sel(r.bulk.val) + '<span class="ar">→</span>' + sel(r.bulk.to) + '<button class="btn pri" type="button">적용</button><button class="btn" type="button">자동 배정으로 되돌리기</button><span class="sp"></span><button class="btn" type="button">순서 더 찾기</button></section>'
+      + '<section class="card calc"><div class="calh"><h2>작업 순서</h2><div class="seg" id="lseg">' + L.map((l, i) => '<button data-l="' + i + '" aria-pressed="' + (i === 0) + '">' + esc(l.h.replace(' 작업 순서', '')) + ' ' + l.rows.length + '건</button>').join('') + '</div><span id="lhd">' + head(L[0]) + '</span><div class="rt">이 라인 전부 →<span id="lmv">' + sel(L[0].mv) + '</span><button class="btn" type="button">' + dl + '엑셀</button></div></div>'
+      + L.map((l, i) => lineSec(l, i, col)).join('') + '</section>'
+      + '<details class="base"><summary>계산 기준</summary><p>' + esc(C.deep) + '</p>' + (col ? '<p>' + esc(r.def) + '</p>' : '') + '</details></div>'; };
+  $('#pg').innerHTML = '<div class="ph en"><h1>생산 가능일 계산</h1><span class="as">' + esc(C.note) + '</span><span class="sp"></span><button class="btn" type="button">캘린더 창</button></div>'
+    + RN.tabs(D.nav, gi, CUR)
+    + '<div class="top3"><section class="card pan en" style="--i:1"><h2>주문 표 붙여 넣기</h2><textarea id="tx" spellcheck="false" placeholder="' + esc(C.ph) + '" aria-label="주문 표"></textarea><p class="rd" id="rd"></p>'
+    + '<div class="brow"><button class="btn pri" type="button">계산</button><button class="btn" type="button">묶음에 추가</button><button class="btn" type="button" id="clr">지우기</button><label class="sw"><input type="checkbox" checked><i></i>전환 휴지 넣기</label></div>'
+    + '<div class="brow"><input class="inp" id="nm" maxlength="60" placeholder="저장 이름(예: 12월 3라인 컬러수출)" aria-label="저장 이름"><button class="btn" type="button">저장</button><button class="btn" type="button">새로 저장</button></div></section>'
+    + '<section class="card pan ans wait en" style="--i:2;--ln:var(--g)" id="ans">' + ansWait + '</section>'
+    + '<section class="card pan sv en" style="--i:3"><h2>저장한 계산<small>' + C.saves.length + '건</small></h2><div class="xw"><table class="xt"><thead><tr><th>구분</th><th>이름</th><th>저장</th><th>건</th><th>톤</th><th>일수</th><th></th></tr></thead><tbody id="svb">' + svRows + '</tbody></table></div></section></div>'
+    + '<div id="res"></div>';
+  RN.ink(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { RN.ink(); $$('.seg').forEach((el) => { const p = $('.pill', el), b = $('button[aria-pressed="true"]', el); if (p && b) { p.style.left = b.offsetLeft + 'px'; p.style.width = b.offsetWidth + 'px'; } }); });
+  let cur = null;
+  const load = (i) => { const r = C.res[i]; cur = i; $$('#svb tr').forEach((tr) => tr.classList.toggle('on', +tr.dataset.i === i));
+    if (!r) { $('#ans').className = 'card pan ans wait'; $('#ans').innerHTML = ansWait; $('#res').innerHTML = ''; $('#tx').value = ''; $('#rd').textContent = ''; $('#nm').value = ''; return; }
+    const col = /컬러/.test(r.lines[0].h); const a = $('#ans'); a.className = 'card pan ans'; a.style.setProperty('--ln', 'var(--' + (col ? 'c' : 'g') + ')'); a.innerHTML = ans(r, col);
+    $('#tx').value = r.lines.map((l) => { const k = l.head.findIndex((h) => /계약번호/.test(h)), q = l.head.findIndex((h) => /요청량/.test(h)); return l.rows.map((x) => x.x[k].t + '  ' + x.x[q].t).join('\n'); }).join('\n');
+    $('#rd').textContent = r.read; $('#nm').value = C.saves[i].n; $('#res').innerHTML = result(r); RN.seg($('#lseg'));
+    $('#lseg').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; const l = r.lines[+b.dataset.l]; $$('#res .lsec').forEach((s) => s.classList.toggle('on', s.dataset.l === b.dataset.l)); $('#lhd').innerHTML = '<span class="who">' + esc(l.who.filter(Boolean).join(' · ') || '여러 그룹') + '</span><span class="srch">' + esc(l.srch) + '</span>'; $('#lmv').innerHTML = sel(l.mv); }); };
+  $('#svb').addEventListener('click', (e) => { if (e.target.closest('button')) return; const tr = e.target.closest('tr'); if (tr) load(+tr.dataset.i); });
+  $('#clr').addEventListener('click', () => load(-1));
+  window.rnLoad = load;
+})();
+</script></body></html>

@@ -2,11 +2,26 @@
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>일별 가동계획 · 가동포털</title>
 <link rel="stylesheet" href="rn.css"></head><body>
 <main class="page" id="pg"></main><div class="tip" id="tip"></div>
-<script src="rn.js"></script>
+<script src="rn.js"></script><script src="bridge.js"></script>
 <script>
 (async function () {
-  const { $, $$, esc, num } = RN, D = await (await fetch('data.json')).json(), C = D.cal, CUR = 'cal.html';
-  const gi = RN.shell(D.nav, CUR, D.fresh);
+  const { $, $$, esc, num, T } = RN, CUR = 'cal.html';
+  const NAV = (await (await fetch('nav.json')).json()).nav, gi = RN.shell(NAV, CUR, { act: '–', data: '–' });
+  const pg = $('#pg'); RN.loading(pg);
+  let old, busy = false, FR = { act: '–', data: '–' };
+  function read(doc) {
+    const kpi = [...doc.querySelectorAll('.hb-w')].map((a) => { const nb = a.querySelector('.n > b'), i = a.querySelector('.tb i'), u = a.querySelector('.tb u'); return { href: a.getAttribute('href'), hot: a.classList.contains('hot'), l: T(a.querySelector('.l')), v: T(a.querySelector('.n > span')).replace('톤', ''), d: T(nb), dc: nb ? nb.className : '', tl: T(a.querySelector('.tl')), fill: i ? i.style.width : '0%', tick: u ? u.style.left : '', s2: T(a.querySelector('.s2')) }; });
+    const ks = [...doc.querySelectorAll('.gk-k')].map((k) => ({ l: T(k.querySelector('.l')), v: T(k.querySelector('.v')).replace(/t$/, ''), s: (k.querySelector('.s') || {}).innerHTML || '' }));
+    const ver = [...doc.querySelectorAll('.gk-ver button')].map((x) => ({ t: T(x), on: x.getAttribute('aria-pressed') === 'true', i: x.dataset.i }));
+    const mon = [...doc.querySelectorAll('#gk-mon button')].map((x) => ({ t: T(x), on: x.getAttribute('aria-pressed') === 'true', m: x.dataset.m }));
+    const tb = doc.querySelector('.gk-wrap table'); if (!tb) return { kpi, ks, ver, mon, days: [], rows: [] };
+    const days = [...tb.querySelectorAll('tr:first-child th.dn')].map((th) => ({ d: T(th), date: th.dataset.dh || '', we: th.classList.contains('we'), tdy: th.classList.contains('tdy') }));
+    [...tb.querySelectorAll('th.dw')].forEach((th, i) => { if (days[i]) days[i].w = T(th); });
+    const rows = [...tb.querySelectorAll('tr')].slice(2).map((tr) => ({ cls: tr.className, cells: [...tr.children].map((x) => ({ tag: x.tagName, cls: x.className, t: T(x), cs: x.colSpan, rs: x.rowSpan })) }));
+    return { kpi, ks, ver, mon, days, rows };
+  }
+  function render(C, first) {
+    const MT = (C.mon.find((m) => m.on) || {}).t || '', MN = parseInt(MT) || '';
   const kp = C.kpi.map((k) => '<a class="' + (k.hot ? 'hot' : '') + '" href="' + esc(RN.href(k.href)) + '"><div class="l">' + esc(k.l) + '</div><div class="n"><b data-n="' + num(k.v) + '">' + esc(k.v) + '</b><small>톤</small><span class="dl' + (k.dc ? '' : ' nt') + '">' + esc(k.d) + '</span></div><div class="trk"><i style="width:' + k.fill + '"></i>' + (k.tick ? '<u style="left:' + k.tick + '"></u>' : '') + '</div><div class="s">' + (k.tl ? '<span>' + esc(k.tl) + '</span>' : '') + '<span>' + esc(k.s2) + '</span>' + '</div></a>').join('');
   const ev = (t) => /M\/C/.test(t) ? '' : /S\/D/.test(t) ? ' sd' : ' cl';
   let line = '';
@@ -30,14 +45,18 @@
   }).join('');
   const head = '<tr><th class="c0" rowspan="2">라인</th><th class="c1" rowspan="2">구분</th>' + C.days.map((d) => '<th class="' + (d.we ? 'we' : '') + (d.tdy ? ' tdy' : '') + '">' + d.d + '</th>').join('') + '<th class="tot" rowspan="2">계</th></tr><tr>' + C.days.map((d) => '<th class="' + (d.we ? 'we' : '') + (d.tdy ? ' tdy' : '') + '">' + d.w + '</th>').join('') + '</tr>';
   const ks = C.ks.map((k, i) => '<div><span class="dot" style="background:var(--' + (i ? 'c' : 'g') + ')"></span>' + esc(k.l) + '<b>' + esc(k.v) + '</b>톤 ' + k.s.replace(/<b class="(pos|neg)">/g, '<i class="$1">').replace(/<\/b>/g, '</i>').replace(/(\d)t/g, '$1톤') + '</div>').join('');
-  $('#pg').innerHTML = '<div class="ph en"><h1>일별 가동계획</h1><span class="as">실적 <b>' + esc(D.fresh.act) + '</b>까지 · 뒤는 계획</span><span class="sp"></span><div class="seg" id="mon"><button aria-pressed="true">12월</button><button aria-pressed="false">1월</button><button aria-pressed="false">2월</button></div><button class="btn"><svg viewBox="0 0 24 24"><path d="M12 4v11M7.5 11 12 15.5 16.5 11M5 19.5h14"/></svg>엑셀</button><button class="btn">인쇄</button></div>'
-    + RN.tabs(D.nav, gi, CUR)
+  pg.innerHTML = '<div class="ph' + (first ? ' en' : '') + '"><h1>일별 가동계획</h1><span class="as">실적 <b>' + esc(FR.act) + '</b>까지 · 뒤는 계획</span><span class="sp"></span><div class="seg" id="mon">' + C.mon.map((m) => '<button data-m="' + esc(m.m) + '" aria-pressed="' + m.on + '">' + esc(m.t) + '</button>').join('') + '</div><button class="btn" id="xl"><svg viewBox="0 0 24 24"><path d="M12 4v11M7.5 11 12 15.5 16.5 11M5 19.5h14"/></svg>엑셀</button><button class="btn" id="pr">인쇄</button></div>'
+    + RN.tabs(NAV, gi, CUR)
     + '<section class="card kp en" style="--i:1">' + kp + '</section>'
-    + '<section class="card calc en" style="--i:2"><div class="calh"><h2>12월<small>톤</small></h2><div class="sum">' + ks + '</div><div class="legend"><span><i style="background:var(--az)"></i>AZ</span><span><i style="background:var(--al)"></i>AL</span><span><i style="background:var(--mac)"></i>MAC</span><span><i style="background:var(--cc)"></i>컬러</span><span><b style="font-weight:720">굵게</b> = 실적</span><span><i style="background:var(--card);box-shadow:inset 0 -3px 0 var(--warn)"></i>조정</span></div></div>'
-    + '<div class="ver">' + C.ver.map((v, i) => (i ? '<s></s>' : '') + '<button aria-pressed="' + v.on + '">' + esc(v.t) + '</button>').join('') + '</div>'
+    + '<section class="card calc en" style="--i:2"><div class="calh"><h2>' + esc(MT) + '<small>톤</small></h2><div class="sum">' + ks + '</div><div class="legend"><span><i style="background:var(--az)"></i>AZ</span><span><i style="background:var(--al)"></i>AL</span><span><i style="background:var(--mac)"></i>MAC</span><span><i style="background:var(--cc)"></i>컬러</span><span><b style="font-weight:720">굵게</b> = 실적</span><span><i style="background:var(--card);box-shadow:inset 0 -3px 0 var(--warn)"></i>조정</span></div></div>'
+    + '<div class="ver">' + C.ver.map((v, i) => (i ? '<s></s>' : '') + '<button data-i="' + esc(v.i) + '" aria-pressed="' + v.on + '">' + esc(v.t) + '</button>').join('') + '</div>'
     + '<div class="gw"><table class="gt"><thead>' + head + '</thead><tbody>' + body + '</tbody></table></div></section>';
   RN.ink(); RN.seg($('#mon')); RN.count($('#pg'));
-  $('.ver').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) $$('.ver button').forEach((x) => x.setAttribute('aria-pressed', x === b)); });
+  const go = async (sel) => { if (busy) return; busy = true; pg.style.opacity = '.55'; await old.click(sel, '#gk-plan'); pg.style.opacity = ''; busy = false; render(read(old.doc), false); };
+  $('.ver').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) go('.gk-ver button[data-i="' + b.dataset.i + '"]'); });
+  $('#mon').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) go('#gk-mon button[data-m="' + b.dataset.m + '"]'); });
+  $('#xl').addEventListener('click', () => { const x = old.doc.querySelector('.gk-card .xbtn'); if (x) x.click(); });
+  $('#pr').addEventListener('click', () => window.print());
   // 십자 강조 + 값 풍선
   const tb = $('.gt'), tip = $('#tip'); let last = null;
   const clear = () => { $$('.hv, .hx', tb).forEach((x) => x.classList.remove('hv', 'hx')); tip.classList.remove('on'); };
@@ -48,10 +67,12 @@
       [...td.parentNode.children].forEach((x) => x.classList.add('hv')); td.classList.add('hx');
       const ths = $$('thead tr:first-child th', tb); if (ths[c0 + 2]) ths[c0 + 2].classList.add('hv');
       const d = C.days[c0], t = td.textContent.trim();
-      if (t) { const isN = /^[\d,.]+$/.test(t), k = td.dataset.k || ''; tip.innerHTML = '<span>' + [td.dataset.line.replace(/ 합계/, ' 합계'), k, '12/' + d.d + ' ' + d.w].filter(Boolean).map(esc).join(' · ') + '</span><b>' + esc(t) + (isN ? (k === '가동시간' ? '시간' : '톤') : '') + '</b>'; tip.classList.add('on'); }
+      if (t) { const isN = /^[\d,.]+$/.test(t), k = td.dataset.k || ''; tip.innerHTML = '<span>' + [td.dataset.line.replace(/ 합계/, ' 합계'), k, MN + '/' + d.d + ' ' + d.w].filter(Boolean).map(esc).join(' · ') + '</span><b>' + esc(t) + (isN ? (k === '가동시간' ? '시간' : '톤') : '') + '</b>'; tip.classList.add('on'); }
     }
     tip.style.left = Math.min(innerWidth - tip.offsetWidth - 12, e.clientX + 14) + 'px'; tip.style.top = (e.clientY + 16) + 'px';
   });
   tb.addEventListener('mouseleave', () => { clear(); last = null; });
+  }
+  try { old = await RN.old('gyehoek.html', { ready: '.gk-wrap table', root: '#gk-plan' }); FR = RN.frame(old.doc, { nav: NAV, fresh: FR }).fresh || FR; RN.setFresh(FR); render(read(old.doc), true); } catch (e) { RN.fail(pg, e); }
 })();
 </script></body></html>

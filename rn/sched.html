@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>생산 일정 시뮬레이션 · 가동포털</title>
+<link rel="stylesheet" href="rn.css">
+<style>
+[hidden] { display: none !important; } .btn.pri { background: var(--ink); color: var(--card); border-color: var(--ink); } .btn.pri:hover { opacity: .9; border-color: var(--ink); }
+select.sel, .inp { height: 34px; border: 1px solid var(--line); border-radius: 9px; background-color: var(--card2); font: inherit; font-size: 13.5px; font-weight: 600; color: var(--ink); outline: none; transition: border-color .15s, box-shadow .15s; }
+select.sel { padding: 0 30px 0 12px; appearance: none; cursor: pointer; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 4.5 6 8l3.5-3.5' fill='none' stroke='%236b7686' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 10px center; background-size: 11px; }
+.inp { padding: 0 12px; font-weight: 500; } .inp:focus, select.sel:focus, .add textarea:focus { border-color: var(--g); box-shadow: 0 0 0 3px color-mix(in srgb, var(--g) 18%, transparent); }
+html[data-theme="dark"] .inp[type="date"] { color-scheme: dark; }
+.ph select.sel { max-width: 330px; background-color: var(--card); height: 34px; }
+/* 조건 줄 */
+.opt { display: flex; align-items: center; gap: 12px; padding: 11px 16px; margin-bottom: 16px; flex-wrap: wrap; }
+.opt .lb { font-size: 13.5px; font-weight: 600; color: var(--ink3); white-space: nowrap; margin-right: -4px; }
+.opt .vr { width: 1px; height: 22px; background: var(--line); } .opt .sp { flex: 1; }
+.opt a.lnk { font-size: 13.5px; font-weight: 650; color: var(--g); white-space: nowrap; } .opt a.lnk:hover { text-decoration: underline; } .opt em { font-style: normal; font-size: 13.5px; color: var(--ink3); white-space: nowrap; }
+.sw { display: inline-flex; align-items: center; gap: 7px; font-size: 13.5px; font-weight: 600; color: var(--ink2); cursor: pointer; white-space: nowrap; }
+.sw input { position: absolute; opacity: 0; } .sw i { width: 34px; height: 20px; border-radius: 99px; background: var(--cell); position: relative; transition: background-color .2s var(--ease); } .sw i::after { content: ''; position: absolute; left: 2px; top: 2px; width: 16px; height: 16px; border-radius: 50%; background: #fff; transition: transform .2s var(--ease); }
+.sw input:checked + i { background: var(--g); } .sw input:checked + i::after { transform: translateX(14px); }
+/* 주문 추가 */
+.add { display: none; grid-template-columns: minmax(0, 1fr) 300px 300px auto; gap: 12px; padding: 14px 16px; margin-bottom: 16px; align-items: stretch; } .add.on { display: grid; animation: en .3s var(--ease) both; }
+.add textarea { min-height: 72px; resize: vertical; padding: 11px 13px; border: 1px dashed var(--cell); border-radius: 10px; background: var(--card2); font: inherit; font-size: 13.5px; color: var(--ink); outline: none; } .add textarea::placeholder { color: var(--ink3); }
+.add label.o { display: flex; gap: 10px; align-items: flex-start; padding: 11px 13px; border: 1px solid var(--line); border-radius: 10px; cursor: pointer; transition: border-color .15s, box-shadow .15s; } .add label.o input { position: absolute; opacity: 0; }
+.add label.o i { flex: 0 0 16px; height: 16px; margin-top: 2px; border-radius: 50%; border: 2px solid var(--cell); } .add label.o b { display: block; font-size: 14.5px; font-weight: 720; } .add label.o span { font-size: 13.5px; color: var(--ink3); }
+.add label.o:has(input:checked) { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); } .add label.o:has(input:checked) i { border: 5px solid var(--ink); }
+.add .bt { display: flex; flex-direction: column; gap: 8px; justify-content: flex-end; } .add .bt .btn { justify-content: center; }
+/* 지표 */
+.kp { grid-template-columns: repeat(5, 1fr); } .kp a { cursor: default; } .kp .s { margin-top: 5px; }
+.kp a.hot .n b { color: var(--bad); } .kp .n .pc2 { margin-left: 8px; font-size: 17px; font-weight: 720; letter-spacing: -.02em; } .kp a.hot .n .pc2 { color: var(--bad); }
+.kp .l i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 7px; }
+/* 달력 */
+.calc { overflow: clip; }
+.deps { display: flex; gap: 6px; } .deps button { height: 30px; padding: 0 11px; border: 1px solid var(--line); border-radius: 8px; font-size: 13.5px; font-weight: 600; color: var(--ink2); white-space: nowrap; transition: border-color .15s, background-color .15s; }
+.deps button b { font-weight: 740; color: var(--ink); margin-left: 5px; } .deps button:hover { border-color: var(--ink3); } .deps button[aria-pressed="true"] { background: var(--ink); color: var(--card); border-color: var(--ink); } .deps button[aria-pressed="true"] b { color: inherit; }
+.calh .rt { margin-left: auto; display: flex; gap: 12px; align-items: center; } .calh .legend { margin-left: 0; }
+.legend b.pl, .gt td.y b { display: inline-block; padding: 1px 6px; border-radius: 5px; font-size: 12px; font-weight: 720; background: var(--ink); color: var(--card); }
+.legend b.pl.sd, .gt td.y b.sd { background: var(--warn-soft); color: var(--warn); border: 1px solid color-mix(in srgb, var(--warn) 40%, transparent); }
+.legend b.pl.ts, .gt td.y b.ts { background: var(--g-soft); color: var(--g); border: 1px solid var(--g-mid); }
+.legend b.pl.cl, .gt td.y b.cl { background: transparent; color: var(--ink2); border: 1px solid var(--cell); }
+.legend i.hat { background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--ink) 9%, var(--card)) 0 4px, var(--card) 4px 8px); }
+.mats { border-top: 1px solid var(--line); background: var(--card2); }
+.mats summary { display: flex; align-items: center; gap: 8px; padding: 9px 20px; cursor: pointer; list-style: none; flex-wrap: wrap; } .mats summary::-webkit-details-marker { display: none; }
+.mats .h { display: inline-flex; align-items: baseline; gap: 8px; margin-right: 10px; white-space: nowrap; } .mats .h b { font-size: 14.5px; font-weight: 740; } .mats .h span { font-size: 13.5px; color: var(--ink3); } .mats .h em { font-style: normal; font-size: 19px; font-weight: 750; letter-spacing: -.02em; } .mats .h em small { font-size: 13.5px; font-weight: 500; color: var(--ink3); margin-left: 2px; }
+.mats .more { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; font-size: 13.5px; color: var(--ink2); white-space: nowrap; } .mats .more b { font-weight: 740; color: var(--ink); } .mats .more .cv { font-style: normal; width: 22px; height: 22px; display: grid; place-items: center; border: 1px solid var(--line); border-radius: 7px; background: var(--card); color: var(--ink3); font-weight: 700; margin-left: 4px; transition: transform .2s var(--ease); } .mats[open] .more .cv { transform: rotate(90deg); }
+.mats .gs { padding: 0 20px 6px; border-top: 1px dashed var(--line); } .mats .g { display: grid; grid-template-columns: 74px 1fr; align-items: start; } .mats .g + .g { border-top: 1px dashed var(--line); }
+.mats .gn { font-size: 13.5px; font-weight: 650; color: var(--ink2); white-space: nowrap; } .mats .g .gn { padding: 7px 0; }
+.mats .cs { display: flex; flex-wrap: wrap; gap: 5px; padding: 5px 0; } .mats .c { display: inline-flex; align-items: center; gap: 7px; height: 24px; padding: 0 9px; border: 1px solid var(--line); border-radius: 7px; background: var(--card); font-size: 13px; color: var(--ink2); white-space: nowrap; } .mats .c b { font-weight: 740; color: var(--ink); }
+.mats .c.bad { border-color: color-mix(in srgb, var(--bad) 45%, transparent); background: var(--bad-soft); color: var(--bad); } .mats .c.bad b { color: var(--bad); } .mats .c.wn { border-color: color-mix(in srgb, var(--warn) 45%, transparent); background: var(--warn-soft); color: var(--warn); } .mats .c.wn b { color: var(--warn); }
+.gt th.c0 { box-shadow: inset 4px 0 0 var(--g); } .gt th.c0.lnC { box-shadow: inset 4px 0 0 var(--c); } .gt thead th.c0 { box-shadow: none; }
+.gt th.c1 { width: 62px; border-right: 1px solid var(--cell); } .gt th.c2 { width: 108px; position: sticky; left: 118px; z-index: 4; background: var(--card2); font-weight: 600; color: var(--ink2); border-right: 2px solid var(--sep); font-size: 12.5px; } .gt thead th.c2 { z-index: 6; font-size: 13px; font-weight: 650; }
+.gt .tot { width: 66px; font-size: 14px; }
+.gt td, .gt tbody th { height: 28px; } .gt tr.mark td { height: 26px; } .gt tr.sumr > * { height: 30px; } .gt tr.mark th.c1 { color: var(--ink3); font-weight: 500; }
+.gt td.y { line-height: 1.15; padding: 2px 0; } .gt td.y b { display: block; width: max-content; margin: 1px auto; } .gt td.y small { display: block; font-size: 12px; color: var(--ink3); font-weight: 600; }
+.gt th.wk0, .gt td.wk0 { border-left: 1px solid var(--sep); }
+.gt tr.dim td.d { opacity: .22; } .gt tr.dim th.c1, .gt tr.dim th.c2 { color: var(--cell); }
+.gt td.kC, .gt td.kAZ, .gt td.kAL, .gt td.kMAC { cursor: pointer; }
+.none-b { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; min-height: 300px; border-top: 1px solid var(--sep); color: var(--ink3); font-size: 14.5px; } .none-b b { font-size: 18px; font-weight: 740; color: var(--ink); letter-spacing: -.02em; }
+.none-b svg { width: 34px; height: 34px; fill: none; stroke: var(--cell); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; margin-bottom: 4px; }
+/* 일반 표 */
+.xw { border-top: 1px solid var(--sep); overflow: auto; } .xw.sc { max-height: 500px; } .xw.fl { max-height: 720px; }
+table.xt { border-collapse: separate; border-spacing: 0; width: 100%; font-size: 13px; }
+.xt th, .xt td { border-right: 1px solid var(--cell); border-bottom: 1px solid var(--cell); height: 30px; padding: 0 7px; text-align: center; white-space: nowrap; font-variant-numeric: tabular-nums; font-weight: 500; }
+.xt tr > :last-child { border-right: 0; }
+.xt thead th { position: sticky; top: 0; z-index: 3; background: var(--card2); font-weight: 650; color: var(--ink2); height: 32px; border-bottom: 2px solid var(--sep); }
+.xt td b { font-weight: 740; color: var(--ink); } .xt td.bd, .xt td .bd { color: var(--bad); font-weight: 720; } .xt td .ok { color: var(--ok); font-weight: 700; }
+.xt tbody tr:hover > td { background-image: linear-gradient(color-mix(in srgb, var(--g) 8%, transparent), color-mix(in srgb, var(--g) 8%, transparent)); }
+.xt tfoot td, .xt tfoot th { background: color-mix(in srgb, var(--ink) 5%, var(--card)); font-weight: 740; color: var(--ink); border-top: 2px solid var(--sep); border-bottom: 0; }
+.xt td.nm { font-weight: 720; color: var(--ink); background: var(--card2); border-right: 2px solid var(--sep); }
+.xt .no { font-weight: 740; color: var(--ink); width: 44px; background: var(--card2); border-right: 2px solid var(--sep); } .xt td.cn { font-weight: 720; color: var(--ink); letter-spacing: -.01em; }
+.xt td.cn small { display: inline-block; margin-left: 6px; padding: 0 6px; border-radius: 5px; background: var(--g-soft); color: var(--g); font-size: 12px; font-weight: 650; }
+.xt select.sel { height: 24px; padding: 0 22px 0 8px; font-size: 12.5px; border-radius: 6px; background-position: right 6px center; background-size: 10px; }
+.xt .inp { height: 24px; width: 96px; padding: 0 5px; font-size: 12px; border-radius: 6px; text-align: center; }
+.xt .mv { display: inline-flex; gap: 2px; } .xt .mv button, .xt button.x { width: 22px; height: 22px; border-radius: 6px; border: 1px solid var(--line); font-size: 12px; color: var(--ink3); line-height: 1; transition: border-color .15s, color .15s; } .xt .mv button:hover, .xt button.x:hover { border-color: var(--ink3); color: var(--ink); } .xt button.x:hover { color: var(--bad); border-color: var(--bad); }
+.xt .fx { display: inline-flex; padding: 2px; border-radius: 7px; background: color-mix(in srgb, var(--ink) 6%, transparent); } .xt .fx button { height: 20px; padding: 0 7px; border-radius: 5px; font-size: 12px; font-weight: 600; color: var(--ink3); } .xt .fx button[aria-pressed="true"] { background: var(--card); color: var(--ink); box-shadow: 0 1px 2px rgba(11,18,32,.14); }
+/* 소재 흐름 */
+.flow td { height: 46px; padding: 7px 8px; line-height: 1.3; white-space: normal; } .flow tr.late > td { background-color: color-mix(in srgb, var(--bad-soft) 55%, var(--card)); }
+.flow td span { display: block; color: var(--ink3); } .flow td b { display: block; } .flow td .no { all: unset; color: var(--cell); }
+.flow .st { display: flex; align-items: center; justify-content: center; gap: 8px; height: 24px; padding: 0 10px; border-radius: 7px; color: #fff; font-weight: 650; white-space: nowrap; max-width: 300px; margin: 2px auto; } .flow .st b { color: #fff; display: inline; font-weight: 760; } .flow .st em { font-style: normal; opacity: .85; } .flow .st i { font-style: normal; font-weight: 740; margin-left: auto; }
+.flow .st.cg { background: var(--g); } .flow .st.cc { background: var(--c); } html[data-theme="dark"] .flow .st, html[data-theme="dark"] .flow .st b { color: #0a0e15; }
+.flow th.ar { width: 28px; padding: 0; color: var(--ink3); } .flow td.ar { color: var(--ink3); padding: 0; }
+/* 아래 두 판 */
+.two { display: grid; grid-template-columns: 1fr 1.25fr; gap: 16px; margin-top: 16px; align-items: stretch; }
+.pan { min-width: 0; overflow: hidden; display: flex; flex-direction: column; } .pan .calh { padding-bottom: 12px; }
+.pan .foot { padding: 10px 20px; font-size: 13.5px; color: var(--ink2); margin-top: auto; } .pan .foot b { color: var(--bad); font-weight: 720; }
+.pg2 { display: grid; grid-template-columns: 1fr 1fr; border-top: 1px solid var(--line); flex: 1; } .pg2 > div { padding: 12px 20px 14px; } .pg2 > div + div { border-left: 1px solid var(--line); }
+.pg2 h3 { margin: 0 0 8px; font-size: 14.5px; font-weight: 740; display: flex; align-items: center; gap: 7px; } .pg2 h3 i { width: 8px; height: 8px; border-radius: 50%; }
+.pr { display: grid; grid-template-columns: 82px 1fr 44px; align-items: center; column-gap: 10px; padding: 2px 0; font-size: 13.5px; } .pr .nm2 { font-weight: 650; color: var(--ink2); white-space: nowrap; } .pr .pc { text-align: right; font-weight: 740; }
+.pr .trk { margin: 0; height: 8px; } .pr small { grid-column: 2 / 4; font-size: 13.5px; color: var(--ink3); white-space: nowrap; } .pr small b { color: var(--ink); font-weight: 700; }
+/* 작업 순서 */
+details.ed { margin-top: 16px; overflow: clip; } details.ed summary { display: flex; align-items: center; gap: 14px; padding: 14px 20px; cursor: pointer; list-style: none; flex-wrap: wrap; } details.ed summary::-webkit-details-marker { display: none; }
+details.ed summary h2 { margin: 0; font-size: 18px; font-weight: 740; letter-spacing: -.02em; } details.ed summary .cv { width: 22px; height: 22px; display: grid; place-items: center; border: 1px solid var(--line); border-radius: 7px; color: var(--ink3); font-weight: 700; transition: transform .2s var(--ease); } details.ed[open] summary .cv { transform: rotate(90deg); }
+details.ed summary .es { font-size: 13.5px; color: var(--ink3); white-space: nowrap; } details.ed summary .es b { color: var(--ink); font-weight: 700; }
+.edf { display: flex; align-items: center; gap: 10px; padding: 12px 20px; border-top: 1px solid var(--line); flex-wrap: wrap; } .edf > b { font-size: 14.5px; font-weight: 720; white-space: nowrap; } .edf .inp { width: 150px; } .edf .inp.h { width: 80px; }
+.hist { display: flex; gap: 8px 18px; flex-wrap: wrap; padding: 12px 20px 14px; border-top: 1px solid var(--line); font-size: 13.5px; color: var(--ink2); } .hist b { font-weight: 720; color: var(--ink); } .hist time { color: var(--ink3); margin-right: 5px; }
+.lsec { display: none; } .lsec.on { display: block; }
+details.base { margin-top: 14px; font-size: 13.5px; color: var(--ink2); } details.base summary { display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); font-weight: 600; cursor: pointer; list-style: none; } details.base summary::-webkit-details-marker { display: none; }
+details.base summary::before { content: '+'; font-weight: 700; color: var(--ink3); } details.base[open] summary::before { content: '−'; } details.base p { margin: 10px 2px 0; line-height: 1.6; max-width: 1200px; }
+@media (max-width: 1420px) { .ph select.sel { max-width: 250px; } .ph .btn { padding: 0 10px; } .opt { gap: 9px; padding: 10px 12px; } .kp .n .pc2 { font-size: 14.5px; margin-left: 5px; } .gt th.c2 { width: 98px; font-size: 12px; } .gt .tot { width: 56px; font-size: 13px; } .gt td.y b { padding: 1px 3px; } .gt td.y small { letter-spacing: -.04em; } .deps button { padding: 0 8px; } .two { grid-template-columns: 1fr 1.2fr; gap: 12px; } .pg2 > div { padding: 12px 14px; } .pr { grid-template-columns: 74px 1fr 40px; column-gap: 8px; } table.xt { font-size: 12px; } .xt th, .xt td { padding: 0 4px; } .xt .inp { width: 104px; } .add { grid-template-columns: minmax(0, 1fr) 250px 250px auto; } .mats .c { font-size: 12.5px; padding: 0 7px; } }
+</style></head><body>
+<main class="page" id="pg"></main><div class="tip" id="tip"></div>
+<script src="rn.js"></script>
+<script>
+(async function () {
+  const { $, $$, esc, num } = RN, CUR = 'sched.html';
+  const [D, S] = await Promise.all([fetch('data.json').then((r) => r.json()), fetch('d_sched.json').then((r) => r.json())]);
+  const gi = RN.shell(D.nav, CUR, D.fresh);
+  const isC = (l) => /CCL/.test(l), KC = { AZ: 'kAZ', AL: 'kAL', MAC: 'kMAC' }, dl = '<svg viewBox="0 0 24 24"><path d="M12 4v11M7.5 11 12 15.5 16.5 11M5 19.5h14"/></svg>';
+  const segH = (id, opts, cur) => '<div class="seg" id="' + id + '">' + opts.map((o) => '<button aria-pressed="' + (o === cur) + '">' + esc(o) + '</button>').join('') + '</div>';
+  const pill = (t) => { const w = t.split(' '), tags = w.filter((x) => /^(M\/C|S\/D|TEST|수리)$/.test(x)), rest = w.filter((x) => !tags.includes(x)).join(' '); return tags.map((x) => '<b class="' + (x === 'S/D' ? 'sd' : x === 'TEST' ? 'ts' : x === '수리' ? 'cl' : '') + '">' + x + '</b>').join('') + (rest ? '<small>' + esc(rest) + '</small>' : ''); };
+  let P = null, st = { view: '달력', dep: null };
+  // ── 달력
+  function calendar() { const n = P.days.length, dcl = (i) => (P.days[i].we ? ' we' : '') + (P.days[i].w === '월' ? ' wk0' : '');
+    const head = '<tr><th class="c0" rowspan="2">라인</th><th class="c1" rowspan="2">품명</th><th class="c2" rowspan="2">부서</th>' + P.days.map((d, i) => '<th class="' + dcl(i) + '">' + d.d + '</th>').join('') + '<th class="tot" rowspan="2">합계</th></tr><tr>' + P.days.map((d, i) => '<th class="' + dcl(i) + '">' + d.w + '</th>').join('') + '</tr>';
+    const body = P.rows.map((r) => { let tds = '';
+      if (r.mark) { for (let i = 0; i < n; i++) { const e = r.mark.find((x) => x.d === i); const at = ' data-col="' + i + '" data-line="' + r.line + '" data-k="표시"';
+          if (e && e.n > 1) { tds += '<td class="sp' + (P.days[i].w === '월' ? ' wk0' : '') + '" colspan="' + e.n + '"' + at + '>' + esc(e.t) + '</td>'; i += e.n - 1; } else tds += '<td class="' + (e ? 'y' : '') + dcl(i) + '"' + at + (e ? ' data-v="' + esc(e.t) + '"' : '') + '>' + (e ? (/^휴지/.test(e.t) ? esc(e.t) : pill(e.t)) : '') + '</td>'; }
+        return '<tr class="gr mark"><th class="c0' + (isC(r.line) ? ' lnC' : '') + '" rowspan="' + r.rs + '">' + r.line + '</th><th class="c1">표시</th><th class="c2"></th>' + tds + '<td class="tot" rowspan="' + r.rs + '">' + esc(r.tot) + '</td></tr>'; }
+      const k = isC(r.line) ? 'kC' : KC[r.item] || 'kAL';
+      tds = r.cells.map((c, i) => '<td class="' + (c ? 'd a ' + k : '') + dcl(i) + '" data-col="' + i + '" data-line="' + r.line + '" data-k="' + esc(r.item + ' · ' + r.dep) + '">' + esc(c) + '</td>').join('');
+      return '<tr data-dep="' + esc(r.dep) + '"><th class="c1 ' + (isC(r.line) ? '' : k) + '">' + esc(r.item) + '</th><th class="c2">' + esc(r.dep) + '</th>' + tds + '</tr>'; }).join('')
+      + '<tr class="sumr"><th class="c0" colspan="3" style="box-shadow:none">하루 합계</th>' + P.sum.map((v, i) => '<td class="' + dcl(i) + '" data-col="' + i + '" data-line="하루 합계" data-k="">' + esc(v) + '</td>').join('') + '<td class="tot">' + esc(P.sumTot) + '</td></tr>';
+    const chip = (c, g) => '<span class="c' + (c.bad ? ' bad' : g === '확인' ? ' wn' : '') + '">' + esc(c.n) + '<b>' + esc(c.v) + '</b></span>';
+    const chk = P.mats.filter((g) => g.g === '확인'), rest = P.mats.filter((g) => g.g !== '확인');
+    const mats = '<details class="mats"><summary><span class="h"><b>소재</b><span>' + esc(P.matSm) + '</span><em>' + esc(P.matTot) + '<small>톤</small></em></span>' + chk.map((g) => '<span class="gn">' + esc(g.g) + '</span>' + g.items.map((c) => chip(c, g.g)).join('')).join('') + '<span class="more">' + rest.map((g) => esc(g.g) + ' <b>' + g.items.length + '</b>').join(' · ') + '<i class="cv">›</i></span></summary><div class="gs">' + rest.map((g) => '<div class="g"><span class="gn">' + esc(g.g) + '</span><div class="cs">' + g.items.map((c) => chip(c, g.g)).join('') + '</div></div>').join('') + '</div></details>';
+    return mats + '<div class="gw"><table class="gt"><thead>' + head + '</thead><tbody>' + body + '</tbody></table></div>'; }
+  // ── 소재 흐름
+  function flow() { const stg = (list, no, k) => list.length ? list.map((s) => '<div class="st ' + k + '"><b>' + esc(s.l) + '</b><em>' + esc(s.d) + (s.it ? ' · ' + esc(s.it) : '') + '</em><i>' + esc(s.v.replace('t', '')) + '</i></div>').join('') : '<span class="no">' + esc(no) + '</span>';
+    const multi = (a) => a.map((x) => /bd|pd/.test(x.cls) ? '<b class="bd">' + esc(x.t) + '</b>' : /okc/.test(x.cls) ? '<b class="ok">' + esc(x.t) + '</b>' : /stk/.test(x.cls) ? '<b>' + esc(x.t) + '</b>' : '<span>' + esc(x.t) + '</span>').join('');
+    return '<div class="xw fl"><table class="xt flow"><thead><tr><th>업체</th><th>강종</th><th>소재 입고</th><th class="ar"></th><th>도금</th><th class="ar"></th><th>컬러</th><th>생산 완료</th><th>납기</th></tr></thead><tbody>' + P.flow.map((m) => '<tr class="' + (m.late ? 'late' : '') + '"><td class="nm">' + esc(m.sup) + '</td><td><b>' + esc(m.stl) + '</b></td><td>' + multi(m.in) + '</td><td class="ar">→</td><td>' + stg(m.cg, m.cgNo, 'cg') + '</td><td class="ar">→</td><td>' + stg(m.cc, m.ccNo, 'cc') + '</td><td><b>' + esc(m.end[0]) + '</b><span>' + esc(m.end[1] || '') + '</span></td><td>' + multi(m.due) + '</td></tr>').join('') + '</tbody></table></div>'; }
+  const noneB = () => '<div class="none-b"><svg viewBox="0 0 24 24"><path d="M4 5h16v15H4zM4 9h16M8 3v4M16 3v4M8 13h3M13 13h3M8 16.5h3"/></svg><b>계약번호-행번 입력 후 편성</b><span>라인별 소재입고 · 생산 일정</span></div>';
+  function kpi() { const K = P.kpi, f = P.late.foot, m = (P.lateP.match(/([\d,]+)건 · ([\d,]+)t: (.*)$/) || [0, '', '', '']);
+    const t = (l, v, u, s, hot, dot, extra) => '<a class="' + (hot ? 'hot' : '') + '"><div class="l">' + (dot ? '<i style="background:var(--' + dot + ')"></i>' : '') + esc(l) + '</div><div class="n"><b data-n="' + num(v) + '">' + esc(v) + '</b><small>' + esc(u) + '</small>' + (extra || '') + '</div><div class="s"><span>' + esc(s) + '</span></div></a>';
+    return t(K[0].l, K[0].v, K[0].u, K[0].b, 0) + t(K[1].l, K[1].v, '톤', K[1].b, 0, 'g') + t(K[2].l, K[2].v, '톤', K[2].b, 0, 'c') + t('납기 경과 예상', f[0], '건', '납기일 · 품명 ' + P.late.rows.length + '줄', 1, 0, '<span class="pc2">' + esc(f[1]) + '톤</span>') + t('이미 납기 경과', m[1], '건', m[3], 1, 0, '<span class="pc2">' + esc(m[2]) + '톤</span>'); }
+  function late() { const L = P.late; return '<section class="card pan"><div class="calh"><h2>' + esc(P.lateH[0]) + '<small>' + esc(P.lateH[1]) + '</small></h2></div><div class="xw"><table class="xt"><thead><tr>' + L.head.map((h) => '<th>' + esc(h) + '</th>').join('') + '</tr></thead><tbody>' + L.rows.map((r) => '<tr>' + r.map((c, i) => '<td class="' + (i === 6 ? 'bd' : i === 0 ? 'nm' : '') + '">' + (i === 1 ? '<b>' + esc(c) + '</b>' : esc(c)) + '</td>').join('') + '</tr>').join('') + '</tbody><tfoot><tr><td colspan="2">계</td><td>' + esc(L.foot[0]) + '</td><td>' + esc(L.foot[1]) + '</td><td colspan="3"></td></tr></tfoot></table></div></section>'; }
+  function prog() { const gs = []; P.prog.forEach((x) => { if (x.g) gs.push({ g: x.g, r: [] }); else gs[gs.length - 1].r.push(x); });
+    return '<section class="card pan"><div class="calh"><h2>' + esc(P.progH[0]) + '<small>' + esc(P.progH[1]) + '</small></h2></div><div class="pg2">' + gs.map((g) => { const k = g.g === '컬러' ? 'c' : 'g'; return '<div style="--e:var(--' + k + ');--es:var(--' + k + '-soft)"><h3><i style="background:var(--' + k + ')"></i>' + esc(g.g) + '</h3>' + g.r.map((x) => { const m = x.s.match(/^([\d,]+) \/ (.*)$/) || [0, x.s, '']; return '<div class="pr"><span class="nm2">' + esc(x.n) + '</span><div class="trk"><i style="width:' + x.w + '"></i></div><span class="pc">' + esc(x.pc) + '</span><small><b>' + esc(m[1]) + '</b> / ' + esc(m[2].replace(/t/g, '톤')) + '</small></div>'; }).join('') + '</div>'; }).join('') + '</div></section>'; }
+  function ed() { const T = P.edTabs, H = ['순서', '', '계약번호-행번', '강종', '두께 × 폭', '톤', '소재 입고', '시작', '끝', '납기', '여유', '라인', '고정', '시작일 지정', '납기 지정', ''];
+    const sec = (t, i) => { const E = P.ed[t.n], others = T.map((x) => x.n).filter((x) => isC(x) === isC(t.n));
+      return '<div class="lsec' + (i ? '' : ' on') + '" data-l="' + t.n + '"><div class="xw sc"><table class="xt"><thead><tr>' + H.map((h) => '<th>' + h + '</th>').join('') + '</tr></thead><tbody>' + E.rows.map((r) => '<tr><td class="no">' + r[0] + '</td><td><span class="mv"><button type="button" aria-label="위로">▲</button><button type="button" aria-label="아래로">▼</button></span></td><td class="cn">' + esc(r[1]) + (r[2] ? '<small>' + esc(r[2]) + '</small>' : '') + '</td><td><b>' + esc(r[3]) + '</b></td><td>' + esc(r[4]) + '</td><td><b>' + esc(r[5]) + '</b></td><td>' + esc(r[6]) + '</td><td>' + esc(r[7]) + '</td><td>' + esc(r[8]) + '</td><td>' + esc(r[9]) + '</td><td>' + (r[11] === 'b' ? '<span class="bd">' + esc(r[10]) + '</span>' : r[11] === 'g' ? '<span class="ok">' + esc(r[10]) + '</span>' : esc(r[10])) + '</td><td><select class="sel">' + others.map((o) => '<option' + (o === r[12] ? ' selected' : '') + '>' + o + '</option>').join('') + '</select></td><td><span class="fx"><button aria-pressed="true">—</button><button aria-pressed="false">순서</button><button aria-pressed="false">날짜</button></span></td><td><input type="text" class="inp" placeholder="연-월-일" aria-label="시작일 지정"></td><td><input type="text" class="inp" placeholder="연-월-일" aria-label="납기 지정"></td><td><button type="button" class="x" aria-label="빼기">×</button></td></tr>').join('') + '</tbody></table></div></div>'; };
+    return '<details class="card ed"><summary><span class="cv">›</span><h2>작업 순서</h2><div class="seg" id="eseg">' + T.map((t, i) => '<button data-l="' + t.n + '" aria-pressed="' + (i === 0) + '">' + t.n + ' ' + esc(t.c) + '</button>').join('') + '</div><span class="es" id="esum"></span></summary>' + T.map(sec).join('')
+      + '<div class="edf"><b>휴지 · S/D</b><select class="sel">' + ['1CGL', '2CGL', '1CCL', '2CCL', '3CCL', '4CCL'].map((l) => '<option>' + l + '</option>').join('') + '</select><input type="date" class="inp" value="' + esc(P.start) + '" aria-label="날짜"><input type="number" class="inp h" min="0" max="24" step="0.5" placeholder="시간" aria-label="시간"><button class="btn" type="button">넣기</button></div>'
+      + '<div class="hist"><b>조정 이력</b>' + P.hist.map((h) => { const m = h.match(/^(\d+\/\d+ \d+:\d+) (.*)$/) || [0, '', h]; return '<span><time>' + esc(m[1]) + '</time>' + esc(m[2]) + '</span>'; }).join('') + '</div></details>'; }
+  function grid() { if (P.empty) return '<div class="calh"><h2>생산 일정</h2></div>' + noneB();
+    const lg = '<div class="legend"><span><i style="background:var(--az)"></i>AZ</span><span><i style="background:var(--al)"></i>AL</span><span><i style="background:var(--mac)"></i>MAC</span><span><i style="background:var(--cc)"></i>컬러</span><span><i class="hat"></i>휴지</span><span><b class="pl">M/C</b></span><span><b class="pl sd">S/D</b></span><span><b class="pl ts">TEST</b></span><span><b class="pl cl">수리</b></span></div>';
+    return '<div class="calh"><h2>' + esc(st.view === '달력' ? P.title : P.flowT.split(' · ')[0]) + '<small>' + (st.view === '달력' ? '톤' : esc(P.flowT.split(' · ')[1] || '')) + '</small></h2>' + (st.view === '달력' && P.dep.length ? '<div class="deps" id="deps">' + P.dep.map((d) => '<button type="button" data-dep="' + esc(d.n) + '" aria-pressed="' + (st.dep === d.n) + '">' + esc(d.n) + '<b>' + esc(d.v) + '</b></button>').join('') + '</div>' : '') + '<div class="rt">' + (st.view === '달력' ? lg : '') + segH('vw', ['달력', '소재 흐름'], st.view) + '</div></div>' + (st.view === '달력' ? calendar() : flow()); }
+  function draw(i) { P = S.plans[i]; st = { view: '달력', dep: null }; const e = P.empty;
+    $('#as').innerHTML = esc(P.sub) + ' · <b>' + esc(P.upd) + '</b>';
+    $('#body').innerHTML = '<section class="card opt en"><input class="inp" style="width:250px" value="' + esc(P.name) + '" placeholder="판 이름(예: 1월 컬러수출 선행)" aria-label="판 이름"><span class="vr"></span><span class="lb">추천 순서</span>' + segH('rule', ['납기 우선', '전환 최소', '소재입고순'], P.rule) + '<span class="lb">소재 입고</span>' + segH('part', ['전량 입고 후 생산', '입고분 먼저 생산'], P.part) + '<span class="lb">시작</span><input type="date" class="inp" value="' + esc(P.start) + '" aria-label="시작"><span class="sp"></span><label class="sw"><input type="checkbox"' + (P.usecal ? ' checked' : '') + '><i></i>가동 일정 반영</label><label class="sw"><input type="checkbox"' + (P.famwin ? ' checked' : '') + '><i></i>도금 강종 구간 맞춤</label><a class="lnk" href="runcal.html">가동 일정 고치기</a><em>' + esc(P.rcat) + '</em><span class="vr"></span><label class="sw"><input type="checkbox"><i></i>이전 판 비교</label></section>'
+      + '<section class="card add' + (e ? ' on' : '') + '" id="add"><textarea spellcheck="false" placeholder="' + esc(S.ph.in) + '" aria-label="계약번호-행번"></textarea>' + S.modes.map((m, j) => '<label class="o"><input type="radio" name="mode"' + (j ? '' : ' checked') + '><i></i><div><b>' + esc(m.b) + '</b><span>' + esc(m.s) + '</span></div></label>').join('') + '<div class="bt"><button class="btn" type="button">초기화</button><button class="btn pri" type="button">편성</button></div></section>'
+      + (e ? '' : '<section class="card kp en" style="--i:1">' + kpi() + '</section>')
+      + '<section class="card calc en" style="--i:2" id="grid">' + grid() + '</section>'
+      + (e ? '' : '<div class="two en" style="--i:3">' + late() + prog() + '</div>' + ed())
+      + '<details class="base"><summary>계산 기준</summary><p>' + esc(S.foot) + '</p></details>';
+    $('#addb').hidden = !!e; RN.seg($('#rule')); RN.seg($('#part')); RN.count($('#body')); bind(); }
+  function bind() { const g = $('#grid'); if ($('#vw')) RN.seg($('#vw'));
+    if ($('#eseg')) { RN.seg($('#eseg')); const es = (n) => { $('#esum').innerHTML = P.ed[n].sum.split(' · ').map((x, i) => i ? esc(x) : '<b>' + esc(x.replace('t', '톤')) + '</b>').join(' · '); }; es(P.edTabs[0].n);
+      $('#eseg').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; e.preventDefault(); const d = b.closest('details'); d.open = true; $$('.lsec', d).forEach((s) => s.classList.toggle('on', s.dataset.l === b.dataset.l)); es(b.dataset.l); });
+ }
+    $$('.xt .fx').forEach((f) => f.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) $$('button', f).forEach((x) => x.setAttribute('aria-pressed', x === b)); })); }
+  $('#pg').innerHTML = '<div class="ph en"><h1>생산 일정 시뮬레이션</h1><span class="as" id="as"></span><span class="sp"></span><select class="sel" id="ver" aria-label="저장한 판">' + S.vers.map((v, i) => '<option value="' + i + '">' + esc(v) + '</option>').join('') + '</select><button class="btn" type="button" id="addb">+ 주문 추가</button><button class="btn" type="button">' + dl + '엑셀</button><button class="btn" type="button">다른 이름으로 저장</button><button class="btn pri" type="button">저장</button></div>'
+    + RN.tabs(D.nav, gi, CUR) + '<div id="body"></div>';
+  const first = S.plans.findIndex((p) => !p.empty); $('#ver').value = first < 0 ? 0 : first; draw(first < 0 ? 0 : first);
+  const reseg = () => $$('.seg').forEach((el) => { const p = $('.pill', el), b = $('button[aria-pressed="true"]', el); if (p && b) { p.style.left = b.offsetLeft + 'px'; p.style.width = b.offsetWidth + 'px'; } }); RN.ink(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { RN.ink(); reseg(); });
+  $('#ver').addEventListener('change', (e) => draw(+e.target.value));
+  $('#addb').addEventListener('click', () => $('#add').classList.toggle('on'));
+  // 달력 안 누르기: 보기 전환 · 부서 강조
+  $('#body').addEventListener('click', (e) => { const v = e.target.closest('#vw button'), dp = e.target.closest('#deps button');
+    if (v) { st.view = v.textContent; st.dep = null; $('#grid').innerHTML = grid(); RN.seg($('#vw')); }
+    if (dp) { st.dep = st.dep === dp.dataset.dep ? null : dp.dataset.dep; $$('#deps button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.dep === st.dep)); $$('.gt tbody tr[data-dep]').forEach((tr) => tr.classList.toggle('dim', !!st.dep && tr.dataset.dep !== st.dep)); } });
+  // 십자 강조 + 값 풍선
+  const tip = $('#tip'); let last = null;
+  const clear = () => { $$('.gt .hv, .gt .hx').forEach((x) => x.classList.remove('hv', 'hx')); tip.classList.remove('on'); };
+  $('#body').addEventListener('mousemove', (e) => { const tb = e.target.closest('.gt'); const td = tb && e.target.closest('td[data-col]'); if (!td) { if (last) { clear(); last = null; } return; }
+    if (td !== last) { clear(); last = td; const c0 = +td.dataset.col, c1 = c0 + (td.colSpan || 1) - 1;
+      $$('td[data-col]', tb).forEach((x) => { const a = +x.dataset.col, b = a + (x.colSpan || 1) - 1; if (a <= c1 && b >= c0) x.classList.add('hv'); });
+      [...td.parentNode.children].forEach((x) => x.classList.add('hv')); td.classList.add('hx');
+      const ths = $$('thead tr:first-child th', tb); if (ths[c0 + 3]) ths[c0 + 3].classList.add('hv');
+      const d = P.days[c0], t = td.dataset.v || td.textContent.trim(), mo = +P.start.slice(5, 7);
+      if (t) { tip.innerHTML = '<span>' + [td.dataset.line, td.dataset.k === '표시' ? '' : td.dataset.k, mo + '/' + d.d + ' ' + d.w].filter(Boolean).map(esc).join(' · ') + '</span><b>' + esc(t) + (/^[\d,.]+$/.test(t) ? '톤' : '') + '</b>'; tip.classList.add('on'); } }
+    tip.style.left = Math.min(innerWidth - tip.offsetWidth - 12, e.clientX + 14) + 'px'; tip.style.top = (e.clientY + 16) + 'px'; });
+  $('#body').addEventListener('mouseleave', () => { clear(); last = null; });
+})();
+</script></body></html>

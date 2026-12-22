@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>도금 생산 · 주문 진행 · 가동포털</title>
+<link rel="stylesheet" href="rn.css">
+<style>
+/* 도금 생산 · 주문 진행 — 표는 사내 메일 양식 그대로(줄 · 칸 · 칸 색은 d_dg_prog.json 에 담긴 옛 화면 값). 바깥 틀 · 제목 · 단추 · 글꼴만 새 판 */
+.dg { --e: var(--g); --es: var(--g-soft); }
+.dg .kp { grid-template-columns: repeat(4, 1fr); position: relative; } .dg .kp::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--g); z-index: 1; }
+.dg .kp a { padding: 12px 18px 11px 22px; } .dg .kp .s { margin-top: 6px; } .dg .kp .trk { --e: var(--g); --es: var(--g-soft); height: 8px; margin-top: 8px; } .dg .kp .s span b { color: var(--ink2); font-weight: 700; } .dg .kp .s span b.neg { color: var(--bad); }
+.dg .kp .n b { font-size: 28px; } .dg .kp .n small.u { margin-left: 0; } .dg .kp .n .of { margin-left: auto; font-size: 13.5px; color: var(--ink3); } .dg .kp .n .of b { font-size: 15px; font-weight: 720; color: var(--ink2); letter-spacing: -.01em; }
+.hd { display: flex; align-items: center; gap: 14px; padding: 11px 18px 10px; flex-wrap: wrap; min-height: 50px; }
+.hd h2 { margin: 0; font-size: 18px; font-weight: 740; letter-spacing: -.02em; white-space: nowrap; } .hd h2 small { font-size: 13.5px; font-weight: 500; color: var(--ink3); margin-left: 6px; }
+.hd .sp { flex: 1; } .hd .as { font-size: 13.5px; color: var(--ink3); white-space: nowrap; }
+.blk { overflow: clip; margin-bottom: 16px; }
+/* 메일 양식 표: 바탕은 늘 흰 종이, 칸 색은 양식 색 그대로 */
+.sheet { background: #fff; color: #101828; border-top: 1px solid var(--sep); }
+.sheet.sc { overflow-x: auto; }
+table.mt { border-collapse: separate; border-spacing: 0; width: 100%; font-size: 12.5px; }
+.mt th, .mt td { border-right: 1px solid #c3cad5; border-bottom: 1px solid #c3cad5; height: 20px; padding: 0 4px; text-align: center; white-space: nowrap; font-variant-numeric: tabular-nums; letter-spacing: -.025em; line-height: 1.25; background: #fff; color: #101828; font-weight: 400; }
+.mt thead th { position: sticky; top: 56px; z-index: 5; height: 26px; } .mt thead tr:nth-child(2) th { top: 82px; } .mt thead tr:last-child th, .mt thead th[rowspan="2"] { border-bottom: 2px solid #2a3445; }
+.sheet.sc .mt thead th { position: static; }
+.mt tr > :last-child { border-right: 0; }
+.mt th span, .mt td span { font-size: 1em !important; }
+.mt .gsep { border-left: 2px solid #2a3445; } .mt tr > .gsep:first-child { border-left: 0; }
+.mt .gap { border-bottom-color: transparent; background: #fff !important; min-width: 10px; padding: 0; }
+.mt td.run { line-height: 1.45; font-size: 13px; }
+.mt tbody tr:hover > :not(.run) { box-shadow: inset 0 0 0 99px color-mix(in srgb, var(--g) 9%, transparent); }
+.mt.t2 { table-layout: fixed; } .mt.t2 th, .mt.t2 td { padding: 0 1px; } .mt.t2 thead th { height: 24px; } .mt.t2 thead tr:nth-child(2) th { top: 80px; }
+.mt.t2 col.c0 { width: 56px; } .mt.t2 col.c1 { width: 68px; } .mt.t2 col.ct { width: 74px; }
+.mt.t2 tbody + tbody > tr:nth-child(-n+2) > * { border-top: 2px solid #2a3445; }
+.mt.t2 tr.sp td, .mt.t2 tr.sp th { height: 52px; white-space: normal; line-height: 1.3; font-size: 12px; }
+.ftn { flex: 1; min-width: 260px; align-self: center; font-size: 13.5px; color: var(--ink2); line-height: 1.7; padding-left: 8px; }
+.bxs { display: flex; gap: 14px; padding: 12px 18px 14px; flex-wrap: wrap; align-items: flex-start; }
+.bxs .sheet { border: 1px solid #2a3445; border-radius: 8px; overflow: hidden; } .bxs .mt { width: 250px; font-size: 13px; } .bxs .mt th, .bxs .mt td { height: 22px; } .bxs .mt tr:last-child > * { border-bottom: 0; } .bxs .mt th { width: 54%; }
+html[data-theme="dark"] .sheet { border-top-color: var(--sep); }
+@media (max-width: 1420px) { table.mt { font-size: 12px; } .mt th, .mt td { padding: 0 2px; letter-spacing: -.04em; } .mt.t2 col.c0 { width: 46px; } .mt.t2 col.c1 { width: 60px; } .mt.t2 col.ct { width: 62px; } .mt.t2 tr.sp td { font-size: 12px; } .dg .kp .n b { font-size: 24px; } }
+</style></head><body>
+<main class="page dg" id="pg"></main>
+<script src="rn.js"></script>
+<script>
+(async function () {
+  const { $, $$, esc, num } = RN, CUR = 'dg_prog.html';
+  const [D, A] = await Promise.all([fetch('data.json').then((r) => r.json()), fetch('d_dg_prog.json').then((r) => r.json())]);
+  const gi = RN.shell(D.nav, CUR, D.fresh);
+  const T1 = A.tables[0], BX = A.tables.slice(1, 4), T2 = A.tables[4];
+
+  /* 칸 하나: 글 · 묶음 · 색 · 굵기 · 굵은 선을 옛 화면 값 그대로 */
+  const cell = (c, top2, bot2) => { const k = c.c || '', st = [];
+    if (c.bg) st.push('background:' + c.bg); if (c.fg) st.push('color:' + c.fg); if (c.b) st.push('font-weight:700');
+    const bd = c.bd || {};
+    if (/dp-run\b/.test(k)) ['T', 'R', 'B', 'L'].forEach((s) => { if (bd[s]) st.push('border-' + { T: 'top', R: 'right', B: 'bottom', L: 'left' }[s] + ':' + bd[s][0] + 'px solid ' + bd[s][1]); });
+    else { if (top2) st.push('border-top:2px solid ' + top2); if (bot2) st.push('border-bottom:2px solid ' + bot2); }
+    const cls = [/gsep/.test(k) && !/dp-run\b/.test(k) ? 'gsep' : '', /dp-gap/.test(k) ? 'gap' : '', /dp-run\b/.test(k) ? 'run' : ''].filter(Boolean).join(' ');
+    const tag = c.g === 'h' ? 'th' : 'td';
+    return '<' + tag + (cls ? ' class="' + cls + '"' : '') + (c.rs ? ' rowspan="' + c.rs + '"' : '') + (c.cs ? ' colspan="' + c.cs + '"' : '') + (st.length ? ' style="' + st.join(';') + '"' : '') + '>' + (c.h || esc(c.t)) + '</' + tag + '>'; };
+  const edge = (r, s) => { const c = r && r.cells.find((x) => x.bd && x.bd[s] && !/dp-run\b/.test(x.c || '')); return c ? c.bd[s][1] : ''; };
+  const table = (T, cls, cols) => { const R = T.rows; let h = '', b = '', cur = null;
+    R.forEach((r, i) => { const t2 = edge(r, 'T') && !edge(R[i - 1], 'B') ? edge(r, 'T') : '', b2 = edge(r, 'B');
+      const tr = '<tr' + (/dp-sp/.test(r.c) ? ' class="sp"' : '') + '>' + r.cells.map((c) => cell(c, t2, b2)).join('') + '</tr>';
+      if (r.body < 0) h += tr; else { if (cur !== r.body) { b += (cur === null ? '' : '</tbody>') + '<tbody>'; cur = r.body; } b += tr; } });
+    return '<table class="mt ' + cls + '">' + (cols || '') + (h ? '<thead>' + h + '</thead>' : '') + b + '</tbody></table>'; };
+
+  /* 결론 줄: 합 계 · 강종별 실적 계와 월차 · 판생 차이(표의 같은 값) */
+  const H0 = T1.rows[0].cells, lab = (i) => H0[i].t.replace(/\(/, ' (');
+  const fam = T1.rows.filter((r) => /dp-all|dp-fam/.test(r.c)).sort((a, b) => /dp-all/.test(b.c) - /dp-all/.test(a.c));
+  const neg = (t) => '<b class="' + (/^-\d/.test(t) ? 'neg' : '') + '">' + esc(t) + '</b>';
+  const kp = fam.map((r) => { const c = r.cells.map((x) => x.t), p = num(c[1]) ? Math.min(100, (num(c[5]) || 0) / num(c[1]) * 100) : 0;
+    return '<a><div class="l">' + esc(c[0].replace(/\s+/g, ' ')) + '</div><div class="n"><b>' + esc(c[5]) + '</b>' + (c[5] === '-' ? '' : '<small class="u">톤</small>') + '<span class="of">' + esc(lab(1)) + ' <b>' + esc(c[1]) + '</b></span></div><div class="trk"><i style="width:' + p.toFixed(1) + '%"></i></div>'
+      + '<div class="s"><span>' + esc(lab(1)) + ' 차이 ' + neg(c[6]) + '</span><span>' + esc(lab(2)) + ' ' + esc(c[2]) + ' · 차이 ' + neg(c[7]) + '</span></div></a>'; }).join('');
+
+  const days = T2.rows[0].cells.length - 2;
+  const cols2 = '<colgroup><col class="c0"><col class="c1">' + '<col>'.repeat(days) + '<col class="ct"></colgroup>';
+  const mon = (A.sub.match(/(\d{4})년 (\d+)월/) || []), ym = mon[1] ? "'" + mon[1].slice(2) + '. ' + mon[2] + '월' : '';
+  $('#pg').innerHTML = '<div class="ph en"><h1>' + esc(A.title) + '</h1><span class="as">' + esc(A.sub).replace(/(\d+\/\d+)까지/, '<b>$1</b>까지') + ' · ' + esc(A.upd) + '</span><span class="sp"></span><button class="ico" type="button" title="도금공장 생산 계획 및 실적 · 소재 진행 · 과부족(강종 → 부서, 톤)" aria-label="도움말">?</button><button class="btn" type="button">이전 양식</button></div>'
+    + RN.tabs(D.nav, gi, CUR)
+    + '<section class="card kp en" style="--i:1">' + kp + '</section>'
+    + '<section class="card blk en" style="--i:2"><div class="hd"><h2>도금공장 생산 계획 및 실적 · 소재 진행<small>' + esc(ym) + ' · 톤</small></h2></div>'
+    + '<div class="sheet" id="s1">' + table(T1, 't1') + '</div>'
+    + '<div class="bxs">' + BX.map((t) => '<div class="sheet">' + table(t, 'bx') + '</div>').join('') + '<div class="ftn">' + esc(A.note.replace(/^\* /, '')) + '</div></div></section>'
+    + '<section class="card blk en" style="--i:3"><div class="hd"><h2>도금공장 가동계획 (실적)<small>' + esc(ym) + ' · 톤</small></h2></div><div class="sheet" id="s2">' + table(T2, 't2', cols2) + '</div></section>';
+  RN.ink();
+  /* 표가 창보다 넓을 때만 옆으로 밀기(그때는 머리 줄 고정을 푼다) */
+  const fit = () => $$('#s1, #s2').forEach((s) => { s.classList.remove('sc'); if (s.firstChild.scrollWidth > s.clientWidth + 1) s.classList.add('sc'); });
+  fit(); addEventListener('resize', fit);
+})();
+</script></body></html>

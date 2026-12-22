@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>주차별 대상재 · 가동포털</title>
+<link rel="stylesheet" href="rn.css">
+<style>
+/* 주차 판: 계 + 6주 */
+.wkc { display: grid; grid-template-columns: 220px repeat(6, 1fr); margin-bottom: 16px; overflow: hidden; }
+.wkc .h { padding: 16px 20px 14px; border-right: 2px solid var(--sep); display: flex; flex-direction: column; justify-content: center; min-width: 0; }
+.wkc .h span { font-size: 13.5px; font-weight: 650; color: var(--ink2); }
+.wkc .h b { font-size: 32px; font-weight: 760; letter-spacing: -.03em; line-height: 1.15; color: var(--bad); white-space: nowrap; } .wkc .h b small { font-size: 14px; font-weight: 600; color: var(--ink3); margin-left: 4px; letter-spacing: 0; }
+.wkc .h em { font-style: normal; font-size: 13.5px; color: var(--ink3); white-space: nowrap; } .wkc .h em i { font-style: normal; font-weight: 700; color: var(--ink); }
+.wkc button { text-align: left; padding: 14px 16px 13px; border-right: 1px solid var(--line); min-width: 0; position: relative; transition: background-color .15s; }
+.wkc button:last-child { border-right: 0; } .wkc button:hover { background: var(--card2); }
+.wkc button[aria-pressed="true"] { background: color-mix(in srgb, var(--c) 8%, var(--card)); box-shadow: inset 0 -3px 0 var(--c); }
+.wkc .l { display: flex; align-items: baseline; gap: 7px; font-size: 14.5px; font-weight: 720; white-space: nowrap; } .wkc .l small { font-size: 13.5px; font-weight: 500; color: var(--ink3); }
+.wkc .n { display: flex; align-items: baseline; gap: 5px; margin-top: 3px; white-space: nowrap; } .wkc .n b { font-size: 24px; font-weight: 760; letter-spacing: -.03em; color: var(--bad); } .wkc .n small { font-size: 13.5px; color: var(--ink3); }
+.wkc .trk { height: 6px; margin-top: 7px; --e: var(--c); --es: color-mix(in srgb, var(--ink) 9%, transparent); }
+.wkc .s { margin-top: 7px; font-size: 13.5px; color: var(--ink3); white-space: nowrap; } .wkc .s i { font-style: normal; font-weight: 700; color: var(--ink); }
+/* 표 */
+.calc { overflow: clip; }
+.calh .lseg { display: inline-flex; gap: 6px; } .calh .lseg button { height: 30px; padding: 0 12px; border: 1px solid var(--line); border-radius: 8px; font-size: 13.5px; font-weight: 600; color: var(--ink2); white-space: nowrap; transition: border-color .15s, background-color .15s; }
+.calh .lseg button small { font-size: 13.5px; font-weight: 500; color: var(--ink3); margin-left: 5px; } .calh .lseg button:hover { border-color: var(--ink3); }
+.calh .lseg button[aria-pressed="true"] { background: var(--ink); color: var(--card); border-color: var(--ink); } .calh .lseg button[aria-pressed="true"] small { color: inherit; opacity: .75; }
+.calh .rt { margin-left: auto; display: flex; gap: 8px; align-items: center; }
+.xw { border-top: 1px solid var(--sep); }
+table.xt { border-collapse: separate; border-spacing: 0; width: 100%; font-size: 13.5px; } table.xt.all { table-layout: fixed; } .xt.all thead th:first-child { width: 120px; } .xt.all thead th:nth-child(2) { width: 130px; }
+.xt th, .xt td { border-right: 1px solid var(--cell); border-bottom: 1px solid var(--cell); height: 32px; padding: 0 8px; text-align: center; white-space: nowrap; font-variant-numeric: tabular-nums; font-weight: 500; }
+.xt tr > :last-child { border-right: 0; }
+.xt thead th { position: sticky; top: 56px; z-index: 3; background: var(--card2); font-weight: 650; color: var(--ink2); height: 44px; border-bottom: 2px solid var(--sep); line-height: 1.25; }
+.xt thead th small { display: block; font-size: 12.5px; font-weight: 500; color: var(--ink3); }
+.xt .ln { background: var(--card2); font-size: 15px; font-weight: 740; color: var(--ink); border-right: 1px solid var(--cell); width: 96px; box-shadow: inset 4px 0 0 var(--c); }
+.xt .rh { color: var(--ink2); font-weight: 600; background: var(--card2); border-right: 2px solid var(--sep); width: 104px; }
+.xt.wk .rh { border-right: 1px solid var(--cell); } .xt.wk td.it { border-right: 2px solid var(--sep); font-weight: 700; color: var(--ink); }
+.xt .gsep { border-left: 2px solid var(--sep); font-weight: 720; }
+.xt tr.gr > * { border-top: 2px solid var(--sep); }
+.xt td.lo { color: var(--bad); font-weight: 700; } .xt td.hi { color: var(--warn); font-weight: 700; } .xt td.kk { font-weight: 720; color: var(--ink); }
+.xt td small { font-size: 12.5px; color: var(--ink3); font-weight: 500; }
+.xt tr.k td { color: var(--ink); }
+.xt tr.sumr > * { background: color-mix(in srgb, var(--ink) 5%, var(--card)); font-weight: 740; color: var(--ink); }
+.xt tr.sumr.tt0 > * { border-top: 2px solid var(--sep); } .xt tr.sumr.end > * { border-bottom: 2px solid var(--sep); }
+.xt tr.sumr td.lo { color: var(--bad); } .xt tr.sumr td.hi { color: var(--warn); }
+.xt tr.none td { color: var(--ink3); }
+.xt tbody tr:hover > td:not(.ln) { background-image: linear-gradient(color-mix(in srgb, var(--c) 9%, transparent), color-mix(in srgb, var(--c) 9%, transparent)); }
+.xt tr.ov td { background: var(--warn-soft); color: var(--warn); font-weight: 700; height: 28px; }
+.xt td.cn { font-weight: 720; color: var(--ink); letter-spacing: -.01em; } .xt td.m-no { color: var(--warn); font-weight: 650; }
+.xt tfoot td { background: color-mix(in srgb, var(--ink) 5%, var(--card)); font-weight: 740; border-top: 2px solid var(--sep); border-bottom: 0; }
+.xt.con { font-size: 13px; } .xt.con th, .xt.con td { padding: 0 6px; } .xt.con thead th { white-space: normal; }
+.none-b { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; min-height: 260px; border-top: 1px solid var(--sep); color: var(--ink3); font-size: 14.5px; }
+.none-b b { font-size: 18px; font-weight: 740; color: var(--ink); letter-spacing: -.02em; }
+.none-b svg { width: 34px; height: 34px; fill: none; stroke: var(--cell); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; margin-bottom: 4px; }
+.sw { animation: en .35s var(--ease) both; } [hidden] { display: none !important; }
+details.base { margin-top: 14px; font-size: 13.5px; color: var(--ink2); } details.base summary { display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); font-weight: 600; cursor: pointer; list-style: none; } details.base summary::-webkit-details-marker { display: none; }
+details.base summary::before { content: '+'; font-weight: 700; color: var(--ink3); } details.base[open] summary::before { content: '−'; } details.base p { margin: 10px 2px 0; line-height: 1.6; max-width: 1200px; }
+@media (max-width: 1420px) { .wkc .h { padding: 12px 14px; } .wkc .h em { white-space: normal; } .wkc { grid-template-columns: 180px repeat(6, 1fr); } .wkc button { padding: 12px 12px; } .wkc .n b { font-size: 21px; } .wkc .h b { font-size: 27px; } .wkc .l small { font-size: 12.5px; } .xt.con { font-size: 12px; } .xt.con th, .xt.con td { padding: 0 4px; } }
+</style></head><body>
+<main class="page" id="pg"></main>
+<script src="rn.js"></script>
+<script>
+(async function () {
+  const { $, $$, esc, num } = RN, CUR = 'wselm.html';
+  const [D, W] = await Promise.all([fetch('data.json').then((r) => r.json()), fetch('d_wselm.json').then((r) => r.json())]);
+  const gi = RN.shell(D.nav, CUR, D.fresh);
+  const st = { tab: 'all', wk: 0, line: null };
+  // 전 라인 줄에서 주차별 가동계획 · 선정 · 과부족
+  const tot = W.all.body.slice(-3).map((r) => r.x.filter((c) => !/ln|rh/.test(c.c || '')).map((c) => c.t));
+  const sgn = (s) => String(s).replace(/^-/, '−');
+  const wkc = '<div class="h"><span>6주 과부족</span><b>' + sgn(tot[2][6]) + '<small>톤</small></b><em>선정 <i>' + esc(tot[1][6]) + '</i> / 가동계획 <i>' + esc(tot[0][6]) + '</i>톤</em></div>'
+    + W.weeks.map((w, i) => { const p = num(tot[0][i]), s = num(tot[1][i]); return '<button type="button" data-wk="' + i + '" aria-pressed="false"><div class="l">' + esc(w.n) + '<small>' + esc(w.r) + '</small></div><div class="n"><b>' + sgn(tot[2][i]) + '</b><small>톤</small></div><div class="trk"><i style="width:' + (p ? Math.min(100, s / p * 100).toFixed(1) : 0) + '%"></i></div><div class="s">선정 <i>' + esc(tot[1][i]) + '</i> / 가동계획 <i>' + esc(tot[0][i]) + '</i></div></button>'; }).join('');
+  const cell = (c, tag, extra) => { const h = c.h ? c.h.split('|') : null; const inner = h ? (tag === 'th' ? esc(h[0]) + '<small>' + esc(h[1]) + '</small>' : '<b>' + esc(h[0]) + '</b><small>' + esc(h[1]) + '</small>') : esc(sgn(c.t)); return '<' + tag + ' class="' + esc((c.c || '') + (extra || '')) + '"' + (c.rs ? ' rowspan="' + c.rs + '"' : '') + (c.cs ? ' colspan="' + c.cs + '"' : '') + '>' + inner + '</' + tag + '>'; };
+  const table = (t, kind) => { let inTot = false;
+    const body = t.body.map((r, ri) => { const f = r.x[0], isLn = /\bln\b/.test(f.c || ''); if (isLn) inTot = f.t === '전 라인';
+      const sumr = /wsum/.test(r.c) || inTot, none = r.x.some((c) => c.cs > 4 && !/wsum/.test(r.c));
+      let k = 0; const tds = r.x.map((c) => { const lab = /\b(ln|rh)\b/.test(c.c || ''); const it = kind === 'wk' && !lab && !c.cs && k++ === 0 && !/wsum/.test(r.c) ? ' it' : ''; return cell(c, 'td', it); }).join('');
+      return '<tr class="' + (isLn ? 'gr ' : '') + (sumr ? 'sumr ' : '') + (inTot && isLn ? 'tt0 ' : '') + (none ? 'none ' : '') + esc(r.c.replace('wsum', '')) + '">' + tds + '</tr>'; }).join('');
+    return '<div class="xw"><table class="xt ' + kind + '"><thead>' + t.head.map((r) => '<tr>' + r.x.map((c) => cell(c, 'th')).join('') + '</tr>').join('') + '</thead><tbody>' + body + '</tbody>' + (t.foot.length ? '<tfoot>' + t.foot.map((r) => '<tr>' + r.x.map((c) => cell(c, 'td')).join('') + '</tr>').join('') + '</tfoot>' : '') + '</table></div>'; };
+  const none = (a, b) => '<div class="none-b"><svg viewBox="0 0 24 24"><path d="M4 6h16v13H4zM4 10h16M9 14h6"/></svg><b>' + esc(a) + '</b>' + (b ? '<span>' + esc(b) + '</span>' : '') + '</div>';
+  const lg = '<div class="legend"><span><i style="background:var(--c);border-color:transparent"></i>선정 / 가동계획</span><span><b style="color:var(--bad)">빨강</b> 부족</span><span><b style="color:var(--warn)">주황</b> 계획 외 · 초과</span></div>';
+  function body() {
+    const w = W.weeks[st.wk];
+    if (st.tab === 'all') return '<div class="calh"><h2>전체<small>톤</small></h2><div class="sum"><div>가능일수 = 선정 / 가동 가능</div></div>' + lg + '</div>' + table(W.all, 'all');
+    if (st.tab === 'wk') { const t = W.wk[st.wk]; return '<div class="calh"><h2>' + esc(w.n) + '<small>' + esc(w.r) + ' · 톤</small></h2><div class="sum"><div>가능일수 = 선정 / 가동 가능</div></div>' + lg + '</div>' + (t.body ? table(t, 'wk') : none(t.empty)); }
+    const c = W.con[st.wk], lines = c.lines || ['1CCL', '2CCL', '3CCL', '4CCL'].map((n) => ({ n, c: '0건' })), sel = st.line || c.sel || lines[0].n; const has = c.t && sel === c.sel;
+    return '<div class="calh"><h2>' + esc(w.n) + ' 계약번호<small>' + esc(w.r) + '</small></h2><div class="lseg" id="ls">' + lines.map((l) => '<button type="button" data-l="' + l.n + '" aria-pressed="' + (l.n === sel) + '">' + l.n + '<small>' + esc(l.c) + '</small></button>').join('') + '</div><div class="rt"><button class="btn" type="button">계약번호 복사</button><button class="btn" type="button"><svg viewBox="0 0 24 24"><path d="M12 4v11M7.5 11 12 15.5 16.5 11M5 19.5h14"/></svg>엑셀</button></div></div>'
+      + (has ? table(c.t, 'con') : none(sel + ' ' + w.n + ' 선정 주문 없음', w.r));
+  }
+  $('#pg').innerHTML = '<div class="ph en"><h1>주차별 대상재</h1><span class="as">' + esc(W.at).replace(/(\d+\/\d+ \d+:\d+)/g, '<b>$1</b>') + '</span><span class="sp"></span><div class="seg" id="tab"><button data-t="all" aria-pressed="true">전체</button><button data-t="wk" aria-pressed="false">주간</button><button data-t="con" aria-pressed="false">주차별 계약번호</button></div></div>'
+    + RN.tabs(D.nav, gi, CUR)
+    + '<section class="card wkc en" style="--i:1">' + wkc + '</section>'
+    + '<section class="card calc en" style="--i:2" id="bd"></section><details class="base" id="base"><summary>기준</summary><p></p></details>';
+  const draw = (anim) => { const ft = (W.foot[st.tab] || []).concat(st.tab === 'con' && W.con[st.wk].note ? [W.con[st.wk].note] : []); $('#base').hidden = !ft.length; $('#base p').textContent = ft.join(' '); $('#bd').innerHTML = '<div class="' + (anim ? 'sw' : '') + '">' + body() + '</div>'; $$('.wkc button').forEach((b) => b.setAttribute('aria-pressed', st.tab !== 'all' && +b.dataset.wk === st.wk)); };
+  draw(); RN.ink(); RN.seg($('#tab')); if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { RN.ink(); $$('.seg').forEach((el) => { const p = $('.pill', el), b = $('button[aria-pressed="true"]', el); if (p && b) { p.style.left = b.offsetLeft + 'px'; p.style.width = b.offsetWidth + 'px'; } }); });
+  $('#tab').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; st.tab = b.dataset.t; st.line = null; draw(1); });
+  $('.wkc').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; st.wk = +b.dataset.wk; st.line = null; if (st.tab === 'all') $('#tab [data-t="wk"]').click(); else draw(1); });
+  $('#bd').addEventListener('click', (e) => { const b = e.target.closest('#ls button'); if (!b) return; st.line = b.dataset.l; draw(1); });
+})();
+</script></body></html>
