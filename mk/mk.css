@@ -106,3 +106,6 @@ table.mk-o td.tx { max-width: 128px !important; } table.mk-o input.q { width: 54
 .mk-m { padding: 2px 5px !important; }
 @media (max-width: 1700px) { table.mk-o td.tx { max-width: 70px !important; } }
 @media (max-width: 1440px) { table.mk-o td.tx { max-width: 44px !important; } .mk-m { padding: 2px 3px !important; font-size: 11.5px; } }
+
+@media (max-width: 1700px) { table.mk-o td.tx { max-width: 62px !important; } }
+@media (max-width: 1440px) { table.mk-o td.tx { max-width: 40px !important; } }
