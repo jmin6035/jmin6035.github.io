@@ -50,7 +50,7 @@
       + `<tr class="cpg"><th rowspan="2" class="dom">향선</th><th rowspan="2">그룹</th><th colspan="4" class="cph cpg1">생산</th><th colspan="4" class="cph cpg2 s2">소재 재고 <small>${at}</small></th></tr>`
       + `<tr><th>월차(조정) 계획</th><th>실적 <small>~${md(O.upto)}</small></th><th>계획 대비</th><th>진도율 <small>경과 ${(ELP * 100).toFixed(0)}%</small></th>`
       + `<th class="s2">재고</th><th>매치 완료 <small>주문 정해짐</small></th><th>미매치 <small>가능중량</small></th><th>장기 <small>90일 이상</small></th></tr></thead><tbody>${body}</tbody></table></div>`
-      + `<p class="small">컬러수출그룹 = 담당자로 건재 · 가전 구분, 주문외 = 등급 1 아닌 제품(재처리 · 등급 6 · 7 제외). 소재 재고 = 소재재고List(CC) 가용소재(사용가능 · 작업지시대기 · 가공대기 · 가공대상) + 가공대상(도금 자가재 ${n0(O.stockProc)}t), 재고 = 매치 완료(소재 매치 · 작업지시로 쓸 주문이 정해진 코일) + 미매치(새 주문에 쓸 수 있는 코일)${O.stockUnk > 0.5 ? ` · 담당자 미지정 ${n0(O.stockUnk)}t 제외` : ''}</p>`);
+      + `<p class="small">컬러수출그룹 = 담당자로 건재 · 가전 구분, 1급외 = 등급 1 아닌 제품(재처리 · 등급 6 · 7 제외). 소재 재고 = 소재재고List(CC) 가용소재(사용가능 · 작업지시대기 · 가공대기 · 가공대상) + 가공대상(도금 자가재 ${n0(O.stockProc)}t), 재고 = 매치 완료(소재 매치 · 작업지시로 쓸 주문이 정해진 코일) + 미매치(새 주문에 쓸 수 있는 코일)${O.stockUnk > 0.5 ? ` · 담당자 미지정 ${n0(O.stockUnk)}t 제외` : ''}</p>`);
   }
   // 12/22 사용자 '라인별실적 · 일별실적을 하나의 표로 — 라인 - 그룹별로 해서 날짜별로': 줄 = 라인 → 그룹(그 라인에서 만든 그룹만) + 라인 계, 칸 = 날짜 + 계
   function lineDayCard() {
@@ -69,7 +69,7 @@
     const S = (k) => O.rows.reduce((q, r) => q + (+r[k] || 0), 0), act = S('act'), plan = O.plans.adj, r = rate(act, plan);
     const k = (l, v, u, b, tone) => `<div class="kpi${tone ? ' tone-' + tone : ''}"><div class="l">${l}</div><div class="v">${v}<small>${u}</small></div><div class="b">${b}</div></div>`;
     return `<div class="kpis cp-k">${k('진도율', (r * 100).toFixed(1), '%', `경과 ${(ELP * 100).toFixed(0)}%(${+O.upto.slice(8)}일 / ${new Date(+O.ym.slice(0, 4), +O.ym.slice(5), 0).getDate()}일) 대비 ${((r - ELP) * 100 >= 0 ? '+' : '') + ((r - ELP) * 100).toFixed(1)}%p`, r < ELP - 0.05 ? 'bad' : '')}`
-      + k('실적', n0(act), 't', `${md(O.ym + '-01')}~${md(O.upto)} · 주문외 포함`)
+      + k('실적', n0(act), 't', `${md(O.ym + '-01')}~${md(O.upto)} · 1급외 포함`)
       + k('월차(조정) 계획', n0(plan), 't', `${md(O.ym + '-01').split('/')[0]}월 그룹 합계`)
       + k('남은 생산', n0(plan - act), 't', `월차(조정) 기준 · 남은 날 하루 ${n0((plan - act) / Math.max(1, new Date(+O.ym.slice(0, 4), +O.ym.slice(5), 0).getDate() - +O.upto.slice(8)))}t`) + '</div>';
   }
@@ -77,6 +77,7 @@
     const dim = new Date(+O.ym.slice(0, 4), +O.ym.slice(5), 0).getDate();
     ELP = +O.upto.slice(8) / dim;
     $('ca-meta').innerHTML = `실적 <b>~${md(O.upto)}</b> MES 컬러 생산 · 계산 ${esc(String(O.built || '').replace('T', ' '))} · 계획 = 컬러진도율 엑셀 값`;
+    O.rows.forEach((r) => { if (r.k === '주문외') r.nm = '1급외'; });   // 12/22 사용자 '1급외로 넣어'
     $('ca-main').innerHTML = kpis() + mainCard() + lineDayCard();
   }
 
