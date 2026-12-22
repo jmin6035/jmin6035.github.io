@@ -73,6 +73,7 @@ html.nx:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .shell-h
 html.nx:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .shell-head .ct-tabs a:is(.on, .active, [aria-current="page"]) { color: var(--nx-ink) !important; font-weight: 800 !important; box-shadow: inset 0 -2px 0 var(--nx-acc) !important; }
 html.nx:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .shell-head .ct-tabs a :is(i, em, small, .no, .n) { color: var(--nx-faint) !important; font-weight: 600; font-style: normal; }
 html.nx:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .shell-head .ct-tabs a:is(.on, .active, [aria-current="page"]) :is(i, em, small, .no, .n) { color: var(--nx-acc) !important; }
+@media (max-width: 1560px) { html.nx:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .shell-head .ct-tabs a { padding: 9px 8px 11px !important; font-size: 13.5px; } }
 /* 본문 안 큰 탭(일별 가동계획 | 소재 …) → 구분 단추 */
 html.nx:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) main :is(.tabs.big, .rl-tabs, .kj-tabs, .tabs) { display: inline-flex !important; gap: 2px !important; background: var(--nx-head) !important; border: 0 !important; border-radius: 10px; padding: 3px !important; box-shadow: none !important; flex-wrap: wrap; }
 html.nx:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) main :is(.tabs.big, .rl-tabs, .kj-tabs, .tabs) > button { border: 0 !important; background: transparent !important; color: var(--nx-mu) !important; font-weight: 600 !important; font-size: 14px !important; border-radius: 8px !important; padding: 7px 16px !important; box-shadow: none !important; }
@@ -170,6 +171,31 @@ html.nx:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .gk-lg i
 /* ── 8. 달력 판(소재 달력 등 .calg) ─────────────────────── */
 html.nx:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .calh { background: var(--nx-head) !important; color: var(--nx-ink) !important; font-weight: 700; }
 html.nx:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .calh.we { background: var(--nx-we) !important; color: var(--nx-bad) !important; }
+
+
+/* ── 8-1. 편성 도구(가동 일정 · 생산 일정 시뮬레이션 · 생산 가능일 계산): 남색 띠 → 흰 머리 줄, 원색 칸 → 가동표와 같은 눌린 색 ── */
+html.nx:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .band { background: #fff !important; background-image: none !important; color: var(--nx-ink) !important; border: 1px solid var(--nx-hair); border-bottom: 1px solid var(--nx-hair); border-radius: 12px 12px 0 0 !important; padding: 14px 20px !important; }
+html.nx:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .band :is(h1, .sub, b, span, label) { color: var(--nx-ink) !important; }
+html.nx:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .band :is(small, .mu, .st, .at) { color: var(--nx-mu) !important; }
+html.nx:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .band .btn.pri { background: var(--nx-acc) !important; color: #fff !important; border-color: var(--nx-acc) !important; }
+html.nx:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .band .btn.pri.dirty { background: var(--nx-warn) !important; border-color: var(--nx-warn) !important; color: #fff !important; }
+html.nx:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .band :is(.seg, .rc-seg) { background: var(--nx-head) !important; border: 0 !important; }
+html.nx:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .band :is(.seg, .rc-seg) button { color: var(--nx-mu) !important; background: transparent !important; }
+html.nx:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .band :is(.seg, .rc-seg) button:is(.on, [aria-pressed="true"]) { background: #fff !important; color: var(--nx-ink) !important; box-shadow: 0 1px 2px rgba(11, 18, 32, .10), 0 0 0 1px rgba(11, 18, 32, .05) !important; }
+html.nx:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .band input { border: 1px solid var(--nx-cell) !important; color: var(--nx-ink) !important; background: #fff !important; }
+html.nx:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) main :is(.rc-seg, .wo-tabs, .wo-flt, .sc-wt, .ps-mon, .sc-pg) { background: var(--nx-head); border: 0; border-radius: 9px; padding: 3px; gap: 2px; }
+html.nx:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) main :is(.rc-seg, .wo-tabs, .wo-flt, .sc-wt, .ps-mon, .sc-pg) button { border: 0 !important; background: transparent !important; color: var(--nx-mu) !important; font-weight: 600; border-radius: 7px !important; box-shadow: none !important; }
+html.nx:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) main :is(.rc-seg, .wo-tabs, .wo-flt, .sc-wt, .ps-mon, .sc-pg, .seg) button:is(.on, .active, [aria-pressed="true"]) { background: #fff !important; color: var(--nx-ink) !important; font-weight: 800; box-shadow: 0 1px 2px rgba(11, 18, 32, .10), 0 0 0 1px rgba(11, 18, 32, .05) !important; }
+html.nx:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) main table td.f-AZ { background: var(--nx-az) !important; color: #7a3d0c !important; }
+html.nx:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) main table td.f-AL { background: var(--nx-al) !important; color: #1b3f7a !important; }
+html.nx:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) main table td.f-MAC { background: var(--nx-mac) !important; color: #4a2f91 !important; }
+html.nx:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) main table td:is(.f-STS, .x-sts) { background: var(--nx-sts) !important; color: #0f5a50 !important; }
+html.nx:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) main table td.x-mk { background: var(--nx-navy) !important; color: #fff !important; font-weight: 800; }
+html.nx:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) main table td:is(.x-mk2, .x-hp) { background: var(--nx-warn-bg) !important; color: var(--nx-warn) !important; font-weight: 700; }
+html.nx:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) main table td.x-off { background-color: var(--nx-stop) !important; color: var(--nx-mu) !important; background-image: repeating-linear-gradient(135deg, transparent 0 6px, rgba(11, 18, 32, .06) 6px 7px) !important; }
+html.nx:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) main table td.x-h0 { background: var(--nx-bad-bg) !important; color: var(--nx-bad) !important; }
+html.nx:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) main table th.x-we { background: var(--nx-we) !important; color: var(--nx-bad) !important; }
+html.nx:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) main table td.x-chg { box-shadow: inset 0 0 0 2px var(--nx-acc) !important; }
 
 /* ── 9. 드래그 선택 · 복사 알림 ──────────────────────────── */
 html.nx:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .nx-copied { position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%); background: var(--nx-ink); color: #fff; font-size: 13.5px; font-weight: 600; padding: 9px 16px; border-radius: 10px; z-index: 9999; box-shadow: var(--shadow-up); animation: nx-pop .18s ease-out; }
