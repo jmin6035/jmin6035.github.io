@@ -96,3 +96,13 @@ table.mk-o { font-size: 12px; } table.mk-o th, table.mk-o td { padding: 5px 4px 
 table.mk-o td.tx { max-width: 128px !important; } table.mk-o input.q { width: 54px !important; } table.mk-o select.w { padding: 3px 1px; }
 @media (max-width: 1700px) { .mk-body { grid-template-columns: 312px minmax(0, 1fr) !important; } .mk-row { grid-template-columns: 74px 1fr 88px 74px !important; gap: 8px !important; } table.mk-o td.tx { max-width: 78px !important; } table.mk-o th, table.mk-o td { padding: 5px 3px !important; } .mk-card { padding: 12px 12px; } }
 @media (max-width: 1440px) { .mk-body { grid-template-columns: 270px minmax(0, 1fr) !important; } .mk-row { grid-template-columns: 62px 1fr 76px !important; } .mk-row .mk-chip { grid-column: 2 / -1; justify-self: end; } table.mk-o td.tx { max-width: 50px !important; } table.mk-o th, table.mk-o td { padding: 5px 2px !important; } table.mk-o input.q { width: 46px !important; } table.mk-o td.cn { font-size: 11.5px; letter-spacing: -.03em; } }
+
+/* 12/22 '요청량 옆에 퍼센트 · 가동계획에 없는 품명도 그대로 뜨게' */
+.mk-kpi b small i.pc { font-style: normal; font-weight: 700; color: var(--acc); font-size: 17px; margin-left: 8px; letter-spacing: -.02em; }
+.mk-kpi.ex { background: #f3eefc; border-color: #cdb9ee; } .mk-kpi.ex em { color: #6b3fb5; font-weight: 700; }
+.mk-weeks .wv em, .mk-row .nv em { font-style: normal; color: var(--acc); font-weight: 700; margin-left: 5px; } .mk-row .nv em { display: block; font-size: 12.5px; margin: 0; }
+.mk-chip.ex { background: #efe7fb; color: #6b3fb5; } .mk-bar i.ex, .mk-leg i.ex { background: #7c4fd0; } .mk-row.ex { background: #faf7ff; } .mk-row.ex .nm b { color: #6b3fb5; }
+
+.mk-m { padding: 2px 5px !important; }
+@media (max-width: 1700px) { table.mk-o td.tx { max-width: 70px !important; } }
+@media (max-width: 1440px) { table.mk-o td.tx { max-width: 44px !important; } .mk-m { padding: 2px 3px !important; font-size: 11.5px; } }

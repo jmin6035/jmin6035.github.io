@@ -76,10 +76,12 @@
   function rowsT() {                                                    // 이 라인의 목표 줄(같은 그룹 열쇠 · 같은 품명은 한 줄) + 주문만 있고 목표가 없는 품명은 뺌
     const W = D.weeks, M = new Map();
     for (const t of D.targets) if (t.l === line) { const k = gkT(t.g) + '|' + t.pk, m = M.get(k) || { gk: gkT(t.g), gs: [], p: t.p, pk: t.pk, w: W.map(() => 0) }; if (!m.gs.includes(t.g)) m.gs.push(t.g); t.w.forEach((v, i) => (m.w[i] += v)); M.set(k, m); }
+    for (const o of D.orders) if (o.l === line && wOf(o)) { const k = gkO(o) + '|' + o.pk; if (!M.has(k)) M.set(k, { gk: gkO(o), gs: [], p: o.p || '품명 없음', pk: o.pk, w: W.map(() => 0), ex: true }); }
     return [...M.values()].map((m) => Object.assign(m, { ch: chosen(line, m.gk, m.pk), sub: m.gk === '수출' ? [m.gs.includes('수출건재') ? '건재' : '', m.gs.some((g) => g.startsWith('수출가전')) ? '가전 ' + m.gs.filter((g) => g.startsWith('수출가전')).map((g) => g.replace('수출가전 ', '')).join('·') : ''].filter(Boolean).join(' · ') : '' }));
   }
-  const gapChip = (v, c) => { const d = c - v; return d < -0.5 ? `<span class="mk-chip sh">부족 ${n0(-d)}</span>` : d > 0.5 ? `<span class="mk-chip ov">초과 ${n0(d)}</span>` : '<span class="mk-chip ok">맞음</span>'; };
-  const bar = (v, c) => { const mx = Math.max(v, c, 1), cls = c - v < -0.5 ? 'sh' : c - v > 0.5 ? 'ov' : 'ok'; return `<div class="mk-bar"><i class="${cls}" style="width:${Math.min(100, c / mx * 100)}%"></i>${v > 0.05 ? `<u style="left:${Math.min(100, v / mx * 100)}%"></u>` : ''}</div>`; };
+  const pct = (v, c) => (v > 0.5 ? Math.round(c / v * 100) + '%' : c > 0.05 ? '계획 외' : '0%');
+  const gapChip = (v, c) => { const d = c - v; if (v < 0.05 && c > 0.05) return `<span class="mk-chip ex">계획 외 ${n0(c)}</span>`; return d < -0.5 ? `<span class="mk-chip sh">부족 ${n0(-d)}</span>` : d > 0.5 ? `<span class="mk-chip ov">초과 ${n0(d)}</span>` : '<span class="mk-chip ok">맞음</span>'; };
+  const bar = (v, c) => { const mx = Math.max(v, c, 1), cls = v < 0.05 && c > 0.05 ? 'ex' : c - v < -0.5 ? 'sh' : c - v > 0.5 ? 'ov' : 'ok'; return `<div class="mk-bar"><i class="${cls}" style="width:${Math.min(100, c / mx * 100)}%"></i>${v > 0.05 ? `<u style="left:${Math.min(100, v / mx * 100)}%"></u>` : ''}</div>`; };
   function top() {
     const st = DIRTY.size ? `<span class="mk-state d">저장 안 한 변경 ${DIRTY.size}건</span>` : `<span class="mk-state">${SAVED ? `마지막 저장 ${md(new Date(new Date(SAVED.at).getTime() + 9 * 3600e3).toISOString().slice(0, 16).replace('T', ' '))} ${esc(SAVED.who)}` : '저장된 선택 없음'}</span>`;
     return `<header class="mk-top"><div class="mk-brand"><b>주차별 대상재 선정</b><span>컬러 4개 라인</span></div>
@@ -93,21 +95,22 @@
     const W = D.weeks;
     const lines = `<div class="mk-seg">${LINES.map((l) => `<button data-l="${l}" class="${l === line ? 'on' : ''}">${l}</button>`).join('')}</div>`;
     const wt = W.map((w, i) => [T.reduce((a, t) => a + t.w[i], 0), D.orders.reduce((a, o) => a + (o.l === line && wOf(o) === w.k ? req(o) : 0), 0)]);
-    const wk = `<div class="mk-weeks">${W.map((w, i) => `<button data-wi="${i}" class="${i === week ? 'on' : ''}${CLOSED.has(w.k) ? ' cl' : ''}"><span class="wn">${i + 1}주차${CLOSED.has(w.k) ? ' · 마감' : ''}</span><span class="wd">${w.lab}</span>${bar(wt[i][0], wt[i][1])}<span class="wv"><b>${n0(wt[i][1])}</b> / ${n0(wt[i][0])}</span></button>`).join('')}</div>`;
+    const wk = `<div class="mk-weeks">${W.map((w, i) => `<button data-wi="${i}" class="${i === week ? 'on' : ''}${CLOSED.has(w.k) ? ' cl' : ''}"><span class="wn">${i + 1}주차${CLOSED.has(w.k) ? ' · 마감' : ''}</span><span class="wd">${w.lab}</span>${bar(wt[i][0], wt[i][1])}<span class="wv"><b>${n0(wt[i][1])}</b> / ${n0(wt[i][0])} <em>${pct(wt[i][0], wt[i][1])}</em></span></button>`).join('')}</div>`;
     const v = wt[week][0], c = wt[week][1], none = D.orders.filter((o) => o.l === line && !wOf(o)), d = c - v;
+    const exT = T.reduce((a, t) => a + (t.w[week] < 0.05 ? t.ch[week] : 0), 0);   // 이 주 가동계획에 없는 품명으로 고른 톤
     const k = (lab, val, unit, sub, cls) => `<div class="mk-kpi ${cls || ''}"><span>${lab}</span><b>${val}<small>${unit}</small></b><em>${sub}</em></div>`;
-    const kp = `<div class="mk-kpis">${k('가동계획', n0(v), '톤', `${line} · ${week + 1}주차 ${W[week].lab}`)}${k('선택한 요청량', n0(c), '톤', `가동계획의 ${v > 0.5 ? Math.round(c / v * 100) : 0}%`)}${k(d < -0.5 ? '부족' : d > 0.5 ? '초과' : '과부족', n0(Math.abs(d)), '톤', d < -0.5 ? '더 골라야 함' : d > 0.5 ? '가동계획보다 많음' : '맞음', d < -0.5 ? 'sh' : d > 0.5 ? 'ov' : 'ok')}${k('주차 안 고른 주문', n0(none.length), '건', `${n0(none.reduce((a, o) => a + req(o), 0))}톤 · ${line} 전체`)}</div>`;
+    const kp = `<div class="mk-kpis">${k('가동계획', n0(v), '톤', `${line} · ${week + 1}주차 ${W[week].lab}`)}${k('선택한 요청량', n0(c), `톤 <i class="pc">${pct(v, c)}</i>`, exT > 0.05 ? `가동계획에 없는 품명 ${n0(exT)}톤 포함` : '가동계획 대비', exT > 0.05 ? 'ex' : '')}${k(d < -0.5 ? '부족' : d > 0.5 ? '초과' : '과부족', n0(Math.abs(d)), '톤', d < -0.5 ? '더 골라야 함' : d > 0.5 ? '가동계획보다 많음' : '맞음', d < -0.5 ? 'sh' : d > 0.5 ? 'ov' : 'ok')}${k('주차 안 고른 주문', n0(none.length), '건', `${n0(none.reduce((a, o) => a + req(o), 0))}톤 · ${line} 전체`)}</div>`;
     return `<section class="mk-head">${lines}${wk}</section>${kp}`;
   }
   function target(T) {
-    const rows = T.filter((t) => t.w[week] > 0.05 || t.ch[week] > 0.05).sort((a, b) => (a.gk === b.gk ? b.w[week] - a.w[week] : a.gk < b.gk ? -1 : 1));
+    const rows = T.filter((t) => t.w[week] > 0.05 || t.ch[week] > 0.05).sort((a, b) => (a.gk === b.gk ? (b.w[week] - a.w[week]) || (b.ch[week] - a.ch[week]) : a.gk < b.gk ? -1 : 1));
     let h = '', g0 = null;
     for (const t of rows) {
-      if (t.gk !== g0) { g0 = t.gk; const gs = rows.filter((x) => x.gk === g0); h += `<div class="mk-gh"><b>${GN[g0]}</b><span>${n0(gs.reduce((a, x) => a + x.ch[week], 0))} / ${n0(gs.reduce((a, x) => a + x.w[week], 0))}톤</span></div>`; }
+      if (t.gk !== g0) { g0 = t.gk; const gs = rows.filter((x) => x.gk === g0); h += `<div class="mk-gh"><b>${GN[g0]}</b><span>${n0(gs.reduce((a, x) => a + x.ch[week], 0))} / ${n0(gs.reduce((a, x) => a + x.w[week], 0))}톤 · ${pct(gs.reduce((a, x) => a + x.w[week], 0), gs.reduce((a, x) => a + x.ch[week], 0))}</span></div>`; }
       const on = pick && pick.pk === t.pk && pick.gk === t.gk;
-      h += `<button class="mk-row${on ? ' on' : ''}" data-pk="${esc(t.pk)}" data-gk="${t.gk}"><span class="nm"><b>${esc(t.p)}</b>${t.sub ? `<small>${esc(t.sub)}</small>` : ''}</span>${bar(t.w[week], t.ch[week])}<span class="nv"><b>${n0(t.ch[week])}</b> / ${n0(t.w[week])}</span>${gapChip(t.w[week], t.ch[week])}</button>`;
+      h += `<button class="mk-row${on ? ' on' : ''}${t.w[week] < 0.05 ? ' ex' : ''}" data-pk="${esc(t.pk)}" data-gk="${t.gk}"><span class="nm"><b>${esc(t.p)}</b>${t.sub ? `<small>${esc(t.sub)}</small>` : ''}</span>${bar(t.w[week], t.ch[week])}<span class="nv"><b>${n0(t.ch[week])}</b> / ${n0(t.w[week])}<em>${t.w[week] > 0.5 ? pct(t.w[week], t.ch[week]) : ''}</em></span>${gapChip(t.w[week], t.ch[week])}</button>`;
     }
-    return `<aside class="mk-card mk-left"><h2>품명별 가동계획 <small>${week + 1}주차 · 선택 / 가동계획 · 톤</small></h2><div class="mk-leg"><i class="ok"></i>맞음<i class="sh"></i>부족<i class="ov"></i>초과<u></u>가동계획</div>${rows.length ? h : '<div class="mk-empty">이 주에는 가동계획에 생산이 없습니다.</div>'}</aside>`;
+    return `<aside class="mk-card mk-left"><h2>품명별 가동계획 <small>${week + 1}주차 · 선택 / 가동계획 · 톤</small></h2><div class="mk-leg"><i class="ok"></i>맞음<i class="sh"></i>부족<i class="ov"></i>초과<i class="ex"></i>계획 외 품명<u></u>가동계획</div>${rows.length ? h : '<div class="mk-empty">이 주에는 가동계획에 생산이 없습니다.</div>'}</aside>`;
   }
   function rowsNow() {
     const q = F.q.trim().toUpperCase();
@@ -142,15 +145,15 @@
       <span class="mk-sp"></span><span class="mk-cnt"><b>${n0(R.length)}</b>건 · ${n0(R.reduce((a, o) => a + req(o), 0))}톤</span></div>`;
     h += bulkH(R);
     if (!R.length) return `<section class="mk-card mk-right"><h2>작업지시대상 주문 <small>${line}</small></h2>${h}<div class="mk-empty">조건에 맞는 주문이 없습니다.</div></section>`;
-    h += `<div class="mk-scroll"><table class="mk-t mk-o"><thead><tr><th></th><th>주차</th><th>요청량</th><th>계약번호</th><th>행번</th><th>담당자</th><th>두께×폭</th><th>상도코드</th><th>품명</th><th>고객사</th><th>목적지</th><th>납기</th><th>주문량</th><th>기지시량</th><th>생산량</th><th>잔여량</th><th>소재</th></tr></thead><tbody>`;
+    h += `<div class="mk-scroll"><table class="mk-t mk-o"><thead><tr><th></th><th>주차</th><th>요청량</th><th>계약번호</th><th>행번</th><th>담당자</th><th>두께×폭</th><th>상도코드</th><th>품명</th><th>고객사</th><th>목적지</th><th>납기</th><th>주문량</th><th>기지시량</th><th>생산량</th><th>잔여량</th><th title="잔여량 중 소재가 매치된 톤 — 전량 = 잔여량만큼 다 매치 · 일부 n = n톤만 매치 · 없음 = 매치된 소재 없음">소재</th></tr></thead><tbody>`;
     for (const o of R) {
       const q = req(o), ov = q > o.rem + 0.05, m = o.mch >= o.rem - 0.05;
       h += `<tr data-id="${esc(o.id)}" class="${checked.has(o.id) ? 'sel' : ''}${locked(o) ? ' lock' : ''}${cur === o.id ? ' cur' : ''}"><td><input type="checkbox" class="ck" data-id="${esc(o.id)}"${checked.has(o.id) ? ' checked' : ''}${locked(o) ? ' disabled' : ''}></td>
         <td>${wsel(o)}</td><td><input class="q${ov ? ' ov' : ''}" data-id="${esc(o.id)}" value="${q}"${locked(o) ? ' disabled' : ''} title="${ov ? '잔여량보다 많음' : ''}"></td>
         <td class="cn">${esc(o.id.slice(0, o.id.lastIndexOf('-')))}</td><td class="cn">${esc(o.id.slice(o.id.lastIndexOf('-') + 1))}</td><td>${esc(o.man)}</td><td>${o.thk || '-'}×${o.wdt || '-'}</td><td>${esc(o.top || '-')}</td><td><b>${esc(o.p)}</b></td><td class="tx" title="${esc(o.cus)}">${esc(o.cus)}</td><td class="tx" title="${esc(o.dst)}">${esc(o.dst || '-')}</td><td>${md(o.due)}</td>
-        <td>${n1(o.ord)}</td><td class="mu">${n1(o.wo || 0)}</td><td class="mu">${n1(o.prod || 0)}</td><td>${n1(o.rem)}</td><td><span class="mk-m ${m ? 'ok' : o.mch > 0.05 ? 'pt' : 'no'}">${m ? '매치' : o.mch > 0.05 ? n0(o.mch) + '톤' : '미매치'}</span></td></tr>`;
+        <td>${n1(o.ord)}</td><td class="mu">${n1(o.wo || 0)}</td><td class="mu">${n1(o.prod || 0)}</td><td>${n1(o.rem)}</td><td><span class="mk-m ${m ? 'ok' : o.mch > 0.05 ? 'pt' : 'no'}">${m ? '전량' : o.mch > 0.05 ? '일부 ' + n0(o.mch) : '없음'}</span></td></tr>`;
     }
-    return `<section class="mk-card mk-right"><h2>작업지시대상 주문 <small>${line} · 요청량 기본 = 주문량 · 빨강 = 잔여량보다 많음</small></h2>${h}</tbody><tfoot><tr><td colspan="2">합계 ${n0(R.length)}건</td><td>${n1(R.reduce((x, o) => x + req(o), 0))}</td><td colspan="9" class="ft">${esc(footT(R))}</td><td>${n1(R.reduce((x, o) => x + o.ord, 0))}</td><td>${n1(R.reduce((x, o) => x + (o.wo || 0), 0))}</td><td>${n1(R.reduce((x, o) => x + (o.prod || 0), 0))}</td><td>${n1(R.reduce((x, o) => x + o.rem, 0))}</td><td>${n1(R.reduce((x, o) => x + Math.min(o.mch, o.rem), 0))}</td></tr></tfoot></table></div></section>`;
+    return `<section class="mk-card mk-right"><h2>작업지시대상 주문 <small>${line} · 요청량 기본 = 주문량(빨강 = 잔여량보다 많음) · 소재 매치: 전량 = 잔여량만큼 매치 · 일부 n = n톤만 · 없음</small></h2>${h}</tbody><tfoot><tr><td colspan="2">합계 ${n0(R.length)}건</td><td>${n1(R.reduce((x, o) => x + req(o), 0))}</td><td colspan="9" class="ft">${esc(footT(R))}</td><td>${n1(R.reduce((x, o) => x + o.ord, 0))}</td><td>${n1(R.reduce((x, o) => x + (o.wo || 0), 0))}</td><td>${n1(R.reduce((x, o) => x + (o.prod || 0), 0))}</td><td>${n1(R.reduce((x, o) => x + o.rem, 0))}</td><td>${n1(R.reduce((x, o) => x + Math.min(o.mch, o.rem), 0))}</td></tr></tfoot></table></div></section>`;
   }
   function draw(keep) {
     const sc = keep && $('.mk-scroll') ? $('.mk-scroll').scrollTop : 0, sl = keep && $('.mk-left') ? $('.mk-left').scrollTop : 0, y = window.scrollY, foc = keep && document.activeElement && document.activeElement.id === 'mk-q';
