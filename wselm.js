@@ -33,7 +33,9 @@
 
   // ---------- 계산 ----------
   const gkT = (g) => (g === '컬러건재' ? '건재' : g === '신수요개발' ? '수요' : '수출'), gkO = (o) => (o.grp === '컬러건재' ? '건재' : o.grp === '수요개발' ? '수요' : '수출'), GN = { 건재: '컬러건재', 수출: '컬러수출', 수요: '수요개발' };
-  const wOf = (o) => (SEL[o.id] || {}).w || '', req = (o) => { const s = SEL[o.id]; return s && s.q != null ? s.q : o.tgt; };
+  /* 12/23 마케팅 사이트(mk/mk.js)와 같은 규칙: ① 지금 주차 목록(목~수, 1주차 12/31~1/6)에 없는 주로 저장된 값은 미정 ② 요청량 = 저장값에 b(고칠 때 지시할 수 있던 양)가 있고 q ≤ b 이면 min(q, 미지시량) — 작업지시가 내려가면 같이 줄어듦 */
+  const live = (s) => !!s && (!s.w || D.weeks.some((w) => w.k === s.w)), tg = (o) => (o.tgt != null ? o.tgt : Math.max(0, o.rem || 0));
+  const wOf = (o) => (live(SEL[o.id]) && SEL[o.id].w) || '', req = (o) => { const s = SEL[o.id]; return !live(s) || s.q == null ? tg(o) : s.b != null && s.q <= s.b + 0.05 ? Math.min(s.q, tg(o)) : s.q; };
   const picked = (l, i) => D.orders.filter((o) => o.l === l && wOf(o) === D.weeks[i].k), plan = (l, i) => sum(D.targets.filter((t) => t.l === l), (t) => t.w[i]);
   function mat(o) {                                                     // 소재: 매치 → 입고 예정일(컬러 소재 또는 이어진 도금 계약 소재) → 없음
     if (o.mch >= req(o) - 0.05) return { t: '매치', k: 'ok' };
@@ -84,7 +86,7 @@
       const M = new Map(), row = (g, pk, p) => { const k = g + '|' + pk; if (!M.has(k)) M.set(k, { g, pk, p, v: 0, s: 0, n: 0, f: 0 }); return M.get(k); };
       D.targets.forEach((t) => { if (t.l === l && t.w[wk] > 0.05) row(gkT(t.g), t.pk, t.p).v += t.w[wk]; });
       picked(l, wk).forEach((o) => { const r = row(gkO(o), o.pk, o.p); r.s += req(o); r.n++; });
-      D.orders.forEach((o) => { const r = o.l === l && !wOf(o) && M.get(gkO(o) + '|' + o.pk); if (r) r.f += o.tgt; });
+      D.orders.forEach((o) => { const r = o.l === l && !wOf(o) && M.get(gkO(o) + '|' + o.pk); if (r) r.f += tg(o); });
       const R = [...M.values()].sort((a, b) => '건재수출수요'.indexOf(a.g) - '건재수출수요'.indexOf(b.g) || b.v - a.v || b.s - a.s), q = seq(l, wk), byP = {};
       q.tl.forEach((z) => { const k = gkO(z.x.o) + '|' + z.x.o.pk; byP[k] = (byP[k] || 0) + (z.run + z.dm) / C.capOf(l); });
       if (!R.length) { h += `<tbody><tr><td class="ln">${l}</td><td colspan="8" class="mu">가동계획 · 선정 없음</td></tr></tbody>`; continue; }
@@ -134,6 +136,7 @@
       const b = await pull(SK), cl = await pull(SK + '_close'); SEL = (b && b.d.sel) || {}; if (b) SAVED = { at: b.at, who: b.who }; CLOSED = new Set((cl && cl.d.weeks) || []); await logs();
       localStorage.setItem(PW_KEY, pw); $('#wm-lock').hidden = true; $('#wm-main').hidden = false; draw();
       setInterval(async () => { if (!document.hidden) try { if (await logs()) draw(); } catch (e) { /* 다음에 */ } }, 60000);
+      window.WSELM_PULL = async () => { const k = await logs(); if (k) draw(); return k; };   // 새 판(rn/wselm.html)이 마케팅 저장값을 바로 받을 때 부름
     } catch (e) { $('#wm-lock h2').textContent = '분석 암호'; $('#wm-form').hidden = false; $('#wm-msg').textContent = /암호|자료/.test(e.message) ? e.message : '자료를 못 읽었습니다: ' + e.message; }
   }
   $('#wm-form').addEventListener('submit', (e) => { e.preventDefault(); open($('#wm-pw').value); });
