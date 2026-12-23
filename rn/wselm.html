@@ -174,7 +174,7 @@ details.wkt { border-top: 1px solid var(--line); } details.wkt > summary { curso
     const o = await RN.old('wselm.html', { ready: '.wm-b table', root: '#wm-main' }); if (old) old.close(); old = o;
     RN.setFresh(RN.frame(old.doc, { nav: NAV, fresh: null }).fresh);
     await press('[data-tab="all"]'); V = readView(old.doc);
-    const hd = V.t.head[0].x.filter((c) => c.h), tot = V.t.body.slice(-3).map((r) => r.x.filter((c) => !/\b(ln|rh)\b/.test(c.c || '')).map((c) => c.t));
+    const hd = V.t.head[0].x.filter((c) => c.h), rhRow = (nm) => [...V.t.body].reverse().find((r) => r.x.some((c) => /\brh\b/.test(c.c || '') && c.t === nm)), tot = ['가동계획', '선정', '과부족'].map((nm) => { const r = rhRow(nm); return r ? r.x.filter((c) => !/\b(ln|rh)\b/.test(c.c || '')).map((c) => c.t) : []; });   /* 12/23 검수: '계획 품명 선정' 줄이 생겨 마지막 3줄로 잡으면 밀림 → 줄 이름(맨 아래 = 전 라인) */
     W = { at: T(old.doc.querySelector('.wm-at')), weeks: hd.map((c) => ({ n: c.h.split('|')[0], r: c.h.split('|')[1] })) };
     const n = nW = W.weeks.length;
     const lines = []; let cur = null; V.t.body.forEach((r) => { const f = r.x[0]; if (/\bln\b/.test(f.c || '')) { cur = { n: f.t }; lines.push(cur); } const lab = (r.x.find((c) => /\brh\b/.test(c.c || '')) || {}).t, last = r.x[r.x.length - 1].t; if (lab === '가동계획') cur.plan = last; if (lab === '선정') cur.sel = last; });
