@@ -128,10 +128,11 @@
   const req = (o) => { const s = SEL[o.id]; return !live(s) || s.q == null ? tg(o) : s.b != null && s.q <= s.b + 0.05 ? Math.min(s.q, tg(o)) : s.q; };   // b = 요청량을 고칠 때 지시할 수 있던 양. 그 뒤 작업지시가 내려가 줄면 요청량도 그 아래로(12/23 사용자 '작업지시 내려간 거는 계속 빼야')      // 요청량 기본 = 주문잔여량(12/22 사용자 '잔여량 기준으로 무조건')
   const wOf = (o) => (live(SEL[o.id]) && SEL[o.id].w) || '';
   const gkT = (g) => (g === '컬러건재' ? '건재' : g === '신수요개발' ? '수요' : '수출');   // 가동계획 그룹 → 주문을 붙이는 열쇠(같은 품명이라도 건재 주문과 수출 주문은 따로)
-  // 조회 권한(12/23 사용자 명단): D.acl = {이름: 그룹 | '전체'}(암호화 자료 안에만). 볼 수 있는 주문 = 내 그룹 전부 + 내 담당 주문. 화면에서 가리는 것이지 자료를 나눈 것은 아님
-  const MY = () => (ADM || !D.acl ? '전체' : D.acl[ME] || '');
-  const see = (o) => { const g = MY(); return g === '전체' || o.grp === g || o.man === ME; };
-  const seeG = () => (MY() === '전체' ? null : new Set(D.orders.filter(see).map(gkO).concat(gkO({ grp: MY() }))));   // 품명 칸 · 주차 톤에 넣을 그룹(내 담당 주문이 다른 그룹이면 그 그룹도)
+  // 조회 권한(12/23 사용자 명단): D.acl = {이름: [그룹 …] | ['전체']}(암호화 자료 안에만). 볼 수 있는 주문 = 내 그룹 전부 + 내 담당 주문. 화면에서 가리는 것이지 자료를 나눈 것은 아님
+  const MY = () => (ADM || !D.acl ? ['전체'] : [].concat(D.acl[ME] || []));
+  const all_ = () => MY().includes('전체');
+  const see = (o) => { const g = MY(); return g.includes('전체') || g.includes(o.grp) || o.man === ME; };
+  const seeG = () => (all_() ? null : new Set(D.orders.filter(see).map(gkO).concat(MY().map((g) => gkO({ grp: g })))));   // 품명 칸 · 주차 톤에 넣을 그룹(내 담당 주문이 다른 그룹이면 그 그룹도)
   const gkO = (o) => (o.grp === '컬러건재' ? '건재' : o.grp === '수요개발' ? '수요' : '수출');
   function chosen(l, gk, pk) {                                          // 라인 · 그룹 · 품명 → 주차별 선택 톤
     const a = D.weeks.map(() => 0);
@@ -176,7 +177,7 @@
     return `<header class="mk-top"><h1>주차별 대상재 선정</h1>
       <p class="mk-asof" title="가동계획 ${md(D.at.plan)} 반영, ${esc(D.at.planSrc || '')}">주문 <b>${md(D.at.orders)}</b> 기준</p>
       <span class="mk-sp"></span>${st}
-      <span class="mk-me"><b>${esc(ME)}</b>${ADM || !D.acl ? '' : `<span class="gp">${MY() === '전체' ? '전 그룹' : MY()}</span>`}<button id="mk-out" class="mk-link">나가기</button></span>
+      <span class="mk-me"><b>${esc(ME)}</b>${ADM || !D.acl ? '' : `<span class="gp">${all_() ? '전 그룹' : MY().join(' · ')}</span>`}<button id="mk-out" class="mk-link">나가기</button></span>
       ${ADM ? '<button id="mk-adm" class="ht">관리</button>' : ''}<button id="mk-his" class="ht">조정 이력</button><button id="mk-xl" class="ht" title="고른 주문을 네 라인 전부 한 파일로">전 라인 엑셀</button>
       ${lastMine() ? '<button id="mk-uns" class="ht" title="내가 방금 저장한 것만 저장 전으로">저장 취소</button>' : ''}<button id="mk-save" class="mk-pri"${DIRTY.size ? '' : ' disabled'}>저장</button></header>`;
   }
@@ -403,12 +404,12 @@
     const f = { who: '', w: '', q: '' }, g = win('조정 이력', '');
     const can = (e) => ADM || e.who === ME;
     const paint = () => {
-      const q = f.q.trim().toUpperCase(), E = [...LOG].reverse().filter((e) => !f.who || e.who === f.who).map((e) => ({ e, c: e.ch.filter((c) => (ADM || e.who === ME || (D.ord[c[0]] ? see(D.ord[c[0]]) : MY() === '전체')) && (!f.w || (c[1] && c[1].w === f.w) || (c[2] && c[2].w === f.w)) && (!q || [c[0], (D.ord[c[0]] || {}).cus, (D.ord[c[0]] || {}).lc, (D.ord[c[0]] || {}).p].some((x) => String(x || '').toUpperCase().includes(q)))) })).filter((x) => x.c.length);
+      const q = f.q.trim().toUpperCase(), E = [...LOG].reverse().filter((e) => !f.who || e.who === f.who).map((e) => ({ e, c: e.ch.filter((c) => (ADM || e.who === ME || (D.ord[c[0]] ? see(D.ord[c[0]]) : all_())) && (!f.w || (c[1] && c[1].w === f.w) || (c[2] && c[2].w === f.w)) && (!q || [c[0], (D.ord[c[0]] || {}).cus, (D.ord[c[0]] || {}).lc, (D.ord[c[0]] || {}).p].some((x) => String(x || '').toUpperCase().includes(q)))) })).filter((x) => x.c.length);
       let n = 0, h = '';
       for (const { e, c } of E) { if (n > 400) break; c.forEach((x, i) => { n++; const o = D.ord[x[0]] || {}, s = stop(x); h += `<tr${i ? '' : ' class="g"'}>${i ? '' : `<td rowspan="${c.length}">${md(kst(e.at))}</td><td rowspan="${c.length}"><b>${esc(e.who)}</b>${e.rv ? '<br>되돌리기' : ''}</td><td rowspan="${c.length}">${c.length}건${can(e) && c.length > 1 ? `<br><button data-all="${e.id}"${c.some((y) => !stop(y)) ? '' : ' disabled'}>모두 되돌리기</button>` : ''}</td>`}<td class="cn">${esc(x[0])}</td><td>${esc(o.man || '-')}</td><td>${esc(o.p || '-')}</td><td title="${esc(o.cus)}">${esc(cn(o.cus) || '-')}</td><td>${vT(x[1])}</td><td class="to">${vT(x[2])}</td><td>${s || (can(e) ? `<button data-one="${e.id}|${esc(x[0])}">되돌리기</button>` : '-')}</td></tr>`; }); }
       $('.ht_', g).innerHTML = h ? `<table class="mk-t dt_"><thead><tr>${['시각', '저장한 사람', '저장', '계약번호-행번', '담당자', '품명', '고객사', '전', '후', '되돌리기'].map((t) => `<th>${t}</th>`).join('')}</tr></thead><tbody>${h}</tbody></table>${n > 400 ? '<p class="dt">최근 400줄만 보입니다. 사람이나 계약번호로 찾아 주세요.</p>' : ''}` : `<div class="mk-empty">${LOG.length ? '조건에 맞는 이력이 없습니다.' : '아직 저장한 이력이 없습니다.'}</div>`;
     };
-    const wh = [...new Set(LOG.filter((e) => e.who === ME || e.ch.some((c) => (D.ord[c[0]] ? see(D.ord[c[0]]) : MY() === '전체'))).map((e) => e.who))].sort((a, c) => a.localeCompare(c, 'ko'));
+    const wh = [...new Set(LOG.filter((e) => e.who === ME || e.ch.some((c) => (D.ord[c[0]] ? see(D.ord[c[0]]) : all_()))).map((e) => e.who))].sort((a, c) => a.localeCompare(c, 'ko'));
     $('.db', g).innerHTML = `<div class="df"><select data-h="who"><option value="">저장한 사람 전체</option>${wh.map((x) => `<option>${esc(x)}</option>`).join('')}</select><select data-h="w"><option value="">주차 전체</option>${D.weeks.map((w, i) => `<option value="${w.k}">${wn(i)} ${w.lab}</option>`).join('')}</select><input type="text" data-h="q" placeholder="계약번호, 고객사, 품명 찾기"></div><div class="ht_"></div>`;
     g.addEventListener('input', (e) => { if (e.target.dataset.h) { f[e.target.dataset.h] = e.target.value; paint(); } });
     g.addEventListener('click', async (e) => {
@@ -480,7 +481,7 @@
       LKEY = null; LOG = []; LAST = 0; SEEN = new Set(); RID = {}; await load();
       if (r === 'a') sessionStorage.setItem('mk-apw', pw);
       else {
-        if (!MY()) { D = null; localStorage.removeItem('mk-pw'); $('#mk-go').disabled = false; err(`'${name}' 이름은 조회 권한 명단에 없습니다. 수주섹션에 연락 부탁드립니다.`); return; }
+        if (!MY().length) { D = null; localStorage.removeItem('mk-pw'); $('#mk-go').disabled = false; err(`'${name}' 이름은 조회 권한 명단에 없습니다. 수주섹션에 연락 부탁드립니다.`); return; }
         localStorage.setItem('mk-pw', pw); localStorage.setItem('mk-who', name);
         const v = D.orders.filter(see), my = v.filter((o) => o.man === name), c = {}; (my.length ? my : v).forEach((o) => (c[o.l] = (c[o.l] || 0) + 1)); line = Object.keys(c).sort((a, b) => c[b] - c[a])[0] || line;   // 첫 라인 = 내 담당이 가장 많은 라인, 목록은 그룹 전체
       }
