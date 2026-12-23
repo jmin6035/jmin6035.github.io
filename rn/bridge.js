@@ -23,7 +23,7 @@
       const f = document.createElement('iframe'); f.setAttribute('aria-hidden', 'true'); f.tabIndex = -1;
       f.style.cssText = 'position:fixed;left:-20000px;top:0;width:' + (o.width || 1500) + 'px;height:900px;border:0;visibility:hidden;pointer-events:none';
       const u = '../' + (url.includes('#') ? url.replace('#', (url.includes('?') ? '&' : '?') + 'ui=nx0#') : url + (url.includes('?') ? '&' : '?') + 'ui=nx0');
-      const loaded = new Promise((r) => { f.onload = r; }); f.src = u; document.body.append(f); await loaded;
+      const loaded = new Promise((r) => { f.onload = r; }); f.src = u; document.body.append(f); await Promise.race([loaded, new Promise((_, no) => setTimeout(() => no(new Error('화면을 불러오지 못했습니다')), 40000))]);   // 12/23: 한도 없이 기다리다 멈추면 단추가 계속 무반응이던 것
       const doc = () => f.contentDocument, t0 = Date.now(); let ok = false, locked = false;
       while (Date.now() - t0 < (o.timeout || 30000)) {
         const d = doc(); if (d && o.ready && d.querySelector(o.ready)) { ok = true; break; }
