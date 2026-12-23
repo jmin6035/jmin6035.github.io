@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>세부판매계획 · 가동포털</title>
+<link rel="stylesheet" href="rn.css?v=1797984466">
+<style>
+/* 세부판매계획 — 이 화면에만 쓰는 모양 */
+.sv { display: grid; grid-template-columns: 1.2fr 1.2fr 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+.sc { position: relative; display: grid; align-content: start; text-align: left; padding: 15px 18px 16px 20px; overflow: hidden; transition: box-shadow .2s var(--ease), border-color .2s; min-width: 0; }
+.sc.G { --e: var(--g); } .sc.C { --e: var(--c); }
+.sc::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 3px; background: var(--e); }
+.sc[aria-pressed="true"] { border-color: var(--e); box-shadow: 0 0 0 1px var(--e), var(--shadow); }
+.sh { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; } .sh h2 { margin: 0; font-size: 17px; font-weight: 740; letter-spacing: -.02em; white-space: nowrap; } .sh h2 small { font-size: 13.5px; font-weight: 500; color: var(--ink3); margin-left: 6px; }
+.sh .sub { font-size: 13.5px; color: var(--ink3); white-space: nowrap; }
+.sc .dn { display: grid; grid-template-columns: auto 1fr; gap: 18px; align-items: center; margin-top: 12px; }
+.sc .ft { display: flex; align-items: center; gap: 10px 14px; flex-wrap: wrap; margin-top: 12px; } .sc .gd { display: inline-flex; gap: 12px; font-size: 13.5px; color: var(--ink2); white-space: nowrap; } .sc .gd span { display: inline-flex; align-items: center; gap: 5px; } .sc .gd i { width: 10px; height: 10px; border-radius: 3px; border: 1px solid var(--cell); } .sc .gd b { color: var(--ink); font-weight: 720; }
+.sc .na { display: inline-flex; height: 26px; align-items: center; padding: 0 10px; border-radius: 99px; background: var(--bad-soft); color: var(--bad); font-size: 13.5px; font-weight: 700; white-space: nowrap; }
+.sc .vlgd span { overflow: visible; }
+.mc2 { padding: 15px 16px 8px 18px; min-width: 0; } .mc2 .chm { margin-top: 8px; }
+.lg2 { margin-left: auto; display: flex; gap: 10px; font-size: 13px; color: var(--ink2); } .lg2 span { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; } .lg2 i { width: 10px; height: 10px; border-radius: 3px; }
+.cardh { display: flex; align-items: center; gap: 14px; padding: 15px 20px 13px; flex-wrap: wrap; }
+.cardh h2 { margin: 0; font-size: 18px; font-weight: 740; letter-spacing: -.02em; } .cardh h2 small { font-size: 13.5px; font-weight: 500; color: var(--ink3); margin-left: 6px; }
+.cardh .legend { margin-left: auto; }
+table.rt { border-collapse: separate; border-spacing: 0; width: 100%; table-layout: fixed; font-size: 13px; font-variant-numeric: tabular-nums; }
+.rt th, .rt td { border-right: 1px solid var(--cell); border-bottom: 1px solid var(--cell); height: 30px; padding: 0 4px; text-align: center; white-space: nowrap; letter-spacing: -.015em; }
+.rt tr > :last-child { border-right: 0; }
+.rt thead th { position: sticky; top: 56px; z-index: 3; background: var(--card2); font-weight: 650; color: var(--ink2); height: 28px; border-top: 1px solid var(--sep); }
+.rt thead tr:nth-child(2) th { top: 84px; border-top: 0; font-weight: 560; color: var(--ink3); border-bottom: 2px solid var(--sep); } .rt thead th[rowspan] { border-bottom: 2px solid var(--sep); }
+.rt .gs { border-left: 2px solid var(--sep); }
+.rt .c0 { border-right: 2px solid var(--sep); } col.k0 { width: 190px; } col.k1 { width: 76px; } col.k2 { width: 6.4%; } col.k3 { width: 13.5%; } col.k4 { width: 92px; }
+.rt tr.gr td { height: 28px; background: color-mix(in srgb, var(--e) 13%, var(--card)); font-weight: 760; font-size: 13.5px; color: var(--ink); border-top: 2px solid var(--sep); letter-spacing: .02em; }
+.rt tr.rg td { font-weight: 700; color: var(--ink); cursor: pointer; } .rt tr.rg td.c0 { font-size: 13.5px; }
+.rt tr.rg .tg { display: inline-block; width: 14px; margin-right: 4px; color: var(--ink3); transition: transform .18s var(--ease); } .rt tr.rg.open .tg { transform: rotate(90deg); }
+.rt tr.rg em, .rt tr.mo em { font-style: normal; font-weight: 500; color: var(--ink3); margin-left: 6px; font-size: 12.5px; }
+.rt tr.rg.hasna td.c0::after { content: ''; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--bad); margin-left: 7px; vertical-align: 1px; }
+.rt tr.po td, .rt tr.mo td { color: var(--ink2); background: var(--card2); height: 27px; font-size: 12.5px; } .rt tr.mo td { color: var(--ink3); }
+.rt tr.po td.c0, .rt tr.mo td.c0 { font-weight: 600; }
+.rt tr.po.hid, .rt tr.mo.hid { display: none; }
+.rt td.pb { background: linear-gradient(90deg, var(--em) var(--w, 0%), transparent var(--w, 0%)) no-repeat left bottom / 100% 4px; }
+.rt tr.rg td.pb { background-image: linear-gradient(90deg, var(--e) var(--w, 0%), transparent var(--w, 0%)); }
+.rt tr.po td.pb { background-color: var(--card2); }
+.rt td.hb { background-color: color-mix(in srgb, var(--e) calc(var(--h, 0) * 46%), transparent); font-weight: 700; color: var(--ink); }
+.rt td em.src { font-style: normal; color: var(--ink3); font-size: 12px; margin-left: 5px; }
+.rt tbody tr td.na { background: var(--bad-soft); color: var(--bad); font-weight: 720; }
+.rt td.z { color: var(--ink3); font-weight: 500; }
+.rt tr.st td { background: color-mix(in srgb, var(--ink) 5%, var(--card)); font-weight: 740; color: var(--ink); border-top: 2px solid var(--sep); border-bottom: 2px solid var(--sep); }
+.rt tr.tt td { background: color-mix(in srgb, var(--ink) 11%, var(--card)); font-weight: 760; font-size: 14px; color: var(--ink); border-top: 2px solid var(--sep); height: 34px; border-bottom: 0; }
+.rt tbody tr:hover > td { box-shadow: inset 0 0 0 999px color-mix(in srgb, var(--g) 7%, transparent); }
+.rt sup { color: var(--warn); font-weight: 700; margin-left: 2px; }
+.srcd { margin-top: 12px; padding: 0 18px; } .srcd summary { height: 44px; display: flex; align-items: center; font-size: 13.5px; font-weight: 650; color: var(--ink2); cursor: pointer; } .srcd p { margin: 0 0 14px; font-size: 13.5px; color: var(--ink3); }
+#tb { overflow: clip; }
+@media (max-width: 1420px) { col.k0 { width: 150px; } col.k1 { width: 62px; } col.k4 { width: 78px; } table.rt { font-size: 12.5px; } .rt tr.po td, .rt tr.mo td { font-size: 12px; } .sc { padding: 13px 12px 14px 14px; } .sc .dn { gap: 12px; } .sv { gap: 12px; grid-template-columns: 1.25fr 1.25fr .9fr .9fr; } .lg2 { display: none; } }
+</style></head><body>
+<main class="page" id="pg"></main>
+<script src="rn.js?v=1797984466"></script><script src="viz.js?v=1797984466"></script><script src="bridge.js?v=1797984466"></script>
+<script>
+(async function () {
+  const { $, $$, esc, num, T } = RN, CUR = 'sale.html';
+  const NAV = (await (await fetch('nav.json')).json()).nav, gi = RN.shell(NAV, CUR, { act: '–', data: '–' }), D = { nav: NAV };
+  const pg = $('#pg'); RN.loading(pg);
+  /* 옛 세부판매계획 화면에서 읽기 */
+  function read(doc) {
+    const sv = (e, k) => { const m = (e.getAttribute('style') || '').match(new RegExp('--' + k + ':\\s*([\\d.]+)')); return m ? m[1] : ''; };
+    const own = (e, sel) => { if (!e) return ''; const c = e.cloneNode(true); c.querySelectorAll(sel).forEach((x) => x.remove()); c.querySelectorAll('br').forEach((x) => x.replaceWith(' ')); return T(c); };
+    return { asof: T(doc.querySelector('.sp-tb span')), secs: [...doc.querySelectorAll('section.sp-sb')].map((sec) => { const sp = sec.querySelector('.sp-sh span'), t = sec.querySelector('table');
+      return { name: T(sec.querySelector('h2')), sum: own(sp, 'b').replace(/[ ·]+$/, ''), warn: T(sp.querySelector('b')), src: T(sec.querySelector('.sp-src')),
+        head: [...t.tHead.rows].map((tr) => [...tr.cells].map((th) => ({ t: own(th, 'small'), sm: T(th.querySelector('small')), cs: th.colSpan, rs: th.rowSpan }))),
+        rows: [...t.tBodies[0].rows].map((r) => { const k = r.classList, c0 = r.cells[0]; const kind = k.contains('sp-gr') ? 'gr' : k.contains('sp-rg') ? 'rg' : k.contains('sp-st') ? 'st' : k.contains('sp-tt') ? 'tt' : k.contains('sp-mo') ? 'mo' : 'po';
+          if (kind === 'gr') return { k: kind, n: T(c0).replace('A Z', 'AZ') };
+          return { k: kind, n: own(c0, 'span,em,sup'), em: T(c0.querySelector('em')), fb: !!c0.querySelector('sup'), tip: c0.title || '',
+            c: [...r.cells].slice(1).map((td) => ({ t: own(td, 'em'), e: T(td.querySelector('em')), w: sv(td, 'w'), h: sv(td, 'h'), na: td.classList.contains('sp-nac') || !!td.querySelector('.sp-na'), cs: td.colSpan })) }; }) }; }) };
+  }
+  let S;
+  try { const old = await RN.old('sale.html', { ready: 'section.sp-sb table tbody tr', root: '#ct-main' }); RN.setFresh(RN.frame(old.doc, { nav: NAV, fresh: null }).fresh); S = read(old.doc); old.close(); } catch (e) { RN.fail(pg, e); return; }
+  let cur = 0; const OPEN = [new Set(), new Set()];
+  // 지역 묶음: 줄 번호 → 지역 번호, 입항 자료 없음이 있는 지역은 처음부터 편다
+  S.secs.forEach((sec, si) => { let rg = -1; sec.rows.forEach((r, i) => { if (r.k === 'rg') { rg = i; r.na = false; } if (r.k === 'po' || r.k === 'mo') { r.rg = rg; if ((r.c || []).some((c) => c.na)) { sec.rows[rg].na = true; OPEN[si].add(rg); } } }); });
+  const tot = (sec) => sec.rows[sec.rows.length - 1].c;
+  /* 그림: 구성 비중 도넛(도금 = 강종, 컬러 = 지역) · 달별 판매계획 · 12월 상 · 중 · 하순 생산 톤 — 값은 모두 옛 화면 표의 계 줄 · 지역 줄 */
+  const V = RN.viz;
+  const segsOf = (sec, i) => { const m = {}; sec.rows.filter((r) => r.k === 'rg').forEach((r) => { m[r.n] = (m[r.n] || 0) + (num(r.c[1].t) || 0); }); const a = Object.entries(m).sort((x, y) => y[1] - x[1]), C = i ? ['c', 'c-mid', 'ink2', 'ink3', 'cell'] : ['g', 'g-mid', 'ink2', 'ink3', 'cell'];
+    const top = a.slice(0, 5).map(([t, v], k) => ({ t, v, c: C[k] })), rest = a.slice(5).reduce((q, x) => q + x[1], 0); if (rest > 0) top.push({ t: '기타 ' + (a.length - 5) + '지역', v: rest, c: 'line' }); return top; };
+  const grades = (sec) => sec.rows.filter((r) => r.k === 'st').map((r) => { const n = r.n.replace(/ 계$/, '').replace('A Z', 'AZ'); return '<span><i style="background:var(--' + (/MAC/.test(n) ? 'mac' : /AZ/.test(n) ? 'az' : 'al') + ')"></i>' + esc(n) + ' <b>' + esc(r.c[1].t) + '</b></span>'; }).join('');
+  const card = (sec, i) => { const t = tot(sec), sg = segsOf(sec, i), m = sec.sum.match(/포트\s*([\d,]+곳)/);
+    return '<button type="button" class="card sc ' + (i ? 'C' : 'G') + ' en" style="--i:' + (1 + i) + '" data-s="' + i + '" aria-pressed="' + (i === cur) + '"><div class="sh"><h2>' + esc(sec.name) + '</h2><span class="sub">12월 판매계획 · 지역별 · 포트 ' + esc(m ? m[1] : '') + '</span></div>'
+      + '<div class="dn">' + V.donut(sg, { size: 124, w: 14, label: esc(t[1].t), sub: '톤' }) + '<div>' + V.legend(sg) + '</div></div><div class="ft">' + (sec.warn ? '<span class="na">' + esc(sec.warn) + '</span>' : '') + '<span class="gd">' + grades(sec) + '</span></div></button>'; };
+  const mini = (ttl, xs, idx, i) => '<section class="card mc2 en" style="--i:' + i + '"><div class="sh"><h2>' + ttl + '<small>톤</small></h2><div class="lg2"><span><i style="background:var(--g)"></i>도금수출</span><span><i style="background:var(--c)"></i>컬러수출</span></div></div><div class="chm" data-x="' + esc(JSON.stringify(xs)) + '" data-i="' + idx.join(',') + '"></div></section>';
+  const charts = () => $$('.chm').forEach((el) => { const ix = el.dataset.i.split(',').map(Number); el.innerHTML = V.chart({ w: el.clientWidth, h: 178, x: JSON.parse(el.dataset.x), unit: '톤', pl: 40, pr: 6, series: S.secs.map((sec, k) => ({ name: sec.name, type: 'bar', c: k ? 'c' : 'g', v: ix.map((q) => num(tot(sec)[q].t) || 0) })) }); });
+  const CLS = ['', 'pb gs', 'pb', 'pb', 'gs', 'hb gs', 'hb', 'hb', 'gs', '', '', 'gs'];
+  const table = (sec, si) => { const hd = sec.head;
+    const th = '<tr><th class="c0" rowspan="2">' + esc(hd[0][0].t) + '</th>' + hd[0].slice(1).map((h, j) => '<th' + (h.rs > 1 ? ' rowspan="2"' : '') + (h.cs > 1 ? ' colspan="' + h.cs + '"' : '') + ' class="' + (j ? 'gs' : '') + '"' + (h.sm ? ' title="' + esc(h.sm) + '"' : '') + '>' + esc(h.t) + (h.sm === '일' ? '(일)' : '') + '</th>').join('') + '</tr><tr>' + hd[1].map((h, j) => '<th class="' + (j % 3 ? '' : 'gs') + '">' + esc(h.t) + '</th>').join('') + '</tr>';
+    const body = sec.rows.map((r, i) => {
+      if (r.k === 'gr') return '<tr class="gr"><td colspan="13">' + esc(r.n) + '</td></tr>';
+      let col = 0; const tds = (r.c || []).map((c) => { const k = CLS[col] || ''; const cs = c.cs || 1; col += cs; const t = c.t || '';
+        let cl = k.replace(/\b(pb|hb)\b/, (m) => (m === 'pb' ? (c.w ? 'pb' : '') : (c.h ? 'hb' : ''))); if (c.na) cl += ' na'; if (t === '–') cl += ' z';
+        const stl = c.w ? ' style="--w:' + c.w + '%"' : c.h ? ' style="--h:' + c.h + '"' : '';
+        return '<td class="' + cl.trim() + '"' + (cs > 1 ? ' colspan="' + cs + '"' : '') + stl + '>' + esc(t) + (c.e ? '<em class="src">' + esc(c.e) + '</em>' : '') + '</td>'; }).join('');
+      const open = OPEN[si].has(r.rg);
+      if (r.k === 'rg') return '<tr class="rg' + (OPEN[si].has(i) ? ' open' : '') + (r.na ? ' hasna' : '') + '" data-r="' + i + '"><td class="c0"' + (r.tip ? ' title="' + esc(r.tip) + '"' : '') + '><span class="tg">▸</span>' + esc(r.n) + '<em>' + esc(r.em || '') + '</em>' + (r.fb ? '<sup>*</sup>' : '') + '</td>' + tds + '</tr>';
+      if (r.k === 'po' || r.k === 'mo') return '<tr class="' + r.k + (open ? '' : ' hid') + '" data-p="' + r.rg + '"><td class="c0"' + (r.tip ? ' title="' + esc(r.tip) + '"' : '') + '>' + esc(r.n) + (r.em ? '<em>' + esc(r.em) + '</em>' : '') + '</td>' + tds + '</tr>';
+      return '<tr class="' + r.k + '"><td class="c0">' + esc(r.n.replace('A Z', 'AZ')) + '</td>' + tds + '</tr>'; }).join('');
+    return '<table class="rt"><colgroup><col class="k0"><col class="k1"><col class="k2"><col class="k2"><col class="k2"><col class="k3"><col class="k2"><col class="k2"><col class="k2"><col><col><col><col class="k4"></colgroup><thead>' + th + '</thead><tbody>' + body + '</tbody></table>'; };
+  const draw = () => { const sec = S.secs[cur], all = sec.rows.filter((r) => r.k === 'rg').length;
+    $('#tb').className = 'card ' + (cur ? 'C' : 'G'); $('#tb').style.cssText = cur ? '--e:var(--c);--es:var(--c-soft);--em:var(--c-mid)' : '--e:var(--g);--es:var(--g-soft);--em:var(--g-mid)';
+    $('#tb').innerHTML = '<div class="cardh"><h2>' + esc(sec.name) + '<small>지역 ' + all + ' · 톤</small></h2><button type="button" class="btn" id="fold">' + (OPEN[cur].size ? '포트 모두 접기' : '포트 모두 펴기') + '</button>'
+      + '<div class="legend"><span><i style="background:linear-gradient(var(--e),var(--e)) no-repeat left bottom / 100% 4px"></i>판매계획</span><span><i style="background:color-mix(in srgb, var(--e) 40%, transparent)"></i>12월 생산 톤</span><span><i style="background:var(--bad-soft);border-color:var(--bad)"></i>입항 자료 없음</span></div></div>' + table(sec, cur);
+    $$('.sc').forEach((b) => b.setAttribute('aria-pressed', +b.dataset.s === cur)); $('#src').textContent = sec.src; };
+  $('#pg').innerHTML = '<div class="ph en"><h1>세부판매계획</h1><span class="as">기준 <b>' + esc(S.asof.replace('기준 ', '')) + '</b></span><span class="sp"></span><div class="seg" id="sg">' + S.secs.map((s, i) => '<button data-s="' + i + '" aria-pressed="' + (i === 0) + '">' + esc(s.name) + '</button>').join('') + '</div></div>'
+    + RN.tabs(D.nav, gi, CUR) + '<div class="sv">' + S.secs.map(card).join('') + mini('달별 판매계획', ['12월', '1월', '2월'], [1, 2, 3], 3) + mini('12월 생산 톤', ['상순', '중순', '하순'], [5, 6, 7], 4) + '</div><section id="tb" class="card en" style="--i:3"></section>'
+    + '<details class="card srcd en" style="--i:4"><summary>자료 기준</summary><p id="src"></p></details>';
+  draw(); charts(); V.bind($('#pg')); RN.ink(); RN.seg($('#sg'));
+  const pick = (i) => { cur = i; draw(); $$('#sg button').forEach((b) => b.setAttribute('aria-pressed', +b.dataset.s === cur)); const p = $('#sg .pill'), b = $('#sg button[aria-pressed="true"]'); p.style.left = b.offsetLeft + 'px'; p.style.width = b.offsetWidth + 'px'; };
+  $('#sg').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) pick(+b.dataset.s); });
+  $('.sv').addEventListener('click', (e) => { const b = e.target.closest('.sc'); if (b) pick(+b.dataset.s); });
+  $('#tb').addEventListener('click', (e) => {
+    if (e.target.closest('#fold')) { if (OPEN[cur].size) OPEN[cur].clear(); else S.secs[cur].rows.forEach((r, i) => { if (r.k === 'rg') OPEN[cur].add(i); }); draw(); return; }
+    const tr = e.target.closest('tr.rg'); if (!tr) return; const i = +tr.dataset.r; if (OPEN[cur].has(i)) OPEN[cur].delete(i); else OPEN[cur].add(i);
+    tr.classList.toggle('open'); $$('tr[data-p="' + i + '"]', $('#tb')).forEach((x) => x.classList.toggle('hid', !OPEN[cur].has(i))); $('#fold').textContent = OPEN[cur].size ? '포트 모두 접기' : '포트 모두 펴기'; });
+})();
+</script></body></html>

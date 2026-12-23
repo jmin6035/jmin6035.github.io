@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>선행관리 · 세부판매 시트 · 가동포털</title>
+<link rel="stylesheet" href="rn.css?v=1797984466">
+<style>
+/* 선행관리 · 세부판매 시트 — 이 화면에만 쓰는 모양 */
+.ks { display: grid; grid-template-columns: repeat(6, 1fr); margin-bottom: 16px; overflow: hidden; }
+.ks > div { padding: 14px 16px 13px 18px; border-right: 1px solid var(--line); min-width: 0; position: relative; --e: var(--g); --es: var(--g-soft); } .ks > div:last-child { border-right: 0; }
+.ks > div.C { --e: var(--c); --es: var(--c-soft); } .ks > div.T { --e: var(--ink2); --es: color-mix(in srgb, var(--ink) 9%, transparent); background: var(--card2); }
+.ks .k { font-size: 13.5px; font-weight: 700; color: var(--ink); display: flex; align-items: baseline; gap: 6px; white-space: nowrap; } .ks .k small { font-weight: 500; color: var(--ink3); font-size: 13px; }
+.ks .v { display: flex; align-items: baseline; gap: 5px; margin-top: 3px; white-space: nowrap; } .ks .v b { font-size: 25px; font-weight: 760; letter-spacing: -.03em; } .ks .v small { font-size: 13.5px; color: var(--ink3); } .ks .v em { margin-left: auto; font-style: normal; font-size: 14.5px; font-weight: 720; color: var(--ink2); }
+.ks .kch { margin: 6px -6px -6px -4px; } .ks .kch text { font-size: 12px; }
+.ks .s { margin-top: 2px; font-size: 13.5px; color: var(--ink3); white-space: nowrap; display: flex; justify-content: space-between; gap: 6px; } .ks .s b { color: var(--ink2); font-weight: 650; }
+.sh { overflow: clip; }
+.bar { display: flex; align-items: center; gap: 10px; padding: 12px 18px; flex-wrap: wrap; }
+.bar .lb { font-size: 13.5px; font-weight: 650; color: var(--ink2); }
+.bar select, .bar input[type=text] { height: 34px; border: 1px solid var(--line); border-radius: 9px; background: var(--card); color: var(--ink); font: inherit; font-size: 14px; padding: 0 10px; outline: none; transition: border-color .15s, box-shadow .15s; }
+.bar select:focus, .bar input:focus { border-color: var(--g); box-shadow: 0 0 0 3px color-mix(in srgb, var(--g) 18%, transparent); }
+.bar input[type=text] { flex: 1 1 220px; min-width: 160px; }
+.bar .chg { font-size: 13.5px; color: var(--ink3); white-space: nowrap; padding: 0 4px; }
+.bar .btn[disabled] { opacity: .5; cursor: default; } .bar .btn.pri { background: var(--ink); color: var(--card); border-color: var(--ink); }
+.fx { display: grid; grid-template-columns: minmax(200px, auto) 34px 1fr auto; align-items: stretch; border-top: 1px solid var(--line); min-height: 38px; font-size: 13.5px; }
+.fx > * { display: flex; align-items: center; padding: 6px 14px; min-width: 0; }
+.fx .ad { background: var(--ink); color: var(--card); font-weight: 650; white-space: nowrap; } .fx .fl { justify-content: center; padding: 0; color: var(--warn); font-style: italic; font-weight: 700; border-right: 1px solid var(--line); }
+.fx .fi { color: var(--ink); line-height: 1.35; } .fx .rd { color: var(--ink3); white-space: nowrap; border-left: 1px solid var(--line); background: var(--card2); }
+table.pt { border-collapse: separate; border-spacing: 0; width: 100%; table-layout: fixed; font-size: 13px; font-variant-numeric: tabular-nums; border-top: 1px solid var(--sep); }
+.pt th, .pt td { border-right: 1px solid var(--cell); border-bottom: 1px solid var(--cell); height: 25px; padding: 0 4px; text-align: center; white-space: nowrap; letter-spacing: -.015em; }
+.pt tr > :last-child { border-right: 0; } .pt tbody:last-child tr:last-child > * { border-bottom: 0; }
+.pt thead th { position: sticky; top: 56px; z-index: 4; background: var(--card2); font-weight: 650; color: var(--ink2); height: 27px; }
+.pt thead tr:nth-child(2) th { top: 83px; font-weight: 560; color: var(--ink3); border-bottom: 2px solid var(--sep); } .pt thead th[rowspan] { border-bottom: 2px solid var(--sep); }
+.pt thead th small { font-weight: 500; color: var(--ink3); margin-left: 4px; font-size: 12.5px; }
+.pt thead th.now { background: var(--ink); color: var(--card); } .pt thead th.now small { color: color-mix(in srgb, var(--card) 70%, transparent); }
+.pt .c0 { width: 168px; position: sticky; left: 0; z-index: 2; background: var(--card2); border-right: 2px solid var(--sep); font-weight: 600; color: var(--ink2); } .pt thead .c0 { z-index: 6; }
+.pt .gs { border-left: 2px solid var(--sep); }
+.pt td.p { background: color-mix(in srgb, var(--ink) 3.5%, var(--card)); color: var(--ink3); }
+.pt td.s { font-weight: 720; color: var(--ink); background: color-mix(in srgb, var(--e, var(--g)) 6%, var(--card)); } .pt td.s.p { color: var(--ink2); }
+.pt td.n { color: var(--bad) !important; font-weight: 740; }
+.pt td.z { color: var(--ink3); }
+.pt tr.g > * { background: color-mix(in srgb, var(--e) 13%, var(--card)); font-weight: 760; color: var(--ink); border-top: 2px solid var(--sep); height: 27px; font-size: 13.5px; }
+.pt tr.g th.c0 { box-shadow: inset 4px 0 0 var(--e); } .pt tr.g th i { font-style: normal; font-size: 12px; font-weight: 700; padding: 1px 6px; border-radius: 5px; background: var(--e); color: var(--card); margin-right: 7px; }
+.pt tr.sb > * { font-weight: 720; color: var(--ink); background: color-mix(in srgb, var(--ink) 4%, var(--card)); } .pt tr.sb th.c0 { color: var(--ink); }
+.pt tr.tt > * { background: color-mix(in srgb, var(--ink) 11%, var(--card)); font-weight: 760; color: var(--ink); border-top: 2px solid var(--sep); border-bottom: 2px solid var(--sep); height: 28px; font-size: 13.5px; } .pt tr.tt th.c0 { color: var(--ink); }
+.pt td input.in { width: 100%; height: 21px; padding: 0; text-align: center; font: inherit; font-weight: 650; font-variant-numeric: tabular-nums; outline: none; } .pt td input.in:focus { border-color: var(--g); box-shadow: 0 0 0 3px color-mix(in srgb, var(--g) 18%, transparent); }
+.pt td .inw { position: relative; display: block; margin: 0 -1px; } .pt td .inw.f::after { content: ''; position: absolute; right: 1px; top: 1px; border: 3px solid transparent; border-top-color: var(--warn); border-right-color: var(--warn); border-radius: 0 3px 0 0; }
+.pt td.mv { white-space: normal; line-height: 1.05; padding-top: 1px; padding-bottom: 1px; } .pt small.df { display: block; font-size: 12px; font-weight: 720; color: var(--warn); letter-spacing: -.02em; } .pt td.ed input.in, .pt td.ed .lk { border-color: var(--warn); border-style: solid; box-shadow: 0 0 0 2px color-mix(in srgb, var(--warn) 22%, transparent); }
+.hist { flex-wrap: wrap; } .hist table.ht { flex: 1 1 100%; border-collapse: separate; border-spacing: 0; font-size: 13px; border: 1px solid var(--cell); border-top: 1px solid var(--sep); } .ht th, .ht td { border-right: 1px solid var(--cell); border-bottom: 1px solid var(--cell); height: 28px; padding: 0 8px; text-align: center; } .ht th { background: var(--card2); font-weight: 650; color: var(--ink2); border-bottom: 2px solid var(--sep); } .ht tr > :last-child { border-right: 0; } .ht tbody tr:last-child td { border-bottom: 0; }
+.bar .msg { font-size: 13.5px; color: var(--ink2); font-weight: 600; white-space: nowrap; } .ph a.btn { text-decoration: none; }
+.pt td .in { display: block; margin: 0 -1px; line-height: 20px; border: 1px solid var(--cell); border-radius: 5px; background: var(--card); color: var(--ink); font-weight: 650; position: relative; cursor: text; transition: border-color .15s, box-shadow .15s; }
+.pt td .in:hover { border-color: var(--g); } .pt td .in.f::after { content: ''; position: absolute; right: 1px; top: 1px; border: 3px solid transparent; border-top-color: var(--warn); border-right-color: var(--warn); border-radius: 0 3px 0 0; }
+.pt td .lk { display: block; width: 100%; margin: 0 -1px; line-height: 19px; border: 1px dashed var(--warn); border-radius: 5px; background: var(--warn-soft); color: var(--ink); font-weight: 650; font-size: 13px; font-variant-numeric: tabular-nums; }
+.pt td .lk i { font-style: normal; color: var(--warn); margin-left: 4px; display: inline-block; transition: transform .18s var(--ease); } .pt td .lk.open i { transform: rotate(90deg); }
+.pt td.sel { box-shadow: inset 0 0 0 2px var(--g); }
+.pt tbody tr:hover > td { background-image: linear-gradient(color-mix(in srgb, var(--g) 7%, transparent), color-mix(in srgb, var(--g) 7%, transparent)); }
+.pt tr.dh th { height: 25px; text-align: left; padding-left: 26px; background: var(--warn-soft); color: var(--warn); font-weight: 700; font-size: 12.5px; position: static; }
+.pt tr.d > * { background: color-mix(in srgb, var(--warn-soft) 45%, var(--card)); height: 25px; font-size: 12.5px; } .pt tr.d th.c0 { font-weight: 560; padding: 2px 4px 2px 12px; white-space: normal; line-height: 1.25; word-break: keep-all; overflow-wrap: anywhere; } .pt tr.d.ds > * { font-weight: 720; color: var(--ink); }
+.pt tr.hid { display: none; }
+.pt td[data-a] { cursor: pointer; }
+.hist { margin-top: 16px; padding: 14px 18px 16px; display: flex; align-items: baseline; gap: 16px; } .hist h2 { margin: 0; font-size: 16px; font-weight: 740; } .hist p { margin: 0; font-size: 13.5px; color: var(--ink3); }
+.lgd { margin-left: auto; display: flex; gap: 14px; font-size: 13.5px; color: var(--ink2); align-items: center; flex-wrap: wrap; } .lgd span { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; } .lgd i { width: 22px; height: 14px; border-radius: 4px; border: 1px solid var(--cell); background: var(--card); }
+@media (max-width: 1420px) { .pt .c0 { width: 132px; } table.pt { font-size: 12.5px; } .pt th, .pt td { padding: 0 2px; } .ks > div { padding: 12px 10px 11px 12px; } .ks .v b { font-size: 21px; } .ks .v em { font-size: 13.5px; } .ks .s { font-size: 13px; } .pt tr.g th i { display: none; } .pt td .lk i { margin-left: 1px; } .bar { gap: 7px; padding: 10px 12px; } }
+</style></head><body>
+<main class="page" id="pg"></main>
+<script src="rn.js?v=1797984466"></script><script src="viz.js?v=1797984466"></script><script src="bridge.js?v=1797984466"></script>
+<script>
+(async function () {
+  const { $, $$, esc, num, T } = RN, CUR = 'plan_input.html';
+  const NAV = (await (await fetch('nav.json')).json()).nav, gi = RN.shell(NAV, CUR, { act: '–', data: '–' });
+  const pg = $('#pg'); RN.loading(pg);
+  /* 옛 계획 입력 화면(회의 시트 + 세부판매계획 줄)에서 읽기 */
+  function read(doc) {
+    const q = (s, r) => (r || doc).querySelector(s), qa = (s, r) => [...(r || doc).querySelectorAll(s)];
+    const own = (e, sel) => { if (!e) return ''; const c = e.cloneNode(true); c.querySelectorAll(sel).forEach((x) => x.remove()); return T(c); };
+    const K = { 'pi-g': 'g', 'pi-s': 's', 'pi-l': 'l', 'pi-tt': 'tt', 'pi-dh': 'dh', 'pi-d': 'd' };
+    const hi = q('#pi-hist'), ht = hi && q('table', hi);
+    return { meta: T(q('#pi-meta')), chg: T(q('#pi-chg')), msg: T(q('#pi-msg')), saveOff: q('#pi-save').disabled, undoOff: q('#pi-undo').disabled, note: q('#pi-note').value,
+      mon: qa('#pi-m0 option').map((o) => ({ v: o.value, t: T(o) })), m0: (q('#pi-m0') || {}).value, m1: (q('#pi-m1') || {}).value,
+      head: qa('#pi-tbl thead tr').map((tr) => [...tr.cells].map((c) => ({ t: T(c), cs: c.colSpan, rs: c.rowSpan, past: c.classList.contains('past') }))),
+      rows: qa('#pi-tbl tbody tr').map((r) => { const kc = [...r.classList].find((x) => K[x]), c0 = r.cells[0]; let k = K[kc] || 'l'; if (k === 'd' && r.classList.contains('s')) k = 'ds';
+        if (k === 'dh') return { k, n: T(c0).split(':')[0] };
+        return { k, n: own(c0, '.pl,i'), pl: T(q('.pl', c0)), c: [...r.cells].slice(1).map((c) => { const i = q('input', c), bt = q('button[data-open]', c), cl = c.classList; let f = '';
+          if (i) f += 'i'; if (cl.contains('lk')) f += 'l'; if (cl.contains('past')) f += 'p'; if (cl.contains('stk')) f += 's'; if (cl.contains('neg')) f += 'n'; if (cl.contains('fx')) f += 'f'; if (cl.contains('ed')) f += 'e'; if (cl.contains('mv')) f += 'm';
+          return { t: i ? i.value : own(c, 'small').replace(/[▸▾]/g, '').trim(), d: T(q('small', c)), f, a: i ? i.dataset.a : (c.dataset.fa || ''), b: i ? i.dataset.b : (c.dataset.fb || ''), open: bt ? bt.dataset.open : '', on: bt ? /▾/.test(T(bt)) : false }; }) }; }),
+      hist: ht ? { head: [...ht.tHead.rows[0].cells].map(T).filter((x, i) => i !== 1), rows: [...ht.tBodies[0].rows].map((r) => [...r.cells].map(T).filter((x, i) => i !== 1)) } : null, idle: ht ? '' : T(hi) };
+  }
+  const cut = (t) => { const m = t.match(/^(\S+)\s*(.*)$/) || [0, t, '']; return [m[1], m[2]]; };
+  let FX = ['칸 이름', '', '입력값 · 수식'], SEL = '';
+  function render(S, first) {
+    const H0 = S.head[0].slice(2), nowI = H0.findIndex((h) => !h.past), NC = 1 + H0.length * 3;
+    // 위 요약: 강종 · 계 줄의 이달 월말 재고와 적정재고
+    // 위 그림: 강종 · 계 줄마다 생산 · 판매 막대 + 월말 재고 선 + 적정재고 기준선(값은 모두 아래 표의 칸)
+    const tiles = S.rows.filter((r) => r.k === 'g' || r.k === 'tt'), ni = nowI >= 0 ? nowI : H0.length - 1, b0 = 1 + ni * 3, mlab = H0.map((h) => cut(h.t)[0].replace(/^'\d+\./, ''));
+    const ks = '<section class="card ks' + (first ? ' en' : '') + '" style="--i:1">' + tiles.map((r, k) => { const st = num(r.c[b0 + 2].t), ap = num(r.c[0].t), df = st - ap, Tt = r.k === 'tt';
+      return '<div class="' + (Tt ? 'T' : r.pl === '컬러' ? 'C' : '') + '"><div class="k">' + esc(r.n) + '<small>' + esc(mlab[ni]) + ' 월말 재고</small></div><div class="v"><b' + (first ? ' data-n="' + st + '"' : '') + '>' + esc(r.c[b0 + 2].t) + '</b><small>톤</small><em>' + (df >= 0 ? '+' : '−') + Math.abs(df).toLocaleString('en-US') + '</em></div><div class="s"><span>적정재고 <b>' + esc(r.c[0].t) + '</b></span></div><div class="kch" data-k="' + k + '"></div></div>'; }).join('') + '</section>';
+    const lg = '<div class="lg' + (first ? ' en' : '') + '" style="--i:1;margin:-6px 0 8px;flex-wrap:wrap"><span><i style="width:10px;height:10px;border-radius:3px;background:var(--g)"></i>생산</span><span><i style="width:10px;height:10px;border-radius:3px;background:var(--ink3)"></i>판매</span><span><i style="width:16px;height:3px;border-radius:2px;background:var(--ink)"></i>월말 재고</span><span><b style="color:var(--bad);letter-spacing:2px">···</b> 적정재고</span><span>옅은 막대 = 계획</span><span>오른쪽 숫자 = 적정재고 대비</span></div>';
+    const kdraw = () => $$('.kch').forEach((el) => { const r = tiles[+el.dataset.k], Tt = r.k === 'tt', col = Tt ? 'ink2' : r.pl === '컬러' ? 'c' : 'g', g3 = (o) => H0.map((h, i) => { const t = r.c[1 + i * 3 + o].t; return t === '–' || t === '' ? 0 : num(t); });
+      el.innerHTML = RN.viz.chart({ w: el.clientWidth, h: 150, x: mlab, xEvery: 1, unit: '톤', pl: 40, pr: 4, mark: nowI >= 0 ? nowI : null, series: [{ name: '생산', type: 'bar', c: col, v: g3(0), upto: nowI >= 0 ? nowI - 1 : null }, { name: '판매', type: 'bar', c: 'ink3', v: g3(1), upto: nowI >= 0 ? nowI - 1 : null }, { name: '적정재고', type: 'dash', c: 'bad', v: H0.map(() => num(r.c[0].t)), end: false }, { name: '월말 재고', type: 'line', c: 'ink', v: g3(2), endLabel: false }] }); });
+    const head = '<tr><th class="c0" rowspan="2">' + esc(S.head[0][0].t) + '</th><th class="gs" rowspan="2" style="width:6%">' + esc(S.head[0][1].t) + '</th>' + H0.map((h, i) => { const c = cut(h.t); return '<th class="gs' + (i === nowI ? ' now' : '') + '" colspan="3">' + esc(c[0]) + '<small>' + esc(c[1]) + '</small></th>'; }).join('') + '</tr><tr>' + S.head[1].map((h, i) => '<th class="' + (i % 3 ? '' : 'gs') + '">' + esc(h.t) + '</th>').join('') + '</tr>';
+    let E = 'g';
+    const body = S.rows.map((r) => {
+      if (r.k === 'g') E = r.pl === '컬러' ? 'c' : 'g';
+      if (r.k === 'dh') return '<tr class="dh"><th colspan="' + (NC + 1) + '">' + esc(r.n) + '</th></tr>';
+      const det = r.k === 'd' || r.k === 'ds';
+      const tds = r.c.map((c, j) => { const f = c.f, gs = j === 0 || (j - 1) % 3 === 0, key = c.b + ':' + c.a;
+        const inner = /l/.test(f) ? '<button type="button" class="lk' + (c.on ? ' open' : '') + '" data-open="' + esc(c.open) + '">' + esc(c.t) + '<i>▸</i></button>' : /i/.test(f) ? '<span class="inw' + (/f/.test(f) ? ' f' : '') + '"><input class="in" inputmode="decimal" value="' + esc(c.t) + '" placeholder="–" data-a="' + esc(c.a) + '" data-b="' + esc(c.b) + '" aria-label="' + esc(c.a) + '"></span>' : esc(c.t);
+        const df = c.d ? '<small class="df">' + esc(c.d) + '</small>' : '';
+        return '<td class="' + (gs ? 'gs ' : '') + (/p/.test(f) ? 'p ' : '') + (/s/.test(f) ? 's ' : '') + (/n/.test(f) ? 'n ' : '') + (c.t === '–' ? 'z ' : '') + (/e/.test(f) ? 'ed ' : '') + (c.d ? 'mv ' : '') + (c.a && key === SEL ? 'sel' : '') + '"' + (c.a ? ' data-a="' + esc(c.a) + '" data-b="' + esc(c.b) + '"' : '') + '>' + inner + df + '</td>'; }).join('');
+      const cls = r.k === 'g' ? 'g' : r.k === 's' ? 'sb' : r.k === 'tt' ? 'tt' : det ? 'd' + (r.k === 'ds' ? ' ds' : '') : 'l';
+      return '<tr class="' + cls + '" style="--e:var(--' + E + ')"><th class="c0">' + (r.pl ? '<i>' + esc(r.pl) + '</i>' : '') + esc(r.n) + '</th>' + tds + '</tr>'; }).join('');
+    const opt = (sel) => S.mon.map((m) => '<option value="' + esc(m.v) + '"' + (m.v === sel ? ' selected' : '') + '>' + esc(m.t) + '</option>').join('');
+    const hist = S.hist ? '<table class="ht"><thead><tr>' + S.hist.head.map((h) => '<th>' + esc(h) + '</th>').join('') + '</tr></thead><tbody>' + S.hist.rows.map((r) => '<tr>' + r.map((c) => '<td>' + esc(c) + '</td>').join('') + '</tr>').join('') + '</tbody></table>' : '<p>' + esc(S.idle) + '</p>';
+    pg.innerHTML = '<div class="ph' + (first ? ' en' : '') + '"><h1>선행관리 · 세부판매 시트</h1><span class="as">' + esc(S.meta) + '</span><span class="sp"></span><a class="btn" href="../sheetbook.html#hoeui">엑셀 · 회의</a><a class="btn" href="../sheetbook.html#sebu">엑셀 · 세부판매계획</a></div>'
+      + RN.tabs(NAV, gi, CUR) + lg + ks
+      + '<section class="card sh' + (first ? ' en' : '') + '" style="--i:2"><div class="bar"><span class="lb">보는 달</span><select id="m0" aria-label="처음 달">' + opt(S.m0) + '</select><span class="lb">~</span><select id="m1" aria-label="끝 달">' + opt(S.m1) + '</select><span class="chg">' + esc(S.chg) + '</span><input type="text" id="note" maxlength="60" placeholder="메모" aria-label="저장 메모" value="' + esc(S.note) + '"><button class="btn pri" type="button" id="save"' + (S.saveOff ? ' disabled' : '') + '>저장</button><button class="btn" type="button" id="undo"' + (S.undoOff ? ' disabled' : '') + '>되돌리기</button>' + (S.msg ? '<span class="msg">' + esc(S.msg) + '</span>' : '')
+      + '<div class="lgd"><span><i></i>입력 칸</span><span><i style="border-style:dashed;border-color:var(--warn);background:var(--warn-soft)"></i>세부판매계획 연결</span><span><i style="background:color-mix(in srgb, var(--ink) 5%, var(--card))"></i>실적 · 전망</span></div></div>'
+      + '<div class="fx"><span class="ad" id="fa">' + esc(FX[0]) + '</span><span class="fl">fx</span><span class="fi" id="fi">' + esc(FX[1]) + '</span><span class="rd" id="fr">' + esc(FX[2]) + '</span></div>'
+      + '<table class="pt"><thead>' + head + '</thead><tbody>' + body + '</tbody></table></section>'
+      + '<section class="card hist' + (first ? ' en' : '') + '" style="--i:3"><h2>조정 이력</h2>' + hist + '</section>';
+    kdraw(); RN.viz.bind(pg); RN.ink(); if (first) RN.count(pg);
+  }
+  let old, busy = false;
+  const od = (s) => old.doc.querySelector(s), fire = (el, ty) => el.dispatchEvent(new old.win.Event(ty, { bubbles: true }));
+  const redraw = async () => { await old.wait(); const y = scrollY; render(read(old.doc), false); scrollTo(0, y); };
+  const act = async (fn) => { if (busy) return; busy = true; try { await fn(); await redraw(); } finally { busy = false; } };
+  const oin = (a, b) => [...old.doc.querySelectorAll('#pi-tbl input[data-a]')].find((x) => x.dataset.a === a && x.dataset.b === b);
+  /* 수식 줄: 옛 화면의 같은 칸을 골라 이름 · 입력값 · 수식을 읽는다 */
+  const showFx = (a, b, isIn) => { SEL = b + ':' + a;
+    if (isIn) { const i = oin(a, b); if (!i) return; const v = i.value; i.dispatchEvent(new old.win.FocusEvent('focusin', { bubbles: true })); FX = [T(od('#pi-fa')), od('#pi-fi').value, T(od('#pi-fr'))]; i.value = v; }
+    else { const td = [...old.doc.querySelectorAll('#pi-tbl td[data-fa]')].find((x) => x.dataset.fa === a && x.dataset.fb === b); if (!td) return; const bt = td.querySelector('button'); if (bt) { const sp = old.doc.createElement('span'); td.append(sp); sp.click(); sp.remove(); } else td.click(); FX = [T(od('#pi-fa')), od('#pi-fi').value, T(od('#pi-fr'))]; }
+    FX[1] = FX[1].replace(/^=\s*=/, '='); $('#fa').textContent = FX[0]; $('#fi').textContent = FX[1]; $('#fr').textContent = FX[2]; };
+  pg.addEventListener('click', (e) => {
+    const lk = e.target.closest('.lk'); if (lk) { act(async () => { const bt = old.doc.querySelector('#pi-tbl button[data-open="' + lk.dataset.open + '"]'); if (bt) bt.click(); }); return; }
+    if (e.target.closest('#save')) { act(async () => { const n = od('#pi-note'); n.value = $('#note').value; fire(n, 'input'); fire(n, 'change'); od('#pi-save').click(); await new Promise((r) => setTimeout(r, 1500)); }); return; }
+    if (e.target.closest('#undo')) { act(async () => { od('#pi-undo').click(); }); return; }
+    const td = e.target.closest('.pt td[data-a]'); if (!td || e.target.closest('input')) return; $$('.pt td.sel').forEach((x) => x.classList.remove('sel')); td.classList.add('sel'); showFx(td.dataset.a, td.dataset.b, false); });
+  pg.addEventListener('focusin', (e) => { const i = e.target.closest && e.target.closest('.pt input.in'); if (!i || busy) return; $$('.pt td.sel').forEach((x) => x.classList.remove('sel')); i.closest('td').classList.add('sel'); showFx(i.dataset.a, i.dataset.b, true); });
+  pg.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.matches && e.target.matches('.pt input.in')) { e.preventDefault(); e.target.blur(); } });
+  pg.addEventListener('change', (e) => { const t = e.target;
+    if (t.matches('#m0, #m1')) { act(async () => { const o = od(t.id === 'm0' ? '#pi-m0' : '#pi-m1'); o.value = t.value; fire(o, 'change'); }); return; }
+    if (t.matches('.pt input.in')) { act(async () => { const o = oin(t.dataset.a, t.dataset.b); if (!o) return; o.value = t.value; fire(o, 'change'); FX[2] = T(od('#pi-fr')); }); } });
+  try { old = await RN.old('plan_input.html', { ready: '#pi-tbl tbody tr', root: '#pi-main', timeout: 45000 }); RN.setFresh(RN.frame(old.doc, { nav: NAV, fresh: null }).fresh); render(read(old.doc), true); } catch (e) { RN.fail(pg, e); }
+})();
+</script></body></html>
