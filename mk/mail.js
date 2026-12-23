@@ -61,14 +61,15 @@
     const K = Object.fromEntries(cp.rows.map((r) => [r.k, r])), P = (...k) => k.map((i) => K[i]).filter(Boolean);
     wi = wi || 0; const wk = w.weeks[wi].lab, X = (k) => `<div data-x="${k}">${((txt && txt[k]) || TXT[k]).split('{주차}').join(wk).split('{기한}').join(esc(due))}</div>`, H = (t, s, big) => `<p style="margin:${big ? 22 : 26}px 0 8px;font-size:${big ? 19 : 16}px"><b>${t}</b> &nbsp;<span style="font-size:14px;color:${INK}"><b>${s}</b></span></p>`;
     // 1. 1주차 생산대상재 = 전 라인 합계 띠 + 라인별 표 나란히
-    const T = w.targets.filter((t) => t.w[wi] > 0.05).map((t) => ({ l: t.l, g: G(t.g), s: t.g.startsWith('수출가전') ? t.g.replace('수출가전', '').trim() : '', p: t.p, v: t.w[wi] }));
+    const T = w.targets.filter((t) => t.w[wi] > 0.05).map((t) => ({ l: t.l, g: G(t.g), s: t.g.startsWith('수출가전') ? t.g.replace('수출가전', '').trim() : '', p: t.p, v: t.w[wi], d: (t.d || [])[wi] || 0 }));
     const gs = ['컬러건재', '컬러수출(건재)', '컬러수출(가전)', '수요개발'].filter((g) => T.some((t) => t.g === g)), S = (l, g) => sum(T.filter((t) => (!l || t.l === l) && (!g || t.g === g)), (t) => t.v), on = LN.filter((l) => S(l) > 0.05), pc = Math.floor(100 / (gs.length + 1));
     const t2 = tb(tr([td(B('전 라인 합계'), `width="${pc}%" bgcolor="#1b2130" style="color:#ffffff"`), ...gs.map((g) => td(B(g), `width="${pc}%"`))].join(''), '#eef1f6') + tr([td(`<span style="font-size:22px"><b>${n(S())}톤</b></span>`, 'bgcolor="#e9efff"'), ...gs.map((g) => td(`<span style="font-size:18px"><b>${n(S('', g))}</b></span>`))].join('')), WD);
+    const dy = (a) => { const v = sum(a, (t) => t.d); return v > 0.04 ? ` / ${(Math.round(v * 10 + 1e-6) / 10).toFixed(1)}일` : ''; };   // 생산일수 = 가동 분 ÷ 1,440
     const lt = (l) => { const o3 = { 내수: 0, 창원: 1, 해외: 2 }, q = T.filter((t) => t.l === l).sort((a, b) => gs.indexOf(a.g) - gs.indexOf(b.g) || (o3[a.s] || 0) - (o3[b.s] || 0) || b.v - a.v), key = (t) => t.g + t.s;
       const hd = tr(td(`<font color="#ffffff" style="font-size:15px"><b>${l}</b></font>`, 'colspan="3"'), '#33405c'); if (!q.length) return tb(tr(td(`<font color="#ffffff" style="font-size:15px"><b>${l}</b></font>`), '#33405c') + tr(td(`<font color="${MU}">1주차 생산 없음</font>`, 'height="60"')), '100%', 13.5, 5);
-      let h = hd + tr(['그룹', '품명', '톤'].map((x) => td(B(x))).join(''), '#eef1f6');
-      q.forEach((t, i) => { const g = q.filter((x) => key(x) === key(t)); h += tr((!i || key(q[i - 1]) !== key(t) ? td(`<b>${t.g}${t.s ? ' ' + t.s : ''}</b><br>${n(sum(g, (x) => x.v))}톤`, `rowspan="${g.length}"`) : '') + td(esc(t.p)) + td(B(n(t.v)))); });
-      return tb(h + tr(td(B('계'), 'colspan="2"') + td(`<span style="font-size:15px"><b>${n(S(l))}</b></span>`), '#e9efff'), '100%', 13.5, 5); };
+      let h = hd + tr(['그룹', '품명', '톤 / 생산일수'].map((x) => td(B(x))).join(''), '#eef1f6');
+      q.forEach((t, i) => { const g = q.filter((x) => key(x) === key(t)); h += tr((!i || key(q[i - 1]) !== key(t) ? td(`<b>${t.g}${t.s ? ' ' + t.s : ''}</b><br>${n(sum(g, (x) => x.v))}톤${dy(g)}`, `rowspan="${g.length}"`) : '') + td(esc(t.p)) + td(B(n(t.v) + dy([t])))); });
+      return tb(h + tr(td(B('계'), 'colspan="2"') + td(`<span style="font-size:15px"><b>${n(S(l))}${dy(q)}</b></span>`), '#e9efff'), '100%', 13.5, 5); };
     const gap = 14, no = LN.length - on.length, w0 = 150, w1 = Math.floor((WD - gap * 3 - no * w0) / Math.max(1, on.length)), t3 = side(LN.map((l) => [on.includes(l) ? w1 : w0, lt(l)]), gap);
     // 참고. 그룹별 생산 실적
     const pr = (nm, rs, bg, dom, span) => { const p = sum(rs, (r) => r.adj), a = sum(rs, (r) => r.act), g = a - p;
@@ -77,7 +78,7 @@
       + pr('컬러건재', P('건재'), '', '내수', 2) + pr('컬러수출(가전)', P('가전내수')) + pr('컬러수출(건재)', P('수출건재'), '', '수출', 3) + pr('컬러수출(가전)', P('가전수출')) + pr('수요개발', P('수요개발')) + pr('1급외', P('주문외'), '', '-') + pr(B('계'), cp.rows, '#eaeffa', ''), WD, 14, 6);
     const imgs = [steps(1), steps(2)];
     let k = 0; const sn = () => `${++k}. `, img = (i) => `<p style="margin:0 0 6px"><img src="cid:att${i}" width="${WD}" height="${CH}" alt="사용법 그림"></p>`;
-    const P1 = () => H(`${sn()}1주차(${wk}) 생산대상재`, '가동계획 기준, 단위 톤', 1) + X('plan') + t2 + `<div style="height:12px;font-size:1px;line-height:12px">&nbsp;</div>` + t3, P2 = () => H(`${sn()}안내사항`, '', 1) + X('info'), P3 = () => H(`${sn()}사이트 사용법`, '그림의 빨간 번호와 아래 번호가 같습니다.', 1) + img(0) + X('use1') + `<div style="height:16px;font-size:1px;line-height:16px">&nbsp;</div>` + img(1) + X('use2');
+    const P1 = () => H(`${sn()}1주차(${wk}) 생산대상재`, '가동계획 기준, 단위 톤, 생산일수는 24시간 가동 기준(휴지 제외)', 1) + X('plan') + t2 + `<div style="height:12px;font-size:1px;line-height:12px">&nbsp;</div>` + t3, P2 = () => H(`${sn()}안내사항`, '', 1) + X('info'), P3 = () => H(`${sn()}사이트 사용법`, '그림의 빨간 번호와 아래 번호가 같습니다.', 1) + img(0) + X('use1') + `<div style="height:16px;font-size:1px;line-height:16px">&nbsp;</div>` + img(1) + X('use2');
     const html = `<div style="${FF};font-size:15px;line-height:1.55;color:${INK};width:${WD}px">${X(first ? 'intro' : 'introw')}`
       + `<table border="0" cellspacing="0" cellpadding="12" width="${WD}" bgcolor="#e9efff" style="${FF};font-size:15px;margin:12px 0 0"><tr><td><b>주차별 대상재 선정 사이트</b> &nbsp; <a href="${url}" style="font-size:17px"><b>${url}</b></a></td><td align="right">1주차 입력 마감 &nbsp;<b><font color="${RED}" style="font-size:17px">${esc(due)}</font></b></td></tr></table>`
       + P1() + P2() + P3()
