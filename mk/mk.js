@@ -26,10 +26,14 @@
   // 저장 = 전원이 한 판(12/22 사용자 '몇십 명이라 하나하나 저장본을 만들면 너무 많다'): 한 번 저장 = 바뀐 주문만 한 줄(state 'log': 누가 · 전 → 후, 전부 암호화). 화면 = 옛 저장본(state 'save') 위에 log 를 차례로 얹은 값
   let ME = '', ADM = null, BASE = {}, LOG = [], LAST = 0, SEEN = new Set(), RID = {}, CONF = new Map(), OKMAN = new Set(), LKEY = null;
   const kst = (t) => new Date(new Date(t).getTime() + 9 * 3600e3).toISOString().slice(0, 16).replace('T', ' ');
-  const get = async (q) => { const r = await fetch(`${API}?${q}`, { headers: HD, cache: 'no-store' }); if (!r.ok) throw new Error('저장된 값 불러오기 실패'); return r.json(); };
+  // 읽기 = 열쇠를 주소에 붙임(헤더로 보내면 브라우저가 받을 때마다 확인 요청을 한 번 더 함). 처음 열 때는 저장값 · 마감 · 이력을 한꺼번에 미리 받아 둠(PRE, 한 번만 씀) — 12/23 사용자 '로딩이 너무 오래 걸린다'
+  const PRE = new Map(), get0 = async (q) => { const r = await fetch(`${API}?${q}&apikey=${KEY}`, { cache: 'no-store' }); if (!r.ok) throw new Error('저장된 값 불러오기 실패'); return r.json(); };
+  const get = (q) => { const p = PRE.get(q); if (p) { PRE.delete(q); return p; } return get0(q); };
+  const saveQ = (k) => `select=id,at,who,payload&skey=eq.${k}&state=eq.save&order=id.desc&limit=1`, logQ = (id) => `select=id,at,payload&skey=eq.${SK}&state=eq.log&id=gt.${id}&at=gte.${new Date(Date.now() - 60 * 864e5).toISOString().slice(0, 10)}&order=id.asc&limit=1000`;
+  const prefetch = () => { PRE.clear(); [saveQ(SK), saveQ(SK + '_close'), logQ(0)].forEach((q) => { const p = get0(q); p.catch(() => {}); PRE.set(q, p); }); };
   const post = async (o) => { const r = await fetch(API, { method: 'POST', headers: Object.assign({ Prefer: 'return=minimal' }, HD), body: JSON.stringify(o) }); if (!r.ok) throw new Error('저장 실패 ' + r.status); };
   async function pull(skey) {
-    const a = await get(`select=id,at,who,payload&skey=eq.${skey}&state=eq.save&order=id.desc&limit=1`); if (!a.length) return null;
+    const a = await get(saveQ(skey)); if (!a.length) return null;
     return { at: a[0].at, who: a[0].who || '', d: await GP.decryptJSON(JSON.parse(a[0].payload), PW) };
   }
   // log 는 줄이 많아 열쇠를 한 번만 만들어 씀(줄마다 60만 회를 돌리면 수십 초)
@@ -41,7 +45,7 @@
   async function logs(back) {                                           // 새 log 만 받아 얹음. 내가 고치는 중인 주문은 화면 값을 두고 CONF 에 적음 → 새로 받은 줄 수
     let n = 0;
     for (;;) {
-      const a = await get(`select=id,at,payload&skey=eq.${SK}&state=eq.log&id=gt.${Math.max(0, LAST - (back || 0))}&at=gte.${new Date(Date.now() - 60 * 864e5).toISOString()}&order=id.asc&limit=1000`);
+      const a = await get(logQ(Math.max(0, LAST - (back || 0))));
       for (const r of a) {
         LAST = Math.max(LAST, r.id); if (SEEN.has(r.id)) continue; SEEN.add(r.id);
         let d; try { d = await unseal(r.payload); } catch (e) { continue; }
@@ -77,8 +81,8 @@
   async function load() {
     const e = await (await fetch('../published/wsel.enc.json?t=' + Date.now(), { cache: 'no-store' })).json();
     DSTAMP = e.created || e.ct; D = await GP.decryptJSON(e, PW); D.ord = Object.fromEntries(D.orders.map((o) => [o.id, o]));
-    const s = await pull(SK); BASE = (s && s.d && s.d.sel) || {}; SEL = JSON.parse(JSON.stringify(BASE)); SAVED = s ? { at: s.at, who: s.who } : null;
-    await Promise.all([logs(), closes()]); week = nc();
+    const [s] = await Promise.all([pull(SK), closes()]); BASE = (s && s.d && s.d.sel) || {}; SEL = JSON.parse(JSON.stringify(BASE)); SAVED = s ? { at: s.at, who: s.who } : null;
+    await logs(); PRE.clear(); week = nc();
   }
   const who = () => (localStorage.getItem('mk-who') || '').trim();
   const wkN = (k) => { if (!k) return '미정'; const i = D.weeks.findIndex((w) => w.k === k); return i >= 0 ? `${wn(i)}` : `${md(k)} 주`; };
@@ -474,11 +478,11 @@
     const err = (t) => { if ($('#mk-err')) $('#mk-err').textContent = t; };
     if (r !== 'a' && !name) { err('이름을 적어 주세요'); $('#mk-name').focus(); return; }
     if (!pw) { err('암호를 적어 주세요'); $('#mk-pw').focus(); return; }
-    err('여는 중'); $('#mk-go').disabled = true;
+    err('여는 중'); $('#mk-go').disabled = true; prefetch();
     try {
       if (r === 'a') { const e = await fetch('../published/wsel_admin.enc.json?t=' + Date.now(), { cache: 'no-store' }); if (!e.ok) throw new Error('관리자 자료가 없습니다'); ADM = await GP.decryptJSON(await e.json(), pw); PW = ADM.k; ME = '관리자'; }
       else { ADM = null; PW = pw; ME = name; }
-      LKEY = null; LOG = []; LAST = 0; SEEN = new Set(); RID = {}; await load();
+      LKEY = null; LOG = []; LAST = 0; SEEN = new Set(); RID = {}; lkey().catch(() => {}); await load();
       if (r === 'a') sessionStorage.setItem('mk-apw', pw);
       else {
         if (!MY().length) { D = null; localStorage.removeItem('mk-pw'); $('#mk-go').disabled = false; err(`'${name}' 이름은 조회 권한 명단에 없습니다. 수주섹션에 연락 부탁드립니다.`); return; }
