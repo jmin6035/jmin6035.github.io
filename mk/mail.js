@@ -1,6 +1,6 @@
 /* 대상재 선정 요청 메일 초안(12/22 사용자 '사이트에서 바로 메일 초안' · 관리자만).
    12/23 사용자 '2 · 3번을 합쳐서 메인으로, 1번은 서브로, 사이트 사용법 설명도, 가로로 늘리자' → 폭 1200:
-   인사 · 기한 · 사이트 → 첫 안내 메일 = 1. 안내사항 2. 사용법 3. 1주차 생산대상재 / 매주 메일 = 생산대상재 먼저(12/23 사용자 '첫 메일이니까 안내사항, 사용법을 먼저') → 참고. 그룹별 생산 실적(12/23 사용자 '진도율 · 경과율 빼라').
+   인사 · 기한 · 사이트 → 1. 1주차 생산대상재 2. 안내사항 3. 사용법(12/23 사용자 '3번을 1번으로'), 첫 안내와 매주는 인사말 · 제목만 다름 → 참고. 그룹별 생산 실적(12/23 사용자 '진도율 · 경과율 빼라').
    아웃룩이 SVG 를 못 보여 줘서 그림은 PNG(imgs = cid:att0 사용법 · att1 사용법). cp = 컬러진도율 {upto, rows:[{k, adj, act}]}(관리자 자료에만 있음), w = 대상재 자료 */
 (function () {
   'use strict';
@@ -43,8 +43,9 @@
   const li = (h, a) => `<td width="383" valign="top" align="left" style="padding:0 18px 0 4px;word-break:keep-all"><b style="font-size:15px">${h}</b>${a.map((t, i) => `<div style="font-size:13.5px;margin-top:3px"><font color="#e03131"><b>${i + 1}</b></font> &nbsp;${t}</div>`).join('')}</td>`, three = (a) => `<table border="0" cellspacing="0" cellpadding="0" width="${WD}" style="table-layout:fixed;${FF};color:${INK}"><tr>${a.join('')}</tr></table>`;
   const nt = (...a) => a.map((t, i) => `<p style="margin:0 0 7px;font-size:15px"><b>${i + 1}.</b> ${t}</p>`).join('');
   const TXT = {
-    intro: '<p style="margin:0 0 8px">안녕하십니까, 수주섹션입니다.</p><p style="margin:0">컬러 주차별 생산대상재를 앞으로 아래 사이트에서 접수합니다. 담당 주문의 생산 주차를 입력해 주시기 바라며, 이번 1주차({주차})는 <b>{기한}까지</b> 부탁드립니다.</p>',
+    intro: '<p style="margin:0 0 8px">안녕하십니까, 수주섹션입니다.</p><p style="margin:0 0 8px">수주공정그룹 수주섹션 출범을 통해 앞으로 <b>컬러 주차별 주문마감</b>을 시행하고자 합니다.<br>첫 시행인 만큼 시행착오도 많을 것으로 예상되오나 많은 도움 부탁드리며, 특이사항이나 건의사항이 있으시면 언제든 연락 부탁드립니다.</p><p style="margin:0">이번 1주차({주차})는 아래 사이트에서 담당 주문의 생산 주차를 <b>{기한}까지</b> 입력해 주시기 바랍니다.</p>',
     introw: '<p style="margin:0 0 8px">안녕하십니까, 수주섹션입니다.</p><p style="margin:0">1주차({주차}) 컬러 생산대상재 선정을 요청드립니다. 아래 사이트에서 담당 주문의 생산 주차를 <b>{기한}까지</b> 입력해 주시기 바랍니다.</p>',
+    plan: '<p style="margin:0 0 10px">1주차 가동계획에 반영된 라인-그룹-품명별 생산량이며, 표에 없는 품명은 1주차 가동계획에 없는 품명입니다.<br>담당하시는 그룹과 품명의 톤수를 확인하시고, <b>이 톤수에 맞춰 사이트에서 대상 주문의 주차를 신청</b>해 주시기 바랍니다.</p>',
     info: nt(`<b>매주 수요일 13시</b>에 마감하며, <b><font color="${RED}">마감 후에는 해당 주차를 수정할 수 없습니다.</font></b> 이번 1주차({주차})는 {기한}에 마감합니다.`,
       '주차별 확정분은 마감 후 별도로 안내드릴 예정입니다.',
       '주차별 생산 요청은 가동계획에 근거한 <b>라인-그룹-품명별 생산량</b>을 준수해 주시기 바랍니다.',
@@ -53,7 +54,7 @@
       '주차가 마감된 후 <b>긴급 건</b>이 발생하면 작업지시 담당자에게 연락 부탁드립니다.'),
     use1: three([li('① 들어가기', ['[담당자]를 고릅니다.', '이름은 주문에 등록된 담당자 이름으로 적습니다.', '암호를 넣고 [들어가기]. 본인 담당 주문만 먼저 나옵니다.']), li('② 라인과 주차 고르기', ['라인을 고릅니다. 옆 숫자는 주차를 안 정한 주문 수입니다.', '넣을 주차를 누릅니다. 정한 톤 / 가동계획 톤이 보입니다.', '품명 칸을 누르면 그 품명 주문만 나옵니다.']), li('③ 주문 고르기', ['고객사, 최종고객사, 목적지, 품명으로 좁힐 수 있습니다.', '줄을 누르면 체크됩니다. 여러 줄은 Shift를 누른 채 누릅니다.', '요청량을 고칩니다. 주문잔여량을 넘으면 빨간색입니다.'])]),
     use2: three([li('④ 주차에 넣기', ['[1주차에 넣기]를 누르면 체크한 주문이 들어갑니다.', '이후 주차는 [다른 주차]에서 고릅니다.', '주문을 주차 칸으로 끌어다 놓아도 됩니다.']), li('⑤ 저장하기', ['오른쪽 위 [저장]을 눌러야 접수됩니다.', '마지막 저장 시각과 이름이 나오면 접수된 것입니다.', '마감 전까지는 언제든 다시 고칠 수 있습니다.']), `<td width="368" valign="top" align="left" style="padding:0 18px 0 4px;word-break:keep-all"><b style="font-size:15px">⑥ 잘못 넣었을 때</b><div style="font-size:13.5px;margin-top:3px">상황에 맞는 버튼을 누르면 됩니다. [저장 취소]는 저장한 뒤에만 오른쪽 위에 나타납니다.</div><div style="font-size:13.5px;margin-top:3px">마감된 주차는 되돌릴 수 없습니다.</div></td>`]),
-    end: '<p>사이트 암호는 별도로 안내드리겠습니다. 사용 중 불편한 점은 회신 부탁드립니다.</p><p>감사합니다.</p>',
+    end: '<p>사이트 암호는 별도로 안내드리겠습니다.</p><p>감사합니다.</p>',
   };
   window.MKMail = function ({ cp, w, due, url, txt, first, wi }) {
     const m = +cp.upto.slice(5, 7), d = +cp.upto.slice(8, 10);
@@ -76,11 +77,11 @@
       + pr('컬러건재', P('건재'), '', '내수', 2) + pr('컬러수출(가전)', P('가전내수')) + pr('컬러수출(건재)', P('수출건재'), '', '수출', 3) + pr('컬러수출(가전)', P('가전수출')) + pr('수요개발', P('수요개발')) + pr('1급외', P('주문외'), '', '-') + pr(B('계'), cp.rows, '#eaeffa', ''), WD, 14, 6);
     const imgs = [steps(1), steps(2)];
     let k = 0; const sn = () => `${++k}. `, img = (i) => `<p style="margin:0 0 6px"><img src="cid:att${i}" width="${WD}" height="${CH}" alt="사용법 그림"></p>`;
-    const P1 = () => H(`${sn()}1주차(${wk}) 생산대상재`, '가동계획 기준, 단위 톤. 이 톤수에 맞춰 대상 주문을 넣어 주시기 바랍니다.', 1) + t2 + `<div style="height:12px;font-size:1px;line-height:12px">&nbsp;</div>` + t3, P2 = () => H(`${sn()}안내사항`, '', 1) + X('info'), P3 = () => H(`${sn()}사이트 사용법`, '그림의 빨간 번호와 아래 번호가 같습니다.', 1) + img(0) + X('use1') + `<div style="height:16px;font-size:1px;line-height:16px">&nbsp;</div>` + img(1) + X('use2');
+    const P1 = () => H(`${sn()}1주차(${wk}) 생산대상재`, '가동계획 기준, 단위 톤', 1) + X('plan') + t2 + `<div style="height:12px;font-size:1px;line-height:12px">&nbsp;</div>` + t3, P2 = () => H(`${sn()}안내사항`, '', 1) + X('info'), P3 = () => H(`${sn()}사이트 사용법`, '그림의 빨간 번호와 아래 번호가 같습니다.', 1) + img(0) + X('use1') + `<div style="height:16px;font-size:1px;line-height:16px">&nbsp;</div>` + img(1) + X('use2');
     const html = `<div style="${FF};font-size:15px;line-height:1.55;color:${INK};width:${WD}px">${X(first ? 'intro' : 'introw')}`
       + `<table border="0" cellspacing="0" cellpadding="12" width="${WD}" bgcolor="#e9efff" style="${FF};font-size:15px;margin:12px 0 0"><tr><td><b>주차별 대상재 선정 사이트</b> &nbsp; <a href="${url}" style="font-size:17px"><b>${url}</b></a></td><td align="right">1주차 입력 마감 &nbsp;<b><font color="${RED}" style="font-size:17px">${esc(due)}</font></b></td></tr></table>`
-      + (first ? P2() + P3() + P1() : P1() + P2() + P3())
+      + P1() + P2() + P3()
       + H('참고. 그룹별 생산 실적', `~${m}/${d}, 단위 톤`) + t1 + X('end') + '</div>';
-    return { wk, subject: first ? `[안내] 컬러 주차별 생산대상재 선정 사이트 및 1주차(${wk}) 입력 요청: ${due}까지` : `[요청] 컬러 1주차(${wk}) 생산대상재 선정: ${due}까지`, html, imgs };
+    return { wk, subject: first ? `[안내] 컬러 주차별 주문마감 시행 및 1주차(${wk}) 생산대상재 선정 요청: ${due}까지` : `[요청] 컬러 1주차(${wk}) 생산대상재 선정: ${due}까지`, html, imgs };
   };
 })();
