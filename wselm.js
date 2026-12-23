@@ -75,7 +75,7 @@
   }
   function allH() {
     const W = D.weeks, HR = (n, f, c, tot) => `<td class="rh">${n}</td>${W.map((w, i) => f(i)).join('')}${tot}`;
-    let h = `<section class="card" data-noexport><table class="wm-t"><thead><tr><th>라인</th><th>구분</th>${W.map((w, i) => `<th>${wn(i)}<small>${w.lab}</small></th>`).join('')}<th>계</th></tr></thead>`;
+    let h = `<section class="card" data-noexport><table class="wm-t"><thead><tr><th>라인</th><th>구분</th>${W.map((w, i) => `<th>${wn(i)}<small>${w.lab}${CLOSED.has(w.k) ? ' 마감' : ''}</small></th>`).join('')}<th>계</th></tr></thead>`;
     const blk = (nm, ls) => { const P = W.map((_, i) => sum(ls, (l) => plan(l, i))), K = W.map((_, i) => sum(ls, (l) => sum(picked(l, i), req))), one = ls.length === 1;
       const Q = one ? W.map((_, i) => (CACHE.has(kOf(ls[0], i)) ? seq(ls[0], i) : null)) : null; if (one && Q.includes(null)) later();
       return `<tbody class="${one ? '' : 'sum'}"><tr><td class="ln" rowspan="${one ? 4 : 3}">${nm}</td><td class="rh">가동계획</td>${P.map((v) => `<td>${n0(v)}</td>`).join('')}<td>${n0(sum(P, (v) => v))}</td></tr>
@@ -137,7 +137,7 @@
       const f = async (n) => { const e = await GP.latest(n); if (!e) throw new Error('자료 없음: ' + n); return e; };
       const [k, w, c, s] = await Promise.all(['wsel_key.enc.json', 'wsel.enc.json', 'capcalc.enc.json', 'sched.enc.json'].map(f));
       MK = (await GP.decryptJSON(k, pw)).k; [D, B, S] = await Promise.all([GP.decryptJSON(w, MK), GP.decryptJSON(c, pw), GP.decryptJSON(s, pw)]); C.setB(B); C.setChg(true);
-      const b = await pull(SK), cl = await pull(SK + '_close'); SEL = (b && b.d.sel) || {}; if (b) SAVED = { at: b.at, who: b.who }; HAND = { weeks: (cl && cl.d.weeks) || [], open: (cl && cl.d.open) || [] }; shut(); await logs();
+      const b = await pull(SK), cl = await pull(SK + '_close'); SEL = (b && b.d.sel) || {}; if (b) SAVED = { at: b.at, who: b.who }; HAND = { weeks: (cl && cl.d.weeks) || [], open: (cl && cl.d.open) || [] }; shut(); wk = nc(); await logs();   // 처음 고르는 주 = 마감 안 된 1주차(mk/mk.js 와 같게)
       localStorage.setItem(PW_KEY, pw); $('#wm-lock').hidden = true; $('#wm-main').hidden = false; draw();
       setInterval(async () => { if (!document.hidden) try { const c_ = shut(); if ((await logs()) || c_) draw(); } catch (e) { /* 다음에 */ } }, 60000);
       window.WSELM_PULL = async () => { const k = await logs(); if (k) draw(); return k; };   // 새 판(rn/wselm.html)이 마케팅 저장값을 바로 받을 때 부름
