@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>주차별 대상재 · 가동포털</title>
-<link rel="stylesheet" href="rn.css?v=1798004943">
+<link rel="stylesheet" href="rn.css?v=1798005528">
 <style>
 /* 주차 판: 계 + 6주 */
 .wkc { display: grid; grid-template-columns: 220px repeat(6, 1fr); margin-bottom: 16px; overflow: hidden; }
@@ -76,6 +76,7 @@ details.base summary::before { content: '+'; font-weight: 700; color: var(--ink3
 .xt.ag { table-layout: fixed; } .xt.ag thead th:first-child { width: 104px; } .xt.ag td.agc { height: 86px; padding: 9px 14px; vertical-align: middle; cursor: pointer; white-space: nowrap; } .xt.ag td.agc.gsep, .xt.ag td.agc.off { cursor: default; }
 .xt.ag .a1 { display: flex; align-items: baseline; justify-content: center; gap: 4px; margin-bottom: 7px; } .xt.ag .a1 b { font-size: 18px; font-weight: 750; letter-spacing: -.02em; color: var(--ink); } .xt.ag .a1 span { color: var(--ink3); font-size: 13.5px; } .xt.ag .a1 em { font-style: normal; font-weight: 720; color: var(--c); margin-left: 6px; font-size: 13.5px; }
 .xt.ag .a2 { display: flex; justify-content: center; gap: 12px; margin-top: 7px; font-size: 13.5px; color: var(--ink2); font-weight: 600; } .xt.ag .a2 .lo { color: var(--bad); font-weight: 700; } .xt.ag .a2 .hi { color: var(--warn); font-weight: 700; }
+.trk.gz i.ox { background: var(--warn); border-radius: 0 6px 6px 0; } .xt.ag .a2 { gap: 10px; }
 .xt.ag td.off span { color: var(--ink3); font-size: 13.5px; } .xt.ag td.agc .trk { --e: var(--c); --es: var(--c-soft); } .xt.ag tbody tr > td.agc:not(.gsep):not(.off):hover { background: color-mix(in srgb, var(--c) 9%, transparent); }
 .lgc .lp { display: grid; gap: 7px; margin-top: 11px; padding-top: 10px; border-top: 1px dashed var(--line); } .lgc .lp > div { display: grid; grid-template-columns: minmax(86px, auto) 1fr auto; gap: 10px; align-items: center; font-size: 13.5px; } .lgc .lp span { font-weight: 650; color: var(--ink2); white-space: nowrap; } .lgc .lp span small { font-weight: 500; color: var(--ink3); margin-left: 6px; } .lgc .lp b { font-weight: 720; white-space: nowrap; } .lgc .lp b small { font-weight: 500; color: var(--ink3); }
 .lgs.one .lgc .lp { grid-template-columns: repeat(3, 1fr); column-gap: 26px; }
@@ -84,7 +85,7 @@ details.wkt { border-top: 1px solid var(--line); } details.wkt > summary { curso
 @media (max-width: 1420px) { .xt.pt { font-size: 12.5px; } .xt.pt th, .xt.pt td { padding: 0 5px; } .xt.pt td.gb { min-width: 104px; } .xt.pt td.gb .trk { width: 48px; margin-right: 5px; } .lgs { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; } .lgs.one { grid-template-columns: 1fr !important; } .lgs.one .lgc .lp { grid-template-columns: repeat(2, 1fr); } }
 </style></head><body>
 <main class="page" id="pg"></main>
-<script src="rn.js?v=1798004943"></script><script src="viz.js?v=1798004943"></script><script src="bridge.js?v=1798004943"></script>
+<script src="rn.js?v=1798005528"></script><script src="viz.js?v=1798005528"></script><script src="bridge.js?v=1798005528"></script>
 <script>
 (async function () {
   const { $, $$, esc, num, T } = RN, CUR = 'wselm.html';
@@ -111,7 +112,7 @@ details.wkt { border-top: 1px solid var(--line); } details.wkt > summary { curso
       return '<tr class="' + (isLn ? 'gr ' : '') + (sumr ? 'sumr ' : '') + (inTot && isLn ? 'tt0 ' : '') + (none ? 'none ' : '') + esc(r.c.replace('wsum', '')) + '">' + tds + '</tr>'; }).join('');
     return '<div class="xw"><table class="xt ' + kind + '"><thead>' + t.head.map((r) => '<tr>' + r.x.map((c) => cell(c, 'th')).join('') + '</tr>').join('') + '</thead><tbody>' + body + '</tbody>' + (t.foot.length ? '<tfoot>' + t.foot.map((r) => '<tr>' + r.x.map((c) => cell(c, 'td')).join('') + '</tr>').join('') + '</tfoot>' : '') + '</table></div>'; };
   const none = (a, b) => '<div class="none-b"><svg viewBox="0 0 24 24"><path d="M4 6h16v13H4zM4 10h16M9 14h6"/></svg><b>' + esc(a) + '</b>' + (b ? '<span>' + esc(b) + '</span>' : '') + '</div>';
-  const lg = '<div class="legend"><span><i style="background:var(--c);border-color:transparent"></i>선정 / 가동계획</span><span><b style="color:var(--bad)">빨강</b> 부족</span><span><b style="color:var(--warn)">주황</b> 계획 외 · 초과</span></div>';
+  const lg = '<div class="legend"><span><i style="background:var(--c);border-color:transparent"></i>선정 / 가동계획</span><span><b style="color:var(--bad)">빨강</b> 부족</span><span><b style="color:var(--warn)">주황</b> 계획 외 품명 · 초과</span></div>';
   /* 12/23 사용자 '품명별로 몇 톤씩 채워졌는지 · 며칠치인지 · 마케팅 사이트처럼 게이지로': 주간 표(옛 화면 값)를 라인 → 품명으로 읽어 게이지로 그린다 */
   const WKL = {};
   function wkParse(t) { const L = []; let cur = null, grp = ''; if (!t) return L;
@@ -141,11 +142,13 @@ details.wkt { border-top: 1px solid var(--line); } details.wkt > summary { curso
   function allParse(t) { const L = []; let cur = null; if (!t) return L;
     t.body.forEach((r) => { const x = r.x; let i = 0; if (/\bln\b/.test(x[0].c || '')) { cur = { n: x[0].t, r: {} }; L.push(cur); i = 1; } if (!cur || !x[i]) return; cur.r[x[i].t] = x.slice(i + 1); });
     return L; }
+  const gbar2 = (a, x, b) => { const m = Math.max(b, a + x, 1e-9), pa = Math.min(100, a / m * 100), px = Math.min(100 - pa, x / m * 100); return '<div class="trk gz"><i style="width:' + pa.toFixed(1) + '%"></i>' + (x > 0.5 ? '<i class="ox" style="left:' + pa.toFixed(1) + '%;width:' + px.toFixed(1) + '%"></i>' : '') + '</div>'; };
   function allGrid(t) { const L = allParse(t), hd = t.head[0].x.slice(2), nW = hd.length - 1;
-    const cellA = (l, k, tot) => { const P = l.r['가동계획'] || [], K = l.r['선정'] || [], Q = l.r['가능일수'] || [], pv = num((P[k] || {}).t) || 0, kv = num((K[k] || {}).t) || 0, D_ = (l.r['과부족'] || [])[k], d = D_ ? num(D_.t) || 0 : kv - pv, q = Q[k], qh = q && q.h ? q.h.split('|') : null, qd = qh ? parseFloat(qh[0]) : null, qa = qh ? parseFloat(String(qh[1]).replace(/[^\d.]/g, '')) : null, late = qd != null && qa != null && !tot && qd > qa + 0.05;
+    const cellA = (l, k, tot) => { const P = l.r['가동계획'] || [], K = l.r['선정'] || [], Q = l.r['가능일수'] || [], pv = num((P[k] || {}).t) || 0, kv = num((K[k] || {}).t) || 0, D_ = (l.r['과부족'] || [])[k], KP_ = (l.r['계획 품명 선정'] || [])[k], kp = KP_ ? Math.min(kv, num(KP_.t) || 0) : kv, ox = kv - kp, d = D_ ? num(D_.t) || 0 : kv - pv, q = Q[k], qh = q && q.h ? q.h.split('|') : null, qd = qh ? parseFloat(qh[0]) : null, qa = qh ? parseFloat(String(qh[1]).replace(/[^\d.]/g, '')) : null, late = qd != null && qa != null && !tot && qd > qa + 0.05;
       if (!(pv > 0.5) && !(kv > 0.5)) return '<td class="agc off' + (tot ? ' gsep' : '') + '"><span>가동계획 없음</span></td>';
-      return '<td class="agc' + (tot ? ' gsep' : '') + '"' + (tot ? '' : ' data-gw="' + k + '"') + '><div class="a1"><b>' + nf0(kv) + '</b><span> / ' + nf0(pv) + '</span><em>' + pcv(kv, pv).toFixed(0) + '%</em></div>' + gbar(kv, pv)
+      return '<td class="agc' + (tot ? ' gsep' : '') + '"' + (tot ? '' : ' data-gw="' + k + '"') + '><div class="a1"><b>' + nf0(kv) + '</b><span> / ' + nf0(pv) + '</span><em>' + pcv(kv, pv).toFixed(0) + '%</em></div>' + gbar2(kp, ox, pv)
         + '<div class="a2">' + (Math.abs(d) < 0.5 ? '<span>과부족 0</span>' : d < 0 ? '<span class="lo">−' + nf0(-d) + '</span>' : '<span class="hi">+' + nf0(d) + '</span>')
+        + (ox > 0.5 ? '<span class="hi">계획 외 ' + nf0(ox) + '</span>' : '')
         + (q ? '<span class="' + (late ? 'lo' : '') + '">' + (qh ? esc(qh[0]) + (tot ? '일' : ' ' + esc(qh[1].trim())) : esc(q.t)) + '</span>' : '') + '</div></td>'; };
     return '<div class="xw"><table class="xt ag"><thead><tr><th>라인</th>' + hd.map((c, i) => cell(c, 'th', i === nW ? ' gsep' : '')).join('') + '</tr></thead><tbody>'
       + L.map((l) => '<tr class="' + (l.n === '전 라인' ? 'sumr tt0' : '') + '"><td class="ln">' + esc(l.n) + '</td>' + hd.map((_, k) => cellA(l, k, k === nW)).join('') + '</tr>').join('') + '</tbody></table></div>'; }
