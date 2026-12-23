@@ -52,12 +52,16 @@
   const clearSel = () => { for (const c of SEL) c.classList.remove('cgl-sel'); SEL = []; if (bar) { bar.remove(); bar = null; } };
   const rowsOf = (cells) => { const m = new Map(); for (const c of cells) { const tr = c.parentElement; if (!m.has(tr)) m.set(tr, []); m.get(tr).push(c); } return [...m.entries()].sort((a, b) => (a[0].compareDocumentPosition(b[0]) & 4 ? -1 : 1)); };
   const tsvOfSel = () => rowsOf(SEL).map(([, cs]) => cs.sort((a, b) => a.cellIndex - b.cellIndex).map(cellTxt).join('\t')).join('\n');
+  /* 12/23 사용자 '마우스로 긁으면 합계 나오게, 엑셀처럼'(주문량 · 요청량을 같이 긁음): 숫자 열이 둘 이상이면 열 이름마다 합계를 따로 보임(다른 열끼리 더한 값은 뜻이 없어 안 보임) */
+  const colName = (c) => { const h = c.closest('table').tHead; if (!h) return ''; const r = c.getBoundingClientRect(), x = r.left + r.width / 2; let n = ''; for (const tr of h.rows) for (const th of tr.cells) { const q = th.getBoundingClientRect(); if (q.left <= x && q.right >= x) { const t = (th.innerText || '').trim().split('\n')[0].trim(); if (t) n = t; } } return n; };
+  const colSums = () => { const m = new Map(); for (const c of SEL) { if (c.tagName !== 'TD' || c.colSpan > 1) continue; const v = num(c); if (v == null || isPct(c)) continue; const k = Math.round(c.getBoundingClientRect().left); if (!m.has(k)) m.set(k, { n: colName(c), s: 0 }); m.get(k).s += v; } return [...m.entries()].sort((a, b) => a[0] - b[0]).map((x) => x[1]); };
   function showBar() {
     if (bar) bar.remove(); if (!SEL.length) return;
     /* 비율(%) 칸은 톤 · 건수와 더하지 않는다 — 섞여 있으면 % 칸을 빼고, 전부 % 면 합계 없이 평균 · 최소 · 최대만 */
     const all = SEL.map((c) => ({ v: num(c), pct: isPct(c) })).filter((x) => x.v != null), abs = all.filter((x) => !x.pct), onlyPct = !abs.length && all.length > 0, ns = (onlyPct ? all : abs).map((x) => x.v), nPct = onlyPct ? 0 : all.length - abs.length, s = ns.reduce((a, b) => a + b, 0), nr = rowsOf(SEL).length, u = onlyPct ? '%' : '';
     if (SEL.length < 2 && !ns.length) return;   // 12/15 사용자 '이건 뭐냐 무슨 기능인데' — 숫자 없는 칸 하나만 끌렸을 때 띠를 띄우지 않음(실수로 끈 것)
-    bar = $c('div', 'cgl-bar', `<span>칸 <b>${SEL.length}</b></span>${ns.length ? `${onlyPct ? '' : `<span>합계 <b>${nf(s)}</b></span>`}<span>평균 <b>${nf(s / ns.length)}${u}</b></span><span>최소 <b>${nf(Math.min(...ns))}${u}</b></span><span>최대 <b>${nf(Math.max(...ns))}${u}</b></span>${nPct ? `<span>% 칸 ${nPct}개는 뺌</span>` : ''}` : '<span>숫자 칸 없음</span>'}<button type="button" data-a="copy">복사</button><button type="button" data-a="put">담기</button><button type="button" class="q" data-a="x" aria-label="선택 풀기">닫기</button>`);
+    const cs = colSums(), many = cs.length > 1 && cs.length <= 6 && cs.every((c) => c.n);
+    bar = $c('div', 'cgl-bar', many ? `<span>${rowsOf(SEL.filter((c) => c.tagName === 'TD' && c.colSpan === 1)).length}줄</span>${cs.map((c) => `<span>${esc(c.n)} <b>${nf(c.s)}</b></span>`).join('')}<button type="button" data-a="copy">복사</button><button type="button" data-a="put">담기</button><button type="button" class="q" data-a="x" aria-label="선택 풀기">닫기</button>` : `<span>칸 <b>${SEL.length}</b></span>${ns.length ? `${onlyPct ? '' : `<span>합계 <b>${nf(s)}</b></span>`}<span>평균 <b>${nf(s / ns.length)}${u}</b></span><span>최소 <b>${nf(Math.min(...ns))}${u}</b></span><span>최대 <b>${nf(Math.max(...ns))}${u}</b></span>${nPct ? `<span>% 칸 ${nPct}개는 뺌</span>` : ''}` : '<span>숫자 칸 없음</span>'}<button type="button" data-a="copy">복사</button><button type="button" data-a="put">담기</button><button type="button" class="q" data-a="x" aria-label="선택 풀기">닫기</button>`);
     bar.setAttribute('role', 'status'); document.body.appendChild(bar);
     bar.querySelector('[data-a="copy"]').onclick = () => copy(tsvOfSel(), nr);
     bar.querySelector('[data-a="put"]').onclick = () => { putRows(pickRows(), null); clearSel(); };
@@ -77,24 +81,36 @@
     if (cell && cell.classList.contains('cgl-sel') && SEL.length) { down = { x: e.clientX, y: e.clientY, carry: true }; return; }   /* 고른 칸을 다시 끌면 = 담으러 가져가기 */
     if (SEL.length) clearSel();
     if (!cell || !table || t.closest(NO) || /resize/.test(getComputedStyle(t).cursor)) return;
-    down = { x: e.clientX, y: e.clientY, table, on: false };
+    const r0 = table.getBoundingClientRect(); down = { x: e.clientX, y: e.clientY, table, on: false, ox: e.clientX - r0.left, oy: e.clientY - r0.top, l0: r0.left, t0: r0.top };
   });
+  /* 끄는 중에 표가 움직이면(가장자리 자동 스크롤 · 휠) 시작 칸은 그대로 두고 이어서 고름 */
+  const org = (d) => { const r = d.table.getBoundingClientRect(); return [r.left + d.ox, r.top + d.oy]; };
+  const boxOf = (t) => { for (let e = t.parentElement; e && e !== document.body && e !== document.documentElement; e = e.parentElement) if (e.scrollHeight > e.clientHeight + 4 && /auto|scroll/.test(getComputedStyle(e).overflowY)) return e; return document.scrollingElement; };
+  function selTo(d) {
+    if (!d.table.isConnected) return; const [ox, oy] = org(d);
+    mq.style.cssText = `left:${Math.min(ox, d.cx)}px;top:${Math.min(oy, d.cy)}px;width:${Math.abs(d.cx - ox)}px;height:${Math.abs(d.cy - oy)}px`;
+    const h = hit(d.table, ox, oy, d.cx, d.cy), S = new Set(h); for (const c of SEL) if (!S.has(c)) c.classList.remove('cgl-sel'); for (const c of h) c.classList.add('cgl-sel'); SEL = h;
+  }
+  function follow() { const d = down; if (!d || !d.on || d.carry) return;
+    const b = d.box, page = b === document.scrollingElement, r = page ? { top: 0, bottom: innerHeight } : b.getBoundingClientRect(), T = Math.max(0, r.top), B = Math.min(innerHeight, r.bottom), up = T + 36 - d.cy, dn = d.cy - (B - 36);
+    const v = dn > 0 ? Math.min(22, 4 + dn / 2) : up > 0 && d.cy < d.y ? -Math.min(22, 4 + up / 2) : 0; if (v) { const s0 = b.scrollTop; b.scrollTop += v; if (b.scrollTop === s0 && !page) document.scrollingElement.scrollTop += v; selTo(d); }
+    requestAnimationFrame(follow); }
+  document.addEventListener('scroll', () => { if (down && down.on && !down.carry) selTo(down); }, { passive: true, capture: true });
   document.addEventListener('mousemove', (e) => {
     if (!down) return;
     if (down.carry) { if (!down.on && Math.hypot(e.clientX - down.x, e.clientY - down.y) < 8) return; if (!down.on) { down.on = true; carryStart(); } carryMove(e); e.preventDefault(); return; }
-    if (!down.on) { if (Math.hypot(e.clientX - down.x, e.clientY - down.y) < 8) return; down.on = true; document.body.classList.add('cgl-dragging'); mq = $c('div', 'cgl-mq'); document.body.appendChild(mq); }
+    if (!down.on) { if (Math.hypot(e.clientX - down.x, e.clientY - down.y) < 8) return; down.on = true; document.body.classList.add('cgl-dragging'); mq = $c('div', 'cgl-mq'); document.body.appendChild(mq); down.box = boxOf(down.table); down.cx = e.clientX; down.cy = e.clientY; requestAnimationFrame(follow); }
     e.preventDefault(); const g = window.getSelection && window.getSelection(); if (g && g.removeAllRanges) g.removeAllRanges();
-    const L = Math.min(down.x, e.clientX), T = Math.min(down.y, e.clientY); mq.style.cssText = `left:${L}px;top:${T}px;width:${Math.abs(e.clientX - down.x)}px;height:${Math.abs(e.clientY - down.y)}px`;
-    if (down.raf) return; const ex = e.clientX, ey = e.clientY;
-    down.raf = requestAnimationFrame(() => { if (!down) return; down.raf = 0; if (!down.table.isConnected) return; const h = hit(down.table, down.x, down.y, ex, ey), S = new Set(h); for (const c of SEL) if (!S.has(c)) c.classList.remove('cgl-sel'); for (const c of h) c.classList.add('cgl-sel'); SEL = h; });
+    down.cx = e.clientX; down.cy = e.clientY; if (down.raf) return;
+    down.raf = requestAnimationFrame(() => { if (!down) return; down.raf = 0; selTo(down); });
   }, { passive: false });
   document.addEventListener('mouseup', (e) => {
     if (!down) return; const d = down; down = null;
     if (d.carry) { if (d.on) { carryEnd(e); eatClick = true; setTimeout(() => { eatClick = false; }, 0); } return; }
     if (!d.on) return;
     if (d.raf) cancelAnimationFrame(d.raf); document.body.classList.remove('cgl-dragging'); if (mq) { mq.remove(); mq = null; }
-    if (d.table.isConnected) { let h = hit(d.table, d.x, d.y, e.clientX, e.clientY);
-      if (h.length <= 3000) { const L = Math.max(0, Math.min(d.x, e.clientX)), R = Math.min(innerWidth, Math.max(d.x, e.clientX)), T = Math.max(0, Math.min(d.y, e.clientY)), B = Math.min(innerHeight, Math.max(d.y, e.clientY));
+    if (d.table.isConnected) { const [ox, oy] = org(d), still = Math.abs(ox - d.x) < 2 && Math.abs(oy - d.y) < 2; let h = hit(d.table, ox, oy, e.clientX, e.clientY);
+      if (still && h.length <= 3000) { const L = Math.max(0, Math.min(d.x, e.clientX)), R = Math.min(innerWidth, Math.max(d.x, e.clientX)), T = Math.max(0, Math.min(d.y, e.clientY)), B = Math.min(innerHeight, Math.max(d.y, e.clientY));
         h = h.filter((c) => { const r = c.getBoundingClientRect(), x = (Math.max(r.left, L) + Math.min(r.right, R)) / 2, y = (Math.max(r.top, T) + Math.min(r.bottom, B)) / 2, el = document.elementFromPoint(x, y); return !el || c.contains(el) || el.classList.contains('cgl-mq'); }); }      /* 고정 칸 밑에 깔려 안 보이는 칸 · 스크롤 상자 밖으로 잘린 칸은 뺌 */ for (const c of SEL) c.classList.remove('cgl-sel'); for (const c of h) c.classList.add('cgl-sel'); SEL = h; }
     showBar(); eatClick = true; setTimeout(() => { eatClick = false; }, 0);
   });

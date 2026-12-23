@@ -59,3 +59,5 @@
   RN.count = function (root) { $$('[data-n]', root).forEach((el) => { const to = +el.dataset.n, t0 = performance.now(), D = 700; const f = (t) => { const k = Math.min(1, (t - t0) / D), e = 1 - Math.pow(1 - k, 3); el.textContent = Math.round(to * e).toLocaleString('en-US'); if (k < 1) requestAnimationFrame(f); }; if (matchMedia('(prefers-reduced-motion: reduce)').matches || document.body.classList.contains('noanim')) el.textContent = to.toLocaleString('en-US'); else requestAnimationFrame(f); }); };
   RN.num = (s) => +String(s).replace(/[^\d.-]/g, '');
 })();
+/* 12/23 사용자 '마우스로 긁으면 합계 나오게, 엑셀처럼': 옛 판에 있던 끌어 고르기(ui/drag.js — 합계 · 복사 · 담기)를 새 판에도 */
+(function () { if (window.__cglDragL) return; window.__cglDragL = 1; var s = document.createElement('script'); s.src = '../ui/drag.js?v=2612231700'; s.defer = true; document.head.appendChild(s); })();
