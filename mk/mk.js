@@ -1,6 +1,6 @@
 /* 주차별 대상재 선정(마케팅 배포 사이트) — 12/22 사용자
    '가동을 기준으로 주차별 대상재 선정 · 라인-그룹-품명별 이번 주 몇 톤 · 작업지시대상선정(SSCHC1010)을 라인별로 전부 · 마케팅이 주차 선택(1주차 2주차 …)
-    · 일괄 선택 · 여러 개 한 번에 주차 선택 · 그룹 · 목적지 · 담당자 검색 및 필터 · 요청량 = 주문량 기본, 수정 가능 · 주 = 수~화, 12/23 마감부터 · 맨 위에 몇 시 기준 자료인지'
+    · 일괄 선택 · 여러 개 한 번에 주차 선택 · 그룹 · 목적지 · 담당자 검색 및 필터 · 요청량 = 주문량 기본, 수정 가능 · 주 = 목~수(12/23 사용자, 전엔 수~화) · 맨 위에 몇 시 기준 자료인지'
    누가 여나 = 마케팅 담당자. 맨 처음 알고 싶은 것 = '이 라인 · 품명은 이번 주에 몇 톤 해야 하고, 내 주문 중 무엇을 몇 주차에 넣을까'.
    위 = 주차별 도넛 | 고른 주의 품명 칸(선택 / 가동계획 / 부족) — 품명 칸을 누르면 아래 목록이 그 품명으로 걸러짐. 아래 = 그 라인의 작업지시대상 주문 목록(주차 · 요청량 고침).
    자료 = published/wsel.enc.json(tools/wsel_data.py). 저장 = Supabase cgl_capcalc skey 'wsel'(암호화, 전원이 한 판, 바뀐 주문만 한 줄씩 기록 — 조정 이력에서 되돌림). 마감된 주(skey 'wsel_close')는 잠김.
@@ -117,8 +117,10 @@
 
   // ---------- 계산 ----------
   const tg = (o) => (o.tgt != null ? o.tgt : Math.max(0, o.rem));                 // 미지시량 = 아직 작업지시가 안 내려간 양(12/22 사용자 '작업지시 내려간 것은 빼야')
-  const req = (o) => { const s = SEL[o.id]; return s && s.q != null ? s.q : tg(o); };      // 요청량 기본 = 주문잔여량(12/22 사용자 '잔여량 기준으로 무조건')
-  const wOf = (o) => (SEL[o.id] && SEL[o.id].w) || '';
+  // 지금 주차 목록에 없는 주(지나간 주 · 12/23 수~화 → 목~수로 바뀌기 전 주)로 저장된 값은 미정으로 봄
+  const live = (s) => !!s && (!s.w || D.weeks.some((w) => w.k === s.w));
+  const req = (o) => { const s = SEL[o.id]; return live(s) && s.q != null ? s.q : tg(o); };      // 요청량 기본 = 주문잔여량(12/22 사용자 '잔여량 기준으로 무조건')
+  const wOf = (o) => (live(SEL[o.id]) && SEL[o.id].w) || '';
   const gkT = (g) => (g === '컬러건재' ? '건재' : g === '신수요개발' ? '수요' : '수출');   // 가동계획 그룹 → 주문을 붙이는 열쇠(같은 품명이라도 건재 주문과 수출 주문은 따로)
   const gkO = (o) => (o.grp === '컬러건재' ? '건재' : o.grp === '수요개발' ? '수요' : '수출');
   function chosen(l, gk, pk) {                                          // 라인 · 그룹 · 품명 → 주차별 선택 톤
@@ -127,7 +129,7 @@
     return a;
   }
   function setSel(id, patch) {
-    const o = D.ord[id], cur = Object.assign({}, SEL[id] || {});
+    const o = D.ord[id], cur = Object.assign({}, live(SEL[id]) ? SEL[id] : {});
     Object.assign(cur, patch);
     if (cur.q != null && Math.abs(cur.q - tg(o)) < 0.05) delete cur.q;
     if (!cur.w && cur.q == null) delete SEL[id]; else SEL[id] = cur;
@@ -227,8 +229,8 @@
     const gsU = ['건재', '수출', '수요'].filter((g) => T.some((t) => t.gk === g));
     return `
     <section class="cs"><div class="cs-h"><nav class="ln"><i class="ln-p"></i>${LINES.map((l) => `<button data-l="${l}" class="${l === line ? 'on' : ''}">${l}<small>미정 ${n0(lnT(l)[2])}</small></button>`).join('')}</nav><div class="lg">${gsU.map((g) => `<span><i style="background:${GC[g]}"></i>${GN[g]}</span>`).join('')}<span><i style="background:#cbd3df"></i>남은 계획</span></div></div>
-      <div class="cw">${G.map((z, i) => `<button data-wi="${i}" data-drop="${D.weeks[i].k}" class="cb${i === week ? ' on' : ''}">${shape(i, z)}<span class="cx"><span class="ct"><b>${i + 1}주차</b><em>${D.weeks[i].lab}</em></span><span class="cq"><b>${num(`${line}w${i}`, z.c)}</b> / ${n0(z.v)}톤</span><span class="cg ${z.c - z.v < -0.5 ? 'lo' : 'ok'}">${z.v < 0.5 && z.c < 0.5 ? '&nbsp;' : z.c - z.v < -0.5 ? `부족 ${num(`${line}g${i}`, z.v - z.c)}` : z.c - z.v > 0.5 ? `계획 초과 ${num(`${line}g${i}`, z.c - z.v)}` : '계획 충족'}</span></span></button>`).join('')}</div></section>
-    <section class="tl">${R.map((t) => { const on = pick && pick.pk === t.pk && pick.gk === t.gk, p = t.w[week] > 0.05 ? Math.min(1, t.ch[week] / t.w[week]) : 1, d = t.ch[week] - t.w[week]; return `<button class="mk-row tb${on ? ' on' : ''}" data-pk="${esc(t.pk)}" data-gk="${t.gk}" style="--g:${GC[t.gk]}"><i data-w="${line}${week}${t.gk}${esc(t.pk)}" data-p="${p}"></i><b class="nm">${esc(t.p)}</b><span>${GN[t.gk]}</span><strong>${num(`${line}${week}t${t.gk}${esc(t.pk)}`, t.ch[week])}<small>${t.w[week] < 0.05 ? '톤' : ' / ' + n0(t.w[week])}</small></strong><em class="${d < -0.5 ? 'lo' : t.w[week] < 0.05 ? 'ex' : ''}">${t.w[week] < 0.05 ? '계획 외' : d < -0.5 ? `부족 ${n0(-d)}` : d > 0.5 ? `초과 ${n0(d)}` : '충족'}</em></button>`; }).join('') || `<p class="nt">${week + 1}주차에는 ${line} 생산 계획이 없습니다.</p>`}</section>`;
+      <div class="cw" style="grid-template-columns:repeat(${G.length},1fr)">${G.map((z, i) => `<button data-wi="${i}" data-drop="${D.weeks[i].k}" class="cb${i === week ? ' on' : ''}">${shape(i, z)}<span class="cx"><span class="ct"><b>${i + 1}주차</b><em>${D.weeks[i].lab}</em></span><span class="cq"><b>${num(`${line}w${i}`, z.c)}</b> / ${n0(z.v)}톤</span><span class="cg ${z.c - z.v < -0.5 ? 'lo' : 'ok'}">${z.v < 0.5 && z.c < 0.5 ? '&nbsp;' : z.c - z.v < -0.5 ? `부족 ${num(`${line}g${i}`, z.v - z.c)}` : z.c - z.v > 0.5 ? `계획 초과 ${num(`${line}g${i}`, z.c - z.v)}` : '계획 충족'}</span></span></button>`).join('')}</div></section>
+    <section class="tl"${R.length ? ` style="max-width:${R.length * 370}px"` : ''}>${R.map((t) => { const on = pick && pick.pk === t.pk && pick.gk === t.gk, p = t.w[week] > 0.05 ? Math.min(1, t.ch[week] / t.w[week]) : 1, d = t.ch[week] - t.w[week]; return `<button class="mk-row tb${on ? ' on' : ''}" data-pk="${esc(t.pk)}" data-gk="${t.gk}" style="--g:${GC[t.gk]}"><i data-w="${line}${week}${t.gk}${esc(t.pk)}" data-p="${p}"></i><b class="nm">${esc(t.p)}</b><span>${GN[t.gk]}</span><strong>${num(`${line}${week}t${t.gk}${esc(t.pk)}`, t.ch[week])}<small>${t.w[week] < 0.05 ? '톤' : ' / ' + n0(t.w[week])}</small></strong><em class="${d < -0.5 ? 'lo' : t.w[week] < 0.05 ? 'ex' : ''}">${t.w[week] < 0.05 ? '계획 외' : d < -0.5 ? `부족 ${n0(-d)}` : d > 0.5 ? `초과 ${n0(d)}` : '충족'}</em></button>`; }).join('') || `<p class="nt">${week + 1}주차에는 ${line} 생산 계획이 없습니다.</p>`}</section>`;
   }
   const ease = (t) => 1 - Math.pow(1 - t, 3.2);
   function tween(ms, f) { if (RM || document.hidden) return f(1); const t0 = performance.now(), s = (t) => { const p = Math.min(1, (t - t0) / ms); f(ease(p)); if (p < 1) requestAnimationFrame(s); }; f(0); requestAnimationFrame(s); }
@@ -414,7 +416,7 @@
     el.onclick = null; if (!ADM.cp) { el.innerHTML = '<div class="mk-empty">컬러진도율 자료가 없어 메일을 만들 수 없습니다.</div>'; return; }
     if (!window.MKMail) await new Promise((ok, no) => { const e = document.createElement('script'); e.src = 'mail.js?v=47'; e.onload = ok; e.onerror = no; document.head.appendChild(e); });
     await document.fonts.load("700 24px 'Pretendard Variable'", '가0').catch(() => 0);
-    const d0 = D.weeks[0].k, dow = '일월화수목금토'[new Date(d0 + 'T00:00:00Z').getUTCDay()], MK = SK + '_mail'; let M, txt = {};
+    const d0 = new Date(new Date(D.weeks[0].k + 'T00:00:00Z') - 864e5).toISOString().slice(0, 10), dow = '일월화수목금토'[new Date(d0 + 'T00:00:00Z').getUTCDay()], MK = SK + '_mail'; let M, txt = {};
     try { const t = await pull(MK); txt = (t && t.d) || {}; } catch (e) { /* 기본 문구로 */ }
     el.innerHTML = `<div class="df"><label>입력 기한<input type="text" id="ml-d" value="${md(d0)}(${dow})"></label><label class="gr">제목<input type="text" id="ml-s"></label></div>
       <div class="df"><button data-x="bold"><b>굵게</b></button><button data-x="underline"><u>밑줄</u></button><button data-x="red" style="color:var(--bad)">빨간 글씨</button><button data-x="undo">실행 취소</button><button id="ml-0">처음 문구로</button><button id="ml-w">문구 저장</button><span class="mk-sp"></span><button id="ml-f">아웃룩 파일 받기</button><button id="ml-c" class="mk-pri">메일 내용 복사</button></div>
@@ -433,7 +435,7 @@
     $('#ml-f').onclick = () => { const u8 = (t) => new TextEncoder().encode(t), w76 = (t) => t.replace(/.{76}/g, '$&\r\n'), B = 'mk-' + Date.now(); let sub = '', buf = ''; const enc = (t) => `=?UTF-8?B?${b64(u8(t))}?=`; for (const c of $('#ml-s').value) { if (u8(buf + c).length > 42) { sub += enc(buf) + '\r\n '; buf = ''; } buf += c; } sub += enc(buf);
       const bin = u8(`<html><head><meta charset="utf-8"></head><body>${html()}</body></html>`); let hb = ''; for (let i = 0; i < bin.length; i += 0x8000) hb += String.fromCharCode(...bin.subarray(i, i + 0x8000));
       const eml = `Subject: ${sub}\r\nX-Unsent: 1\r\nMIME-Version: 1.0\r\nContent-Type: multipart/related; boundary="${B}"; type="text/html"\r\n\r\n--${B}\r\nContent-Type: text/html; charset=utf-8\r\nContent-Transfer-Encoding: base64\r\n\r\n${w76(btoa(hb))}${M.imgs.map((u, i) => `\r\n--${B}\r\nContent-Type: image/png; name="image${i + 1}.png"\r\nContent-Transfer-Encoding: base64\r\nContent-ID: <att${i}>\r\nContent-Disposition: inline; filename="image${i + 1}.png"\r\n\r\n${w76(u.split(',')[1])}`).join('')}\r\n--${B}--\r\n`;
-      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([eml], { type: 'message/rfc822' })); a.download = `대상재_선정_요청_${d0.slice(5).replace('-', '')}.eml`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); };
+      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([eml], { type: 'message/rfc822' })); a.download = `대상재_선정_요청_${D.weeks[0].k.slice(5).replace('-', '')}.eml`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); };
   }
 
   // ---------- 들어가기: 담당자 = 이름 + 암호, 관리자 = 관리자 암호 ----------
