@@ -19,8 +19,8 @@
   const SK = /[?&]test=1/.test(location.search) ? 'wsel_test' : 'wsel';   // ?test=1 = 시험 저장 칸(실제 선택을 건드리지 않음)
   let PW = '', D = null, SEL = {}, DIRTY = new Set(), CLOSED = new Set(), SAVED = null;
   let line = '1CCL', pick = null, checked = new Set();
-  const F = { grp: '', man: '', cus: '', lc: '', dst: '', p: '', q: '', none: false };
-  const F0 = () => Object.assign(F, { grp: '', man: '', cus: '', lc: '', dst: '', p: '', q: '', none: false });
+  const F = { grp: '', man: '', cus: '', lc: '', dst: '', p: '', tw: '', top: '', q: '', none: false };
+  const F0 = () => Object.assign(F, { grp: '', man: '', cus: '', lc: '', dst: '', p: '', tw: '', top: '', q: '', none: false });
 
   // ---------- 자료 · 저장 ----------
   // 저장 = 전원이 한 판(12/22 사용자 '몇십 명이라 하나하나 저장본을 만들면 너무 많다'): 한 번 저장 = 바뀐 주문만 한 줄(state 'log': 누가 · 전 → 후, 전부 암호화). 화면 = 옛 저장본(state 'save') 위에 log 를 차례로 얹은 값
@@ -102,13 +102,13 @@
       lk.forEach((id) => { DIRTY.delete(id); if (BASE[id]) SEL[id] = { ...BASE[id] }; else delete SEL[id]; });
       const ch = [...DIRTY].filter((id) => !same(SEL[id], BASE[id])).map((id) => [id, BASE[id] || null, SEL[id] || null]);
       if (ch.length) await post({ who: 'mk', skey: SK, state: 'log', payload: await seal({ who: ME, ch }) });
-      DIRTY = new Set(); CONF = new Map(); await logs(10);
+      DIRTY = new Set(); CONF = new Map(); UNDO = []; await logs(10);
       if (lk.length) await ask(`<h3>마감된 주차라 저장하지 않은 주문 ${lk.length}건</h3><ul>${lk.slice(0, 12).map((id) => `<li>${oT(id)}</li>`).join('')}</ul>`, ['확인']);
     } catch (x) { alert(x.message || '저장 실패'); }
     busy = false; draw(true);
   }
   // 12/23 사용자 '이미 저장된 건 어쩔 수 없고 방금 저장한 걸 취소 · 체크해 놓은 것도 해제': 초기화 = 체크 + 저장 안 한 변경만 마지막 저장 상태로 / 저장 취소 = 내가 마지막으로 저장한 것만 저장 전으로
-  async function reset() { const n = DIRTY.size; if (n && (await ask(`<h3>저장 안 한 변경 ${n}건을 취소할까요?</h3><p class="dt">${checked.size ? `체크 ${checked.size}건도 풀리고, ` : ''}마지막으로 저장한 상태로 돌아갑니다. 이미 저장한 것은 그대로입니다.</p>`, ['초기화', '닫기'])) !== 0) return; DIRTY.forEach((id) => { if (BASE[id]) SEL[id] = { ...BASE[id] }; else delete SEL[id]; }); DIRTY = new Set(); CONF = new Map(); checked = new Set(); draw(true); }
+  async function reset() { const n = DIRTY.size; if (n && (await ask(`<h3>저장 안 한 변경 ${n}건을 취소할까요?</h3><p class="dt">${checked.size ? `체크 ${checked.size}건도 풀리고, ` : ''}마지막으로 저장한 상태로 돌아갑니다. 이미 저장한 것은 그대로입니다.</p>`, ['초기화', '닫기'])) !== 0) return; DIRTY.forEach((id) => { if (BASE[id]) SEL[id] = { ...BASE[id] }; else delete SEL[id]; }); DIRTY = new Set(); CONF = new Map(); UNDO = []; checked = new Set(); draw(true); }
   const stop = (c) => { const now = BASE[c[0]]; return !D.ord[c[0]] ? '주문 종결' : !same(now, c[2]) ? '이후 변경' : [c[1], c[2]].some((x) => x && CLOSED.has(x.w)) ? '마감' : DIRTY.has(c[0]) ? '수정 중' : ''; };   // 되돌릴 수 없는 까닭
   const undo = async (ent, cs) => { await logs(10); const ok = cs.filter((c) => !stop(c)); if (ok.length) await post({ who: 'mk', skey: SK, state: 'log', payload: await seal({ who: ME, rv: ent.id, ch: ok.map((c) => [c[0], c[2], c[1]]) }) }); await logs(10); };
   const lastMine = () => { for (let i = LOG.length - 1; i >= 0; i--) if (LOG[i].who === ME && !LOG[i].rv) { const e = LOG[i]; return Date.now() - new Date(e.at) < 12 * 3600e3 && e.ch.some((c) => !stop(c)) ? e : null; } return null; };
@@ -143,6 +143,16 @@
     DIRTY.add(id);
   }
   const locked = (o) => CLOSED.has(wOf(o));
+  // Ctrl+Z(12/23 사용자 '입력 후 컨트롤 z') = 저장 전 입력을 한 번씩 거꾸로. 여러 건을 한꺼번에 넣은 것은 한 번에. 저장 · 초기화하면 비움(저장한 것은 '저장 취소')
+  let UNDO = [];
+  const mark = (ids) => { UNDO.push(ids.map((id) => [id, DIRTY.has(id), SEL[id] ? { ...SEL[id] } : null])); if (UNDO.length > 200) UNDO.shift(); };
+  function undoKey() {
+    const u = UNDO.pop(); if (!u) return toast('취소할 입력이 없습니다');
+    const ok = u.filter(([id]) => D.ord[id]);
+    ok.forEach(([id, d, v]) => { const x = d ? v : BASE[id]; if (x) SEL[id] = { ...x }; else delete SEL[id]; if (!d) { DIRTY.delete(id); CONF.delete(id); } });   // 고치기 전이 저장된 상태였으면 지금 저장돼 있는 값으로
+    draw(true); toast(ok.length === 1 ? `입력 취소: ${ok[0][0]}, ${vT(SEL[ok[0][0]])}` : `입력 취소: ${ok.length}건`);
+  }
+  function toast(t) { $$('.mk-toast').forEach((x) => x.remove()); const e = document.createElement('div'); e.className = 'mk-toast'; e.setAttribute('role', 'status'); e.textContent = t; document.body.appendChild(e); setTimeout(() => e.remove(), 2200); }
 
   // ---------- 화면 ----------
   //   머리(자료 기준 시각 · 저장) → 라인 → 주차 도넛 6개(고른 톤 / 가동계획) → 고른 주의 품명 칸(누르면 그 품명만) → 주문 목록. 체크하면 아래에 버튼 띠
@@ -169,13 +179,14 @@
     cus: (o) => o.cus || '', lc: (o) => o.lc || '', dst: (o) => o.dst || '', due: (o) => o.due || '9', ord: (o) => o.ord, wo: (o) => o.wo || 0, prod: (o) => o.prod || 0, rem: (o) => o.rem, mch: (o) => Math.min(o.mch, o.rem) };
   const TIP = { q: '기본값 = 주문잔여량 − 지시량. 이보다 많으면 빨강', rem: '주문량 − 생산량(MES 1010 과 같음)', mch: '주문잔여량 중 소재가 매치된 양' };
   let sort = null;                                                      // {k, d: 1 오름 | -1 내림}
+  const twT = (o) => `${o.thk || '-'}×${o.wdt || '-'}`;
   function rowsNow() {
     const q = F.q.trim().toUpperCase();
     const R_ = D.orders.filter((o) => o.l === line
       && (!pick || (o.pk === pick.pk && gkO(o) === pick.gk))
-      && (!F.grp || o.grp === F.grp) && (!F.man || o.man === F.man) && (!F.dst || o.dst === F.dst) && (!F.p || o.p === F.p) && (!F.cus || o.cus === F.cus) && (!F.lc || o.lc === F.lc)
+      && (!F.grp || o.grp === F.grp) && (!F.man || o.man === F.man) && (!F.dst || o.dst === F.dst) && (!F.p || o.p === F.p) && (!F.cus || o.cus === F.cus) && (!F.lc || o.lc === F.lc) && (!F.top || o.top === F.top) && (!F.tw || twT(o) === F.tw)
       && (!F.none || !wOf(o))
-      && (!q || [o.id, o.cus, o.lc, o.man, o.dst, o.p].some((x) => String(x || '').toUpperCase().includes(q))));
+      && (!q || [o.id, o.cus, o.lc, o.man, o.dst, o.p, o.top, twT(o)].some((x) => String(x || '').toUpperCase().includes(q))));
     if (!sort) return R_;
     const f = SK_[sort.k], d = sort.d;
     return R_.map((o, i) => [f(o), i, o]).sort((x, y) => { const a = x[0], b = y[0], c = typeof a === 'number' && typeof b === 'number' ? a - b : String(a).localeCompare(String(b), 'ko', { numeric: true }); return c ? c * d : x[1] - y[1]; }).map((x) => x[2]);
@@ -200,11 +211,11 @@
   function list() {
     const R = rowsNow(), W = D.weeks, wkK = W[week].k;
     const opt = (k, lab) => {                                            // 고를 값 = 다른 필터까지 적용했을 때 남는 주문의 값만
-      const keep_ = F[k]; F[k] = ''; const vs = [...new Set(rowsNow().map((o) => o[k]).filter(Boolean))].sort((a, b) => String(a).localeCompare(String(b), 'ko')); F[k] = keep_; if (keep_ && !vs.includes(keep_)) vs.unshift(keep_);
-      return `<select data-f="${k}" aria-label="${lab}" class="${F[k] ? 'on' : ''}"><option value="">${lab} 전체</option>${vs.map((v) => `<option${F[k] === v ? ' selected' : ''}>${esc(v)}</option>`).join('')}</select>`; };
+      const keep_ = F[k]; F[k] = ''; const vs = k === 'tw' ? [...new Set(rowsNow().sort((a, b) => SK_.tw(b) - SK_.tw(a)).map(twT))] : [...new Set(rowsNow().map((o) => o[k]).filter(Boolean))].sort((a, b) => String(a).localeCompare(String(b), 'ko')); F[k] = keep_; if (keep_ && !vs.includes(keep_)) vs.unshift(keep_);
+      return `<select data-f="${k}" aria-label="${lab}" class="${F[k] ? 'on' : ''}"><option value="">${lab}</option>${vs.map((v) => `<option${F[k] === v ? ' selected' : ''}>${esc(v)}</option>`).join('')}</select>`; };
     const wsel = (o) => `<select data-id="${esc(o.id)}" class="w${wOf(o) ? ' set' : ''}"${locked(o) ? ' disabled' : ''}><option value="">미정</option>${W.map((w, i) => `<option value="${w.k}"${wOf(o) === w.k ? ' selected' : ''}${CLOSED.has(w.k) && wOf(o) !== w.k ? ' disabled' : ''}>${wn(i)}</option>`).join('')}</select>`;
-    const any = pick || F.none || F.q || ['grp', 'man', 'cus', 'lc', 'dst', 'p'].some((k) => F[k]);
-    let h = `<div class="mk-f">${opt('grp', '그룹')}${opt('man', '담당자')}${opt('cus', '고객사')}${opt('lc', '최종고객사')}${opt('dst', '목적지')}${pick ? `<button id="mk-unpick" class="on" title="품명 필터 풀기">${esc(pick.p)} ×</button>` : opt('p', '품명')}
+    const any = pick || F.none || F.q || ['grp', 'man', 'cus', 'lc', 'dst', 'p', 'tw', 'top'].some((k) => F[k]);
+    let h = `<div class="mk-f">${opt('grp', '그룹')}${opt('man', '담당자')}${opt('cus', '고객사')}${opt('lc', '최종고객사')}${opt('dst', '목적지')}${pick ? `<button id="mk-unpick" class="on" title="품명 필터 풀기">${esc(pick.p)} ×</button>` : opt('p', '품명')}${opt('tw', '두께×폭')}${opt('top', '상도코드')}
       <input type="text" id="mk-q" placeholder="계약번호, 고객사 찾기" value="${esc(F.q)}">
       <label class="mk-tg"><input type="checkbox" id="mk-none"${F.none ? ' checked' : ''}>주차 미정만</label>
       ${any ? '<button id="mk-f0" class="mk-link">필터 초기화</button>' : ''}<span class="mk-sp"></span><button id="mk-off"${checked.size ? '' : ' disabled'} title="체크한 줄을 모두 풀기(정한 주차는 그대로)">체크 일괄 해제</button><button id="mk-rst"${DIRTY.size || checked.size ? '' : ' disabled'} title="체크를 풀고, 저장 안 한 변경을 마지막 저장 상태로">초기화</button></div>`;
@@ -215,7 +226,7 @@
       const q = req(o), ov = q > tg(o) + 0.05, m = o.mch >= o.rem - 0.05;
       h += `<tr data-id="${esc(o.id)}" class="${checked.has(o.id) ? 'sel' : ''}${locked(o) ? ' lock' : ''}${cur === o.id ? ' cur' : ''}"><td><input type="checkbox" class="ck" data-id="${esc(o.id)}"${checked.has(o.id) ? ' checked' : ''}${locked(o) ? ' disabled' : ''}></td>
         <td>${wsel(o)}</td><td><input class="q${ov ? ' ov' : ''}" data-id="${esc(o.id)}" value="${Math.round(q * 10) / 10}"${locked(o) ? ' disabled' : ''} title="${ov ? '주문잔여량 − 지시량보다 많음' : ''}"></td>
-        <td class="cn">${esc(o.id.slice(0, o.id.lastIndexOf('-')))}</td><td class="cn">${esc(o.id.slice(o.id.lastIndexOf('-') + 1))}</td><td>${esc(o.man)}</td><td>${o.thk || '-'}×${o.wdt || '-'}</td><td>${esc(o.top || '-')}</td><td><b>${esc(o.p)}</b></td><td class="tx" title="${esc(o.cus)}">${esc(cn(o.cus))}</td><td class="tx" title="${esc(o.lc)}">${esc(cn(o.lc) || '-')}</td><td class="tx" title="${esc(o.dst)}">${esc(o.dst || '-')}</td><td>${md(o.due)}</td>
+        <td class="cn">${esc(o.id.slice(0, o.id.lastIndexOf('-')))}</td><td class="cn">${esc(o.id.slice(o.id.lastIndexOf('-') + 1))}</td><td>${esc(o.man)}</td><td>${twT(o)}</td><td>${esc(o.top || '-')}</td><td><b>${esc(o.p)}</b></td><td class="tx" title="${esc(o.cus)}">${esc(cn(o.cus))}</td><td class="tx" title="${esc(o.lc)}">${esc(cn(o.lc) || '-')}</td><td class="tx" title="${esc(o.dst)}">${esc(o.dst || '-')}</td><td>${md(o.due)}</td>
         <td>${n1(o.ord)}</td><td class="mu">${n1(o.wo || 0)}</td><td class="mu">${n1(o.prod || 0)}</td><td class="tg">${n1(o.rem)}</td><td><span class="mk-m ${m ? 'ok' : o.mch > 0.05 ? 'pt' : 'no'}">${o.mch > 0.05 ? n0(Math.min(o.mch, o.rem)) + '톤 매치' : '미매치'}</span></td></tr>`;
     }
     return `<section class="mk-right">${h}</tbody><tfoot><tr><td colspan="2">합계 ${n0(R.length)}건</td><td>${n1(R.reduce((x, o) => x + req(o), 0))}</td><td colspan="10" class="ft">${esc(footT(R))}</td><td>${n1(R.reduce((x, o) => x + o.ord, 0))}</td><td>${n1(R.reduce((x, o) => x + (o.wo || 0), 0))}</td><td>${n1(R.reduce((x, o) => x + (o.prod || 0), 0))}</td><td>${n1(R.reduce((x, o) => x + o.rem, 0))}</td><td>${n1(R.reduce((x, o) => x + Math.min(o.mch, o.rem), 0))}</td></tr></tfoot></table></div></section>`;
@@ -314,7 +325,7 @@
     const m = [...new Set(os.map((o) => o.man).filter((x) => x && x !== ME && !OKMAN.has(x)))]; if (!m.length) return true;
     const v = await ask(`<h3>다른 담당자의 주문입니다</h3><p class="dt">${m.map(esc).join(', ')} 담당 주문을 바꿀까요?</p>`, ['바꾸기', '취소']); if (v === 0) m.forEach((x) => OKMAN.add(x)); return v === 0;
   }
-  const applyW = async (w) => { const os = rowsNow().filter((o) => checked.has(o.id) && !locked(o)); if (!(await mine(os))) return; fxPre(w); os.forEach((o) => setSel(o.id, { w: w === '-' ? '' : w })); checked = new Set(); draw(true); };
+  const applyW = async (w) => { const os = rowsNow().filter((o) => checked.has(o.id) && !locked(o)); if (!(await mine(os))) return; fxPre(w); mark(os.map((o) => o.id)); os.forEach((o) => setSel(o.id, { w: w === '-' ? '' : w })); checked = new Set(); draw(true); };
   document.addEventListener('click', (e) => {
     const t = e.target;
     if (t.id === 'mk-save') return save();
@@ -345,6 +356,11 @@
       return touch();
     }
   });
+  document.addEventListener('keydown', (e) => {                         // 글자를 치는 중이면 그 칸의 글자 취소(브라우저)에 맡김
+    if (!(e.ctrlKey || e.metaKey) || e.shiftKey || e.altKey || e.code !== 'KeyZ' || !D || busy || $('dialog[open]')) return;
+    const a = document.activeElement; if (a && a.matches('input:not([type=checkbox])') && (a.id === 'mk-q' || a.value !== a.defaultValue)) return;
+    e.preventDefault(); if (!e.repeat) undoKey();
+  });
   document.addEventListener('keydown', (e) => {                         // Space = 지금 줄 체크만(12/22 사용자 '체크되고 다음 칸으로 넘어가더라' — 줄은 안 옮김), ↑↓ = 이동, Shift+↑↓ = 지나가며 체크, Enter = 고른 줄에 이 주차 넣기, Esc = 고른 것 풀기
     const a = document.activeElement, typing = a && (a.tagName === 'SELECT' || (a.tagName === 'INPUT' && a.type !== 'checkbox'));
     if (!D || $('dialog[open]') || typing || e.ctrlKey || e.metaKey || e.altKey) return;
@@ -368,8 +384,8 @@
     if (t.id === 'mk-bw') { if (t.value) applyW(t.value); return; }
     if (t.dataset.f) { F[t.dataset.f] = t.value; checked = new Set(); return draw(true); }
     if (t.id === 'mk-none') { F.none = t.checked; checked = new Set(); return draw(true); }
-    if (t.classList.contains('w')) { if (await mine([D.ord[t.dataset.id]])) setSel(t.dataset.id, { w: t.value }); return draw(true); }
-    if (t.classList.contains('q')) { const v = parseFloat(String(t.value).replace(/,/g, '')); const o = D.ord[t.dataset.id]; if (await mine([o])) setSel(o.id, { q: isNaN(v) || v < 0 ? tg(o) : Math.round(v * 10) / 10 }); return draw(true); }
+    if (t.classList.contains('w')) { if (await mine([D.ord[t.dataset.id]])) { mark([t.dataset.id]); setSel(t.dataset.id, { w: t.value }); } return draw(true); }
+    if (t.classList.contains('q')) { const v = parseFloat(String(t.value).replace(/,/g, '')); const o = D.ord[t.dataset.id]; if (await mine([o])) mark([o.id]), setSel(o.id, { q: isNaN(v) || v < 0 ? tg(o) : Math.round(v * 10) / 10 }); return draw(true); }
   });
   let qt = 0;
   document.addEventListener('input', (e) => { if (e.target.id === 'mk-q') { F.q = e.target.value; clearTimeout(qt); qt = setTimeout(() => draw(true), 250); } });

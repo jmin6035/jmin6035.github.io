@@ -119,3 +119,7 @@ dialog button:not(.mk-pri,.at button){border-color:var(--strong);background:#fff
 .mk-asof{font-size:19px!important;color:var(--ink);font-weight:500;margin-top:1px}.mk-asof b{font-size:21px;font-weight:700}
 .cs-h{gap:14px}.gt{display:flex;align-items:center;gap:8px;white-space:nowrap}.gt em{font-style:normal;font-size:14px;color:#3d4657;font-weight:600;margin-right:2px}.gt span{display:flex;align-items:baseline;gap:5px;background:#f5f7fa;border-radius:10px;padding:8px 12px;font-size:15px;font-weight:600}.gt i{width:11px;height:11px;border-radius:50%;align-self:center}.gt u{text-decoration:none;font-weight:700}.gt b{font-size:18px}.gt small{font-size:14px;font-weight:700;color:#0a7d70}.gt small.lo{color:var(--bad)}
 @media (max-width:1440px){.mk-asof{font-size:16px!important}.mk-asof b{font-size:18px}.gt{gap:5px}.gt span{padding:7px 8px;font-size:13.5px;gap:4px}.gt b{font-size:15.5px}.gt em{font-size:13px}.gt small{font-size:13px}.ln button{padding:0 12px}}
+/* 12/23 사용자 '컨트롤 z · 상도 · 두께×폭 필터' */
+.mk-toast{position:fixed;left:50%;bottom:32px;transform:translateX(-50%);background:#1b2130;color:#fff;padding:11px 18px;border-radius:12px;font-size:15px;font-weight:600;z-index:60;white-space:nowrap}
+[data-v=fx] .mk-f select{flex:1 1 104px;max-width:150px;min-width:0}
+@media (max-width:1440px){[data-v=fx] .mk-f{gap:6px}[data-v=fx] .mk-f select{padding-left:9px;padding-right:22px;background-position:right 7px center}[data-v=fx] .mk-f .mk-tg{margin:0 2px;gap:5px}}
