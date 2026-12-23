@@ -68,15 +68,21 @@
     } catch (x) { /* 다음 번에 */ } finally { dBusy = false; }
   }
   setInterval(fresh, 60e3); document.addEventListener('visibilitychange', fresh);
-  const CK = SK + '_close', closes = async () => { const c = await pull(CK); CLOSED = new Set((c && c.d && c.d.weeks) || []); };
+  const CK = SK + '_close', closes = async () => { const c = await pull(CK); HAND = { weeks: (c && c.d && c.d.weeks) || [], open: (c && c.d && c.d.open) || [] }; shut(); };
+  // 마감(12/23 사용자 '매주 수요일 13시에 마감하고, 이후 해당 주차는 수정 불가'): 주차 시작(목) 전날 13시가 지나면 저절로 잠김. 관리자가 미리 마감(weeks)하거나 다시 열 수 있음(open)
+  let HAND = { weeks: [], open: [] };
+  const due13 = (w) => new Date(w.k + 'T00:00:00+09:00').getTime() - 11 * 3600e3, past = (w) => Date.now() >= due13(w);
+  function shut() { const c = new Set(D.weeks.filter((w) => (past(w) || HAND.weeks.includes(w.k)) && !HAND.open.includes(w.k)).map((w) => w.k)), ch = c.size !== CLOSED.size || [...c].some((k) => !CLOSED.has(k)); CLOSED = c; return ch; }
+  const nc = () => { let i = 0; while (i < D.weeks.length - 1 && past(D.weeks[i])) i++; return i; }, wn = (i) => (i < nc() ? '확정' : `${i - nc() + 1}주차`);   // 마감이 지난 주는 '확정', 그다음 주가 1주차
   async function load() {
     const e = await (await fetch('../published/wsel.enc.json?t=' + Date.now(), { cache: 'no-store' })).json();
     DSTAMP = e.created || e.ct; D = await GP.decryptJSON(e, PW); D.ord = Object.fromEntries(D.orders.map((o) => [o.id, o]));
     const s = await pull(SK); BASE = (s && s.d && s.d.sel) || {}; SEL = JSON.parse(JSON.stringify(BASE)); SAVED = s ? { at: s.at, who: s.who } : null;
-    await Promise.all([logs(), closes()]);
+    await Promise.all([logs(), closes()]); week = nc();
   }
   const who = () => (localStorage.getItem('mk-who') || '').trim();
-  const wkN = (k) => { if (!k) return '미정'; const i = D.weeks.findIndex((w) => w.k === k); return i >= 0 ? `${i + 1}주차` : `${md(k)} 주`; };
+  const wkN = (k) => { if (!k) return '미정'; const i = D.weeks.findIndex((w) => w.k === k); return i >= 0 ? `${wn(i)}` : `${md(k)} 주`; };
+  const dT = (t) => { const x = new Date(t + 9 * 3600e3); return `${x.getUTCMonth() + 1}/${x.getUTCDate()}(${'일월화수목금토'[x.getUTCDay()]}) ${x.getUTCHours()}시`; };
   const vT = (v) => (v ? wkN(v.w) + (v.q != null ? ` ${n1(v.q)}톤` : '') : '미정');
   // 묻는 창(고르면 그 값) · 넓은 창
   function ask(html, btn) { return new Promise((ok) => { const g = document.createElement('dialog'); g.className = 'dq'; g.innerHTML = `<div>${html}</div><p>${btn.map((b, i) => `<button data-v="${i}"${i ? '' : ' class="mk-pri"'}>${b}</button>`).join('')}</p>`; g.addEventListener('click', (e) => { if (e.target.dataset.v != null) g.close(e.target.dataset.v); }); g.addEventListener('close', () => { g.remove(); ok(g.returnValue === '' ? -1 : +g.returnValue); }); document.body.appendChild(g); g.showModal(); }); }
@@ -112,7 +118,7 @@
     busy = true; try { await undo(e, cs); } catch (y) { alert(y.message); } busy = false; draw(true);
   }
   // 1분마다 다른 사람이 저장한 것만 받아 옴(창이 보이고, 입력 · 끌기 · 창 열림이 아닐 때만 다시 그림)
-  setInterval(async () => { if (!D || busy || document.hidden) return; try { if (await logs()) { const a = document.activeElement; if (!drag && !$('dialog[open]') && !(a && a.matches('input:not([type=checkbox]),select'))) draw(true); else late = true; } } catch (e) { /* 다음 번에 */ } }, 60000);
+  setInterval(async () => { if (!D || busy || document.hidden) return; try { const c_ = shut(); if ((await logs()) || c_) { const a = document.activeElement; if (!drag && !$('dialog[open]') && !(a && a.matches('input:not([type=checkbox]),select'))) draw(true); else late = true; } } catch (e) { /* 다음 번에 */ } }, 60000);
   let late = false; document.addEventListener('focusout', () => { if (late) setTimeout(() => { if (late && !$('dialog[open]') && !drag && !$('input:focus,select:focus')) { late = false; draw(true); } }, 200); });
 
   // ---------- 계산 ----------
@@ -153,7 +159,7 @@
   function top() {
     const st = DIRTY.size ? `<span class="mk-state d">저장 안 한 변경 ${DIRTY.size}건</span>` : `<span class="mk-state">${SAVED ? `마지막 저장 ${md(kst(SAVED.at))} ${esc(SAVED.who)}` : '저장된 선택 없음'}</span>`;
     return `<header class="mk-top"><h1>주차별 대상재 선정</h1>
-      <p class="mk-asof" title="${esc(D.at.planSrc || '')}">주문 <b>${md(D.at.orders)}</b> 기준, 가동계획 <b>${md(D.at.plan)}</b> 반영</p>
+      <p class="mk-asof" title="가동계획 ${md(D.at.plan)} 반영, ${esc(D.at.planSrc || '')}">주문 <b>${md(D.at.orders)}</b> 기준</p>
       <span class="mk-sp"></span>${st}
       <span class="mk-me"><b>${esc(ME)}</b><button id="mk-out" class="mk-link">나가기</button></span>
       ${ADM ? '<button id="mk-adm" class="ht">관리</button>' : ''}<button id="mk-his" class="ht">조정 이력</button><button id="mk-xl" class="ht" title="고른 주문을 네 라인 전부 한 파일로">전 라인 엑셀</button>
@@ -177,8 +183,8 @@
   function bulkH(R) {
     const W = D.weeks, wkK = W[week].k, ck = R.filter((o) => checked.has(o.id)), ckT = ck.reduce((a, o) => a + req(o), 0);
     return `<div class="mk-bulk${ck.length ? ' on' : ''}"><b>${ck.length ? `체크 ${n0(ck.length)}건 ${n1(ckT)}톤` : '체크한 주문 없음'}</b>
-      <button id="mk-apply" class="mk-pri" data-w="${wkK}"${ck.length && !CLOSED.has(wkK) ? '' : ' disabled'}>${week + 1}주차에 넣기</button>
-      <select id="mk-bw"${ck.length ? '' : ' disabled'}><option value="">다른 주차</option>${W.map((w, i) => (i === week ? '' : `<option value="${w.k}"${CLOSED.has(w.k) ? ' disabled' : ''}>${i + 1}주차 ${w.lab}</option>`)).join('')}</select>
+      <button id="mk-apply" class="mk-pri" data-w="${wkK}"${ck.length && !CLOSED.has(wkK) ? '' : ' disabled'}>${CLOSED.has(wkK) ? '마감된 주차' : wn(week) + '에 넣기'}</button>
+      <select id="mk-bw"${ck.length ? '' : ' disabled'}><option value="">다른 주차</option>${W.map((w, i) => (i === week ? '' : `<option value="${w.k}"${CLOSED.has(w.k) ? ' disabled' : ''}>${wn(i)} ${w.lab}</option>`)).join('')}</select>
       <button id="mk-unw"${ck.some((o) => wOf(o) && !locked(o)) ? '' : ' disabled'} title="체크한 주문의 주차를 미정으로">주차 해제</button><span class="mk-sp"></span>
       <span class="mk-cnt">조회 <b>${n0(R.length)}</b>건 <b>${n1(R.reduce((a, o) => a + req(o), 0))}</b>톤</span></div>`;
   }
@@ -196,7 +202,7 @@
     const opt = (k, lab) => {                                            // 고를 값 = 다른 필터까지 적용했을 때 남는 주문의 값만
       const keep_ = F[k]; F[k] = ''; const vs = [...new Set(rowsNow().map((o) => o[k]).filter(Boolean))].sort((a, b) => String(a).localeCompare(String(b), 'ko')); F[k] = keep_; if (keep_ && !vs.includes(keep_)) vs.unshift(keep_);
       return `<select data-f="${k}" aria-label="${lab}" class="${F[k] ? 'on' : ''}"><option value="">${lab} 전체</option>${vs.map((v) => `<option${F[k] === v ? ' selected' : ''}>${esc(v)}</option>`).join('')}</select>`; };
-    const wsel = (o) => `<select data-id="${esc(o.id)}" class="w${wOf(o) ? ' set' : ''}"${locked(o) ? ' disabled' : ''}><option value="">미정</option>${W.map((w, i) => `<option value="${w.k}"${wOf(o) === w.k ? ' selected' : ''}${CLOSED.has(w.k) && wOf(o) !== w.k ? ' disabled' : ''}>${i + 1}주차</option>`).join('')}</select>`;
+    const wsel = (o) => `<select data-id="${esc(o.id)}" class="w${wOf(o) ? ' set' : ''}"${locked(o) ? ' disabled' : ''}><option value="">미정</option>${W.map((w, i) => `<option value="${w.k}"${wOf(o) === w.k ? ' selected' : ''}${CLOSED.has(w.k) && wOf(o) !== w.k ? ' disabled' : ''}>${wn(i)}</option>`).join('')}</select>`;
     const any = pick || F.none || F.q || ['grp', 'man', 'cus', 'lc', 'dst', 'p'].some((k) => F[k]);
     let h = `<div class="mk-f">${opt('grp', '그룹')}${opt('man', '담당자')}${opt('cus', '고객사')}${opt('lc', '최종고객사')}${opt('dst', '목적지')}${pick ? `<button id="mk-unpick" class="on" title="품명 필터 풀기">${esc(pick.p)} ×</button>` : opt('p', '품명')}
       <input type="text" id="mk-q" placeholder="계약번호, 고객사 찾기" value="${esc(F.q)}">
@@ -229,9 +235,9 @@
     const G = wkG(T), R = T.filter((t) => t.w[week] > 0.05 || t.ch[week] > 0.05).sort((a, b) => (a.w[week] < 0.05) - (b.w[week] < 0.05) || (a.gk === b.gk ? b.w[week] - a.w[week] || b.ch[week] - a.ch[week] : a.gk < b.gk ? -1 : 1));   // 계획에 있는 품명 먼저, 계획 외는 맨 뒤
     const gsU = ['건재', '수출', '수요'].filter((g) => T.some((t) => t.gk === g));
     return `
-    <section class="cs"><div class="cs-h"><nav class="ln"><i class="ln-p"></i>${LINES.map((l) => `<button data-l="${l}" class="${l === line ? 'on' : ''}">${l}<small>미정 ${n0(lnT(l)[2])}</small></button>`).join('')}</nav><div class="lg">${gsU.map((g) => `<span><i style="background:${GC[g]}"></i>${GN[g]}</span>`).join('')}<span><i style="background:#cbd3df"></i>남은 계획</span></div></div>
-      <div class="cw" style="grid-template-columns:repeat(${G.length},1fr)">${G.map((z, i) => `<button data-wi="${i}" data-drop="${D.weeks[i].k}" class="cb${i === week ? ' on' : ''}">${shape(i, z)}<span class="cx"><span class="ct"><b>${i + 1}주차</b><em>${D.weeks[i].lab}</em></span><span class="cq"><b>${num(`${line}w${i}`, z.c)}</b> / ${n0(z.v)}톤</span><span class="cg ${z.c - z.v < -0.5 ? 'lo' : 'ok'}">${z.v < 0.5 && z.c < 0.5 ? '&nbsp;' : z.c - z.v < -0.5 ? `부족 ${num(`${line}g${i}`, z.v - z.c)}` : z.c - z.v > 0.5 ? `계획 초과 ${num(`${line}g${i}`, z.c - z.v)}` : '계획 충족'}</span></span></button>`).join('')}</div></section>
-    <section class="tl"${R.length ? ` style="max-width:${R.length * 370}px"` : ''}>${R.map((t) => { const on = pick && pick.pk === t.pk && pick.gk === t.gk, p = t.w[week] > 0.05 ? Math.min(1, t.ch[week] / t.w[week]) : 1, d = t.ch[week] - t.w[week]; return `<button class="mk-row tb${on ? ' on' : ''}" data-pk="${esc(t.pk)}" data-gk="${t.gk}" style="--g:${GC[t.gk]}"><i data-w="${line}${week}${t.gk}${esc(t.pk)}" data-p="${p}"></i><b class="nm">${esc(t.p)}</b><span>${GN[t.gk]}</span><strong>${num(`${line}${week}t${t.gk}${esc(t.pk)}`, t.ch[week])}<small>${t.w[week] < 0.05 ? '톤' : ' / ' + n0(t.w[week])}</small></strong><em class="${d < -0.5 ? 'lo' : t.w[week] < 0.05 ? 'ex' : ''}">${t.w[week] < 0.05 ? '계획 외' : d < -0.5 ? `부족 ${n0(-d)}` : d > 0.5 ? `초과 ${n0(d)}` : '충족'}</em></button>`; }).join('') || `<p class="nt">${week + 1}주차에는 ${line} 생산 계획이 없습니다.</p>`}</section>`;
+    <section class="cs"><div class="cs-h"><nav class="ln"><i class="ln-p"></i>${LINES.map((l) => `<button data-l="${l}" class="${l === line ? 'on' : ''}">${l}<small>미정 ${n0(lnT(l)[2])}</small></button>`).join('')}</nav><div class="gt"><em>${wn(week)} 충당량</em>${gsU.map((g) => { const v = T.reduce((a, t) => a + (t.gk === g ? t.w[week] : 0), 0), c = G[week].g[g]; return `<span title="${GN[g]}: 정한 톤 / 가동계획 톤"><i style="background:${GC[g]}"></i><u style="color:${GC[g]}">${GN[g]}</u><b>${n0(c)}</b> / ${n0(v)}톤${v > 0.5 ? `<small class="${c - v < -0.5 ? 'lo' : ''}">${Math.round(c / v * 100)}%</small>` : ''}</span>`; }).join('')}</div></div>
+      <div class="cw" style="grid-template-columns:repeat(${G.length},1fr)">${G.map((z, i) => `<button data-wi="${i}" data-drop="${D.weeks[i].k}" class="cb${i === week ? ' on' : ''}" title="입력 마감 ${dT(due13(D.weeks[i]))}">${shape(i, z)}<span class="cx"><span class="ct"><b>${wn(i)}</b><em>${D.weeks[i].lab}</em>${CLOSED.has(D.weeks[i].k) ? '<i class="cl">마감</i>' : ''}</span><span class="cq"><b>${num(`${line}w${i}`, z.c)}</b> / ${n0(z.v)}톤</span><span class="cg ${z.c - z.v < -0.5 ? 'lo' : 'ok'}">${z.v < 0.5 && z.c < 0.5 ? '&nbsp;' : z.c - z.v < -0.5 ? `부족 ${num(`${line}g${i}`, z.v - z.c)}` : z.c - z.v > 0.5 ? `계획 초과 ${num(`${line}g${i}`, z.c - z.v)}` : '계획 충족'}</span></span></button>`).join('')}</div></section>
+    <section class="tl"${R.length ? ` style="max-width:${R.length * 370}px"` : ''}>${R.map((t) => { const on = pick && pick.pk === t.pk && pick.gk === t.gk, p = t.w[week] > 0.05 ? Math.min(1, t.ch[week] / t.w[week]) : 1, d = t.ch[week] - t.w[week]; return `<button class="mk-row tb${on ? ' on' : ''}" data-pk="${esc(t.pk)}" data-gk="${t.gk}" style="--g:${GC[t.gk]}"><i data-w="${line}${week}${t.gk}${esc(t.pk)}" data-p="${p}"></i><b class="nm">${esc(t.p)}</b><span>${GN[t.gk]}</span><strong>${num(`${line}${week}t${t.gk}${esc(t.pk)}`, t.ch[week])}<small>${t.w[week] < 0.05 ? '톤' : ' / ' + n0(t.w[week])}</small></strong><em class="${d < -0.5 ? 'lo' : t.w[week] < 0.05 ? 'ex' : ''}">${t.w[week] < 0.05 ? '계획 외' : d < -0.5 ? `부족 ${n0(-d)}` : d > 0.5 ? `초과 ${n0(d)}` : '충족'}</em></button>`; }).join('') || `<p class="nt">${wn(week)}에는 ${line} 생산 계획이 없습니다.</p>`}</section>`;
   }
   const ease = (t) => 1 - Math.pow(1 - t, 3.2);
   function tween(ms, f) { if (RM || document.hidden) return f(1); const t0 = performance.now(), s = (t) => { const p = Math.min(1, (t - t0) / ms); f(ease(p)); if (p < 1) requestAnimationFrame(s); }; f(0); requestAnimationFrame(s); }
@@ -280,7 +286,7 @@
       await lazy('../vendor/exceljs.min.js');
       const W = D.weeks, wb = new ExcelJS.Workbook();
       const HEAD = ['라인', '주차', '주차 기간', '요청량', '계약번호', '행번', '담당자', '두께', '폭', '상도코드', '품명', '고객사', '최종고객사', '목적지', '납기', '주문량', '지시량', '생산량', '주문잔여량', '소재 매치량', '그룹'];
-      const row = (o) => { const i = W.findIndex((w) => w.k === wOf(o)), k = o.id.lastIndexOf('-'); return [o.l, i >= 0 ? `${i + 1}주차` : '', i >= 0 ? W[i].lab : '', req(o), o.id.slice(0, k), o.id.slice(k + 1), o.man, o.thk, o.wdt, o.top || '', o.p, o.cus, o.lc || '', o.dst || '', o.due || '', o.ord, o.wo || 0, o.prod || 0, o.rem, Math.min(o.mch, o.rem), o.grp]; };
+      const row = (o) => { const i = W.findIndex((w) => w.k === wOf(o)), k = o.id.lastIndexOf('-'); return [o.l, i >= 0 ? `${wn(i)}` : '', i >= 0 ? W[i].lab : '', req(o), o.id.slice(0, k), o.id.slice(k + 1), o.man, o.thk, o.wdt, o.top || '', o.p, o.cus, o.lc || '', o.dst || '', o.due || '', o.ord, o.wo || 0, o.prod || 0, o.rem, Math.min(o.mch, o.rem), o.grp]; };
       const sheet = (name, rows) => {
         const ws = wb.addWorksheet(name, { views: [{ state: 'frozen', ySplit: 2, xSplit: 6 }] });
         ws.addRow([`주차별 대상재 선정 · 주문 자료 ${D.at.orders} 기준 · 가동계획 ${D.at.plan} 반영 · ${SAVED ? `마지막 저장 ${kst(SAVED.at)} ${SAVED.who}` : '저장된 선택 없음'}${DIRTY.size ? ` · 저장 안 한 변경 ${DIRTY.size}건 포함` : ''}`]);
@@ -382,7 +388,7 @@
       $('.ht_', g).innerHTML = h ? `<table class="mk-t dt_"><thead><tr>${['시각', '저장한 사람', '저장', '계약번호-행번', '담당자', '품명', '고객사', '전', '후', '되돌리기'].map((t) => `<th>${t}</th>`).join('')}</tr></thead><tbody>${h}</tbody></table>${n > 400 ? '<p class="dt">최근 400줄만 보입니다. 사람이나 계약번호로 찾아 주세요.</p>' : ''}` : `<div class="mk-empty">${LOG.length ? '조건에 맞는 이력이 없습니다.' : '아직 저장한 이력이 없습니다.'}</div>`;
     };
     const wh = [...new Set(LOG.map((e) => e.who))].sort((a, c) => a.localeCompare(c, 'ko'));
-    $('.db', g).innerHTML = `<div class="df"><select data-h="who"><option value="">저장한 사람 전체</option>${wh.map((x) => `<option>${esc(x)}</option>`).join('')}</select><select data-h="w"><option value="">주차 전체</option>${D.weeks.map((w, i) => `<option value="${w.k}">${i + 1}주차 ${w.lab}</option>`).join('')}</select><input type="text" data-h="q" placeholder="계약번호, 고객사, 품명 찾기"></div><div class="ht_"></div>`;
+    $('.db', g).innerHTML = `<div class="df"><select data-h="who"><option value="">저장한 사람 전체</option>${wh.map((x) => `<option>${esc(x)}</option>`).join('')}</select><select data-h="w"><option value="">주차 전체</option>${D.weeks.map((w, i) => `<option value="${w.k}">${wn(i)} ${w.lab}</option>`).join('')}</select><input type="text" data-h="q" placeholder="계약번호, 고객사, 품명 찾기"></div><div class="ht_"></div>`;
     g.addEventListener('input', (e) => { if (e.target.dataset.h) { f[e.target.dataset.h] = e.target.value; paint(); } });
     g.addEventListener('click', async (e) => {
       const a = e.target.dataset.all, o = e.target.dataset.one; if (!a && !o) return;
@@ -402,41 +408,41 @@
     $('.at', g).onclick = (e) => { if (e.target.dataset.t) go(e.target.dataset.t); }; go(tab || 's');
   }
   function stat(el, g) {
-    const M = new Map(), w0 = D.weeks[0].k;
+    const M = new Map(), w0 = D.weeks[nc()].k;
     for (const o of D.orders) { const k = o.man || '담당자 없음', m = M.get(k) || { k, n: 0, t: 0, s: 0, w: 0, ls: new Set() }; m.n++; m.t += o.rem; m.ls.add(o.l); if (wOf(o)) m.s++; if (wOf(o) === w0) m.w += req(o); M.set(k, m); }
     const last = {}; LOG.forEach((e) => (last[e.who] = e.at)); const R = [...M.values()].sort((a, b) => (b.n - b.s) - (a.n - a.s) || b.t - a.t), S = (f) => R.reduce((a, r) => a + f(r), 0), mn = R.filter((r) => r.k !== '담당자 없음'), dn = mn.filter((r) => last[r.k]).length;
     el.innerHTML = `<p class="as">저장한 담당자 <b>${dn}</b> / ${mn.length}명<span>주차 정한 주문 <b>${n0(S((r) => r.s))}</b> / ${n0(D.orders.length)}건</span></p><table class="mk-t dt_"><thead><tr>${['담당자', '라인', '주문', '주문잔여량', '주차 정함', '미정', '진행', `1주차 요청량`, '마지막 저장'].map((t) => `<th>${t}</th>`).join('')}</tr></thead><tbody>${R.map((r) => { const p = Math.round(r.s / r.n * 100); return `<tr data-m="${esc(r.k)}"><td><b>${esc(r.k)}</b></td><td>${[...r.ls].sort().join(', ')}</td><td>${r.n}건</td><td>${n0(r.t)}톤</td><td>${r.s}건</td><td><b>${r.n - r.s}건</b></td><td><span class="pb"><i style="width:${p}%"></i></span>${p}%</td><td>${n0(r.w)}톤</td><td class="${last[r.k] ? '' : 'sh'}">${last[r.k] ? md(kst(last[r.k])) : '없음'}</td></tr>`; }).join('')}</tbody><tfoot><tr><td colspan="2">합계</td><td>${n0(S((r) => r.n))}건</td><td>${n0(S((r) => r.t))}톤</td><td>${n0(S((r) => r.s))}건</td><td>${n0(S((r) => r.n - r.s))}건</td><td>${Math.round(S((r) => r.s) / Math.max(1, S((r) => r.n)) * 100)}%</td><td>${n0(S((r) => r.w))}톤</td><td></td></tr></tfoot></table>`;
     el.onclick = (e) => { const t = e.target.closest('tbody tr'); if (!t || t.dataset.m === '담당자 없음') return; F0(); pick = null; F.man = t.dataset.m; const c = {}; D.orders.forEach((o) => { if (o.man === F.man) c[o.l] = (c[o.l] || 0) + 1; }); line = Object.keys(c).sort((a, b) => c[b] - c[a])[0] || line; g.close(); };
   }
   function close_(el) {
-    el.innerHTML = `<table class="mk-t dt_"><thead><tr>${['주차', '기간', '가동계획', '요청량', '주문', '상태', ''].map((t) => `<th>${t}</th>`).join('')}</tr></thead><tbody>${D.weeks.map((w, i) => { const os = D.orders.filter((o) => wOf(o) === w.k), c = CLOSED.has(w.k); return `<tr><td><b>${i + 1}주차</b></td><td>${w.lab}</td><td>${n0(D.targets.reduce((a, t) => a + t.w[i], 0))}톤</td><td>${n0(os.reduce((a, o) => a + req(o), 0))}톤</td><td>${os.length}건</td><td class="${c ? 'to' : ''}">${c ? '마감' : '입력 중'}</td><td><button data-c="${w.k}">${c ? '마감 해제' : '마감'}</button></td></tr>`; }).join('')}</tbody></table><p class="dt">마감한 주차는 담당자가 바꿀 수 없습니다.</p>`;
+    el.innerHTML = `<table class="mk-t dt_"><thead><tr>${['주차', '기간', '자동 마감', '가동계획', '요청량', '주문', '상태', ''].map((t) => `<th>${t}</th>`).join('')}</tr></thead><tbody>${D.weeks.map((w, i) => { const os = D.orders.filter((o) => wOf(o) === w.k), c = CLOSED.has(w.k); return `<tr><td><b>${wn(i)}</b></td><td>${w.lab}</td><td>${dT(due13(w))}</td><td>${n0(D.targets.reduce((a, t) => a + t.w[i], 0))}톤</td><td>${n0(os.reduce((a, o) => a + req(o), 0))}톤</td><td>${os.length}건</td><td class="${c ? 'to' : ''}">${c ? '마감' : '입력 중'}</td><td><button data-c="${w.k}">${c ? '마감 해제' : '마감'}</button></td></tr>`; }).join('')}</tbody></table><p class="dt">주차 시작 전날 수요일 13시가 되면 저절로 마감되고, 마감된 주차는 아무도 바꿀 수 없습니다. 급히 바꿀 때만 마감 해제를 누르세요.</p>`;
     el.onclick = async (e) => { const k = e.target.dataset.c; if (!k) return; e.target.disabled = true;
-      try { await closes(); const s = new Set(CLOSED); if (s.has(k)) s.delete(k); else s.add(k); await post({ who: 'mk', skey: CK, state: 'save', payload: JSON.stringify(await GP.encryptJSON({ weeks: [...s] }, PW, '주차 마감')) }); CLOSED = s; } catch (x) { alert(x.message); } close_(el); };
+      try { await closes(); const h = { weeks: HAND.weeks.filter((x) => x !== k), open: HAND.open.filter((x) => x !== k) }; (CLOSED.has(k) ? h.open : h.weeks).push(k); await post({ who: 'mk', skey: CK, state: 'save', payload: JSON.stringify(await GP.encryptJSON(h, PW, '주차 마감')) }); HAND = h; shut(); } catch (x) { alert(x.message); } close_(el); };
   }
   async function mail(el) {
     el.onclick = null; if (!ADM.cp) { el.innerHTML = '<div class="mk-empty">컬러진도율 자료가 없어 메일을 만들 수 없습니다.</div>'; return; }
-    if (!window.MKMail) await new Promise((ok, no) => { const e = document.createElement('script'); e.src = 'mail.js?v=47'; e.onload = ok; e.onerror = no; document.head.appendChild(e); });
+    if (!window.MKMail) await new Promise((ok, no) => { const e = document.createElement('script'); e.src = 'mail.js?v=48'; e.onload = ok; e.onerror = no; document.head.appendChild(e); });
     await document.fonts.load("700 24px 'Pretendard Variable'", '가0').catch(() => 0);
-    const d0 = new Date(new Date(D.weeks[0].k + 'T00:00:00Z') - 864e5).toISOString().slice(0, 10), dow = '일월화수목금토'[new Date(d0 + 'T00:00:00Z').getUTCDay()], MK = SK + '_mail'; let M, txt = {};
+    const wi = nc(), d0 = new Date(new Date(D.weeks[wi].k + 'T00:00:00Z') - 864e5).toISOString().slice(0, 10), dow = '일월화수목금토'[new Date(d0 + 'T00:00:00Z').getUTCDay()], MK = SK + '_mail'; let M, txt = {};
     try { const t = await pull(MK); txt = (t && t.d) || {}; } catch (e) { /* 기본 문구로 */ }
-    el.innerHTML = `<div class="df"><label>입력 기한<input type="text" id="ml-d" value="${md(d0)}(${dow})"></label><label class="gr">제목<input type="text" id="ml-s"></label></div>
+    el.innerHTML = `<div class="df"><label>입력 기한<input type="text" id="ml-d" value="${md(d0)}(${dow}) 13시"></label><label>양식<select id="ml-k"><option value="1">첫 안내(안내사항 · 사용법 먼저)</option><option value="">매주(생산대상재 먼저)</option></select></label><label class="gr">제목<input type="text" id="ml-s"></label></div>
       <div class="df"><button data-x="bold"><b>굵게</b></button><button data-x="underline"><u>밑줄</u></button><button data-x="red" style="color:var(--bad)">빨간 글씨</button><button data-x="undo">실행 취소</button><button id="ml-0">처음 문구로</button><button id="ml-w">문구 저장</button><span class="mk-sp"></span><button id="ml-f">아웃룩 파일 받기</button><button id="ml-c" class="mk-pri">메일 내용 복사</button></div>
       <p class="dt" id="ml-m">아래 메일을 눌러 바로 고치거나 더 적으세요. 문구 저장을 누르면 다음 주 메일에도 같은 문구가 들어갑니다.</p><iframe id="ml-v" title="메일 본문" sandbox="allow-same-origin"></iframe>`;
     const say = (t) => ($('#ml-m').textContent = t), doc = () => $('#ml-v').contentDocument, due = () => $('#ml-d').value.trim(); let dd = due();
     const withI = (h) => h.replace(/cid:att(\d)/g, (a, i) => M.imgs[+i]);
     const html = () => [...doc().body.children].map((x) => x.outerHTML).join('').replace(/src="(data:image[^"]+)"/g, (a, u) => { const i = M.imgs.indexOf(u); return i >= 0 ? `src="cid:att${i}"` : a; }).replace(/ data-x="\w+"/g, '');
     const grab = () => { const o = {}; doc().querySelectorAll('[data-x]').forEach((x) => (o[x.dataset.x] = x.innerHTML.split(M.wk).join('{주차}').split(dd).join('{기한}'))); return o; };   // 고친 문구(주차 · 기한은 자리표로)
-    const make = () => new Promise((ok) => { M = window.MKMail({ cp: ADM.cp, w: D, due: due(), url: 'https://jmin6035.github.io/mk/', txt }); dd = due(); $('#ml-s').value = M.subject; const v = $('#ml-v'); v.onload = () => { doc().body.contentEditable = 'true'; ok(); }; v.srcdoc = `<style>body{margin:20px 24px;outline:0}[data-x]{border-radius:6px;outline:1px dashed #b9c6de;outline-offset:6px}</style>${withI(M.html)}`; });
-    await make();
-    $('#ml-d').onchange = () => { txt = grab(); make(); };
+    const make = () => new Promise((ok) => { M = window.MKMail({ first: !!$('#ml-k').value, wi, days: D.weeks.map((w, i) => [wn(i), w.lab, i < wi ? '' : due13(w)]), cp: ADM.cp, w: D, due: due(), url: 'https://jmin6035.github.io/mk/', txt }); dd = due(); $('#ml-s').value = M.subject; const v = $('#ml-v'); v.onload = () => { doc().body.contentEditable = 'true'; ok(); }; v.srcdoc = `<style>body{margin:20px 24px;outline:0}[data-x]{border-radius:6px;outline:1px dashed #b9c6de;outline-offset:6px}</style>${withI(M.html)}`; });
+    $('#ml-k').value = D.weeks[wi].k <= '2026-12-31' ? '1' : ''; await make(); $('#ml-k').onchange = () => { txt = Object.assign(txt, grab()); make(); };
+    $('#ml-d').onchange = () => { txt = Object.assign(txt, grab()); make(); };
     $$('.df button[data-x]', el).forEach((b) => { b.onmousedown = (e) => e.preventDefault(); b.onclick = () => (b.dataset.x === 'red' ? doc().execCommand('foreColor', false, '#d42a1c') : doc().execCommand(b.dataset.x)); });
     $('#ml-0').onclick = async () => { if ((await ask('<h3>처음 문구로 되돌릴까요?</h3><p class="dt">고친 내용이 지워집니다.</p>', ['되돌리기', '취소'])) === 0) { txt = {}; await make(); } };
-    $('#ml-w').onclick = async () => { try { txt = grab(); await post({ who: 'mk', skey: MK, state: 'save', payload: JSON.stringify(await GP.encryptJSON(txt, PW, '메일 문구')) }); say('문구를 저장했습니다. 표 안을 고친 것은 이번 메일에만 들어갑니다.'); } catch (x) { alert(x.message); } };
+    $('#ml-w').onclick = async () => { try { txt = Object.assign(txt, grab()); await post({ who: 'mk', skey: MK, state: 'save', payload: JSON.stringify(await GP.encryptJSON(txt, PW, '메일 문구')) }); say('문구를 저장했습니다. 표 안을 고친 것은 이번 메일에만 들어갑니다.'); } catch (x) { alert(x.message); } };
     $('#ml-c').onclick = async () => { const h = withI(html()); try { await navigator.clipboard.write([new ClipboardItem({ 'text/html': new Blob([h], { type: 'text/html' }), 'text/plain': new Blob([doc().body.innerText], { type: 'text/plain' }) })]); say('복사했습니다. 새 메일 본문에 붙여 넣으세요. 제목은 위 칸에서 따로 복사해 주세요.'); } catch (e) { say('복사하지 못했습니다. 아웃룩 파일을 받아 주세요.'); } };
     $('#ml-f').onclick = () => { const u8 = (t) => new TextEncoder().encode(t), w76 = (t) => t.replace(/.{76}/g, '$&\r\n'), B = 'mk-' + Date.now(); let sub = '', buf = ''; const enc = (t) => `=?UTF-8?B?${b64(u8(t))}?=`; for (const c of $('#ml-s').value) { if (u8(buf + c).length > 42) { sub += enc(buf) + '\r\n '; buf = ''; } buf += c; } sub += enc(buf);
       const bin = u8(`<html><head><meta charset="utf-8"></head><body>${html()}</body></html>`); let hb = ''; for (let i = 0; i < bin.length; i += 0x8000) hb += String.fromCharCode(...bin.subarray(i, i + 0x8000));
       const eml = `Subject: ${sub}\r\nX-Unsent: 1\r\nMIME-Version: 1.0\r\nContent-Type: multipart/related; boundary="${B}"; type="text/html"\r\n\r\n--${B}\r\nContent-Type: text/html; charset=utf-8\r\nContent-Transfer-Encoding: base64\r\n\r\n${w76(btoa(hb))}${M.imgs.map((u, i) => `\r\n--${B}\r\nContent-Type: image/png; name="image${i + 1}.png"\r\nContent-Transfer-Encoding: base64\r\nContent-ID: <att${i}>\r\nContent-Disposition: inline; filename="image${i + 1}.png"\r\n\r\n${w76(u.split(',')[1])}`).join('')}\r\n--${B}--\r\n`;
-      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([eml], { type: 'message/rfc822' })); a.download = `대상재_선정_요청_${D.weeks[0].k.slice(5).replace('-', '')}.eml`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); };
+      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([eml], { type: 'message/rfc822' })); a.download = `대상재_선정_요청_${D.weeks[wi].k.slice(5).replace('-', '')}.eml`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); };
   }
 
   // ---------- 들어가기: 담당자 = 이름 + 암호, 관리자 = 관리자 암호 ----------
