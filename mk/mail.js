@@ -4,7 +4,7 @@
    아웃룩이 SVG 를 못 보여 줘서 그림은 PNG(imgs = cid:att0, cid:att1). cp = 컬러진도율 {upto, rows:[{k, adj, act}]}(관리자 자료에만 있음), w = 대상재 자료 */
 (function () {
   'use strict';
-  const LN = ['1CCL', '2CCL', '3CCL', '4CCL'], BL = '#2a5be8', GR = '#0fae9c', INK = '#1b2130', RED = '#d42a1c', MU = '#5b6475', WD = 1200;
+  const LN = ['1CCL', '2CCL', '3CCL', '4CCL'], BL = '#1d4ed8', GR = '#00796b', INK = '#1b2130', RED = '#d42a1c', MU = '#5b6475', WD = 1200;
   const n = (v) => Math.round(v).toLocaleString('ko-KR'), esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const FF = "font-family:'Malgun Gothic',sans-serif", sum = (a, f) => a.reduce((x, y) => x + f(y), 0);
   const G = (x) => (x === '수출건재' ? '컬러수출(건재)' : x.startsWith('수출가전') ? '컬러수출(가전)' : x === '신수요개발' ? '수요개발' : x);

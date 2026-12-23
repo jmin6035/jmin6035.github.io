@@ -107,3 +107,10 @@ dialog button:not(.mk-pri,.at button){border-color:var(--strong);background:#fff
 [data-v=fx] .mk-bulk button:disabled{color:#8b95a9}
 .dw.ad{width:min(1320px,97vw);height:min(940px,94vh)}
 .mk-f #mk-off,.mk-f #mk-rst{padding:0 12px}
+/* 12/23 사용자 '그룹 색깔이랑 주 목표량 숫자 진하게 — 잘 안 보인단다' */
+.cq{color:var(--ink);font-size:16px;font-weight:600}.cq b{font-size:20px}.ct em{color:#3d4657;font-size:13px}.cg{font-size:14px;font-weight:700}
+.tb strong small{color:var(--ink);font-size:15px;font-weight:600}.tb span:not([data-k]){color:var(--g);font-size:14px;font-weight:700}.tb em{font-weight:700;font-size:14px}.tb em.ex{color:#3d4657;font-weight:600}.tb i{background:color-mix(in srgb,var(--g) 26%,#fff)}
+.lg{font-size:14px;font-weight:600;color:var(--ink)}
+@media (max-width:1440px){.cq{font-size:14.5px}.cq b{font-size:18px}.ct em{font-size:12px}}
+@media (max-width:1640px){.cq{font-size:15px}.cq b{font-size:19px}.co{width:68px;height:68px}.tb{padding:9px 12px;gap:0 5px}.tb strong small{font-size:14.5px}.tb em{font-size:13.5px;letter-spacing:-.02em}}
+@media (max-width:1440px){.cq{font-size:14px;letter-spacing:-.02em}.cq b{font-size:17px}.co{width:58px;height:58px}}

@@ -212,13 +212,13 @@
     return `<section class="mk-right">${h}</tbody><tfoot><tr><td colspan="2">합계 ${n0(R.length)}건</td><td>${n1(R.reduce((x, o) => x + req(o), 0))}</td><td colspan="10" class="ft">${esc(footT(R))}</td><td>${n1(R.reduce((x, o) => x + o.ord, 0))}</td><td>${n1(R.reduce((x, o) => x + (o.wo || 0), 0))}</td><td>${n1(R.reduce((x, o) => x + (o.prod || 0), 0))}</td><td>${n1(R.reduce((x, o) => x + o.rem, 0))}</td><td>${n1(R.reduce((x, o) => x + Math.min(o.mch, o.rem), 0))}</td></tr></tfoot></table></div></section>`;
   }
   // ---------- 주차 도넛(12/22 사용자 '도넛 차트' · 9번 승인): 찬 색 = 고른 톤(그룹별), 주문을 끌어다 주차에 놓으면 날아가 들어감 ----------
-  const RM = matchMedia('(prefers-reduced-motion:reduce)').matches, GC = { 건재: '#2a5be8', 수출: '#0fae9c', 수요: '#f2b233' };
+  const RM = matchMedia('(prefers-reduced-motion:reduce)').matches, GC = { 건재: '#1d4ed8', 수출: '#00796b', 수요: '#c26a00' }   /* 12/23 사용자 '그룹 색 · 주 목표량 숫자 진하게' */;
   let pv = {}, fly = null, lastL = '', drag = null, first = true;
   const wkG = (T) => D.weeks.map((w, i) => { const g = { 건재: 0, 수출: 0, 수요: 0 }; T.forEach((t) => (g[t.gk] += t.ch[i])); return { v: T.reduce((a, t) => a + t.w[i], 0), g, c: g.건재 + g.수출 + g.수요 }; });
   const TL = 2 * Math.PI * 40;
   function shape(i, z) {
     const arc = (n, g) => `<circle class="${n}" cx="52" cy="52" r="40" stroke="${GC[g]}"/>`;
-    return `<svg viewBox="0 0 104 104" class="co" data-i="${i}"><g fill="none" stroke-width="14" transform="rotate(-90 52 52)"><circle cx="52" cy="52" r="40" stroke="#dfe4ec"/>${arc('c0', '건재')}${arc('c1', '수출')}${arc('c2', '수요')}</g><text class="pc" x="52" y="59" text-anchor="middle"></text></svg>`;
+    return `<svg viewBox="0 0 104 104" class="co" data-i="${i}"><g fill="none" stroke-width="14" transform="rotate(-90 52 52)"><circle cx="52" cy="52" r="40" stroke="#cbd3df"/>${arc('c0', '건재')}${arc('c1', '수출')}${arc('c2', '수요')}</g><text class="pc" x="52" y="59" text-anchor="middle"></text></svg>`;
   }
   const lnT = (l) => { const w = D.weeks[week].k; return [D.targets.filter((t) => t.l === l).reduce((a, t) => a + t.w[week], 0), D.orders.filter((o) => o.l === l && wOf(o) === w).reduce((a, o) => a + req(o), 0), D.orders.filter((o) => o.l === l && !wOf(o) && (!F.man || o.man === F.man)).length]; };
   const num = (k, v, sg) => `<span data-k="${k}" data-v="${v}" data-s="${sg ? 1 : ''}"></span>`;
@@ -226,7 +226,7 @@
     const G = wkG(T), R = T.filter((t) => t.w[week] > 0.05 || t.ch[week] > 0.05).sort((a, b) => (a.w[week] < 0.05) - (b.w[week] < 0.05) || (a.gk === b.gk ? b.w[week] - a.w[week] || b.ch[week] - a.ch[week] : a.gk < b.gk ? -1 : 1));   // 계획에 있는 품명 먼저, 계획 외는 맨 뒤
     const gsU = ['건재', '수출', '수요'].filter((g) => T.some((t) => t.gk === g));
     return `
-    <section class="cs"><div class="cs-h"><nav class="ln"><i class="ln-p"></i>${LINES.map((l) => `<button data-l="${l}" class="${l === line ? 'on' : ''}">${l}<small>미정 ${n0(lnT(l)[2])}</small></button>`).join('')}</nav><div class="lg">${gsU.map((g) => `<span><i style="background:${GC[g]}"></i>${GN[g]}</span>`).join('')}<span><i style="background:#d3d9e1"></i>남은 계획</span></div></div>
+    <section class="cs"><div class="cs-h"><nav class="ln"><i class="ln-p"></i>${LINES.map((l) => `<button data-l="${l}" class="${l === line ? 'on' : ''}">${l}<small>미정 ${n0(lnT(l)[2])}</small></button>`).join('')}</nav><div class="lg">${gsU.map((g) => `<span><i style="background:${GC[g]}"></i>${GN[g]}</span>`).join('')}<span><i style="background:#cbd3df"></i>남은 계획</span></div></div>
       <div class="cw">${G.map((z, i) => `<button data-wi="${i}" data-drop="${D.weeks[i].k}" class="cb${i === week ? ' on' : ''}">${shape(i, z)}<span class="cx"><span class="ct"><b>${i + 1}주차</b><em>${D.weeks[i].lab}</em></span><span class="cq"><b>${num(`${line}w${i}`, z.c)}</b> / ${n0(z.v)}톤</span><span class="cg ${z.c - z.v < -0.5 ? 'lo' : 'ok'}">${z.v < 0.5 && z.c < 0.5 ? '&nbsp;' : z.c - z.v < -0.5 ? `부족 ${num(`${line}g${i}`, z.v - z.c)}` : z.c - z.v > 0.5 ? `계획 초과 ${num(`${line}g${i}`, z.c - z.v)}` : '계획 충족'}</span></span></button>`).join('')}</div></section>
     <section class="tl">${R.map((t) => { const on = pick && pick.pk === t.pk && pick.gk === t.gk, p = t.w[week] > 0.05 ? Math.min(1, t.ch[week] / t.w[week]) : 1, d = t.ch[week] - t.w[week]; return `<button class="mk-row tb${on ? ' on' : ''}" data-pk="${esc(t.pk)}" data-gk="${t.gk}" style="--g:${GC[t.gk]}"><i data-w="${line}${week}${t.gk}${esc(t.pk)}" data-p="${p}"></i><b class="nm">${esc(t.p)}</b><span>${GN[t.gk]}</span><strong>${num(`${line}${week}t${t.gk}${esc(t.pk)}`, t.ch[week])}<small>${t.w[week] < 0.05 ? '톤' : ' / ' + n0(t.w[week])}</small></strong><em class="${d < -0.5 ? 'lo' : t.w[week] < 0.05 ? 'ex' : ''}">${t.w[week] < 0.05 ? '계획 외' : d < -0.5 ? `부족 ${n0(-d)}` : d > 0.5 ? `초과 ${n0(d)}` : '충족'}</em></button>`; }).join('') || `<p class="nt">${week + 1}주차에는 ${line} 생산 계획이 없습니다.</p>`}</section>`;
   }
