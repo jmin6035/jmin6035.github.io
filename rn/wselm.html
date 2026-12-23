@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>주차별 대상재 · 가동포털</title>
-<link rel="stylesheet" href="rn.css?v=1798015272">
+<link rel="stylesheet" href="rn.css?v=1798070200">
 <style>
 /* 주차 판: 계 + 6주 */
 .wkc { display: grid; grid-template-columns: 220px repeat(6, 1fr); margin-bottom: 16px; overflow: hidden; }
@@ -43,6 +43,14 @@ table.xt { border-collapse: separate; border-spacing: 0; width: 100%; font-size:
 .xt tr.ov td { background: var(--warn-soft); color: var(--warn); font-weight: 700; height: 28px; }
 .xt td.cn { font-weight: 720; color: var(--ink); letter-spacing: -.01em; } .xt td.m-no { color: var(--warn); font-weight: 650; }
 .xt tfoot td { background: color-mix(in srgb, var(--ink) 5%, var(--card)); font-weight: 740; border-top: 2px solid var(--sep); border-bottom: 0; }
+.xt tr.fx > td { background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--ink) 5%, var(--card)) 0 8px, color-mix(in srgb, var(--ink) 9%, var(--card)) 8px 16px); color: var(--ink2); font-weight: 650; height: 30px; } .xt tr.fx td.fxn { text-align: left; padding-left: 14px; } .xt tr.fx td.fxn b { font-weight: 760; color: var(--ink); margin-right: 14px; } .xt tr.fx td.fxn em { font-style: normal; font-size: 12.5px; color: var(--warn); font-weight: 700; margin-left: 10px; }
+.xt tr.fx label { font-size: 12.5px; color: var(--ink3); margin-right: 12px; font-weight: 600; } .xt tr.fx input { height: 24px; border: 1px solid var(--line); border-radius: 6px; background: var(--card); color: var(--ink); font: inherit; font-size: 12.5px; padding: 0 6px; } .xt tr.fx input[type=number] { width: 66px; text-align: right; }
+.xt.con td small { display: block; line-height: 1.1; } .xt.con tr.nw > td { background: color-mix(in srgb, var(--warn) 7%, var(--card)); }
+.xt.con.ed .ctl { white-space: nowrap; width: 104px; padding: 0 4px; } .xt.con.ed tbody tr[draggable] { cursor: grab; } .xt.con .grip { display: inline-block; width: 18px; color: var(--ink3); font-size: 15px; cursor: grab; vertical-align: middle; } .xt.con .ib { width: 22px; height: 22px; border: 1px solid var(--line); border-radius: 6px; background: var(--card); color: var(--ink2); font-size: 10px; line-height: 1; cursor: pointer; margin-left: 2px; padding: 0; } .xt.con .ib:hover { border-color: var(--ink3); color: var(--ink); } .xt.con .ib.x { color: var(--bad); }
+.xt.con .ctl input[type=checkbox] { width: 16px; height: 16px; vertical-align: middle; margin: 0 4px 0 0; accent-color: var(--c); } .xt.con tr.pk > td { background: color-mix(in srgb, var(--c) 10%, var(--card)); } .xt.con tr.drg { opacity: .45; } .xt.con tr.dov > td { box-shadow: inset 0 3px 0 var(--c); } .xt.con tr.dob > td { box-shadow: inset 0 -3px 0 var(--c); }
+.edb { display: flex; align-items: center; gap: 8px; padding: 10px 20px; border-top: 1px solid var(--line); font-size: 13.5px; } .edb.on { background: color-mix(in srgb, var(--c) 6%, var(--card)); } .edb b { font-weight: 760; } .edb .st { color: var(--ink3); font-weight: 600; } .edb .st.warn { color: var(--warn); font-weight: 700; } .edb .st.bad { color: var(--bad); font-weight: 700; } .edb .sp { flex: 1; } .edb form { display: flex; gap: 6px; align-items: center; } .edb input[type=password] { height: 34px; border: 1px solid var(--line); border-radius: 8px; padding: 0 10px; font: inherit; font-size: 13.5px; background: var(--card); color: var(--ink); width: 160px; }
+.btn.pri { background: var(--ink); color: var(--card); border-color: var(--ink); } .btn.danger { color: var(--bad); border-color: var(--bad); } .btn.danger:not([disabled]):hover { background: var(--bad); color: #fff; } .btn[disabled] { opacity: .45; cursor: default; }
+.edf { display: flex; align-items: center; gap: 12px; padding: 10px 20px; border-top: 1px dashed var(--line); font-size: 13.5px; flex-wrap: wrap; } .edf b { font-weight: 740; } .edf label { color: var(--ink3); font-weight: 600; } .edf input, .edf select { height: 32px; border: 1px solid var(--line); border-radius: 8px; padding: 0 8px; font: inherit; font-size: 13.5px; background: var(--card); color: var(--ink); } .edf input[type=number] { width: 80px; } .edf input[type=text] { width: 120px; } .edf.del { background: var(--bad-soft); } .edf.del span { color: var(--ink2); } .edf.msg { color: var(--ink2); font-weight: 650; }
 .xt.con { font-size: 13px; } .xt.con th, .xt.con td { padding: 0 6px; } .xt.con thead th { white-space: normal; }
 .none-b { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; min-height: 260px; border-top: 1px solid var(--sep); color: var(--ink3); font-size: 14.5px; }
 .none-b b { font-size: 18px; font-weight: 740; color: var(--ink); letter-spacing: -.02em; }
@@ -85,7 +93,7 @@ details.wkt { border-top: 1px solid var(--line); } details.wkt > summary { curso
 @media (max-width: 1420px) { .xt.pt { font-size: 12.5px; } .xt.pt th, .xt.pt td { padding: 0 5px; } .xt.pt td.gb { min-width: 104px; } .xt.pt td.gb .trk { width: 48px; margin-right: 5px; } .lgs { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; } .lgs.one { grid-template-columns: 1fr !important; } .lgs.one .lgc .lp { grid-template-columns: repeat(2, 1fr); } }
 </style></head><body>
 <main class="page" id="pg"></main>
-<script src="rn.js?v=1798015272"></script><script src="viz.js?v=1798015272"></script><script src="bridge.js?v=1798015272"></script>
+<script src="rn.js?v=1798070200"></script><script src="viz.js?v=1798070200"></script><script src="bridge.js?v=1798070200"></script>
 <script>
 (async function () {
   const { $, $$, esc, num, T } = RN, CUR = 'wselm.html';
@@ -100,6 +108,7 @@ details.wkt { border-top: 1px solid var(--line); } details.wkt > summary { curso
     return { tab: (doc.querySelector('[data-tab].on') || {}).dataset ? doc.querySelector('[data-tab].on').dataset.tab : 'all', wk: +((doc.querySelector('[data-wk].on') || { dataset: {} }).dataset.wk || 0),
       t: readTbl(t), empty: t ? '' : T(b), lines: [...doc.querySelectorAll('[data-ln]')].map((x) => ({ n: x.dataset.ln, c: T(x.querySelector('small')), on: x.classList.contains('on') })),
       kpi: [...doc.querySelectorAll('.wm-k > div')].map((d) => { const bb = d.querySelector('b'), sm = bb.querySelector('small'); const a = bb.cloneNode(true); if (sm) a.querySelector('small').remove(); return { v: T(a), u: sm ? sm.textContent : '', l: T(d.querySelector('span')), lo: d.classList.contains('lo') }; }),
+      meta: [...doc.querySelectorAll('.wm-t.con tbody tr')].map((r) => Object.assign({}, r.dataset)), ed: (() => { const c = doc.querySelector('.wm-t.con'); return c ? Object.assign({}, c.dataset) : {}; })(),
       cp: !!doc.querySelector('#wm-cp'), xl: !!doc.querySelector('#wm-xl'), foot: [...doc.querySelectorAll('#wm-main p')].map(T).filter(Boolean) }; }
   let old, W, V, busy = false, last = Date.now();
   const term = (s) => String(s).replace(/미지시량/g, '주문잔여량');
@@ -111,6 +120,29 @@ details.wkt { border-top: 1px solid var(--line); } details.wkt > summary { curso
       let k = 0; const tds = r.x.map((c) => { const lab = /\b(ln|rh)\b/.test(c.c || ''); const it = kind === 'wk' && !lab && !c.cs && k++ === 0 && !/wsum/.test(r.c) ? ' it' : ''; return cell(c, 'td', it); }).join('');
       return '<tr class="' + (isLn ? 'gr ' : '') + (sumr ? 'sumr ' : '') + (inTot && isLn ? 'tt0 ' : '') + (none ? 'none ' : '') + esc(r.c.replace('wsum', '')) + '">' + tds + '</tr>'; }).join('');
     return '<div class="xw"><table class="xt ' + kind + '"><thead>' + t.head.map((r) => '<tr>' + r.x.map((c) => cell(c, 'th')).join('') + '</tr>').join('') + '</thead><tbody>' + body + '</tbody>' + (t.foot.length ? '<tfoot>' + t.foot.map((r) => '<tr>' + r.x.map((c) => cell(c, 'td')).join('') + '</tr>').join('') + '</tfoot>' : '') + '</table></div>'; };
+  /* 12/24 사용자 '여기서 순서를 짜 보려 한다 · 삭제 · S/D나 Test 는 그 날짜에 박고 시간 · 순서 설정': 관리자 암호를 넣으면 줄마다 선택 · 끌기 · 위아래, 정지 줄에는 시작 시각 · 길이 입력 */
+  const ED = () => (old && old.win && old.win.WSELM_ED) || null, adm = () => V && V.ed && V.ed.adm === '1';
+  let SELD = new Set(), UI = { pw: false, add: false, del: false, msg: '' };
+  function conTable(t, M) { const A = adm();
+    const hd = '<tr>' + (A ? '<th class="ctl">선택 · 이동</th>' : '') + t.head[0].x.map((c) => cell(c, 'th')).join('') + '</tr>';
+    const body = t.body.map((r, i) => { const m = M[i] || {}, ov = /\bov\b/.test(r.c);
+      if (ov) return '<tr class="ov">' + r.x.map((c) => cell(Object.assign({}, c, { cs: (c.cs || 1) + (A ? 1 : 0) }), 'td')).join('') + '</tr>';
+      if (m.k === 'b') { const ctl = A ? '<td class="ctl"><span class="grip" title="같은 날 안에서 끌어 옮기기">⠿</span><button type="button" class="ib x" data-fxdel="' + esc(m.id) + '" title="이 정지 빼기">✕</button></td>' : '';
+        return '<tr class="fx ' + esc(r.c.replace('fx', '')) + '" data-k="b" data-id="' + esc(m.id) + '" data-d="' + esc(m.d) + '"' + (A ? ' draggable="true"' : '') + '>' + ctl + r.x.map((c) => { if (!/\bfxn\b/.test(c.c || '')) return cell(c, 'td');
+          return '<td class="fxn"' + (c.cs ? ' colspan="' + c.cs + '"' : '') + '><b>' + esc(m.txt || c.t) + '</b>' + (A ? '<label>시작 <input type="time" value="' + esc(m.st) + '" data-fx="st" data-id="' + esc(m.id) + '"></label><label>길이 <input type="number" min="10" max="1440" step="10" value="' + esc(m.min) + '" data-fx="min" data-id="' + esc(m.id) + '"> 분</label>' : '') + (m.after ? '<em>주문 뒤 고정</em>' : '') + (m.add === '1' ? '<em>추가한 정지</em>' : '') + '</td>'; }).join('') + '</tr>'; }
+      const ctl = A ? '<td class="ctl"><input type="checkbox" data-sel="' + esc(m.id) + '"' + (SELD.has(m.id) ? ' checked' : '') + ' aria-label="선택"><span class="grip" title="끌어서 순서 바꾸기">⠿</span><button type="button" class="ib" data-up="' + esc(m.id) + '" title="위로">▲</button><button type="button" class="ib" data-dn="' + esc(m.id) + '" title="아래로">▼</button></td>' : '';
+      return '<tr class="' + esc(r.c) + (SELD.has(m.id) ? ' pk' : '') + '" data-k="o" data-id="' + esc(m.id || '') + '"' + (A ? ' draggable="true"' : '') + '>' + ctl + r.x.map((c) => cell(c, 'td')).join('') + '</tr>'; }).join('');
+    const ft = t.foot.map((r) => '<tr>' + r.x.map((c, i) => cell(i === 0 && A ? Object.assign({}, c, { cs: (c.cs || 1) + 1 }) : c, 'td')).join('') + '</tr>').join('');
+    return '<div class="xw"><table class="xt con' + (A ? ' ed' : '') + '"><thead>' + hd + '</thead><tbody>' + body + '</tbody>' + (ft ? '<tfoot>' + ft + '</tfoot>' : '') + '</table></div>'; }
+  function edBar(w) { const e = V.ed || {}, A = adm(), n = [...SELD].filter((id) => V.meta.some((m) => m.id === id)).length, dirty = e.dirty === '1';
+    if (!A) return '<div class="edb">' + (UI.pw ? '<form id="ed-pwf"><input type="password" id="ed-pw" placeholder="관리자 암호" aria-label="관리자 암호" autocomplete="off"><button class="btn pri" type="submit">확인</button><button class="btn" type="button" data-ed="pwx">취소</button></form>' : '<button class="btn" type="button" data-ed="pw">순서 편집</button>') + (e.manual === '1' ? '<span class="st">손으로 정한 순서' + (e.edat ? ' · 저장 ' + esc(e.edat) : '') + '</span>' : '<span class="st">규칙 순서</span>') + (UI.msg ? '<span class="st bad">' + esc(UI.msg) + '</span>' : '') + '</div>';
+    let h = '<div class="edb on"><b>순서 편집</b><span class="st' + (dirty ? ' warn' : '') + '">' + (dirty ? '저장 안 한 변경 있음' : e.manual === '1' ? '손으로 정한 순서' + (e.edat ? ' · 저장 ' + esc(e.edat) : '') : '규칙 순서') + (+e.fresh ? ' · 새 신청 ' + esc(e.fresh) + '건은 맨 뒤' : '') + '</span><span class="sp"></span>'
+      + '<button class="btn' + (dirty ? ' pri' : '') + '" type="button" data-ed="save"' + (dirty ? '' : ' disabled') + '>저장</button><button class="btn" type="button" data-ed="rule">규칙 순서로</button><button class="btn" type="button" data-ed="add">정지 추가</button><button class="btn' + (n ? ' danger' : '') + '" type="button" data-ed="del"' + (n ? '' : ' disabled') + '>선택 삭제' + (n ? ' ' + n + '건' : '') + '</button></div>';
+    if (UI.add) { const ds = []; const a = new Date(w.a + 'T00:00:00Z'); for (let i = 0; i < 7; i++) { const x = new Date(a.getTime() + i * 864e5).toISOString().slice(0, 10); ds.push('<option value="' + x + '">' + (+x.slice(5, 7)) + '/' + (+x.slice(8, 10)) + '(' + '일월화수목금토'[new Date(x + 'T00:00:00Z').getUTCDay()] + ')</option>'); }
+      h += '<form class="edf" id="ed-addf"><b>정지 추가</b><label>날짜 <select id="fa-d">' + ds.join('') + '</select></label><label>시작 <input type="time" id="fa-st" value="08:00"></label><label>길이 <input type="number" id="fa-min" min="10" max="1440" step="10" value="240"> 분</label><label>이름 <input type="text" id="fa-txt" value="S/D" maxlength="20"></label><button class="btn pri" type="submit">추가</button><button class="btn" type="button" data-ed="addx">취소</button></form>'; }
+    if (UI.del && n) h += '<div class="edf del"><b>선택한 ' + n + '건을 ' + esc(w.n) + '에서 뺍니다.</b><span>마케팅 사이트에서도 이 주문의 주차가 해제됩니다.</span><button class="btn danger" type="button" data-ed="delok">삭제</button><button class="btn" type="button" data-ed="delx">취소</button></div>';
+    if (UI.msg) h += '<div class="edf msg">' + esc(UI.msg) + '</div>';
+    return h; }
   const none = (a, b) => '<div class="none-b"><svg viewBox="0 0 24 24"><path d="M4 6h16v13H4zM4 10h16M9 14h6"/></svg><b>' + esc(a) + '</b>' + (b ? '<span>' + esc(b) + '</span>' : '') + '</div>';
   const lg = '<div class="legend"><span><i style="background:var(--c);border-color:transparent"></i>선정 / 가동계획</span><span><b style="color:var(--bad)">빨강</b> 부족</span><span><b style="color:var(--warn)">주황</b> 계획 외 품명 · 초과</span></div>';
   /* 12/23 사용자 '품명별로 몇 톤씩 채워졌는지 · 며칠치인지 · 마케팅 사이트처럼 게이지로': 주간 표(옛 화면 값)를 라인 → 품명으로 읽어 게이지로 그린다 */
@@ -160,7 +192,7 @@ details.wkt { border-top: 1px solid var(--line); } details.wkt > summary { curso
     return '<div class="calh"><h2>' + esc(w.n) + ' 계약번호<small>' + esc(w.r) + '</small></h2><div class="lseg" id="ls">' + V.lines.map((l) => '<button type="button" data-l="' + l.n + '" aria-pressed="' + l.on + '">' + l.n + '<small>' + esc(l.c) + '</small></button>').join('') + '</div><div class="rt">' + (V.cp ? '<button class="btn" type="button" id="cp">계약번호 복사</button>' : '') + (V.xl ? '<button class="btn" type="button" id="xl"><svg viewBox="0 0 24 24"><path d="M12 4v11M7.5 11 12 15.5 16.5 11M5 19.5h14"/></svg>엑셀</button>' : '') + '</div></div>'
       + (() => { const l = (WKL[V.wk] || []).find((x) => x.n === sel); return l ? '<div class="lgs one">' + lineCard(l, true) + '</div>' : (sel ? '' : cards()); })()
       + (V.kpi.length ? '<div class="wmk">' + V.kpi.map((k) => '<div class="' + (k.lo ? 'lo' : '') + '"><b>' + esc(k.v) + '<small>' + esc(k.u) + '</small></b><span>' + esc(k.l) + '</span></div>').join('') + '</div>' : '')
-      + (V.t ? table(V.t, 'con') : none((sel ? sel + ' ' : '') + w.n + ' 선정 주문 없음', w.r)); }
+      + (V.t ? edBar(Object.assign({ a: (old.win.WSELM_ED.info() || {}).week }, w)) + conTable(V.t, V.meta || []) : none((sel ? sel + ' ' : '') + w.n + ' 선정 주문 없음', w.r)); }
   function draw(anim) { const ft = V.foot; $('#base').hidden = !ft.length; $('#base p').textContent = term(ft.join(' '));
     $('#bd').innerHTML = '<div class="' + (anim ? 'sw' : '') + '">' + body() + '</div>'; $$('#wkc .wkb button').forEach((b) => b.setAttribute('aria-pressed', V.tab !== 'all' && +b.dataset.wk === V.wk));
     $$('#tab button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.t === V.tab)); reseg(); }
@@ -193,6 +225,7 @@ details.wkt { border-top: 1px solid var(--line); } details.wkt > summary { curso
     V = readView(old.doc); draw(); last = Date.now(); };
   async function refresh() {                                 // 켜 둔 화면: 옛 틀을 새로 띄워 새 자료로 다시 읽고 보던 탭 · 주차 · 라인으로 되돌린다 → 됐으면 true
     const ae = document.activeElement; if (busy || document.hidden || (ae && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName))) return false;
+    try { if (old.win.WSELM_ED && old.win.WSELM_ED.info().dirty) return false; } catch (x) {}   // 저장 안 한 순서 편집을 날리지 않음
     const keep = keepOf(); let ok = false;
     busy = true; try { await open(); await back(keep); ok = true; } catch (e) {} busy = false; return ok; }
   async function soft() {                                    // 12/23 작업 방 넘김: 신청 저장값만 받아(WSELM_PULL) 옛 틀을 다시 띄우지 않고 다시 읽는다 → 됐으면 true
@@ -215,6 +248,26 @@ details.wkt { border-top: 1px solid var(--line); } details.wkt > summary { curso
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { RN.ink(); reseg(); });
     $('#tab').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; const wk = V.wk; go(async () => { if (b.dataset.t === 'con') { await press('[data-tab="wk"]'); await press('[data-wk="' + wk + '"]'); WKL[wk] = wkParse(readView(old.doc).t); } await press('[data-tab="' + b.dataset.t + '"]'); if (b.dataset.t !== 'all') await press('[data-wk="' + wk + '"]'); }); });
     $('#wkc').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; go(async () => { if (V.tab === 'all') await press('[data-tab="wk"]'); await press('[data-wk="' + b.dataset.wk + '"]'); }); });
+    const reread = () => { const y = scrollY; V = readView(old.doc); draw(); scrollTo(0, y); }, act = (fn) => { try { const r = fn(ED()); if (r && r.then) return r.then(reread, (x) => { UI.msg = x.message || '실패했습니다'; reread(); }); reread(); } catch (x) { UI.msg = x.message || '실패했습니다'; reread(); } };
+    $('#bd').addEventListener('click', (e) => { const b = e.target.closest('[data-ed],[data-up],[data-dn],[data-fxdel]'); if (!b || !ED()) return; e.stopPropagation(); const d = b.dataset; UI.msg = '';
+      if (d.up) return act((E) => E.step(d.up, -1)); if (d.dn) return act((E) => E.step(d.dn, 1)); if (d.fxdel) return act((E) => E.fixDel(d.fxdel));
+      if (d.ed === 'pw') { UI.pw = true; reread(); const i = $('#ed-pw'); if (i) i.focus(); return; } if (d.ed === 'pwx') { UI.pw = false; return reread(); }
+      if (d.ed === 'rule') return act((E) => E.rule()); if (d.ed === 'add') { UI.add = !UI.add; UI.del = false; return reread(); } if (d.ed === 'addx') { UI.add = false; return reread(); }
+      if (d.ed === 'del') { UI.del = true; UI.add = false; return reread(); } if (d.ed === 'delx') { UI.del = false; return reread(); }
+      if (d.ed === 'save') { b.disabled = true; return act((E) => E.save().then(() => { UI.msg = '순서를 저장했습니다'; })); }
+      if (d.ed === 'delok') { b.disabled = true; const ids = [...SELD].filter((id) => V.meta.some((m) => m.id === id)); return act((E) => E.del(ids).then((n) => { SELD = new Set(); UI.del = false; UI.msg = n + '건을 뺐습니다. 마케팅 사이트에서도 주차가 해제됐습니다.'; })); } }, true);
+    $('#bd').addEventListener('submit', (e) => { e.preventDefault(); UI.msg = '';
+      if (e.target.id === 'ed-pwf') { const v = $('#ed-pw').value; if (!v) return; return ED().unlock(v).then((ok) => { UI.pw = !ok; UI.msg = ok ? '' : '관리자 암호가 아닙니다'; reread(); }); }
+      if (e.target.id === 'ed-addf') { const v = { d: $('#fa-d').value, st: $('#fa-st').value, min: $('#fa-min').value, txt: $('#fa-txt').value }; UI.add = false; return act((E) => E.fixAdd(v)); } });
+    $('#bd').addEventListener('change', (e) => { const t = e.target; if (t.dataset.sel) { if (t.checked) SELD.add(t.dataset.sel); else SELD.delete(t.dataset.sel); UI.del = false; return reread(); }
+      if (t.dataset.fx && ED()) { const v = {}; v[t.dataset.fx] = t.value; return act((E) => E.fixSet(t.dataset.id, v)); } });
+    let DRAG = null; $('#bd').addEventListener('dragstart', (e) => { const tr = e.target.closest('tr[draggable]'); if (!tr) return; DRAG = { id: tr.dataset.id, k: tr.dataset.k, d: tr.dataset.d }; e.dataTransfer.effectAllowed = 'move'; try { e.dataTransfer.setData('text/plain', DRAG.id); } catch (x) {} tr.classList.add('drg'); });
+    $('#bd').addEventListener('dragend', () => { DRAG = null; $$('#bd tr.drg, #bd tr.dov, #bd tr.dob').forEach((x) => x.classList.remove('drg', 'dov', 'dob')); });
+    $('#bd').addEventListener('dragover', (e) => { const tr = e.target.closest('table.con.ed tbody tr[data-id]'); if (!DRAG || !tr) return; e.preventDefault(); $$('#bd tr.dov, #bd tr.dob').forEach((x) => x.classList.remove('dov', 'dob')); const r = tr.getBoundingClientRect(); tr.classList.add(e.clientY < r.top + r.height / 2 ? 'dov' : 'dob'); });
+    $('#bd').addEventListener('drop', (e) => { const tr = e.target.closest('table.con.ed tbody tr[data-id]'); if (!DRAG || !tr) return; e.preventDefault(); const r = tr.getBoundingClientRect(), up = e.clientY < r.top + r.height / 2, rows = $$('#bd table.con.ed tbody tr[data-id]'), k = rows.indexOf(tr), g = DRAG; DRAG = null;
+      if (g.k === 'o') { const nx = rows.slice(up ? k : k + 1).find((x) => x.dataset.k === 'o' && x.dataset.id !== g.id); return act((E) => E.move(g.id, nx ? nx.dataset.id : null)); }
+      const pv = rows.slice(0, up ? k : k + 1).reverse().find((x) => x.dataset.k === 'o'); return act((E) => E.fixAfter(g.id, pv ? pv.dataset.id : '')); });
+    addEventListener('beforeunload', (e) => { try { if (ED() && ED().info().dirty) { e.preventDefault(); e.returnValue = ''; } } catch (x) {} });
     $('#bd').addEventListener('click', (e) => { const gw = e.target.closest('td[data-gw]'); if (gw) return go(async () => { await press('[data-tab="wk"]'); await press('[data-wk="' + gw.dataset.gw + '"]'); }); const lc = e.target.closest('.lgs:not(.one) .lgc:not(.off)'); if (lc) { const wk = V.wk; return go(async () => { await press('[data-tab="con"]'); await press('[data-wk="' + wk + '"]'); await press('[data-ln="' + lc.dataset.l + '"]'); }); }
       const l = e.target.closest('#ls button');
       if (l) return go(() => press('[data-ln="' + l.dataset.l + '"]'));
