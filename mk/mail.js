@@ -41,19 +41,21 @@
   }
   // 고칠 수 있는 문구 네 곳. {주차} · {기한} 은 만들 때 값으로 바뀜 → 저장한 문구를 다음 주에도 그대로 씀
   const li = (h, a) => `<td width="383" valign="top" align="left" style="padding:0 18px 0 4px;word-break:keep-all"><b style="font-size:15px">${h}</b>${a.map((t, i) => `<div style="font-size:13.5px;margin-top:3px"><font color="#e03131"><b>${i + 1}</b></font> &nbsp;${t}</div>`).join('')}</td>`, three = (a) => `<table border="0" cellspacing="0" cellpadding="0" width="${WD}" style="table-layout:fixed;${FF};color:${INK}"><tr>${a.join('')}</tr></table>`;
-  const nt = (h, t) => `<tr><td width="150" bgcolor="#eef1f6" align="center" valign="middle"><b>${h}</b></td><td align="left" valign="middle" style="padding-left:14px">${t}</td></tr>`;
+  const nt = (...a) => a.map((t, i) => `<p style="margin:0 0 7px;font-size:15px"><b>${i + 1}.</b> ${t}</p>`).join('');
   const TXT = {
     intro: '<p style="margin:0 0 8px">안녕하십니까, 수주섹션입니다.</p><p style="margin:0">컬러 주차별 생산대상재를 앞으로 아래 사이트에서 접수합니다. 담당 주문의 생산 주차를 입력해 주시기 바라며, 이번 1주차({주차})는 <b>{기한}까지</b> 부탁드립니다.</p>',
     introw: '<p style="margin:0 0 8px">안녕하십니까, 수주섹션입니다.</p><p style="margin:0">1주차({주차}) 컬러 생산대상재 선정을 요청드립니다. 아래 사이트에서 담당 주문의 생산 주차를 <b>{기한}까지</b> 입력해 주시기 바랍니다.</p>',
-    info: tb(nt('입력 마감', `<b>매주 수요일 13시</b>에 마감합니다. <b><font color="${RED}">마감 후에는 해당 주차를 수정할 수 없습니다.</font></b>`)
-      + nt('생산량 준수', '주차별 생산 요청은 가동계획에 근거한 <b>라인-그룹-품명별 생산량</b>에 맞춰 주시기 바랍니다. 사이트와 이 메일에 품명별 톤수가 있습니다.')
-      + nt('이후 주차 신청', '해당 주차가 아니어도 이후 주차까지 미리 신청할 수 있습니다. <b>출하일자가 확정된 주문은 미리 주차를 입력</b>해 주시기 바랍니다.')
-      + nt('확정 안내', '주차별 확정분은 마감 후 별도로 안내드릴 예정입니다.'), WD, 14.5, 9),
+    info: nt(`<b>매주 수요일 13시</b>에 마감하며, <b><font color="${RED}">마감 후에는 해당 주차를 수정할 수 없습니다.</font></b> 이번 1주차({주차})는 {기한}에 마감합니다.`,
+      '주차별 확정분은 마감 후 별도로 안내드릴 예정입니다.',
+      '주차별 생산 요청은 가동계획에 근거한 <b>라인-그룹-품명별 생산량</b>을 준수해 주시기 바랍니다.',
+      '해당 주차가 아니더라도 이후 주차를 미리 신청할 수 있습니다. <b>출하일자가 확정된 주문은 미리 주차를 입력</b>해 주시기 바랍니다.',
+      '향후 작업지시 요청은 <b>주문서 등록을 반드시 먼저 완료</b>하시고, <b>사이트에 주차를 신청한 뒤</b> 작업지시 담당자에게 포스톡, 메일, 전화 등으로 부탁드립니다.',
+      '주차가 마감된 후 <b>긴급 건</b>이 발생하면 작업지시 담당자에게 연락 부탁드립니다.'),
     use1: three([li('① 들어가기', ['[담당자]를 고릅니다.', '이름은 주문에 등록된 담당자 이름으로 적습니다.', '암호를 넣고 [들어가기]. 본인 담당 주문만 먼저 나옵니다.']), li('② 라인과 주차 고르기', ['라인을 고릅니다. 옆 숫자는 주차를 안 정한 주문 수입니다.', '넣을 주차를 누릅니다. 정한 톤 / 가동계획 톤이 보입니다.', '품명 칸을 누르면 그 품명 주문만 나옵니다.']), li('③ 주문 고르기', ['고객사, 최종고객사, 목적지, 품명으로 좁힐 수 있습니다.', '줄을 누르면 체크됩니다. 여러 줄은 Shift를 누른 채 누릅니다.', '요청량을 고칩니다. 주문잔여량을 넘으면 빨간색입니다.'])]),
     use2: three([li('④ 주차에 넣기', ['[1주차에 넣기]를 누르면 체크한 주문이 들어갑니다.', '이후 주차는 [다른 주차]에서 고릅니다.', '주문을 주차 칸으로 끌어다 놓아도 됩니다.']), li('⑤ 저장하기', ['오른쪽 위 [저장]을 눌러야 접수됩니다.', '마지막 저장 시각과 이름이 나오면 접수된 것입니다.', '마감 전까지는 언제든 다시 고칠 수 있습니다.']), `<td width="368" valign="top" align="left" style="padding:0 18px 0 4px;word-break:keep-all"><b style="font-size:15px">⑥ 잘못 넣었을 때</b><div style="font-size:13.5px;margin-top:3px">상황에 맞는 버튼을 누르면 됩니다. [저장 취소]는 저장한 뒤에만 오른쪽 위에 나타납니다.</div><div style="font-size:13.5px;margin-top:3px">마감된 주차는 되돌릴 수 없습니다.</div></td>`]),
     end: '<p>사이트 암호는 별도로 안내드리겠습니다. 사용 중 불편한 점은 회신 부탁드립니다.</p><p>감사합니다.</p>',
   };
-  window.MKMail = function ({ cp, w, due, url, txt, first, wi, days }) {
+  window.MKMail = function ({ cp, w, due, url, txt, first, wi }) {
     const m = +cp.upto.slice(5, 7), d = +cp.upto.slice(8, 10);
     const K = Object.fromEntries(cp.rows.map((r) => [r.k, r])), P = (...k) => k.map((i) => K[i]).filter(Boolean);
     wi = wi || 0; const wk = w.weeks[wi].lab, X = (k) => `<div data-x="${k}">${((txt && txt[k]) || TXT[k]).split('{주차}').join(wk).split('{기한}').join(esc(due))}</div>`, H = (t, s, big) => `<p style="margin:${big ? 22 : 26}px 0 8px;font-size:${big ? 19 : 16}px"><b>${t}</b> &nbsp;<span style="font-size:14px;color:${INK}"><b>${s}</b></span></p>`;
@@ -62,10 +64,10 @@
     const gs = ['컬러건재', '컬러수출(건재)', '컬러수출(가전)', '수요개발'].filter((g) => T.some((t) => t.g === g)), S = (l, g) => sum(T.filter((t) => (!l || t.l === l) && (!g || t.g === g)), (t) => t.v), on = LN.filter((l) => S(l) > 0.05), pc = Math.floor(100 / (gs.length + 1));
     const t2 = tb(tr([td(B('전 라인 합계'), `width="${pc}%" bgcolor="#1b2130" style="color:#ffffff"`), ...gs.map((g) => td(B(g), `width="${pc}%"`))].join(''), '#eef1f6') + tr([td(`<span style="font-size:22px"><b>${n(S())}톤</b></span>`, 'bgcolor="#e9efff"'), ...gs.map((g) => td(`<span style="font-size:18px"><b>${n(S('', g))}</b></span>`))].join('')), WD);
     const lt = (l) => { const o3 = { 내수: 0, 창원: 1, 해외: 2 }, q = T.filter((t) => t.l === l).sort((a, b) => gs.indexOf(a.g) - gs.indexOf(b.g) || (o3[a.s] || 0) - (o3[b.s] || 0) || b.v - a.v), key = (t) => t.g + t.s;
-      const hd = tr(td(`<font color="#ffffff" style="font-size:15px"><b>${l} &nbsp;${n(S(l))}톤</b></font>`, 'colspan="3"'), '#33405c'); if (!q.length) return tb(tr(td(`<font color="#ffffff" style="font-size:15px"><b>${l}</b></font>`), '#33405c') + tr(td(`<font color="${MU}">1주차 생산 없음</font>`, 'height="60"')), '100%', 13.5, 5);
+      const hd = tr(td(`<font color="#ffffff" style="font-size:15px"><b>${l}</b></font>`, 'colspan="3"'), '#33405c'); if (!q.length) return tb(tr(td(`<font color="#ffffff" style="font-size:15px"><b>${l}</b></font>`), '#33405c') + tr(td(`<font color="${MU}">1주차 생산 없음</font>`, 'height="60"')), '100%', 13.5, 5);
       let h = hd + tr(['그룹', '품명', '톤'].map((x) => td(B(x))).join(''), '#eef1f6');
       q.forEach((t, i) => { const g = q.filter((x) => key(x) === key(t)); h += tr((!i || key(q[i - 1]) !== key(t) ? td(`<b>${t.g}${t.s ? ' ' + t.s : ''}</b><br>${n(sum(g, (x) => x.v))}톤`, `rowspan="${g.length}"`) : '') + td(esc(t.p)) + td(B(n(t.v)))); });
-      return tb(h, '100%', 13.5, 5); };
+      return tb(h + tr(td(B('계'), 'colspan="2"') + td(`<span style="font-size:15px"><b>${n(S(l))}</b></span>`), '#e9efff'), '100%', 13.5, 5); };
     const gap = 14, no = LN.length - on.length, w0 = 150, w1 = Math.floor((WD - gap * 3 - no * w0) / Math.max(1, on.length)), t3 = side(LN.map((l) => [on.includes(l) ? w1 : w0, lt(l)]), gap);
     // 참고. 그룹별 생산 실적
     const pr = (nm, rs, bg, dom, span) => { const p = sum(rs, (r) => r.adj), a = sum(rs, (r) => r.act), g = a - p;
@@ -73,10 +75,8 @@
     const t1 = tb(tr(['향선', '그룹', `${m}월 계획`, '실적', '계획 대비'].map((x) => td(B(x))).join(''), '#eef1f6')
       + pr('컬러건재', P('건재'), '', '내수', 2) + pr('컬러수출(가전)', P('가전내수')) + pr('컬러수출(건재)', P('수출건재'), '', '수출', 3) + pr('컬러수출(가전)', P('가전수출')) + pr('수요개발', P('수요개발')) + pr('1급외', P('주문외'), '', '-') + pr(B('계'), cp.rows, '#eaeffa', ''), WD, 14, 6);
     const imgs = [steps(1), steps(2)];
-    const dT = (t) => { const x = new Date(t + 9 * 3600e3); return `${x.getUTCMonth() + 1}/${x.getUTCDate()}(${'일월화수목금토'[x.getUTCDay()]}) ${x.getUTCHours()}시`; }, dy = (days || []).filter((d) => d[2]);
-    const cal = dy.length ? `<div style="height:10px;font-size:1px;line-height:10px">&nbsp;</div>` + tb(tr(td(B('주차'), 'width="150" bgcolor="#eef1f6"') + dy.map((d) => td(B(d[0]), 'bgcolor="#eef1f6"')).join('')) + tr(td(B('생산 기간'), 'bgcolor="#eef1f6"') + dy.map((d) => td(d[1])).join('')) + tr(td(B('입력 마감'), 'bgcolor="#eef1f6"') + dy.map((d, i) => td(i ? dT(d[2]) : R(B(dT(d[2]))))).join('')), WD, 14, 7) : '';
     let k = 0; const sn = () => `${++k}. `, img = (i) => `<p style="margin:0 0 6px"><img src="cid:att${i}" width="${WD}" height="${CH}" alt="사용법 그림"></p>`;
-    const P1 = () => H(`${sn()}1주차(${wk}) 생산대상재`, '가동계획 기준, 단위 톤. 이 톤수에 맞춰 대상 주문을 넣어 주시기 바랍니다.', 1) + t2 + `<div style="height:12px;font-size:1px;line-height:12px">&nbsp;</div>` + t3, P2 = () => H(`${sn()}안내사항`, '', 1) + X('info') + cal, P3 = () => H(`${sn()}사이트 사용법`, '그림의 빨간 번호와 아래 번호가 같습니다.', 1) + img(0) + X('use1') + `<div style="height:16px;font-size:1px;line-height:16px">&nbsp;</div>` + img(1) + X('use2');
+    const P1 = () => H(`${sn()}1주차(${wk}) 생산대상재`, '가동계획 기준, 단위 톤. 이 톤수에 맞춰 대상 주문을 넣어 주시기 바랍니다.', 1) + t2 + `<div style="height:12px;font-size:1px;line-height:12px">&nbsp;</div>` + t3, P2 = () => H(`${sn()}안내사항`, '', 1) + X('info'), P3 = () => H(`${sn()}사이트 사용법`, '그림의 빨간 번호와 아래 번호가 같습니다.', 1) + img(0) + X('use1') + `<div style="height:16px;font-size:1px;line-height:16px">&nbsp;</div>` + img(1) + X('use2');
     const html = `<div style="${FF};font-size:15px;line-height:1.55;color:${INK};width:${WD}px">${X(first ? 'intro' : 'introw')}`
       + `<table border="0" cellspacing="0" cellpadding="12" width="${WD}" bgcolor="#e9efff" style="${FF};font-size:15px;margin:12px 0 0"><tr><td><b>주차별 대상재 선정 사이트</b> &nbsp; <a href="${url}" style="font-size:17px"><b>${url}</b></a></td><td align="right">1주차 입력 마감 &nbsp;<b><font color="${RED}" style="font-size:17px">${esc(due)}</font></b></td></tr></table>`
       + (first ? P2() + P3() + P1() : P1() + P2() + P3())
