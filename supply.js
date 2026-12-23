@@ -268,6 +268,12 @@
       : (() => { const [con, , , , cus, exp, need, usg, ns, pdt] = L[0]; return `<div class="muted">${esc(con || '')}${pdt ? ` · ${esc(pdtNm(pdt))}` : ''}${usg ? ` · ${esc(usg)}` : ''}${cus ? ` · ${esc(cus)}` : ''}${need ? ` · ${ns || (exp ? '입항' : '납기')} ${md(need)}` : ''}</div>`; })();
     return sum + det;
   }
+  const WIN = { '수입-FH': [10, 20], '수입AZ': [10, 20], '수입GI': [10, 20], '서림GI': [1, 10], '동종AZ': [10, 15], '동종GI': [10, 15], 'P-MAC': [1, 5] };
+  const nextOrd = (cls) => { const w = WIN[cls], dy = +today.slice(8, 10); if (w) return dy < w[0] ? today.slice(0, 8) + String(w[0]).padStart(2, '0') : dy <= w[1] ? today : add(add(today.slice(0, 8) + '01', 32).slice(0, 8) + '01', w[0] - 1);
+    const t = /^P-FH/.test(cls || '') ? 1 : 0, wd = (new Date(today + 'T00:00:00').getDay() + 6) % 7; return add(today, (t - wd + 7) % 7); };
+  /* 12/23 사용자 '입고 필요일이 27일인데 예상 입고일이 2/2이면 의미없는 거 아냐': 발주 마감이 지난 몫은 발주가 아니라 소재 부족 → 지금 발주하면 언제 들어오나(배정 업체 중 가장 빠른 곳) */
+  const lateEta = (m) => { const SL = MP && MP.P ? MP.P.suppliers.filter((x) => x.plant === m.plant && x.code === String(m.key).split(':')[1] && (x.share || 0) > 0) : [];
+    const o = [...new Set(SL.map((x) => x.cls))].map((c) => { const od = nextOrd(c); return { c, od, eta: add(od, Math.max(...SL.filter((x) => x.cls === c).map((x) => +x.lt || 0))) }; }).sort((a, b) => a.eta.localeCompare(b.eta))[0]; return o || null; };
   function typeDetail(c, d, k) {
     const R = MP.T[c]; if (!R) return;
     const w0 = mondayOf(today), inRange = (x) => (d ? x === d : x >= w0 && x <= add(w0, 6));
@@ -285,9 +291,6 @@
         const ltOf = (sup) => { const k = nz(String(sup).split(' ').slice(0, 2).join('')), h = SL.filter((x) => k && (nz(x.cls) === k || k.startsWith(nz(x.cls)))); const L = (h.length ? h : SL).slice().sort((x, y) => (y.share || 0) - (x.share || 0)); return L.length && L[0].lt != null ? +L[0].lt : null; };
         const L_ = m.by === 'spec' && m.sizes && m.sizes.length ? m.sizes.map((z) => ({ sup: `${z[0]} ${z[1]}`, t: z[2], need: z[3], dl: z[4] })) : [{ sup: '-', t: e.t, need: m.first, dl: m.deadline }];
         // 11/17 사용자 '오늘인데 왜 발주 지연? 입고 필요 12월인데 예상 입고 1월이면 필요 있나': 할 일 = 발주 필요. 업체마다(두께 범위 맞는 곳) 다음 발주일 + 리드타임 → 필요일에 대는 업체 중 가장 늦게 내도 되는 곳 / 없으면 가장 빠른 곳
-        const WIN = { '수입-FH': [10, 20], '수입AZ': [10, 20], '수입GI': [10, 20], '서림GI': [1, 10], '동종AZ': [10, 15], '동종GI': [10, 15], 'P-MAC': [1, 5] };
-        const nextOrd = (cls) => { const w = WIN[cls], dy = +today.slice(8, 10); if (w) return dy < w[0] ? today.slice(0, 8) + String(w[0]).padStart(2, '0') : dy <= w[1] ? today : add(add(today.slice(0, 8) + '01', 32).slice(0, 8) + '01', w[0] - 1);
-          const t = /^P-FH/.test(cls || '') ? 1 : 0, wd = (new Date(today + 'T00:00:00').getDay() + 6) % 7; return add(today, (t - wd + 7) % 7); };
         const CLS = [...new Set(SL.map((x) => x.cls))].map((c) => { const xs = SL.filter((x) => x.cls === c); return { c, lt: Math.max(...xs.map((x) => +x.lt || 0)), thk: xs.map((x) => x.thk).filter(Boolean) }; });
         const thkOk = (C_, sz) => { const t = parseFloat(String(sz).split('×')[0]); return !C_.thk.length || isNaN(t) || C_.thk.some((r) => t >= r[0] - 0.005 && t <= r[1] + 0.005); };
         return L_.sort((a, b) => (a.need || '').localeCompare(b.need || '')).map((z, i) => {
@@ -299,7 +302,7 @@
           const tip = opts.map((o) => `${o.c}: ${md(o.od)} 발주 → ${md(o.eta)} 입고`).join(' · ') + (z.dl ? ` · 원래 발주 마감 ${md(z.dl)}` : '') + (plan ? ' · 컬러 계획재(재고 보충) 생산용' : '');
           const later = plan ? `계획재 생산을 ${md(own && own.eta)} 뒤로` : '생산 날짜 조정';
           const note = !own ? '-' : gap <= 0 ? '필요일 안에 입고' : `<span class="neg">${gap}일 지연</span> → ${alt ? `${esc(alt.c)}로 바꾸면 <b class="dt">${md(alt.eta)}</b> 입고 · 아니면 ${later}` : later}`;
-          return `<tr title="${esc(tip)}"><td class="l">${i ? '' : `<b>${esc(m.name)}</b>${plan ? ' <small class="muted">계획재</small>' : ''}`}</td><td class="l">${esc(own ? own.c : asg)} ${esc(size)}</td><td>${n0(z.t)}</td><td><b class="neg">${own ? `${md(own.od)}${own.od === today ? '(오늘)' : ''}` : '-'}</b></td><td><span class="neg">발주 필요</span></td><td>${own ? `<span class="${gap > 0 ? 'neg' : ''}">${md(own.eta)}</span>` : '-'}</td><td>${z.need ? `<b class="dt">${md(z.need)}</b>` : '-'}</td><td class="small wfor" style="min-width:250px">${note}</td></tr>`;
+          return `<tr title="${esc(tip)}"><td class="l">${i ? '' : `<b>${esc(m.name)}</b>${plan ? ' <small class="muted">계획재</small>' : ''}`}</td><td class="l">${esc(own ? own.c : asg)} ${esc(size)}</td><td>${n0(z.t)}</td><td>${own ? `<small class="muted">지금 발주 시</small> ${md(own.od)}` : '-'}</td><td><span class="neg">${gap > 0 ? '소재 부족' : '발주 필요'}</span></td><td>${own ? `<span class="${gap > 0 ? 'neg' : ''}">${md(own.eta)}</span>` : '-'}</td><td>${z.need ? `<b class="dt">${md(z.need)}</b>` : '-'}</td><td class="small wfor" style="min-width:250px">${note}</td></tr>`;
         }).join('');
       }
       if (e.kind === 'arr') { const a = e.a; return `<tr><td class="l"><b>${esc(MP.codeNm(a.code))}</b></td><td class="l">${esc((MP.P.supNames || {})[a.sup] || a.sup || '-')}</td><td>${n0(e.t)}</td><td title="${esc(a.po || '')}">${a.ord ? md(a.ord) : ordDay(a) || '-'}</td><td>${((neg) => (neg && neg < e.d && !(a.plant === 'G' && a.code === 'N') ? `<span class="neg" title="이 입고 전에 재고가 부족해짐(추가 발주 없음 가정)">입고 지연: ${md(neg)}부터 부족</span>` : '<span class="pos">입고 예정(발주 완료)</span>'))(negDay(`${a.plant}:${a.code}`))}</td><td>${md(e.d)}</td><td>-</td><td class="l small wfor">${forWhom([a.po]) || esc(a.note || '')}</td></tr>`; }
@@ -1163,7 +1166,7 @@
     try { const se = await GP.latest('suju.enc.json'); D.SJ = se ? await GP.decryptJSON(se, pw) : null; } catch (e) { D.SJ = null; }   // 11/17 재검토: 월간 그룹 생산 = 수주 관제 매트릭스와 같은 값(UI.grpMon: 일별 칸 정수 합)
     try { const pe = await GP.latest('procure.enc.json'); const P = pe ? await GP.decryptJSON(pe, pw) : null; matExtend(P); PM = P ? prepMat(P, MOx) : null; MP = P ? matPlan(P, MOx) : null; } catch (e) { PM = null; MP = null; }
     const POD = {}; for (const [k, L] of Object.entries((FHP && FHP.ord) || {})) { const dt = k.split('|').pop(); for (const p_ of L) POD[String(p_).replace(/\s/g, '')] = dt; }   // 11/17 사용자 '입고 보면 언제 발주했는지': 발주번호 → 발주일(소재 주문 요청 원장)
-    window.SupMat = { MP, PM, today, sumT, typeDetail, late: (MOx && MOx.late) || null, fhp: FHP, poDate: (po) => POD[String(po || '').replace(/\s/g, '')] || null, ext: (D.matMonths || []).filter((m) => !D.months.includes(m)) };   // ext = 통합 계획 너머 소재 달(matExtend)   // 계획 > 소재(mat_v2.js)가 같은 값을 읽음
+    window.SupMat = { MP, PM, today, sumT, typeDetail, lateEta, late: (MOx && MOx.late) || null, fhp: FHP, poDate: (po) => POD[String(po || '').replace(/\s/g, '')] || null, ext: (D.matMonths || []).filter((m) => !D.months.includes(m)) };   // ext = 통합 계획 너머 소재 달(matExtend)   // 계획 > 소재(mat_v2.js)가 같은 값을 읽음
     mon = D.months.includes(today.slice(0, 7)) ? today.slice(0, 7) : D.months[0];
     const LV = D.live || {};
     $('s-meta').innerHTML = LV.pl ? `실적 <b class="dt">${md(LV.pl.actTo || LV.pl.t0)}</b>까지 · 재계획 ${esc(UI.fmtDateTime(LV.pl.at))}` : `기준 <b>기준 계획</b> · 계산 ${esc(UI.fmtDateTime(W.built))} · 실적 ${esc(UI.fmtDate(W.asOf))}까지`;

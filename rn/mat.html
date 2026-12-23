@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>소재 · 가동포털</title>
-<link rel="stylesheet" href="rn.css?v=1797993532">
+<link rel="stylesheet" href="rn.css?v=1797995652">
 <style>
 /* 소재 — 이 화면에만 쓰는 모양 */
 .top2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.75fr); gap: 16px; margin-bottom: 16px; }
@@ -25,7 +25,7 @@
 .wk7 .l span { font-size: 13.5px; font-weight: 650; color: var(--ink2); white-space: nowrap; }
 .wk7 .l b { font-size: 20px; font-weight: 750; letter-spacing: -.02em; white-space: nowrap; } .wk7 .l b small { font-size: 12.5px; font-weight: 600; color: var(--ink3); margin-left: 1px; }
 .wk7 .l em { font-style: normal; font-size: 13px; font-weight: 650; color: var(--bad); white-space: nowrap; } .wk7 .l em.ok { color: var(--ink3); font-weight: 500; } .wk7 .l em.ok i { font-style: normal; color: var(--ink); font-weight: 700; }
-.top2 { grid-template-columns: minmax(0, 1fr) minmax(0, 1.9fr); align-items: stretch; } .top2 .al { grid-template-columns: 1fr; row-gap: 10px; align-content: start; } .fl2 { min-width: 0; padding-bottom: 6px; } .fl2 #fch { padding: 0 14px 0 6px; }
+.top2 { grid-template-columns: minmax(0, 1fr) minmax(0, 1.9fr); align-items: stretch; } .top2.t3 { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.5fr); } .top2 .al { grid-template-columns: 1fr; row-gap: 10px; align-content: start; } .fl2 { min-width: 0; padding-bottom: 6px; } .fl2 #fch { padding: 0 14px 0 6px; }
 .rg { margin-bottom: 16px; padding: 12px 18px 12px; } .rgh { display: flex; align-items: baseline; gap: 10px; margin-bottom: 10px; } .rgh b { font-size: 15px; font-weight: 740; } .rgh span { font-size: 13.5px; color: var(--ink3); }
 .rgs { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; align-items: start; } .rgi { display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 4px; min-height: 104px; min-width: 0; padding: 4px 0; border-radius: 10px; } .rgi:hover { background: var(--card2); } .rgi span { font-size: 13px; font-weight: 650; color: var(--ink2); white-space: nowrap; } .rgi.gt span { color: var(--ink); font-weight: 740; } .rgi em { font-style: normal; font-size: 12.5px; font-weight: 700; color: var(--bad); white-space: nowrap; } .rgi .vdn .in b { font-size: 15px; } .rgi.gt .vdn .in b { font-size: 19px; } .rgi.gt { border-right: 1px solid var(--line); border-radius: 0; }
 .calD > summary { cursor: pointer; list-style: none; } .calD > summary::-webkit-details-marker { display: none; } .calD .tg { display: inline-block; margin-right: 8px; color: var(--ink3); transition: transform .18s var(--ease); } .calD[open] .tg { transform: rotate(90deg); } .calD:not([open]) .legend { display: none; }
@@ -86,7 +86,7 @@ table.mc { border-collapse: separate; border-spacing: 0; width: 100%; table-layo
 @media (max-width: 1420px) { .two { grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); gap: 12px; } .top2 { gap: 12px; grid-template-columns: minmax(0, 1fr) minmax(0, 1.55fr); } table.rt { font-size: 12.5px; } .rt th, .rt td { padding: 0 3px; } .mc th.c0 { width: 78px; font-size: 12.5px; } .mc th.c1 { width: 38px; } .mc .tot { width: 52px; } .wk7 { grid-template-columns: 250px 1fr; } .wk7 .l button { padding: 12px 8px 10px 10px; } .wk7 .l b { font-size: 18px; } .wk7 .h .n b, .al .n b { font-size: 27px; } .al { column-gap: 12px; padding-right: 12px; } .al li { gap: 6px; font-size: 13px; } .al li em { min-width: 0; } .pw { grid-template-columns: 1fr 40px; gap: 3px; } .mc td.wide span { letter-spacing: -.095em; } .mc th.c0 { width: 74px; } .mc .tot { width: 50px; } }
 </style></head><body>
 <main class="page" id="pg"></main>
-<script src="rn.js?v=1797993532"></script><script src="viz.js?v=1797993532"></script><script src="bridge.js?v=1797993532"></script>
+<script src="rn.js?v=1797995652"></script><script src="viz.js?v=1797995652"></script><script src="bridge.js?v=1797995652"></script>
 <script>
 (async function () {
   const { $, $$, esc, num, T } = RN, CUR = 'mat.html';
@@ -101,8 +101,9 @@ table.mc { border-collapse: separate; border-spacing: 0; width: 100%; table-layo
     const NAME = /\((?:[^()]*(?:LG|현대|동국|KG|포스코)[^()]*)\)/g, R = {};
     const g = q('#m4-grp'); if (g && q('table', g)) { const t = q('table', g);
       R.grp = { title: own(q('h2', g), 'small'), head: qa('thead th', t).map((th) => ({ t: T(th), tip: th.title || '' })), rows: [...t.tBodies[0].rows].map((r) => ({ n: T(q('th', r)), tot: r.classList.contains('tot'), v: qa('td', r).map((c) => ({ t: T(c), bad: c.classList.contains('bad'), b: c.classList.contains('b') })) })) }; }
-    const c = q('#m4-cal'); if (c) { const C = { title: T(q('h2', c)) }, w = q('.m4-pdw', c), wk = q('.m4-wk', c), t = q('table.m4-cl', c);
+    const c = q('#m4-cal'); if (c) { const C = { title: T(q('h2', c)) }, w = q('.m4-pdw:not(.m4-sh)', c), sh = q('.m4-sh', c), wk = q('.m4-wk', c), t = q('table.m4-cl', c);
       if (w) C.warn = { b: T(q('b', w)), s: qa('span', w).map(T), items: (w.title || '').split('\n').filter(Boolean) };
+      if (sh) C.sh = { b: T(q('b', sh)), s: kids(sh, 'SPAN').map(T), items: (sh.title || '').split('\n').filter(Boolean) };
       if (wk) { const h = q('.h', wk), bs = kids(h, 'B'); C.wk = { range: T(bs[0]), l: T(bs[1]), tot: T(bs[2]), sub: T(q('small', h)), items: qa('.l button', wk).map((b) => ({ n: T(q('span', b)), v: T(kids(b, 'B')[0]), s: kids(b, 'SMALL').map((s) => ({ t: T(s), ok: s.classList.contains('ok') })) })) }; }
       if (t) { const ths = qa('thead th', t); C.days = ths.slice(2, -1).map((th) => { const k = cls(th); return { d: String(parseInt(th.firstChild.textContent, 10)), w: T(q('small', th)), we: k.includes('we'), ps: k.includes('ps'), td: k.includes('td'), gs: k.includes('gsep') }; });
         const secs = []; let cur = null, mat = null;
@@ -134,6 +135,9 @@ table.mc { border-collapse: separate; border-spacing: 0; width: 100%; table-layo
         + '<ul>' + w.items.map((x) => { const q = x.match(/^(.*?)\s+([\d,]+)t: 필요 (.*)$/) || [0, x, '', '']; return '<li><span>' + esc(q[1]) + '</span><b>' + esc(q[2]) + '톤</b><em>필요 ' + esc(q[3]) + '</em></li>'; }).join('') + '</ul></section>'; }
     if (k) h += '<section class="card wk7 en" style="--i:1;margin-bottom:16px"><div class="h"><div class="t">' + esc(k.l) + '</div><div class="n"><b data-n="' + num(k.tot) + '">' + esc(tn(k.tot)) + '</b><small>톤</small></div><div class="r"><b>' + esc(k.range) + '</b> · ' + esc(k.sub) + '</div></div><div class="l">'
       + k.items.map((x) => '<button type="button" data-go="' + esc(x.n) + '"><span>' + esc(x.n) + '</span><b>' + esc(tn(x.v)) + '<small>톤</small></b>' + x.s.map((s) => s.ok ? '<em class="ok">' + esc(s.t).replace(/(\d+\/\d+)/, '<i>$1</i>') + '</em>' : '<em>' + esc(ton(s.t)) + '</em>').join('') + '</button>').join('') + '</div></section>';
+    const sh = C.sh; if (sh) { const m = sh.b.match(/^(.*?)\s*([\d,]+)t$/) || [0, sh.b, ''];
+      a += '<section class="card al en" style="--i:1"><div><div class="t">' + esc(m[1]) + '</div><div class="n"><b data-n="' + num(m[2]) + '">' + esc(m[2]) + '</b><small>톤</small></div><span class="tag">발주 마감 지남</span><div class="by">지금 발주해도 필요일 전 입고 불가</div></div>'
+        + '<ul>' + sh.items.map((x) => { const q = x.match(/^(.*?)\s+([\d,]+)t: 필요 (\S+)(?: · 지금 발주 시 입고 (\S+))?$/) || [0, x, '', '', '']; return '<li><span>' + esc(q[1]) + '</span><b>' + esc(q[2]) + '톤</b><em>필요 ' + esc(q[3]) + (q[4] ? ' → 입고 ' + esc(q[4]) : '') + '</em></li>'; }).join('') + '</ul></section>'; }
     return [h, a]; }
   function grp(M) { const g = M.grp; if (!g) return '';
     return '<section class="card tc en" style="--i:3"><div class="cardh"><h2>' + esc(g.title) + '<small>톤</small></h2><span style="flex:1"></span><button class="btn" type="button" data-xl="#m4-grp">엑셀</button></div><table class="rt"><thead><tr>' + g.head.map((h, i) => '<th' + (h.tip ? ' title="' + esc(h.tip) + '"' : '') + (i ? '' : ' style="width:27%"') + '>' + esc(h.t) + '</th>').join('') + '</tr></thead><tbody>'
@@ -176,7 +180,7 @@ table.mc { border-collapse: separate; border-spacing: 0; width: 100%; table-layo
   function draw(first) {
     const asof = M.sum ? (M.sum.q.match(/기준\s*(\S+)/) || [0, ''])[1] : '';
     pg.innerHTML = '<div class="ph' + (first ? ' en' : '') + '"><h1>소재</h1><span class="as">기준 <b>' + esc(asof) + '</b></span><span class="sp"></span><div class="seg" id="mo">' + MS.map((m) => '<button data-m="' + m.m + '" aria-pressed="' + (m.m === MON) + '">' + +m.m.slice(5) + '월</button>').join('') + '</div></div>' + RN.tabs(NAV, gi, CUR) + '<div id="bd"></div>';
-    const tp = top(M); $('#bd').innerHTML = '<div class="top2">' + tp[1] + flow(M) + '</div>' + tp[0] + rings(M) + '<div class="two">' + grp(M) + sumT(M) + '</div>' + calT(M) + lt(M);
+    const tp = top(M); $('#bd').innerHTML = '<div class="top2' + (M.cal.warn && M.cal.sh ? ' t3' : '') + '">' + tp[1] + flow(M) + '</div>' + tp[0] + rings(M) + '<div class="two">' + grp(M) + sumT(M) + '</div>' + calT(M) + lt(M);
     flowDraw(M); V.bind(pg); const cd = $('#calc'); if (cd) cd.addEventListener('toggle', () => { OPENCAL = cd.open; });
     if (!first) $$('#bd .en').forEach((x) => x.classList.remove('en')); else RN.count($('#bd'));
     RN.ink(); RN.seg($('#mo')); bind(); }

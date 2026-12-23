@@ -15,6 +15,7 @@
   const HOL = new Set(['2026-12-25', '2027-01-01']);   // 공휴일(01 gyehoek.js 와 같은 목록)
   const inScope = (pl) => !window.UI || !UI.inScope || UI.inScope(pl);
 
+  const isSh = (e) => { if (!e || e.kind !== 'mlate' || !e.m) return false; const SM_ = window.SupMat, o = SM_ && SM_.lateEta ? SM_.lateEta(e.m) : null; return !o || !e.m.first || o.eta > e.m.first; };   // 12/23: 발주 마감이 지났고 지금 발주해도 필요일 뒤에 들어오는 몫 = 소재 부족
   function monthDays(m) { const out = []; for (let d = m + '-01'; d.slice(0, 7) === m; d = addD(d, 1)) out.push(d); return out; }
   const codeOf = (e) => (e.j ? e.j.code : e.a ? e.a.code : null);
 
@@ -29,7 +30,7 @@
         for (const e of I) { if (e.kind === 'act') o.rec += e.t; else if (e.kind === 'new') o.nw += e.t; else if (e.a && /예정일 지남/.test(e.a.note || '')) o.ovr += e.t; else o.ord += e.t;   // 예정일 지난 미입고는 '입고 예정'에서 빼서 따로(확보로 안 셈)
         }
         // 11/13 점검: 입고 줄 = 입고 완료·발주 완료분 입고 예정만(초록) · 미발주 필요량(new)은 따로(빨강 '필요'): 발주 안 한 양이 입고처럼 보이던 것
-        const ti = sumT(I.filter((e) => e.kind !== 'new')), tn = sumT(I.filter((e) => e.kind === 'new')), to = sumT(O);
+        const ti = sumT(I.filter((e) => e.kind !== 'new')), tn = sumT(I.filter((e) => e.kind === 'new')), to = sumT(O.filter((e) => !isSh(e)));   // 12/23: 발주 마감이 지난 몫(mlate)은 발주 줄에서 뺌 → 위 '소재 부족'
         if (ti >= 0.5) o.ib[d] = ti; if (tn >= 0.5) o.ibN[d] = tn;
         { const tov = sumT(I.filter((e) => e.kind === 'arr' && e.a && /예정일 지남/.test(e.a.note || ''))); if (tov >= 0.5) o.ibO[d] = tov; }   // 예정일 지난 미입고(내일 입고로 봄): 캘린더 칸에 '입고 지연'으로(11/17 검토: 초록 '입고'로만 찍힘)
         { const ods = [...new Set(I.filter((e) => e.kind === 'arr' && e.a).map((e) => (S.poDate && S.poDate(e.a.po)) || ((/(\d{2})\/(\d{2}) 발주/.exec(e.a.note || '') || [])[0] ? `${mon.slice(0, 4)}-${/(\d{2})\/(\d{2}) 발주/.exec(e.a.note)[1]}-${/(\d{2})\/(\d{2}) 발주/.exec(e.a.note)[2]}` : null)).filter(Boolean))].sort(); if (ods.length) o.odt[d] = ods; }   // 입고 예정분의 발주일
@@ -154,15 +155,19 @@
     if (R.quiet.length) b += `<tr class="fold"><td colspan="${nc}"><span>▸ 이달 발주·입고 없음 ${R.quiet.length}종 <small>${R.quiet.map(esc).join(' · ')}</small></span></td></tr>`;
     // 이번 주 발주(11/17 사용자 '발주·입고 캘린더랑 연결해서 같이'): 소재 관제와 같은 계산(월~일, 마감 지난 부족 포함) · 누르면 아래 그 소재 줄로
     const S = window.SupMat, w0 = td, w1 = addD(td, 6);   // 오늘(마감 지난 몫이 모이는 칸)부터 7일   // 수~화(주간 관제와 같은 주)
-    const WR = Object.entries(S.MP.T).filter(([, T]) => inScope(T.plant)).map(([c, T]) => { let a = 0, lt = 0, d0 = '', tt = 0; for (const [d, L] of Object.entries(T.ord)) if (d >= w0 && d <= w1) { a += S.sumT(L); lt += S.sumT(L.filter((e) => e.late)); const nl = S.sumT(L.filter((e) => !e.late)); if (nl >= 0.5 && (!d0 || d < d0)) d0 = d; if (d === td) tt += nl; } return { c, pl: T.plant, a, lt, d0, tt }; }).filter((x) => x.a >= 0.5).sort((x, y) => (x.pl < y.pl ? 1 : x.pl > y.pl ? -1 : 0));
+    const WR = Object.entries(S.MP.T).filter(([, T]) => inScope(T.plant)).map(([c, T]) => { let a = 0, lt = 0, d0 = '', tt = 0; for (const [d, L] of Object.entries(T.ord)) if (d >= w0 && d <= w1) { a += S.sumT(L.filter((e) => !isSh(e))); lt += S.sumT(L.filter((e) => e.late && !isSh(e))); const nl = S.sumT(L.filter((e) => !e.late)); if (nl >= 0.5 && (!d0 || d < d0)) d0 = d; if (d === td) tt += nl; } return { c, pl: T.plant, a, lt, d0, tt }; }).filter((x) => x.a >= 0.5).sort((x, y) => (x.pl < y.pl ? 1 : x.pl > y.pl ? -1 : 0));
     const wtot = WR.reduce((x, r) => x + r.a, 0);
     const wk = `<div class="m4-wk"><div class="h"><b class="dt">${md(w0)}~${md(w1)}</b><b>발주할 소재</b><b class="t" style="margin-left:0">${n0(wtot)}t</b><small>오늘부터 7일</small></div><div class="l">${WR.map((r) => `<button type="button" data-go="${esc(r.c)}"><span>${esc(r.c)}</span><b>${n0(r.a)}t</b>${r.lt >= 1 ? `<small>발주 지연 ${n0(r.lt)}t</small>` : ''}${r.tt >= 1 ? `<small>오늘 마감 ${n0(r.tt)}t</small>` : r.lt < 1 ? `<small class="ok">${r.d0 ? `마감 <b class="dt">${md(r.d0)}</b>` : '이번 기간 마감'}</small>` : r.d0 && r.d0 !== td ? `<small class="ok">마감 <b class="dt">${md(r.d0)}</b></small>` : ''}</button>`).join('') || '<span class="muted">이 기간 발주할 소재 없음</span>'}</div></div>`;
     /* 11/18 사용자 1번: 판생 배포 달(12월까지)은 계획재를 판생대로 생산: 그중 지금 발주해도 생산일 전에 소재가 못 들어오는 몫은 발주 목록에서 빼고(11/17) 여기 경고로만 */
     const LT_ = S.late || {}, PD = (LT_.planDefer || (LT_.items || []).filter((x) => x.by === 'spec')).filter((x) => inScope(x.plant)).flatMap((x) => (x.sizes || []).map((z) => ({ mat: z[0], size: z[1], t: +z[2] || 0, need: z[3] }))).filter((z) => z.t >= 0.5 && z.need && z.need < '2027-01-01');
     const pdT = PD.reduce((a, z) => a + z.t, 0), pdM = [...new Set(PD.map((z) => +z.need.slice(5, 7)))].sort((a, b) => a - b);
     const pdBy = Object.entries(PD.reduce((o, z) => { o[z.mat] = (o[z.mat] || 0) + z.t; return o; }, {})).sort((a, b) => b[1] - a[1]);
+    /* 12/23 사용자: 발주 마감이 지난 몫은 지금 발주해도 필요일에 못 맞춤 → 발주가 아니라 소재 부족(필요일 · 지금 발주 시 입고일) */
+    const SH = Object.entries(S.MP.T).filter(([, T]) => inScope(T.plant)).flatMap(([c, T]) => (T.ord[td] || []).filter(isSh).map((e) => { const o = S.lateEta ? S.lateEta(e.m) : null; return { c, nm: /용\)/.test(e.m.name) ? e.m.name.replace(/^.*\(/, '(') : '', t: e.t, need: e.m.first, eta: o && o.eta }; })).filter((x) => x.t >= 0.5).sort((x, y) => y.t - x.t);
+    const shT = SH.reduce((a, x) => a + x.t, 0);
+    const shw = shT >= 0.5 ? `<div class="m4-pdw m4-sh" title="${esc(SH.map((x) => `${x.c}${x.nm ? ' ' + x.nm : ''} ${n0(x.t)}t: 필요 ${x.need ? md(x.need) : '-'}${x.eta ? ` · 지금 발주 시 입고 ${md(x.eta)}` : ''}`).join('\n'))}"><b>소재 부족 ${n0(shT)}t</b><span>발주 마감 지남, 지금 발주해도 필요일 전 입고 불가 · 생산 날짜 조정</span><span class="by">${SH.map((x) => `<span class="po late" data-c="${esc(x.c)}" data-k="ord" data-d="${td}" style="cursor:pointer">${esc(x.c)} ${n0(x.t)}t</span> 필요 ${x.need ? md(x.need) : '-'}${x.eta ? ` → 입고 ${md(x.eta)}` : ''}`).join(' · ')}</span></div>` : '';
     const warn = pdT >= 0.5 ? `<div class="m4-pdw" title="${esc(PD.sort((a, b) => a.need.localeCompare(b.need)).map((z) => `${z.mat} ${z.size} ${n0(z.t)}t: 필요 ${md(z.need)}`).join('\n'))}"><b>${pdM.map((m) => m + '월').join('·')} 판생 계획재 소재 부족 ${n0(pdT)}t</b><span>지금 발주해도 생산일 전에 못 들어옴, 판생 조정 필요</span><span class="by">${pdBy.map(([m, t]) => `${esc(m)} ${n0(t)}t`).join(' · ')}</span></div>` : '';
-    return `<h2 class="m4-h">발주 · 입고 캘린더</h2>${warn}${wk}<div class="m4-q" title="소재마다 위 줄 = 발주, 아래 줄 = 입고\n발주 줄: 지난 날 = 실제 낸 발주, 오늘부터 = 해야 할 발주(생산 계획 기준)\n입고 줄: 지난 날 = 실입고, 앞날 = 입고 예정\n숫자를 누르면 업체 · 양 상세">톤 · 흐린 칸 = 실적 · <b style="color:var(--bad)">빨강</b> = 발주·입고 지연 · <b style="color:var(--warn)">주황</b> = 일부 발주 지연</div>`
+    return `<h2 class="m4-h">발주 · 입고 캘린더</h2>${warn}${shw}${wk}<div class="m4-q" title="소재마다 위 줄 = 발주, 아래 줄 = 입고\n발주 줄: 지난 날 = 실제 낸 발주, 오늘부터 = 해야 할 발주(생산 계획 기준)\n입고 줄: 지난 날 = 실입고, 앞날 = 입고 예정\n숫자를 누르면 업체 · 양 상세">톤 · 흐린 칸 = 실적 · <b style="color:var(--bad)">빨강</b> = 발주·입고 지연 · <b style="color:var(--warn)">주황</b> = 일부 발주 지연</div>`
       + `<div class="m4-sc"><table class="m4-cl v2-grid" style="min-width:${210 + ds.length * 66}px"><colgroup><col style="width:104px"><col style="width:60px">${ds.map(() => '<col>').join('')}<col style="width:66px"></colgroup>`
       + `<thead><tr><th>소재</th><th></th>${hd}<th>계</th></tr></thead><tbody>${b}</tbody></table></div>`;
   }
