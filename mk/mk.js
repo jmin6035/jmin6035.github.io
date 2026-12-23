@@ -119,7 +119,7 @@
   const tg = (o) => (o.tgt != null ? o.tgt : Math.max(0, o.rem));                 // 미지시량 = 아직 작업지시가 안 내려간 양(12/22 사용자 '작업지시 내려간 것은 빼야')
   // 지금 주차 목록에 없는 주(지나간 주 · 12/23 수~화 → 목~수로 바뀌기 전 주)로 저장된 값은 미정으로 봄
   const live = (s) => !!s && (!s.w || D.weeks.some((w) => w.k === s.w));
-  const req = (o) => { const s = SEL[o.id]; return live(s) && s.q != null ? s.q : tg(o); };      // 요청량 기본 = 주문잔여량(12/22 사용자 '잔여량 기준으로 무조건')
+  const req = (o) => { const s = SEL[o.id]; return !live(s) || s.q == null ? tg(o) : s.b != null && s.q <= s.b + 0.05 ? Math.min(s.q, tg(o)) : s.q; };   // b = 요청량을 고칠 때 지시할 수 있던 양. 그 뒤 작업지시가 내려가 줄면 요청량도 그 아래로(12/23 사용자 '작업지시 내려간 거는 계속 빼야')      // 요청량 기본 = 주문잔여량(12/22 사용자 '잔여량 기준으로 무조건')
   const wOf = (o) => (live(SEL[o.id]) && SEL[o.id].w) || '';
   const gkT = (g) => (g === '컬러건재' ? '건재' : g === '신수요개발' ? '수요' : '수출');   // 가동계획 그룹 → 주문을 붙이는 열쇠(같은 품명이라도 건재 주문과 수출 주문은 따로)
   const gkO = (o) => (o.grp === '컬러건재' ? '건재' : o.grp === '수요개발' ? '수요' : '수출');
@@ -131,7 +131,8 @@
   function setSel(id, patch) {
     const o = D.ord[id], cur = Object.assign({}, live(SEL[id]) ? SEL[id] : {});
     Object.assign(cur, patch);
-    if (cur.q != null && Math.abs(cur.q - tg(o)) < 0.05) delete cur.q;
+    if (patch.q != null) cur.b = tg(o);
+    if (cur.q != null && Math.abs(cur.q - tg(o)) < 0.05) { delete cur.q; delete cur.b; }
     if (!cur.w && cur.q == null) delete SEL[id]; else SEL[id] = cur;
     DIRTY.add(id);
   }
