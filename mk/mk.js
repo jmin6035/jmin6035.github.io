@@ -185,7 +185,7 @@
       ${ADM ? '<button id="mk-adm" class="ht">관리</button>' : ''}<button id="mk-his" class="ht">조정 이력</button><button id="mk-xl" class="ht" title="고른 주문을 네 라인 전부 한 파일로">전 라인 엑셀</button>
       ${lastMine() ? '<button id="mk-uns" class="ht" title="내가 방금 저장한 것만 저장 전으로">저장 취소</button>' : ''}<button id="mk-save" class="mk-pri"${DIRTY.size ? '' : ' disabled'}>저장</button></header>`;
   }
-  const SK_ = { w: (o) => wOf(o) || '9', q: (o) => req(o), cn: (o) => o.id, sq: (o) => +o.id.slice(o.id.lastIndexOf('-') + 1) || 0, man: (o) => o.man, tw: (o) => (o.thk || 0) * 1e5 + (o.wdt || 0), top: (o) => o.top || '', p: (o) => o.p || '',
+  const SK_ = { w: (o) => wOf(o) || '9', q: (o) => req(o), cn: (o) => o.id, sq: (o) => +o.id.slice(o.id.lastIndexOf('-') + 1) || 0, man: (o) => o.man, tw: (o) => (o.thk || 0) * 1e7 + (o.wdt || 0), top: (o) => o.top || '', p: (o) => o.p || '',
     cus: (o) => o.cus || '', lc: (o) => o.lc || '', dst: (o) => o.dst || '', due: (o) => o.due || '9', ord: (o) => o.ord, wo: (o) => o.wo || 0, prod: (o) => o.prod || 0, rem: (o) => o.rem, mch: (o) => Math.min(o.mch, o.rem) };
   const TIP = { q: '기본값 = 주문잔여량 − 지시량. 이보다 많으면 빨강', rem: '주문량 − 생산량(MES 1010 과 같음)', mch: '주문잔여량 중 소재가 매치된 양' };
   let sort = null;                                                      // {k, d: 1 오름 | -1 내림}
