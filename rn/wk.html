@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>주간 관제 · 가동포털</title>
-<link rel="stylesheet" href="rn.css?v=1797990626">
+<link rel="stylesheet" href="rn.css?v=1797991668">
 <style>
 .wkS { display: grid; grid-template-columns: repeat(9, 1fr); overflow: hidden; margin-bottom: 16px; }
 .wkS button { position: relative; padding: 11px 13px 12px; border-right: 1px solid var(--line); text-align: left; min-width: 0; transition: background-color .15s; }
@@ -79,7 +79,7 @@ table.et { font-size: 13.5px; } .et th, .et td { height: 36px; } .et th.c0 { wid
 @media (max-width: 1420px) { .rgS > div { padding: 12px 10px; gap: 9px; } .rgS .n b { font-size: 21px; } .wkS .col { width: 20px; } .wkS .cols { gap: 7px; } }
 </style></head><body>
 <main class="page" id="pg"></main>
-<script src="rn.js?v=1797990626"></script><script src="viz.js?v=1797990626"></script><script src="bridge.js?v=1797990626"></script>
+<script src="rn.js?v=1797991668"></script><script src="viz.js?v=1797991668"></script><script src="bridge.js?v=1797991668"></script>
 <script>
 (async function () {
   const { $, $$, esc, num, T } = RN, CUR = 'wk.html';
@@ -167,7 +167,7 @@ table.et { font-size: 13.5px; } .et th, .et td { height: 36px; } .et th.c0 { wid
         + '<tr class="ex" hidden><td colspan="9">' + (e.note ? '<div class="vd">' + esc(e.note) + '</div>' : '') + ct(e.con) + '</td></tr>').join('') + '</tbody></table></div></section>'; };
   const pgS = () => '<section class="card pgS en" style="--i:9">' + W.pg.map((p) => p.hd ? '<div class="hd"><b>' + esc(p.b) + '</b><span>' + esc(p.s).replace(' · ', '<br>') + '</span></div>' : '<div><div class="nm">' + esc(p.b) + '</div>' + p.pr.map((r, i) => '<div class="wr ' + esc(r.c) + '"><span>' + (i ? '생산' : '판매') + '</span>' + mb(r.w, r.u) + '<b>' + esc(r.v) + '</b></div>').join('') + '</div>').join('') + '</section>';
   const weeks = () => W.weeks.map((w, i) => { const col = (x, nm) => '<div class="col ' + esc(x[1]) + '" style="--h:' + pc(x[2]) + '%;--tk:' + pc(x[3]) + '%" data-tip="' + esc(w.d) + ' · ' + nm + '|' + esc(x[0]) + '|기준 ' + esc(x[3]) + '"><b>' + esc(x[0]) + '</b><i></i><u style="bottom:' + pc(x[3]) + '%"></u><em>' + nm + '</em></div>';
-    return '<button aria-pressed="' + (i === S.wk) + '" data-w="' + i + '"><div class="cols">' + col(w.o, '주문') + col(w.s, '소재') + '</div><div class="dt">' + esc(w.d) + '</div><div class="pl"><span>계획 <b>' + esc(w.t) + '</b>톤</span>' + (w.em ? '<em>' + esc(w.em) + '</em>' : '') + '</div></button>'; }).join('');
+    return '<button aria-pressed="' + (i === S.wk) + '" data-w="' + i + '"><div class="cols">' + col(w.o, '주문') + col(w.s, '소재') + '</div><div class="dt">' + esc(w.d) + '</div><div class="pl"><span>판매재 생산 <b>' + esc(w.t) + '</b>톤</span>' + (w.em ? '<em>' + esc(w.em) + '</em>' : '') + '</div></button>'; }).join('');
   /* 고른 주 합계: 주문 확보 · 편성 · 소재 매치 고리 */
   const rings = () => { const t = (W.cur.rows || []).find((r) => r.k === 'tt'); if (!t || !t.st) return ''; const V = RN.viz, st = t.st, ring = (x, c, tick) => x ? V.donut(null, { pct: parseFloat(x.p) || 0, c: x.b ? 'bad' : c, tick, size: 92, w: 10, label: esc(x.p) }) : '';
     return '<section class="card rgS en" style="--i:2"><div><div><div class="l">' + esc(W.weeks[S.wk].d) + ' 계획</div><div class="n"><b data-n="' + num(t.plan) + '">' + esc(t.plan) + '</b><small>톤</small></div></div></div>'

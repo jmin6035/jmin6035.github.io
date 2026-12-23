@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>현황 · 가동포털</title>
-<link rel="stylesheet" href="rn.css?v=1797990626">
+<link rel="stylesheet" href="rn.css?v=1797991668">
 <style>
 .viz { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
 .vc { padding: 14px 20px 8px; position: relative; overflow: hidden; --e: var(--g); --es: var(--g-soft); --em: var(--g-mid); }
@@ -45,7 +45,7 @@
 @media (max-width: 1420px) { .vk b { font-size: 20px; } .vk { gap: 16px; } .hmg { grid-template-columns: 52px repeat(var(--n), 1fr) 66px; gap: 2px; } }
 </style></head><body>
 <main class="page" id="pg"></main><div class="tip" id="tip"></div>
-<script src="rn.js?v=1797990626"></script><script src="bridge.js?v=1797990626"></script>
+<script src="rn.js?v=1797991668"></script><script src="bridge.js?v=1797991668"></script>
 <script>
 (async function () {
   const { $, $$, esc, num, T } = RN, CUR = 'home.html';
@@ -152,7 +152,9 @@
   try {
     const [a, b] = await Promise.all([RN.old('hy.html', { ready: '.hy-g .hy-num', root: '#ct-main' }), RN.old('gyehoek.html', { ready: '.gk-wrap table', root: '#gk-plan' })]);
     hy = a; RN.setFresh(RN.frame(a.doc, { nav: NAV, fresh: null }).fresh);
-    const G = readGk(b.doc); b.close(); render(readHy(a.doc), G, true);
+    let G = readGk(b.doc), sig = ''; const snap = () => JSON.stringify([readHy(a.doc), readGk(b.doc)]); render(readHy(a.doc), G, true); sig = snap();
+    const again = () => { if (busy) return; const s2 = snap(); if (s2 === sig) return; sig = s2; G = readGk(b.doc); document.body.classList.add('noanim'); render(readHy(a.doc), G, false); };   /* 늦게 온 자료로 옛 화면이 다시 그려지면 따라 그린다 */
+    a.watch(again); b.watch(again, '#gk-plan');
   } catch (e) { RN.fail(pg, e); }
 })();
 </script></body></html>

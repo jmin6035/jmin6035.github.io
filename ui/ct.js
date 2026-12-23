@@ -275,7 +275,8 @@
         if (part.length < 1000) break;
       }
       const out = [], pw = PW();
-      for (const x of all) { try { out.push(await GP.decryptJSON(JSON.parse(x.payload), pw)); } catch (e) { /* 다른 암호 */ } }
+      const dec = await Promise.all(all.map((x) => GP.decryptJSON(JSON.parse(x.payload), pw).catch(() => null)));   /* 12/23: 줄마다 차례로 풀던 것을 한꺼번에(순서는 그대로) */
+      for (const d of dec) if (d) out.push(d);
       return out;
     },
     async push(ev) {

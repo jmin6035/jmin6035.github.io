@@ -6,7 +6,7 @@
   const PWK = 'cgl-analysis-pw';
   async function settle(doc, root, quiet, max) {       // 숫자 올라가기 · 늦게 뜨는 표가 멈출 때까지
     let last = '', same = 0; const t0 = Date.now();
-    while (Date.now() - t0 < (max || 20000)) { const el = typeof root === 'string' ? doc.querySelector(root) : (root || doc.body); const h = el ? el.innerHTML.length + '|' + el.textContent.slice(-400) : ''; if (h && h === last) { if (++same >= (quiet || 3)) return true; } else same = 0; last = h; await sleep(120); }
+    while (Date.now() - t0 < (max || 20000)) { const el = typeof root === 'string' ? doc.querySelector(root) : (root || doc.body); const h = el ? el.innerHTML.length + '|' + el.textContent.slice(-400) : ''; if (h && h === last) { if (++same >= (quiet || 3)) return true; } else same = 0; last = h; await sleep(200); }
     return false;
   }
   function lockForm(msg) {
@@ -37,6 +37,8 @@
       const api = { get doc() { return doc(); }, get win() { return f.contentWindow; }, frame: f,
         wait: () => settle(doc(), o.root, o.quiet, o.max),
         click: async (sel, root) => { const el = typeof sel === 'string' ? doc().querySelector(sel) : sel; if (!el) return false; el.click(); await sleep(60); await settle(doc(), root || o.root, o.quiet, o.max); return true; },
+        /* 옛 화면이 처음 읽은 뒤에 더 그려지면(늦게 오는 자료) 알려 준다 — 새 화면이 다시 읽어 고쳐 그리게(12/23 검수: 현황 값이 열 때마다 달랐음) */
+        watch: (cb, sel) => { let tm = 0; const el = doc().querySelector(sel || o.root) || doc().body; const mo = new MutationObserver(() => { clearTimeout(tm); tm = setTimeout(cb, 350); }); mo.observe(el, { childList: true, subtree: true, characterData: true }); return mo; },
         close: () => f.remove() };
       return api;
     }

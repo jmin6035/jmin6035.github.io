@@ -22,7 +22,7 @@
     EVD = {}; const LR = X['latest.plan'] && (X['latest.plan'].result || X['latest.plan']);
     for (const c of (LR && LR.cal) || []) if (c.event) EVD[`${c.line}|${c.date}`] = { nm: String(c.event).split(' · ')[0], full: (+c.blackout || 0) >= 1380 };
     for (const [d, l, k, mn] of ((X.integrated || {}).colorDown || [])) { const nm = { sd: 'S/D', repair: '수리', jr: '정기수리', plan: '휴지', clean: '청소' }[k]; if (nm && !EVD[`${l}|${d}`]) EVD[`${l}|${d}`] = { nm, full: +mn >= 1380 }; }
-    if (D && D.groups) D.groups.sort((a, b) => (GO.indexOf(a.key) + 1 || 99) - (GO.indexOf(b.key) + 1 || 99)); load(); });
+    if (D && D.groups) D.groups.sort((a, b) => (GO.indexOf(a.key) + 1 || 99) - (GO.indexOf(b.key) + 1 || 99)); draw(); load(); });   /* 12/23: 공유 저장소(조치 상태 · 원인) 읽기가 8초쯤 걸려 화면이 그동안 비어 있었음 → 표를 먼저 그리고, 저장값이 오면 다시 그림 */
 
   async function load() { try { EV = (await CT.store.events()).filter((e) => e && e.t === 'suju'); } catch (e) { EV = []; } draw(); }
   const evMap = (kind) => { const m = {}; for (const e of EV) if (e.kind === kind && e.id) m[e.id] = e; return m; };

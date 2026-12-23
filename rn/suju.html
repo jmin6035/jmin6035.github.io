@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>그룹별 · 가동포털</title>
-<link rel="stylesheet" href="rn.css?v=1797990626">
+<link rel="stylesheet" href="rn.css?v=1797991668">
 <style>
 .pn { padding: 0; overflow: hidden; margin-bottom: 16px; }
 .calh .sp { flex: 1; } .calh .nt { font-size: 13.5px; color: var(--ink3); white-space: nowrap; } .calh .nt b { color: var(--ink); font-weight: 700; }
@@ -105,7 +105,7 @@ table.xt { border-collapse: separate; border-spacing: 0; width: 100%; font-size:
 @media (max-width: 1420px) { .gmx { grid-template-columns: 120px repeat(3, 1fr); gap: 0 12px; } .gm { grid-template-columns: 1fr 52px; gap: 6px; } .k4 .vdn { width: 70px !important; height: 70px !important; } }
 </style></head><body>
 <main class="page" id="pg"></main>
-<script src="rn.js?v=1797990626"></script><script src="bridge.js?v=1797990626"></script><script src="viz.js?v=1797990626"></script>
+<script src="rn.js?v=1797991668"></script><script src="bridge.js?v=1797991668"></script><script src="viz.js?v=1797991668"></script>
 <script>
 const K = (function () {
   const esc = RN.esc, $ = RN.$, $$ = RN.$$;
@@ -284,7 +284,8 @@ const X = (function () {
     + fold(C.t, '라인 · 그룹별 계획과 실적 · 톤', '<div class="calh"><div class="legend" style="margin-left:0"><span><i style="background:var(--card);box-shadow:inset 0 -3px 0 var(--ink)"></i>M/C · S/D</span><span><i style="background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--ink) 9%,var(--card)) 0 4px,var(--card) 4px 8px)"></i>정지 · 휴지</span><span><i style="background:var(--today)"></i>오늘</span><span><i style="background:var(--g-soft)"></i>확정된 생산주</span><span><i style="background:var(--warn-soft)"></i>수주 중</span><span class="bad">빨강 = 실적이 계획 미달</span></div><span class="sp"></span>' + K.xlb('.sj2-calc .xbtn') + '</div><div class="gw mx" style="--mx:640px"><table class="gt sc"><colgroup><col style="width:92px"><col style="width:46px">' + C.days.map(() => '<col>').join('') + '<col style="width:62px"></colgroup><thead>' + ch + '</thead><tbody>' + cb + '</tbody></table></div>', ' id="calf"')
     + fold('기준·사양', '신호등 기준 · 용어 · 산식', '<h3>신호등 기준</h3><div class="gw">' + K.T(S.tb) + '</div><h3>용어·산식</h3><dl class="dl">' + S.dl.map((x) => '<dt>' + esc(x[0]) + '</dt><dd>' + ton(x[1]) + '</dd>').join('') + '</dl>');
   RN.ink(); RN.seg($('#ent')); RN.count($('#pg')); VZ.bind(pg);
-  $$('.xt.ac select').forEach((s, i) => { const os = old.doc.querySelectorAll('table.sj2-act select.sj-in')[i]; if (os) { s.value = os.value; s.addEventListener('change', () => X.set(os, s.value)); } });
+  const osel = (i) => old.doc.querySelectorAll('table.sj2-act select.sj-in')[i]; const syncSel = () => $$('.xt.ac select').forEach((s, i) => { const os = osel(i); if (os && document.activeElement !== s) s.value = os.value; });
+  $$('.xt.ac select').forEach((s, i) => { s.addEventListener('change', () => { const os = osel(i); if (os) X.set(os, s.value); }); }); syncSel(); old.watch(syncSel, '#ct-main');   /* 조치 상태(공유 저장소)는 표보다 늦게 온다 */
   const mx = $('.xt.mx'); let ent = '', grp = 'all';
   const apply = () => { $$('[data-e]', $('#pg')).forEach((x) => { const k = x.dataset.k; let hide = !!ent && x.dataset.e !== ent; if (k === 'dt') hide = hide || !x.previousElementSibling.classList.contains('op'); if (grp !== 'all' && k && k !== 'sub') hide = hide || x.dataset.mx !== grp; x.hidden = hide; }); $$('tr.g', mx).forEach((r) => r.classList.toggle('sel', grp !== 'all' && r.dataset.mx === grp)); };
   mx.addEventListener('click', (e) => { const r = e.target.closest('tr.g'); if (!r) return; r.classList.toggle('op'); apply(); });
