@@ -52,7 +52,13 @@
     return { t: c.cst === '입고 대기' ? '입고일 미정' : '소재 없음', k: 'no' };
   }
   const kOf = (l, i) => l + i + JSON.stringify(picked(l, i).filter((o) => req(o) > 0.05).map((o) => [o.id, req(o)]));
-  let lt = 0; function later() { if (lt) return; lt = setTimeout(() => { lt = 0; for (const l of LINES) for (let i = 0; i < D.weeks.length; i++) if (!CACHE.has(kOf(l, i))) { seq(l, i); if (tab === 'all') draw(); return; } }, 20); }
+  /* 12/23 사용자 '로딩이 너무 오래 걸린다': 전체 표가 뜰 때마다 라인 4 × 주차 5 의 작업 순서를 새로 짜느라 8초쯤 걸렸음 → 가능일수 숫자 두 개만 localStorage 에 적어 둠(선정 주문 · 요청량 · 주문 자료 시각 · 주 시작일이 같으면 그 값). 작업 순서 자체는 주간 · 계약번호 탭을 열 때 계산 */
+  const DQK = 'wselm-dq-v1', hsh = (t) => { let h = 5381; for (let i = 0; i < t.length; i++) h = ((h << 5) + h + t.charCodeAt(i)) | 0; return (h >>> 0).toString(36) + t.length.toString(36); };
+  let DQ = null; const dqAll = () => { if (!DQ) { try { DQ = JSON.parse(localStorage.getItem(DQK) || '{}') || {}; } catch (e) { DQ = {}; } } return DQ; };
+  const dqKey = (l, i) => { const w = D.weeks[i], t = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10); return l + '|' + w.k + '|' + hsh(kOf(l, i) + '|' + ((D.at && D.at.orders) || '') + '|' + (t > w.a ? t : w.a) + '|' + ((S && (S.created || S.savedAt || S.built)) || '')); };
+  const dqGet = (l, i) => { const v = dqAll()[dqKey(l, i)]; return v ? { days: v[0], av: v[1] } : null; };
+  const dqPut = (l, i, q) => { try { const A = dqAll(), k = dqKey(l, i); if (A[k]) return; A[k] = [Math.round(q.days * 1000) / 1000, Math.round(q.av * 1000) / 1000, Date.now()]; const ks = Object.keys(A); if (ks.length > 400) ks.sort((a, b) => A[a][2] - A[b][2]).slice(0, ks.length - 300).forEach((x) => delete A[x]); localStorage.setItem(DQK, JSON.stringify(A)); } catch (e) { /* 저장 못 해도 계산은 됨 */ } };
+  let lt = 0; function later() { if (lt) return; lt = setTimeout(() => { lt = 0; for (const l of LINES) for (let i = 0; i < D.weeks.length; i++) if (!CACHE.has(kOf(l, i)) && !dqGet(l, i)) { dqPut(l, i, seq(l, i)); if (tab === 'all') draw(); return; } }, 20); }
   function seq(l, i) {                                                  // 라인 · 주차의 작업 순서 → 줄마다 생산 예정일 · 누계 일수
     const os = picked(l, i).filter((o) => req(o) > 0.05), key = kOf(l, i); if (CACHE.has(key)) return CACHE.get(key);
     const rows = os.map((o, n) => { const k = o.id.lastIndexOf('-'), r = { con: o.id.slice(0, k), ln: o.id.slice(k + 1), key: o.id, id: n, qv: req(o), qvKg: false, t: req(o), thk: +o.thk, wdt: +o.wdt, top: o.top, pre: [], tline: l, o }; C.fill(r); r.t = req(o); return r; });
@@ -61,7 +67,7 @@
     let d = w.a > TODAY ? w.a : TODAY, left = 0, first = true; const dn = (B.down || {})[l] || {}, open = (x) => Math.max(0, cap - (dn[x] || 0));
     const tl = st.map((z) => { let m = z.run + z.dm; if (first) { left = open(d); first = false; } while (left < 1) { d = addD(d, 1); left = open(d); } let s = d; while (m > left) { m -= left; d = addD(d, 1); left = open(d); } left -= m; const mt = mat(z.x.o); return { ...z, d0: s, d1: d, over: d > w.b, mt, late: mt.k === 'no' || (mt.d && mt.d >= s), cd: z.cum / cap }; });
     const run = sum(tl, (z) => z.run), dm = sum(tl, (z) => z.dm), t = sum(tl, (z) => z.x.t), from = w.a > TODAY ? w.a : TODAY; let av = 0; for (let x = from; x <= w.b; x = addD(x, 1)) av += open(x) / cap;
-    const r = { tl, run, dm, t, days: (run + dm) / cap, av, miss: rows.length - ok.length, tph: run ? t / (run / 60) : 0 }; CACHE.set(key, r); return r;
+    const r = { tl, run, dm, t, days: (run + dm) / cap, av, miss: rows.length - ok.length, tph: run ? t / (run / 60) : 0 }; CACHE.set(key, r); dqPut(l, i, r); return r;
   }
 
   // ---------- 화면 ----------
@@ -78,7 +84,7 @@
     let h = `<section class="card" data-noexport><table class="wm-t"><thead><tr><th>라인</th><th>구분</th>${W.map((w, i) => `<th>${wn(i)}<small>${w.lab}${CLOSED.has(w.k) ? ' 마감' : ''}</small></th>`).join('')}<th>계</th></tr></thead>`;
     const blk = (nm, ls) => { const P = W.map((_, i) => sum(ls, (l) => plan(l, i))), K = W.map((_, i) => sum(ls, (l) => sum(picked(l, i), req))), one = ls.length === 1;
       const KP = W.map((_, i) => sum(ls, (l) => { const T = new Set(D.targets.filter((t) => t.l === l && t.w[i] > 0.05).map((t) => gkT(t.g) + '|' + t.pk)); return sum(picked(l, i).filter((o) => T.has(gkO(o) + '|' + o.pk)), req); }));   // 12/23: 선정 중 가동계획에 있는 그룹 · 품명 몫
-      const Q = one ? W.map((_, i) => (CACHE.has(kOf(ls[0], i)) ? seq(ls[0], i) : null)) : null; if (one && Q.includes(null)) later();
+      const Q = one ? W.map((_, i) => (CACHE.has(kOf(ls[0], i)) ? seq(ls[0], i) : dqGet(ls[0], i))) : null; if (one && Q.includes(null)) later();
       return `<tbody class="${one ? '' : 'sum'}"><tr><td class="ln" rowspan="${one ? 5 : 4}">${nm}</td><td class="rh">가동계획</td>${P.map((v) => `<td>${n0(v)}</td>`).join('')}<td>${n0(sum(P, (v) => v))}</td></tr>
         <tr class="k"><td class="rh">선정</td>${K.map((v) => `<td>${n0(v)}</td>`).join('')}<td>${n0(sum(K, (v) => v))}</td></tr><tr><td class="rh">계획 품명 선정</td>${KP.map((v) => `<td>${n0(v)}</td>`).join('')}<td>${n0(sum(KP, (v) => v))}</td></tr><tr><td class="rh">과부족</td>${P.map((v, i) => df(K[i] - v)).join('')}${df(sum(K, (v) => v) - sum(P, (v) => v))}</tr>
         ${one ? `<tr><td class="rh">가능일수</td>${Q.map((q) => !q ? '<td class="mu">계산 중</td>' : `<td class="${q.days > q.av + 0.05 ? 'lo' : ''}">${n1(q.days)}<small> / ${n1(q.av)}일</small></td>`).join('')}<td>${Q.includes(null) ? '' : n1(sum(Q, (q) => q.days)) + '<small>일</small>'}</td></tr>` : ''}</tbody>`; };
@@ -138,7 +144,7 @@
       const f = async (n) => { const e = await GP.latest(n); if (!e) throw new Error('자료 없음: ' + n); return e; };
       const [k, w, c, s] = await Promise.all(['wsel_key.enc.json', 'wsel.enc.json', 'capcalc.enc.json', 'sched.enc.json'].map(f));
       MK = (await GP.decryptJSON(k, pw)).k; [D, B, S] = await Promise.all([GP.decryptJSON(w, MK), GP.decryptJSON(c, pw), GP.decryptJSON(s, pw)]); C.setB(B); C.setChg(true);
-      const b = await pull(SK), cl = await pull(SK + '_close'); SEL = (b && b.d.sel) || {}; if (b) SAVED = { at: b.at, who: b.who }; HAND = { weeks: (cl && cl.d.weeks) || [], open: (cl && cl.d.open) || [] }; shut(); wk = nc(); await logs();   // 처음 고르는 주 = 마감 안 된 1주차(mk/mk.js 와 같게)
+      const [b, cl] = await Promise.all([pull(SK), pull(SK + '_close')]); SEL = (b && b.d.sel) || {}; if (b) SAVED = { at: b.at, who: b.who }; HAND = { weeks: (cl && cl.d.weeks) || [], open: (cl && cl.d.open) || [] }; shut(); wk = nc(); await logs();   // 처음 고르는 주 = 마감 안 된 1주차(mk/mk.js 와 같게)
       localStorage.setItem(PW_KEY, pw); $('#wm-lock').hidden = true; $('#wm-main').hidden = false; draw();
       setInterval(async () => { if (!document.hidden) try { const c_ = shut(); if ((await logs()) || c_) draw(); } catch (e) { /* 다음에 */ } }, 60000);
       window.WSELM_PULL = async () => { const k = await logs(); if (k) draw(); return k; };   // 새 판(rn/wselm.html)이 마케팅 저장값을 바로 받을 때 부름

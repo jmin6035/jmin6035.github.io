@@ -16,9 +16,23 @@
   /* 푼 키는 이 화면이 떠 있는 동안 메모리에만 둠(같은 파일을 화면·관제 띠가 두 번 풀 때 PBKDF2 60만 회를 다시 하지 않게).
      꺼낼 수 없는 키(extractable = false)이고 localStorage·sessionStorage 에는 쓰지 않음 — 화면을 닫으면 사라짐 */
   const KEYS = new Map();
+  /* 12/23 사용자 '로딩이 너무 오래 걸린다': 화면 하나가 게시 파일 6~10개를 읽는데 파일마다 PBKDF2 60만 회를 새로 해서 화면을 열 때마다 몇 초씩 걸렸음.
+     푼 키를 이 브라우저의 IndexedDB 에 둠 → 같은 파일은 다음 화면부터 바로 풂. 꺼낼 수 없는 키(extractable = false) 그대로 넣고, 이름에는 암호 대신 암호의 SHA-256 을 씀. 3일 지난 것은 지움 */
+  const KDB = (() => {
+    let dbp = null; const DAY3 = 3 * 864e5;
+    const open = () => dbp || (dbp = new Promise((ok) => { try { const r = indexedDB.open('gp-keys', 1); r.onupgradeneeded = () => r.result.createObjectStore('k'); r.onsuccess = () => ok(r.result); r.onerror = r.onblocked = () => ok(null); } catch (e) { ok(null); } }));
+    const run = async (mode, f) => { const db = await open(); if (!db) return null; return new Promise((ok) => { try { const t = db.transaction('k', mode), q = f(t.objectStore('k')); t.oncomplete = () => ok(q && q.result); t.onerror = t.onabort = () => ok(null); } catch (e) { ok(null); } }); };
+    return { get: async (id) => { const v = await run('readonly', (s) => s.get(id)); return v && v.k && Date.now() - v.t < DAY3 ? v.k : null; },
+      put: (id, k) => run('readwrite', (s) => { s.put({ k, t: Date.now() }, id); if (Math.random() < 0.03) s.openCursor().onsuccess = (e) => { const c = e.target.result; if (c) { if (Date.now() - c.value.t > DAY3) c.delete(); c.continue(); } }; return null; }) };
+  })();
+  const pwId = async (pw) => b64(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode('gp-key|' + pw))));
   function key(pw, salt, iter) {
     const id = iter + '|' + b64(salt) + '|' + pw;
-    if (!KEYS.has(id)) { const p = derive(pw, salt, iter); KEYS.set(id, p); p.catch(() => KEYS.delete(id)); }
+    if (!KEYS.has(id)) {
+      const p = (async () => { let did = null; try { if (typeof indexedDB !== 'undefined') { did = iter + '|' + b64(salt) + '|' + await pwId(pw); const k = await KDB.get(did); if (k) return k; } } catch (e) { did = null; }
+        const k = await derive(pw, salt, iter); if (did) KDB.put(did, k).catch(() => {}); return k; })();
+      KEYS.set(id, p); p.catch(() => KEYS.delete(id));
+    }
     return KEYS.get(id);
   }
   GP.encryptJSON = async function (obj, pw, label) {

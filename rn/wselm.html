@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>주차별 대상재 · 가동포털</title>
-<link rel="stylesheet" href="rn.css?v=1798008003">
+<link rel="stylesheet" href="rn.css?v=1798011176">
 <style>
 /* 주차 판: 계 + 6주 */
 .wkc { display: grid; grid-template-columns: 220px repeat(6, 1fr); margin-bottom: 16px; overflow: hidden; }
@@ -85,7 +85,7 @@ details.wkt { border-top: 1px solid var(--line); } details.wkt > summary { curso
 @media (max-width: 1420px) { .xt.pt { font-size: 12.5px; } .xt.pt th, .xt.pt td { padding: 0 5px; } .xt.pt td.gb { min-width: 104px; } .xt.pt td.gb .trk { width: 48px; margin-right: 5px; } .lgs { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; } .lgs.one { grid-template-columns: 1fr !important; } .lgs.one .lgc .lp { grid-template-columns: repeat(2, 1fr); } }
 </style></head><body>
 <main class="page" id="pg"></main>
-<script src="rn.js?v=1798008003"></script><script src="viz.js?v=1798008003"></script><script src="bridge.js?v=1798008003"></script>
+<script src="rn.js?v=1798011176"></script><script src="viz.js?v=1798011176"></script><script src="bridge.js?v=1798011176"></script>
 <script>
 (async function () {
   const { $, $$, esc, num, T } = RN, CUR = 'wselm.html';
@@ -171,7 +171,8 @@ details.wkt { border-top: 1px solid var(--line); } details.wkt > summary { curso
   const asH = () => esc(W.at).replace(/(\d+\/\d+ \d+:\d+)/g, '<b>$1</b>');
   let wkcH = '', nW = 6;
   async function open() {                                    // 옛 틀을 띄워 전체 표 · 기준 시각 · 주차 판을 읽는다
-    const o = await RN.old('wselm.html', { ready: '.wm-b table', root: '#wm-main' }); if (old) old.close(); old = o;
+    const o = await RN.old('wselm.html', { ready: '.wm-b table', root: '#wm-main', max: 900 }); if (old) old.close(); old = o;   // 12/23: 가능일수 계산이 끝나기를 기다리지 않고 표부터 — 채워지면 아래 watch 가 다시 그림
+    old.watch(() => { if (busy || !V || V.tab !== 'all') return; const v = readView(old.doc); if (v.tab === 'all' && v.t) { V = v; draw(); } }, '#wm-main');
     RN.setFresh(RN.frame(old.doc, { nav: NAV, fresh: null }).fresh);
     await press('[data-tab="all"]'); V = readView(old.doc);
     const hd = V.t.head[0].x.filter((c) => c.h), rhRow = (nm) => [...V.t.body].reverse().find((r) => r.x.some((c) => /\brh\b/.test(c.c || '') && c.t === nm)), tot = ['가동계획', '선정', '과부족'].map((nm) => { const r = rhRow(nm); return r ? r.x.filter((c) => !/\b(ln|rh)\b/.test(c.c || '')).map((c) => c.t) : []; });   /* 12/23 검수: '계획 품명 선정' 줄이 생겨 마지막 3줄로 잡으면 밀림 → 줄 이름(맨 아래 = 전 라인) */
