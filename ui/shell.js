@@ -7,7 +7,7 @@
 (function () {
   'use strict';
   /* 12/18 사용자 '누를 때마다 그래프나 숫자가 올라가고 — 전문가가 만든 티': 사이트 공통 움직임(ui/motion.js) */
-  if (!window.GPM && !document.querySelector('script[src*="ui/motion.js"]')) { const ms = document.createElement('script'); ms.src = 'ui/motion.js?v=1218f'; ms.defer = true; (document.head || document.documentElement).appendChild(ms); }
+  if (!window.GPM && !document.querySelector('script[src*="ui/motion.js"]')) { const ms = document.createElement('script'); ms.src = 'ui/motion.js?v=1223a'; ms.defer = true; (document.head || document.documentElement).appendChild(ms); }
   /* 11/12 사용자 '전부 진행해서 가상의 사이트를 만들어 봐 — 내가 먼저 보게': 새 양식 미리보기. 주소에 ?ui=v2 → 이 브라우저에서 계속 새 양식(ui/v2.css), ?ui=old → 원래대로. 기본은 원래 양식 */
   // 11/12 사용자 '본 사이트에 적용' — 새 양식이 기본. ?ui=old = 이전 양식(기억), ?ui=v2 = 새 양식으로 되돌림
   /* 11/18 사용자 '추천해준 안으로 예시 사이트 만들어봐': preview/ 예시(통합안)에서만 메뉴를 바꿈(preview/pv.js 가 PV_MENU 를 줌). 본 화면은 PV 없음 = 그대로 */
@@ -524,7 +524,7 @@
       const to = +el.dataset.count, key = el.dataset.ck || '', dec = +(el.dataset.dec || 0);
       const from = key in last ? last[key] : 0; last[key] = to;
       const fmt = (v) => v.toLocaleString('ko-KR', { minimumFractionDigits: dec, maximumFractionDigits: dec });
-      if (from === to) { el.textContent = fmt(to); return; }
+      if (from === to || window.top !== window.self) { el.textContent = fmt(to); return; }   /* 틀 안에서는 바로 마지막 값 */
       const t0 = performance.now(), dur = 650;
       const step = (t) => { const p = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - p, 3); el.textContent = fmt(from + (to - from) * e); if (p < 1) requestAnimationFrame(step); };
       requestAnimationFrame(step);

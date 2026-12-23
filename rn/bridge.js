@@ -6,7 +6,7 @@
   const PWK = 'cgl-analysis-pw';
   async function settle(doc, root, quiet, max) {       // 숫자 올라가기 · 늦게 뜨는 표가 멈출 때까지
     let last = '', same = 0; const t0 = Date.now();
-    while (Date.now() - t0 < (max || 20000)) { const el = typeof root === 'string' ? doc.querySelector(root) : (root || doc.body); const h = el ? el.innerHTML.length + '|' + el.textContent.slice(-400) : ''; if (h && h === last) { if (++same >= (quiet || 3)) return true; } else same = 0; last = h; await sleep(300); }
+    while (Date.now() - t0 < (max || 20000)) { const el = typeof root === 'string' ? doc.querySelector(root) : (root || doc.body); const h = el ? el.innerHTML.length + '|' + el.textContent.slice(-400) : ''; if (h && h === last) { if (++same >= (quiet || 3)) return true; } else same = 0; last = h; await sleep(120); }
     return false;
   }
   function lockForm(msg) {

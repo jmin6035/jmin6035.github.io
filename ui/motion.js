@@ -5,7 +5,9 @@
 (function () {
   'use strict';
   if (window.GPM) return;
-  const RM = window.matchMedia ? matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
+  /* 12/23: 새 판(rn/)이 뒤에서 띄운 틀 안에서는 움직임 없이 바로 마지막 값을 그린다(새 화면이 값을 읽으려고 움직임이 끝나기를 기다리던 2~3초를 없앰) */
+  const FRAMED = (function () { try { return window.top !== window.self; } catch (e) { return true; } })();
+  const RM = FRAMED ? { matches: true } : (window.matchMedia ? matchMedia('(prefers-reduced-motion: reduce)') : { matches: false });
   const EASE = 'cubic-bezier(.16, 1, .3, 1)';
   const off = () => RM.matches || window.matchMedia && matchMedia('print').matches || !Element.prototype.animate;
   const big = (e) => e && e.getBoundingClientRect().height > 80;
