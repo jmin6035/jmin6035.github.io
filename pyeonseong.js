@@ -406,7 +406,9 @@
   const WSTG = [['K0', '소재 매치 전'], ['MT', '소재 매치 후'], ['WO', '작업지시']];
   let CCJ = null;
   const ccJob = (con) => { if (!CCJ) { CCJ = {}; ((X.cc && X.cc.D && X.cc.D.jobs) || []).forEach((x) => { if (x.con && (!CCJ[x.con] || (!CCJ[x.con].code && x.code))) CCJ[x.con] = x; }); } return CCJ[con] || null; };
-  const wDays = (p, w) => { const C = CAL[p](), R = C && C.raw && C.raw(); return R ? Array.from({ length: 7 }, (_, k) => addD(R.w0, 7 * w + k)) : []; };
+  /* 12/23 주 시작일 = 주간 관제 표(WKC weeks)와 같게 — 달력 w0 에서 더하면 한 주 앞당겨졌음. 자료 오기 전엔 달력 w0 */
+  const wFrom = (R, w) => { const X = window.WKC && WKC.calc ? WKC.calc(w) : null; return X && X.w && X.w.from ? X.w.from : addD(R.w0, 7 * w); };
+  const wDays = (p, w) => { const C = CAL[p](), R = C && C.raw && C.raw(); return R ? Array.from({ length: 7 }, (_, k) => addD(wFrom(R, w), k)) : []; };
   const stOf = (o) => (!o.inf ? 'NA' : o.inf.k === CTORD.K0 ? 'K0' : o.inf.k === '작업지시량' ? 'WO' : 'MT');
   const stNm = (o) => (!o.inf ? '주문진도 자료 없음' : o.inf.cat === '작업지시량' ? '작업지시' : o.inf.cat);
   function woEnrich(o) {
@@ -487,7 +489,7 @@
     const sub = (rs, k) => rs.filter((o) => o.inf && o.inf.k === k);
     const rows = Object.entries(LS).map(([ln, L]) => ({ ln, L })), all = rows.flatMap((r) => r.L);
     /* 12/6 사용자 '주간편성 니가 만든 게 맞나 · 사용자 입장': 수요일 확정 때 보는 것 = 라인별 계획 가동일 대비 소재 매치 후 작업가능일 과부족(검토 C) */
-    const R9 = CAL[p] && CAL[p]() && CAL[p]().raw && CAL[p]().raw(), WD9 = R9 ? Array.from({ length: 7 }, (_, k) => addD(R9.w0, 7 * WOS.w + k)) : [];
+    const R9 = CAL[p] && CAL[p]() && CAL[p]().raw && CAL[p]().raw(), WD9 = R9 ? Array.from({ length: 7 }, (_, k) => addD(wFrom(R9, WOS.w), k)) : [];
     const pDays = (ln) => (!R9 ? null : WD9.filter((d) => { try { const c = R9.cell(ln, d); return p === 'cg' ? (c.cap || 0) >= 1 : !c.stop; } catch (e) { return false; } }).length);
     const rDays = (L) => woAgg(L.filter((o) => o.st === 'MT' || o.st === 'WO')).h / 24;
     const pdC = (nm, L, tot) => { const pd = tot ? rows.reduce((s, r) => s + (pDays(r.ln) || 0), 0) : pDays(nm); return pd == null ? '<td><span class="mu">–</span></td>' : `<td><b>${pd}</b>일</td>`; };
@@ -511,7 +513,7 @@
     const P = plants(), today = UI.today();
     const R0 = X[P[0] || 'cg'] && CAL[P[0] || 'cg']() && CAL[P[0] || 'cg']().raw && CAL[P[0] || 'cg']().raw();
     if (!R0) { host.innerHTML = ''; return; }
-    const wk = [0, 1].map((w) => [addD(R0.w0, 7 * w), addD(R0.w0, 7 * w + 6)]);
+    const wk = [0, 1].map((w) => { return [wFrom(R0, w), addD(wFrom(R0, w), 6)]; });   /* 12/23 주 이름 = 표(주간 관제 weeks)와 같은 주 — 달력 w0 에서 더하면 한 주 앞당겨졌음 */
     const data = {}; P.forEach((p) => { data[p] = woList(p, WOS.w); });
     WOALL = P.flatMap((p) => Object.values(data[p]).flat());
     const cnt = (k) => WOALL.filter((o) => k === 'all' || o.st === k).length;

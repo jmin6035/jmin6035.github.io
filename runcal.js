@@ -83,7 +83,7 @@
   }
   function render() {
     const ms = months(), ks = Object.keys(CAL.d);
-    $('rc-sub').textContent = ms.length ? `${ms[0]} ~ ${ms[ms.length - 1]} · ${LINES.filter((l) => ks.some((k) => k.startsWith(l))).join(' · ')}` : '저장된 가동 일정 없음';
+    $('rc-sub').textContent = ms.length ? `${ms[0] === ms[ms.length - 1] ? ms[0] : ms[0] + ' ~ ' + ms[ms.length - 1]} · ${LINES.filter((l) => ks.some((k) => k.startsWith(l))).join(' · ')}` : '저장된 가동 일정 없음';
     $('rc-upd').innerHTML = SAVED ? `<i></i>저장 ${kst(SAVED.at)}${SAVED.who ? ' · ' + esc(SAVED.who) : ''}` : '';
     $('rc-save').classList.toggle('dirty', !!DIRTY); $('rc-save').textContent = DIRTY ? '저장(바뀐 것 있음)' : '저장';
     const cur = TODAY.slice(0, 7), inM = (l) => ks.filter((k) => k.startsWith(`${l}|${MON || cur}`)).map((k) => CAL.d[k]);
