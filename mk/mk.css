@@ -105,3 +105,4 @@ dialog button:not(.mk-pri,.at button){border-color:var(--strong);background:#fff
 .mk-o tfoot td,.dt_ tfoot td{box-shadow:0 24px 0 var(--head)}
 [data-v=fx] #mk-off{height:34px;border-color:var(--strong);white-space:nowrap}
 [data-v=fx] .mk-bulk button:disabled{color:#8b95a9}
+.dw.ad{width:min(1320px,97vw);height:min(940px,94vh)}
