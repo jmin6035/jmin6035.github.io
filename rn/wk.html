@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>주간 관제 · 가동포털</title>
-<link rel="stylesheet" href="rn.css?v=1797991668">
+<link rel="stylesheet" href="rn.css?v=1797993532">
 <style>
 .wkS { display: grid; grid-template-columns: repeat(9, 1fr); overflow: hidden; margin-bottom: 16px; }
 .wkS button { position: relative; padding: 11px 13px 12px; border-right: 1px solid var(--line); text-align: left; min-width: 0; transition: background-color .15s; }
@@ -72,14 +72,14 @@ table.et { font-size: 13.5px; } .et th, .et td { height: 36px; } .et th.c0 { wid
 .wkS button { padding: 12px 10px 10px; text-align: center; } .wkS .cols { display: flex; justify-content: center; align-items: flex-end; gap: 12px; height: 104px; margin-bottom: 8px; border-bottom: 1px solid var(--cell); }
 .wkS .col { position: relative; width: 26px; height: 78px; } .wkS .col i { position: absolute; left: 0; bottom: 0; width: 100%; height: var(--h); border-radius: 5px 5px 0 0; background: var(--ink2); transform-origin: bottom; animation: vup .8s var(--ease) both .15s; } @keyframes vup { from { transform: scaleY(0); } }
 .wkS .col.bad i { background: var(--bad); } .wkS .col.warn i { background: var(--warn); } .wkS .col b { position: absolute; left: 50%; transform: translateX(-50%); bottom: calc(max(var(--h), var(--tk)) + 4px); font-size: 12.5px; font-weight: 720; white-space: nowrap; } .wkS .col.bad b { color: var(--bad); } .wkS .col.warn b { color: var(--warn); } .wkS .col u { position: absolute; left: -4px; right: -4px; height: 2px; background: var(--ink); z-index: 1; } .wkS .col em { position: absolute; left: 50%; transform: translateX(-50%); bottom: -19px; font-style: normal; font-size: 12px; color: var(--ink3); white-space: nowrap; }
-.wkS .dt { justify-content: center; margin-top: 22px; } .wkS .pl { justify-content: center; gap: 8px; margin: 1px 0 0; }
+.wkS .dt { justify-content: center; margin-top: 22px; } .wkS .pl { justify-content: center; gap: 0 8px; margin: 1px 0 0; flex-wrap: wrap; }
 .rgS { display: grid; grid-template-columns: 1fr 1.25fr 1.25fr 1.25fr 1fr; overflow: hidden; margin-bottom: 16px; } .rgS > div { padding: 14px 18px; border-right: 1px solid var(--line); min-width: 0; display: flex; align-items: center; gap: 14px; } .rgS > div:last-child { border-right: 0; }
 .rgS .l { font-size: 13.5px; font-weight: 650; color: var(--ink2); white-space: nowrap; } .rgS .n { display: flex; align-items: baseline; gap: 5px; white-space: nowrap; } .rgS .n b { font-size: 26px; font-weight: 760; letter-spacing: -.03em; } .rgS .n small { font-size: 13.5px; color: var(--ink3); } .rgS .s { font-size: 13.5px; color: var(--ink3); line-height: 1.45; white-space: nowrap; } .rgS .s b { color: var(--ink); font-weight: 700; } .rgS .s b.r, .rgS .hot b { color: var(--bad); }
 .wt th, .wt td { height: 28px !important; }
 @media (max-width: 1420px) { .rgS > div { padding: 12px 10px; gap: 9px; } .rgS .n b { font-size: 21px; } .wkS .col { width: 20px; } .wkS .cols { gap: 7px; } }
 </style></head><body>
 <main class="page" id="pg"></main>
-<script src="rn.js?v=1797991668"></script><script src="viz.js?v=1797991668"></script><script src="bridge.js?v=1797991668"></script>
+<script src="rn.js?v=1797993532"></script><script src="viz.js?v=1797993532"></script><script src="bridge.js?v=1797993532"></script>
 <script>
 (async function () {
   const { $, $$, esc, num, T } = RN, CUR = 'wk.html';

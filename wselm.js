@@ -15,7 +15,7 @@
   const hm = (m0) => { const m = Math.round(m0); return m >= 60 ? `${Math.floor(m / 60)}시간${m % 60 ? ' ' + (m % 60) + '분' : ''}` : `${m}분`; };
   const TODAY = new Date(Date.now() + 2 * 3600e3).toISOString().slice(0, 10);          // MES 일자(07시 기준)
   const API = 'https://gatcqxrzaonjsixajrwd.supabase.co/rest/v1/cgl_capcalc', KEY = 'sb_publishable_BlfAhxz_v3yg6iJw_nbRaA_YMFAOS7K', HD = { apikey: KEY, Authorization: 'Bearer ' + KEY }, SK = /[?&]test=1/.test(location.search) ? 'wsel_test' : 'wsel';
-  let D, B, S, MK, SEL = {}, LAST = 0, SAVED = null, LKEY = null, CLOSED = new Set(), tab = 'all', wk = 0, ln = '', CACHE = new Map();
+  let D, B, S, MK, SEL = {}, LAST = 0, SAVED = null, LKEY = null, CLOSED = new Set(), HAND = { weeks: [], open: [] }, tab = 'all', wk = 0, ln = '', CACHE = new Map();
 
   // ---------- 마케팅 저장값 읽기(쓰지 않음) ----------
   const get = async (q) => { const r = await fetch(`${API}?${q}`, { headers: HD, cache: 'no-store' }); if (!r.ok) throw new Error('저장된 값을 못 읽었습니다'); return r.json(); };
@@ -36,6 +36,10 @@
   /* 12/23 마케팅 사이트(mk/mk.js)와 같은 규칙: ① 지금 주차 목록(목~수, 1주차 12/31~1/6)에 없는 주로 저장된 값은 미정 ② 요청량 = 저장값에 b(고칠 때 지시할 수 있던 양)가 있고 q ≤ b 이면 min(q, 미지시량) — 작업지시가 내려가면 같이 줄어듦 */
   const live = (s) => !!s && (!s.w || D.weeks.some((w) => w.k === s.w)), tg = (o) => (o.tgt != null ? o.tgt : Math.max(0, o.rem || 0));
   const wOf = (o) => (live(SEL[o.id]) && SEL[o.id].w) || '', req = (o) => { const s = SEL[o.id]; return !live(s) || s.q == null ? tg(o) : s.b != null && s.q <= s.b + 0.05 ? Math.min(s.q, tg(o)) : s.q; };
+  /* 마감 = mk/mk.js 와 같게(12/23): 그 주 시작(목) 전날 수요일 13시가 지났거나 손으로 닫은 주, 손으로 연 주는 열림. 13시가 지난 앞쪽 주는 '확정', 그다음 주부터 1주차 */
+  const due13 = (w) => new Date(w.k + 'T00:00:00+09:00').getTime() - 11 * 3600e3, past = (w) => Date.now() >= due13(w);
+  function shut() { const c = new Set(D.weeks.filter((w) => (past(w) || HAND.weeks.includes(w.k)) && !HAND.open.includes(w.k)).map((w) => w.k)), ch = c.size !== CLOSED.size || [...c].some((k) => !CLOSED.has(k)); CLOSED = c; return ch; }
+  const nc = () => { let i = 0; while (i < D.weeks.length - 1 && past(D.weeks[i])) i++; return i; }, wn = (i) => (i < nc() ? '확정' : `${i - nc() + 1}주차`);
   const picked = (l, i) => D.orders.filter((o) => o.l === l && wOf(o) === D.weeks[i].k), plan = (l, i) => sum(D.targets.filter((t) => t.l === l), (t) => t.w[i]);
   function mat(o) {                                                     // 소재: 매치 → 입고 예정일(컬러 소재 또는 이어진 도금 계약 소재) → 없음
     if (o.mch >= req(o) - 0.05) return { t: '매치', k: 'ok' };
@@ -66,12 +70,12 @@
   function draw() {
     const W = D.weeks, y = scrollY;
     $('#wm-main').innerHTML = `<div class="wm-top">${seg('tab', [['all', '전체'], ['wk', '주간'], ['con', '주차별 계약번호']], tab)}<span class="wm-at">주문 <b>${md(D.at.orders)} ${D.at.orders.slice(11, 16)}</b> 기준, 가동계획 <b>${md(D.at.plan)} ${D.at.plan.slice(11, 16)}</b> 반영, 마지막 저장 <b>${SAVED ? kst(SAVED.at) : '없음'}</b></span></div>
-      ${tab === 'all' ? '' : seg('wk', W.map((w, i) => [i, `${i + 1}주차`, w.lab + (CLOSED.has(w.k) ? ' 마감' : '')]), wk)}<div class="wm-b">${tab === 'all' ? allH() : tab === 'wk' ? wkH() : conH()}</div>`;
+      ${tab === 'all' ? '' : seg('wk', W.map((w, i) => [i, wn(i), w.lab + (CLOSED.has(w.k) ? ' 마감' : '')]), wk)}<div class="wm-b">${tab === 'all' ? allH() : tab === 'wk' ? wkH() : conH()}</div>`;
     scrollTo(0, y);
   }
   function allH() {
     const W = D.weeks, HR = (n, f, c, tot) => `<td class="rh">${n}</td>${W.map((w, i) => f(i)).join('')}${tot}`;
-    let h = `<section class="card" data-noexport><table class="wm-t"><thead><tr><th>라인</th><th>구분</th>${W.map((w, i) => `<th>${i + 1}주차<small>${w.lab}</small></th>`).join('')}<th>계</th></tr></thead>`;
+    let h = `<section class="card" data-noexport><table class="wm-t"><thead><tr><th>라인</th><th>구분</th>${W.map((w, i) => `<th>${wn(i)}<small>${w.lab}</small></th>`).join('')}<th>계</th></tr></thead>`;
     const blk = (nm, ls) => { const P = W.map((_, i) => sum(ls, (l) => plan(l, i))), K = W.map((_, i) => sum(ls, (l) => sum(picked(l, i), req))), one = ls.length === 1;
       const Q = one ? W.map((_, i) => (CACHE.has(kOf(ls[0], i)) ? seq(ls[0], i) : null)) : null; if (one && Q.includes(null)) later();
       return `<tbody class="${one ? '' : 'sum'}"><tr><td class="ln" rowspan="${one ? 4 : 3}">${nm}</td><td class="rh">가동계획</td>${P.map((v) => `<td>${n0(v)}</td>`).join('')}<td>${n0(sum(P, (v) => v))}</td></tr>
@@ -101,12 +105,12 @@
   const dT = (z) => (z.d0 === z.d1 ? dw(z.d0) : `${md(z.d0)}~${md(z.d1)}`);
   function conH() {
     const Ls = LINES.filter((l) => picked(l, wk).length);
-    if (!Ls.length) return `<section class="card wm-e">${wk + 1}주차에 선정한 주문이 없습니다.</section>`;
+    if (!Ls.length) return `<section class="card wm-e">${wn(wk)}에 선정한 주문이 없습니다.</section>`;
     if (!Ls.includes(ln)) ln = Ls[0];
     const q = seq(ln, wk), c = q.tl.map(chk), k = (t) => c.filter((x) => x.includes(t)).length;
     return `<div class="wm-lh">${seg('ln', LINES.map((l) => [l, l, `${picked(l, wk).length}건`]), ln)}<span class="sp"></span><button class="btn" id="wm-cp">계약번호 복사</button><button class="btn" id="wm-xl">엑셀</button></div>
       <div class="wm-k"><div class="m"><b>${n1(q.days)}<small> / ${n1(q.av)}일</small></b><span>가능일수 / 가동 가능 일수</span></div><div><b>${n0(q.t)}<small> / ${n0(plan(ln, wk))}톤</small></b><span>선정 / 가동계획</span></div><div><b>${q.tl.length}<small>건</small></b><span>주문</span></div><div><b>${n1(q.tph)}</b><span>평균 t/hr</span></div><div><b>${hm(q.dm)}</b><span>전환 휴지</span></div><div class="${k('소재 미확보') ? 'lo' : ''}"><b>${k('소재 미확보')}<small>건</small></b><span>소재 미확보</span></div><div class="${k('주차 초과') ? 'lo' : ''}"><b>${k('주차 초과')}<small>건</small></b><span>주차 초과</span></div></div>
-      <section class="card" data-noexport><table class="wm-t con"><thead><tr>${HEAD.map((t) => `<th>${t === '두께' ? '두께×폭' : t === '계약번호' ? '계약번호-행번' : t === '고객사' ? '고객사<small>최종고객사</small>' : /시간|휴지/.test(t) ? t + '<small>시:분</small>' : t}</th>`).filter((_, i) => i !== 4 && i !== 7 && i !== 10).join('')}</tr></thead><tbody>${q.tl.map((z, i) => { const o = z.x.o, f = !i || q.tl[i - 1].d0 !== z.d0, ov = z.over && !(i && q.tl[i - 1].over); return `${ov ? `<tr class="ov"><td colspan="17">여기부터 ${wk + 1}주차(${D.weeks[wk].lab}) 초과</td></tr>` : ''}<tr class="${f ? 'df' : ''}"><td><b>${i + 1}</b></td><td class="dd">${dT(z)}</td><td>${n1(z.cd)}</td><td class="cn">${esc(o.id)}</td><td><b>${esc(o.p)}</b></td><td>${o.thk}×${o.wdt}</td><td>${esc(o.top || '-')}</td><td class="tx" title="${esc(o.cus)}${o.lc ? ' / 최종 ' + esc(o.lc) : ''}">${esc(cn(o.cus))}${o.lc && cn(o.lc) !== cn(o.cus) ? `<small>${esc(cn(o.lc))}</small>` : ''}</td><td class="tx" title="${esc(o.dst)}">${esc(o.dst || '-')}</td><td>${esc(o.man || '-')}</td><td>${md(o.due)}</td><td class="kk">${n1(z.x.t)}</td><td title="${esc(z.src)}">${n1(z.th)}</td><td>${hs(z.run)}</td><td>${z.dm > 0.5 ? hs(z.dm) : '-'}</td><td class="m-${z.mt.k}">${z.mt.t}${z.mt.s ? `<small>${z.mt.s}</small>` : ''}</td><td class="lo" title="${c[i].join(', ')}">${c[i].map((x) => CS[x]).join('·')}</td></tr>`; }).join('')}</tbody><tfoot><tr><td colspan="11">${q.tl.length}건 계</td><td>${n1(q.t)}</td><td>${n1(q.tph)}</td><td>${hs(q.run)}</td><td>${hs(q.dm)}</td><td colspan="2"></td></tr></tfoot></table></section>
+      <section class="card" data-noexport><table class="wm-t con"><thead><tr>${HEAD.map((t) => `<th>${t === '두께' ? '두께×폭' : t === '계약번호' ? '계약번호-행번' : t === '고객사' ? '고객사<small>최종고객사</small>' : /시간|휴지/.test(t) ? t + '<small>시:분</small>' : t}</th>`).filter((_, i) => i !== 4 && i !== 7 && i !== 10).join('')}</tr></thead><tbody>${q.tl.map((z, i) => { const o = z.x.o, f = !i || q.tl[i - 1].d0 !== z.d0, ov = z.over && !(i && q.tl[i - 1].over); return `${ov ? `<tr class="ov"><td colspan="17">여기부터 ${wn(wk)}(${D.weeks[wk].lab}) 초과</td></tr>` : ''}<tr class="${f ? 'df' : ''}"><td><b>${i + 1}</b></td><td class="dd">${dT(z)}</td><td>${n1(z.cd)}</td><td class="cn">${esc(o.id)}</td><td><b>${esc(o.p)}</b></td><td>${o.thk}×${o.wdt}</td><td>${esc(o.top || '-')}</td><td class="tx" title="${esc(o.cus)}${o.lc ? ' / 최종 ' + esc(o.lc) : ''}">${esc(cn(o.cus))}${o.lc && cn(o.lc) !== cn(o.cus) ? `<small>${esc(cn(o.lc))}</small>` : ''}</td><td class="tx" title="${esc(o.dst)}">${esc(o.dst || '-')}</td><td>${esc(o.man || '-')}</td><td>${md(o.due)}</td><td class="kk">${n1(z.x.t)}</td><td title="${esc(z.src)}">${n1(z.th)}</td><td>${hs(z.run)}</td><td>${z.dm > 0.5 ? hs(z.dm) : '-'}</td><td class="m-${z.mt.k}">${z.mt.t}${z.mt.s ? `<small>${z.mt.s}</small>` : ''}</td><td class="lo" title="${c[i].join(', ')}">${c[i].map((x) => CS[x]).join('·')}</td></tr>`; }).join('')}</tbody><tfoot><tr><td colspan="11">${q.tl.length}건 계</td><td>${n1(q.t)}</td><td>${n1(q.tph)}</td><td>${hs(q.run)}</td><td>${hs(q.dm)}</td><td colspan="2"></td></tr></tfoot></table></section>
       <p class="wm-n">순서 · 시간은 생산 가능일 계산과 같은 규칙입니다. 이미 작업지시가 내려간 물량은 넣지 않았습니다.${q.miss ? ` 두께 · 폭을 못 찾은 ${q.miss}건은 뺐습니다.` : ''}</p>`;
   }
   const rowX = (z, i) => { const o = z.x.o, k = o.id.lastIndexOf('-'); return [i + 1, dT(z), Math.round(z.cd * 10) / 10, o.id.slice(0, k), o.id.slice(k + 1), o.p, +o.thk, +o.wdt, o.top, o.cus, o.lc || '', o.dst || '', o.man, o.due, Math.round(z.x.t * 10) / 10, Math.round(z.th * 10) / 10, Math.round(z.run), Math.round(z.dm), z.mt.t + (z.mt.s ? ' ' + z.mt.s : ''), chk(z).join(', ')]; };
@@ -114,11 +118,11 @@
     if (!window.ExcelJS) await new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'vendor/exceljs.min.js'; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
     const wb = new ExcelJS.Workbook(), H = HEAD.map((h) => (/시간|휴지/.test(h) ? h + '(분)' : h === '요청량' ? '요청량(톤)' : h)), bd = { style: 'thin', color: { argb: 'FFB8C0CC' } };
     LINES.forEach((l) => { const q = seq(l, wk); if (!q.tl.length) return; const ws = wb.addWorksheet(l, { views: [{ state: 'frozen', ySplit: 2, xSplit: 5 }] });
-      ws.addRow([`${wk + 1}주차(${D.weeks[wk].lab}) ${l} 대상재 작업 순서: ${q.tl.length}건 ${n0(q.t)}톤, 가능일수 ${n1(q.days)}일 / 가동 가능 ${n1(q.av)}일`]).font = { bold: true, size: 13 }; ws.addRow(H); q.tl.forEach((z, i) => ws.addRow(rowX(z, i)));
+      ws.addRow([`${wn(wk)}(${D.weeks[wk].lab}) ${l} 대상재 작업 순서: ${q.tl.length}건 ${n0(q.t)}톤, 가능일수 ${n1(q.days)}일 / 가동 가능 ${n1(q.av)}일`]).font = { bold: true, size: 13 }; ws.addRow(H); q.tl.forEach((z, i) => ws.addRow(rowX(z, i)));
       const n = ws.rowCount; ws.addRow(H.map((_, i) => (i === 0 ? '계' : i === 14 || i === 16 || i === 17 ? { formula: `SUM(${'ABCDEFGHIJKLMNOPQRST'[i]}3:${'ABCDEFGHIJKLMNOPQRST'[i]}${n})` } : ''))).font = { bold: true };
       ws.eachRow((r, i) => { if (i > 1) for (let c = 1; c <= H.length; c++) { const x = r.getCell(c); x.alignment = { horizontal: 'center', vertical: 'middle' }; x.border = { top: bd, bottom: bd, left: bd, right: bd }; if (i === 2) { x.font = { bold: true, color: { argb: 'FFFFFFFF' } }; x.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF1B3F5F' } }; } } });
       [6, 14, 9, 16, 7, 9, 7, 8, 12, 24, 24, 16, 9, 12, 11, 8, 13, 13, 18, 20].forEach((w, i) => (ws.getColumn(i + 1).width = w)); });
-    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([await wb.xlsx.writeBuffer()])); a.download = `주차별_대상재_${wk + 1}주차_${D.weeks[wk].a.slice(5).replace('-', '')}.xlsx`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([await wb.xlsx.writeBuffer()])); a.download = `주차별_대상재_${wn(wk)}_${D.weeks[wk].a.slice(5).replace('-', '')}.xlsx`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
   }
   document.addEventListener('click', async (e) => {
     const b = e.target.closest('button'); if (!b || !D) return; const s = b.dataset;
@@ -133,9 +137,9 @@
       const f = async (n) => { const e = await GP.latest(n); if (!e) throw new Error('자료 없음: ' + n); return e; };
       const [k, w, c, s] = await Promise.all(['wsel_key.enc.json', 'wsel.enc.json', 'capcalc.enc.json', 'sched.enc.json'].map(f));
       MK = (await GP.decryptJSON(k, pw)).k; [D, B, S] = await Promise.all([GP.decryptJSON(w, MK), GP.decryptJSON(c, pw), GP.decryptJSON(s, pw)]); C.setB(B); C.setChg(true);
-      const b = await pull(SK), cl = await pull(SK + '_close'); SEL = (b && b.d.sel) || {}; if (b) SAVED = { at: b.at, who: b.who }; CLOSED = new Set((cl && cl.d.weeks) || []); await logs();
+      const b = await pull(SK), cl = await pull(SK + '_close'); SEL = (b && b.d.sel) || {}; if (b) SAVED = { at: b.at, who: b.who }; HAND = { weeks: (cl && cl.d.weeks) || [], open: (cl && cl.d.open) || [] }; shut(); await logs();
       localStorage.setItem(PW_KEY, pw); $('#wm-lock').hidden = true; $('#wm-main').hidden = false; draw();
-      setInterval(async () => { if (!document.hidden) try { if (await logs()) draw(); } catch (e) { /* 다음에 */ } }, 60000);
+      setInterval(async () => { if (!document.hidden) try { const c_ = shut(); if ((await logs()) || c_) draw(); } catch (e) { /* 다음에 */ } }, 60000);
       window.WSELM_PULL = async () => { const k = await logs(); if (k) draw(); return k; };   // 새 판(rn/wselm.html)이 마케팅 저장값을 바로 받을 때 부름
     } catch (e) { $('#wm-lock h2').textContent = '분석 암호'; $('#wm-form').hidden = false; $('#wm-msg').textContent = /암호|자료/.test(e.message) ? e.message : '자료를 못 읽었습니다: ' + e.message; }
   }
