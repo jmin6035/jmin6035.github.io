@@ -150,7 +150,7 @@
     const u = UNDO.pop(); if (!u) return toast('취소할 입력이 없습니다');
     const ok = u.filter(([id]) => D.ord[id]);
     ok.forEach(([id, d, v]) => { const x = d ? v : BASE[id]; if (x) SEL[id] = { ...x }; else delete SEL[id]; if (!d) { DIRTY.delete(id); CONF.delete(id); } });   // 고치기 전이 저장된 상태였으면 지금 저장돼 있는 값으로
-    draw(true); toast(ok.length === 1 ? `입력 취소: ${ok[0][0]}, ${vT(SEL[ok[0][0]])}` : `입력 취소: ${ok.length}건`);
+    draw(true); toast(ok.length === 1 ? `입력 취소: ${ok[0][0]} → ${vT(SEL[ok[0][0]])}` : `입력 취소: ${ok.length}건`);
   }
   function toast(t) { $$('.mk-toast').forEach((x) => x.remove()); const e = document.createElement('div'); e.className = 'mk-toast'; e.setAttribute('role', 'status'); e.textContent = t; document.body.appendChild(e); setTimeout(() => e.remove(), 2200); }
 
