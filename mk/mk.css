@@ -126,3 +126,5 @@ dialog button:not(.mk-pri,.at button){border-color:var(--strong);background:#fff
 /* 12/23 사용자 '톤 옆에 생산일수도' */
 .dy{white-space:pre;text-decoration:none;font-weight:inherit;color:inherit}.cq{white-space:nowrap}
 .gt .dy{margin-left:-5px}
+/* 12/23 사용자 조회 권한 명단 */
+.mk-me .gp{font-size:14px;color:#3d4657;font-weight:500}
