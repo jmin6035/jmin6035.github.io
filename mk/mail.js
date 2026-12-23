@@ -37,7 +37,7 @@
   const li = (h, t) => `<td width="243" valign="top" align="left" style="padding:0 6px 0 4px;word-break:keep-all"><b>${h}</b><br><span style="font-size:13px;color:${MU}">${t}</span></td>`;
   const TXT = {
     intro: '<p style="margin:0 0 8px">안녕하십니까, 수주섹션입니다.</p><p style="margin:0">1주차({주차}) 컬러 생산대상재 선정을 요청드립니다. 아래 사이트에서 담당 주문의 생산 주차를 <b>{기한}까지</b> 입력해 주시기 바랍니다.</p>',
-    use: `<table border="0" cellspacing="0" cellpadding="0" width="${WD}" style="${FF};font-size:14px;color:${INK}"><tr>${li('① 들어가기', '본인 이름과 암호를 넣으면 담당 주문만 먼저 나옵니다.')}${li('② 라인 · 주차 선택', '라인을 고르고 넣을 주차를 누릅니다. 가동계획 톤과 부족 톤이 보입니다.')}${li('③ 주문 체크', '생산할 주문 줄을 눌러 체크합니다. 요청량은 직접 고칠 수 있습니다.')}${li('④ 주차에 넣기', '[1주차에 넣기]를 누르거나 주문을 주차로 끌어다 놓습니다.')}${li('⑤ 저장', '[저장]을 눌러야 반영됩니다.<br>저장한 뒤에도 고칠 수 있습니다.')}</tr></table><p style="margin:10px 0 0;font-size:13px;color:${MU}">잘못 넣었을 때: 주문을 체크하고 [주차 해제], 전부 다시 할 때는 [주차 초기화]. 이미 저장했으면 [조정 이력]에서 되돌리기. 마감된 주차는 바꿀 수 없습니다.</p>`,
+    use: `<table border="0" cellspacing="0" cellpadding="0" width="${WD}" style="${FF};font-size:14px;color:${INK}"><tr>${li('① 들어가기', '본인 이름과 암호를 넣으면 담당 주문만 먼저 나옵니다.')}${li('② 라인 · 주차 선택', '라인을 고르고 넣을 주차를 누릅니다. 가동계획 톤과 부족 톤이 보입니다.')}${li('③ 주문 체크', '생산할 주문 줄을 눌러 체크합니다. 요청량은 직접 고칠 수 있습니다.')}${li('④ 주차에 넣기', '[1주차에 넣기]를 누르거나 주문을 주차로 끌어다 놓습니다.')}${li('⑤ 저장', '[저장]을 눌러야 반영됩니다.<br>저장한 뒤에도 고칠 수 있습니다.')}</tr></table><p style="margin:10px 0 0;font-size:13px;color:${MU}">잘못 넣었을 때: 주문을 체크하고 [주차 해제]. 저장 전이면 [초기화], 방금 저장했으면 [저장 취소], 그 전에 저장한 것은 [조정 이력]에서 되돌리기. 마감된 주차는 바꿀 수 없습니다.</p>`,
     end: '<p>사이트 암호는 별도로 안내드리겠습니다.</p><p>감사합니다.</p>',
   };
   window.MKMail = function ({ cp, w, due, url, txt }) {
