@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>주차별 대상재 · 가동포털</title>
-<link rel="stylesheet" href="rn.css?v=1798011176">
+<link rel="stylesheet" href="rn.css?v=1798015272">
 <style>
 /* 주차 판: 계 + 6주 */
 .wkc { display: grid; grid-template-columns: 220px repeat(6, 1fr); margin-bottom: 16px; overflow: hidden; }
@@ -85,7 +85,7 @@ details.wkt { border-top: 1px solid var(--line); } details.wkt > summary { curso
 @media (max-width: 1420px) { .xt.pt { font-size: 12.5px; } .xt.pt th, .xt.pt td { padding: 0 5px; } .xt.pt td.gb { min-width: 104px; } .xt.pt td.gb .trk { width: 48px; margin-right: 5px; } .lgs { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; } .lgs.one { grid-template-columns: 1fr !important; } .lgs.one .lgc .lp { grid-template-columns: repeat(2, 1fr); } }
 </style></head><body>
 <main class="page" id="pg"></main>
-<script src="rn.js?v=1798011176"></script><script src="viz.js?v=1798011176"></script><script src="bridge.js?v=1798011176"></script>
+<script src="rn.js?v=1798015272"></script><script src="viz.js?v=1798015272"></script><script src="bridge.js?v=1798015272"></script>
 <script>
 (async function () {
   const { $, $$, esc, num, T } = RN, CUR = 'wselm.html';
@@ -168,12 +168,14 @@ details.wkt { border-top: 1px solid var(--line); } details.wkt > summary { curso
   /* 옛 화면 단추를 대신 누르고 다시 읽기 */
   async function go(fn) { if (busy) return; busy = true; $('#bd').classList.add('busy'); try { await fn(); V = readView(old.doc); draw(1); } catch (e) { RN.fail($('#bd'), e); } $('#bd').classList.remove('busy'); busy = false; }
   const press = async (sel) => { const el = old.doc.querySelector(sel); if (el && !el.classList.contains('on')) await old.click(el, '#wm-main'); };
-  const asH = () => esc(W.at).replace(/(\d+\/\d+ \d+:\d+)/g, '<b>$1</b>');
+  const asH = () => esc(String(W.at).replace(/기준,/, '기준(2시간마다),').replace(/마지막 저장/, '마지막 신청 저장')).replace(/(\d+\/\d+ \d+:\d+)/g, '<b>$1</b>');
   let wkcH = '', nW = 6;
   async function open() {                                    // 옛 틀을 띄워 전체 표 · 기준 시각 · 주차 판을 읽는다
     const o = await RN.old('wselm.html', { ready: '.wm-b table', root: '#wm-main', max: 900 }); if (old) old.close(); old = o;   // 12/23: 가능일수 계산이 끝나기를 기다리지 않고 표부터 — 채워지면 아래 watch 가 다시 그림
     old.watch(() => { if (busy || !V || V.tab !== 'all') return; const v = readView(old.doc); if (v.tab === 'all' && v.t) { V = v; draw(); } }, '#wm-main');
     RN.setFresh(RN.frame(old.doc, { nav: NAV, fresh: null }).fresh);
+    await rebuild(); }
+  async function rebuild() {                                 // 옛 틀의 지금 값으로 전체 표 · 기준 시각 · 위쪽 카드를 다시 만든다
     await press('[data-tab="all"]'); V = readView(old.doc);
     const hd = V.t.head[0].x.filter((c) => c.h), rhRow = (nm) => [...V.t.body].reverse().find((r) => r.x.some((c) => /\brh\b/.test(c.c || '') && c.t === nm)), tot = ['가동계획', '선정', '과부족'].map((nm) => { const r = rhRow(nm); return r ? r.x.filter((c) => !/\b(ln|rh)\b/.test(c.c || '')).map((c) => c.t) : []; });   /* 12/23 검수: '계획 품명 선정' 줄이 생겨 마지막 3줄로 잡으면 밀림 → 줄 이름(맨 아래 = 전 라인) */
     W = { at: T(old.doc.querySelector('.wm-at')), weeks: hd.map((c) => ({ n: c.h.split('|')[0], r: c.h.split('|')[1] })) };
@@ -185,17 +187,22 @@ details.wkt { border-top: 1px solid var(--line); } details.wkt > summary { curso
       + VZ.chart({ w: 640, h: 168, x: W.weeks.map((w) => w.n), xEvery: 1, unit: '톤', series: [{ name: '가동계획', type: 'bar', c: 'ink3', v: tot[0].slice(0, n).map(num) }, { name: '선정', type: 'bar', c: 'c', v: tot[1].slice(0, n).map(num) }] })
       + '<div class="wkb" style="grid-template-columns:repeat(' + n + ', 1fr)">' + W.weeks.map((w, i) => '<button type="button" data-wk="' + i + '" aria-pressed="false"><small>' + esc(w.r) + '</small><b>' + sgn(tot[2][i]) + '</b></button>').join('') + '</div></section>'
       + '<section class="card vc"><div class="hd"><h2>라인별 선정률</h2></div><div class="rings">' + lines.filter((l) => l.n !== '전 라인').map((l) => '<div data-tip="' + esc(l.n) + '|' + pcOf(l).toFixed(0) + '%|선정 ' + esc(l.sel) + ' / 가동계획 ' + esc(l.plan) + '톤">' + VZ.donut(null, { pct: pcOf(l), c: 'c', size: 66, w: 8 }) + '<b>' + esc(l.n) + '</b><span>' + esc(l.sel) + ' / ' + esc(l.plan) + '</span></div>').join('') + '</div></section>'; }
-  async function refresh() {                                 // 켜 둔 화면: 새 자료로 다시 읽고 보던 탭 · 주차 · 라인으로 되돌린다
-    const ae = document.activeElement; if (busy || document.hidden || (ae && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName))) return;
-    const keep = { tab: V.tab, wk: V.wk, ln: (V.lines.find((l) => l.on) || {}).n };
-    busy = true; try { await open(); $('.ph .as').innerHTML = asH(); $('#wkc').innerHTML = wkcH; RN.viz.bind(pg);
-      if (keep.tab !== 'all') { await press('[data-tab="' + keep.tab + '"]'); await press('[data-wk="' + keep.wk + '"]'); if (keep.ln) await press('[data-ln="' + keep.ln + '"]'); }
-      V = readView(old.doc); draw(); last = Date.now(); } catch (e) {} busy = false; }
+  const keepOf = () => ({ tab: V.tab, wk: V.wk, ln: (V.lines.find((l) => l.on) || {}).n });
+  const back = async (keep) => { $('.ph .as').innerHTML = asH(); $('#wkc').innerHTML = wkcH; RN.viz.bind(pg);
+    if (keep.tab !== 'all') { await press('[data-tab="' + keep.tab + '"]'); await press('[data-wk="' + keep.wk + '"]'); if (keep.ln) await press('[data-ln="' + keep.ln + '"]'); }
+    V = readView(old.doc); draw(); last = Date.now(); };
+  async function refresh() {                                 // 켜 둔 화면: 옛 틀을 새로 띄워 새 자료로 다시 읽고 보던 탭 · 주차 · 라인으로 되돌린다 → 됐으면 true
+    const ae = document.activeElement; if (busy || document.hidden || (ae && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName))) return false;
+    const keep = keepOf(); let ok = false;
+    busy = true; try { await open(); await back(keep); ok = true; } catch (e) {} busy = false; return ok; }
+  async function soft() {                                    // 12/23 작업 방 넘김: 신청 저장값만 받아(WSELM_PULL) 옛 틀을 다시 띄우지 않고 다시 읽는다 → 됐으면 true
+    const f = old && old.win && old.win.WSELM_PULL; if (busy || !f) return false; const keep = keepOf(); let ok = false;
+    busy = true; try { await Promise.race([f(), new Promise((_, no) => setTimeout(() => no(new Error('시간 초과')), 20000))]); await old.wait(); await rebuild(); await back(keep); ok = true; } catch (e) {} busy = false; return ok; }
   window.rnRefresh = refresh;
   /* 12/23 사용자 '저쪽에서 등록하면 여기 바로 반영 · 새로고침 아이콘': 30초마다 마케팅 저장값만 가볍게 묻고, 새 저장이 있으면 다시 읽는다. 단추를 누르면 바로 */
-  const stamp = () => { const e = $('#rf-t'); if (e) { const d = new Date(); e.textContent = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') + ' 받음'; } };
-  async function quick() { if (busy || document.hidden) return; try { const f = old && old.win && old.win.WSELM_PULL; if (!f) return; const k = await f(); if (k) { await refresh(); stamp(); } } catch (e) {} }
-  async function manual(b) { if (busy) return; b.disabled = true; b.classList.add('on'); try { await refresh(); stamp(); } finally { b.disabled = false; b.classList.remove('on'); } }
+  const stamp = (ok) => { const e = $('#rf-t'); if (e) { const d = new Date(), t = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); e.textContent = ok === false ? '받기 실패 ' + t : '신청 ' + t + ' 받음'; e.style.color = ok === false ? 'var(--bad)' : ''; } };
+  async function quick() { if (busy || document.hidden) return; try { const f = old && old.win && old.win.WSELM_PULL; if (!f) return; const k = await f(); if (k) { if ((await soft()) || (await refresh())) stamp(); } } catch (e) {} }
+  async function manual(b) { if (busy) return; b.disabled = true; b.classList.add('on'); try { const ok = (await soft()) || (await refresh()); stamp(ok); } finally { b.disabled = false; b.classList.remove('on'); } }
   try {
     await open();
     pg.innerHTML = '<div class="ph en"><h1>주차별 대상재</h1><span class="as">' + asH() + '</span><span class="sp"></span><span id="rf-t" style="font-size:13.5px;color:var(--ink3);white-space:nowrap"></span><button type="button" class="btn" id="rf" title="마케팅 저장값 새로 받기"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 5v6h-6"/></svg>새로 받기</button><div class="seg" id="tab"><button data-t="all" aria-pressed="true">전체</button><button data-t="wk" aria-pressed="false">주간</button><button data-t="con" aria-pressed="false">주차별 계약번호</button></div></div>'
