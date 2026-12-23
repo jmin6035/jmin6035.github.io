@@ -128,3 +128,5 @@ dialog button:not(.mk-pri,.at button){border-color:var(--strong);background:#fff
 .gt .dy{margin-left:-5px}
 /* 12/23 사용자 조회 권한 명단 */
 .mk-me .gp{font-size:14px;color:#3d4657;font-weight:500}
+/* 12/23 사용자 '주차 선택하면 그 주차에 선택된 게 맨 위로': 선정된 주문과 나머지 사이 굵은 선 */
+.mk-o tbody tr.te td{border-bottom:3px solid #2a5be8!important}

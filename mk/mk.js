@@ -190,6 +190,10 @@
   const TIP = { q: '기본값 = 주문잔여량 − 지시량. 이보다 많으면 빨강', rem: '주문량 − 생산량(MES 1010 과 같음)', mch: '주문잔여량 중 소재가 매치된 양' };
   let sort = null;                                                      // {k, d: 1 오름 | -1 내림}
   const twT = (o) => `${o.thk || '-'}×${o.wdt || '-'}`;
+  // 고른 주차에 선정된 주문이 맨 위(12/23 사용자). 라인 · 주차를 바꿀 때만 다시 잡음 — 입력할 때마다 줄이 튀지 않게
+  let TOP = new Set(), topK = '';
+  const topSet = () => { const w = D.weeks[week].k, k = line + w; if (k === topK) return; topK = k; TOP = new Set(D.orders.filter((o) => o.l === line && wOf(o) === w).map((o) => o.id)); };
+  const topFirst = (R) => (TOP.size ? R.filter((o) => TOP.has(o.id)).concat(R.filter((o) => !TOP.has(o.id))) : R);
   function rowsNow() {
     const q = F.q.trim().toUpperCase();
     const R_ = D.orders.filter((o) => o.l === line && see(o)
@@ -197,9 +201,9 @@
       && (!F.grp || o.grp === F.grp) && (!F.man || o.man === F.man) && (!F.dst || o.dst === F.dst) && (!F.p || o.p === F.p) && (!F.cus || o.cus === F.cus) && (!F.lc || o.lc === F.lc) && (!F.top || o.top === F.top) && (!F.tw || twT(o) === F.tw)
       && (!F.none || !wOf(o))
       && (!q || [o.id, o.cus, o.lc, o.man, o.dst, o.p, o.top, twT(o)].some((x) => String(x || '').toUpperCase().includes(q))));
-    if (!sort) return R_;
+    if (!sort) return topFirst(R_);
     const f = SK_[sort.k], d = sort.d;
-    return R_.map((o, i) => [f(o), i, o]).sort((x, y) => { const a = x[0], b = y[0], c = typeof a === 'number' && typeof b === 'number' ? a - b : String(a).localeCompare(String(b), 'ko', { numeric: true }); return c ? c * d : x[1] - y[1]; }).map((x) => x[2]);
+    return topFirst(R_.map((o, i) => [f(o), i, o]).sort((x, y) => { const a = x[0], b = y[0], c = typeof a === 'number' && typeof b === 'number' ? a - b : String(a).localeCompare(String(b), 'ko', { numeric: true }); return c ? c * d : x[1] - y[1]; }).map((x) => x[2]));
   }
   function bulkH(R) {
     const W = D.weeks, wkK = W[week].k, ck = R.filter((o) => checked.has(o.id)), ckT = ck.reduce((a, o) => a + req(o), 0);
@@ -219,7 +223,7 @@
     const cr = cur && $('.mk-o tr.cur'); if (cr && b) { const hd = 30, t = cr.offsetTop, bt = t + cr.offsetHeight + 30; if (t - hd < b.scrollTop) b.scrollTop = t - hd; else if (bt > b.scrollTop + b.clientHeight) b.scrollTop = bt - b.clientHeight; }
   }
   function list() {
-    const R = rowsNow(), W = D.weeks, wkK = W[week].k;
+    topSet(); const R = rowsNow(), W = D.weeks, wkK = W[week].k;
     const opt = (k, lab) => {                                            // 고를 값 = 다른 필터까지 적용했을 때 남는 주문의 값만
       const keep_ = F[k]; F[k] = ''; const vs = k === 'tw' ? [...new Set(rowsNow().sort((a, b) => SK_.tw(b) - SK_.tw(a)).map(twT))] : [...new Set(rowsNow().map((o) => o[k]).filter(Boolean))].sort((a, b) => String(a).localeCompare(String(b), 'ko')); F[k] = keep_; if (keep_ && !vs.includes(keep_)) vs.unshift(keep_);
       return `<select data-f="${k}" aria-label="${lab}" class="${F[k] ? 'on' : ''}"><option value="">${lab}</option>${vs.map((v) => `<option${F[k] === v ? ' selected' : ''}>${esc(v)}</option>`).join('')}</select>`; };
@@ -232,9 +236,10 @@
     h += bulkH(R);
     if (!R.length) return `<section class="mk-right">${h}<div class="mk-empty">${F.man && !pick && !F.q ? `${line}에는 ${esc(F.man)} 담당 주문이 없습니다. 다른 라인을 고르거나 필터를 초기화해 주세요.` : '조건에 맞는 주문이 없습니다.'}</div></section>`;
     h += `<div class="mk-scroll"><table class="mk-t mk-o"><thead><tr><th></th>${[['w', '주차'], ['q', '요청량'], ['cn', '계약번호'], ['sq', '행번'], ['man', '담당자'], ['tw', '두께×폭'], ['top', '상도코드'], ['p', '품명'], ['cus', '고객사'], ['lc', '최종고객사'], ['dst', '목적지'], ['due', '납기'], ['ord', '주문량'], ['wo', '지시량'], ['prod', '생산량'], ['rem', '주문잔여량'], ['mch', '소재']].map(([k, n]) => `<th class="so${sort && sort.k === k ? ' on' : ''}" data-so="${k}" title="${TIP[k] || '누르면 정렬'}">${n}<i>${sort && sort.k === k ? (sort.d > 0 ? '▲' : '▼') : ''}</i></th>`).join('')}</tr></thead><tbody>`;
+    const nTop = R.filter((o) => TOP.has(o.id)).length, last = nTop && nTop < R.length ? R[nTop - 1].id : '';
     for (const o of R) {
       const q = req(o), ov = q > tg(o) + 0.05, m = o.mch >= o.rem - 0.05;
-      h += `<tr data-id="${esc(o.id)}" class="${checked.has(o.id) ? 'sel' : ''}${locked(o) ? ' lock' : ''}${cur === o.id ? ' cur' : ''}"><td><input type="checkbox" class="ck" data-id="${esc(o.id)}"${checked.has(o.id) ? ' checked' : ''}${locked(o) ? ' disabled' : ''}></td>
+      h += `<tr data-id="${esc(o.id)}" class="${checked.has(o.id) ? 'sel' : ''}${locked(o) ? ' lock' : ''}${cur === o.id ? ' cur' : ''}${o.id === last ? ' te' : ''}"><td><input type="checkbox" class="ck" data-id="${esc(o.id)}"${checked.has(o.id) ? ' checked' : ''}${locked(o) ? ' disabled' : ''}></td>
         <td>${wsel(o)}</td><td><input class="q${ov ? ' ov' : ''}" data-id="${esc(o.id)}" value="${Math.round(q * 10) / 10}"${locked(o) ? ' disabled' : ''} title="${ov ? '주문잔여량 − 지시량보다 많음' : ''}"></td>
         <td class="cn">${esc(o.id.slice(0, o.id.lastIndexOf('-')))}</td><td class="cn">${esc(o.id.slice(o.id.lastIndexOf('-') + 1))}</td><td>${esc(o.man)}</td><td>${twT(o)}</td><td>${esc(o.top || '-')}</td><td><b>${esc(o.p)}</b></td><td class="tx" title="${esc(o.cus)}">${esc(cn(o.cus))}</td><td class="tx" title="${esc(o.lc)}">${esc(cn(o.lc) || '-')}</td><td class="tx" title="${esc(o.dst)}">${esc(o.dst || '-')}</td><td>${md(o.due)}</td>
         <td>${n1(o.ord)}</td><td class="mu">${n1(o.wo || 0)}</td><td class="mu">${n1(o.prod || 0)}</td><td class="tg">${n1(o.rem)}</td><td><span class="mk-m ${m ? 'ok' : o.mch > 0.05 ? 'pt' : 'no'}">${o.mch > 0.05 ? n0(Math.min(o.mch, o.rem)) + '톤 매치' : '미매치'}</span></td></tr>`;
@@ -348,7 +353,7 @@
     if (!D || t.closest('dialog')) return;
     const so = t.closest('th.so'); if (so) { const k = so.dataset.so; sort = !sort || sort.k !== k ? { k, d: 1 } : sort.d > 0 ? { k, d: -1 } : null; return draw(true); }
     const lb = t.closest('.ln button'); if (lb) { const m = F.man; line = lb.dataset.l; pick = null; checked = new Set(); F0(); F.man = m; return draw(); }
-    const wb = t.closest('.cb'); if (wb) { week = +wb.dataset.wi; checked = new Set(); return draw(true); }
+    const wb = t.closest('.cb'); if (wb) { week = +wb.dataset.wi; checked = new Set(); draw(true); const b = $('.mk-scroll'); if (b) b.scrollTop = 0; return; }
     const c = t.closest('.mk-row'); if (c) { const p = $('.nm', c).textContent; pick = pick && pick.pk === c.dataset.pk && pick.gk === c.dataset.gk ? null : { pk: c.dataset.pk, gk: c.dataset.gk, p }; F.p = ''; checked = new Set(); return draw(true); }
     if (t.id === 'mk-unpick') { pick = null; checked = new Set(); return draw(true); }
     if (t.id === 'mk-off') { checked = new Set(); return touch(); }          // 12/22 사용자 '체크된 거 일괄 해제'
