@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>컬러 진도율 · 가동포털</title>
-<link rel="stylesheet" href="rn.css?v=1797984466">
+<link rel="stylesheet" href="rn.css?v=1797986322">
 <style>
 /* 컬러 진도율 — 이 화면에만 쓰는 모양. 줄 · 칸 구성은 옛 화면 그대로, 색은 rn.css 토큰만 */
 .cp { --e: var(--c); --es: var(--c-soft); --em: var(--c-mid); }
@@ -62,7 +62,7 @@ details.dt .nt { padding: 0 18px 12px; font-size: 13.5px; color: var(--ink2); li
 @media (max-width: 1420px) { .tb { font-size: 13px; } .tb th, .tb td { padding: 0 5px; } .tb.dy { font-size: 12px; } .tb.dy th.c1 { width: 136px; } .tb.dy th.c0 { width: 52px; } .tb.dy .tot { width: 62px; } .tb tbody th small { margin-left: 2px; } .pr { min-width: 150px; gap: 8px; } }
 </style></head><body>
 <main class="page cp" id="pg"></main><div class="tip" id="tip"></div>
-<script src="rn.js?v=1797984466"></script><script src="viz.js?v=1797984466"></script><script src="bridge.js?v=1797984466"></script>
+<script src="rn.js?v=1797986322"></script><script src="viz.js?v=1797986322"></script><script src="bridge.js?v=1797986322"></script>
 <script>
 (async function () {
   const { $, $$, esc, num, T } = RN, CUR = 'cprog.html';
@@ -118,6 +118,7 @@ details.dt .nt { padding: 0 18px 12px; font-size: 13.5px; color: var(--ink2); li
   const body1 = T1.rows.slice(1), sumR = body1.find((r) => /\bsum\b/.test(r.c)), subs = body1.filter((r) => /\bsub\b/.test(r.c));
   const dayV = dcells(sumR), nDay = Math.max(+el[3] || 0, days.length), la = days.length - 1, plan = num(kp('월차(조정) 계획').v), per = (kp('남은 생산').b.match(/하루 ([\d,.]+)/) || [])[1];
   let acc = 0; const cum = dayV.map((v) => { acc = Math.round((acc + (v || 0)) * 10) / 10; return acc; });
+  { const ak = K.find((k) => /^실적/.test(k.l)); if (ak && cum.length && !isNaN(num(ak.v)) && Math.abs(num(ak.v) - cum[cum.length - 1]) < 1) { cum[cum.length - 1] = num(ak.v); acc = num(ak.v); } }   /* 12/23 검수: 날별 반올림 합(15,333.7)과 카드 실적(15,333.6)이 0.1 어긋남 → 끝 값은 카드 값 하나로 */
   const ymd = A.meta.match(/(\d{4})-(\d+)-\d+/) || [0, new Date().getFullYear(), new Date().getMonth() + 1], mo = +ymd[2];
   const xs = [], we = []; for (let i = 0; i < nDay; i++) { xs.push(String(i + 1)); we.push(i < days.length ? days[i].we : [0, 6].includes(new Date(+ymd[1], mo - 1, i + 1).getDay())); }
   const pad = (a) => xs.map((x, i) => i < a.length ? a[i] : null), pace = xs.map((x, i) => Math.round(plan * (i + 1) / nDay * 10) / 10);

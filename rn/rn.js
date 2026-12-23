@@ -47,6 +47,9 @@
     return gi;
   };
   RN.setFresh = function (f) { const el = $('.top .fresh'); if (el && f) el.innerHTML = '<i></i><span>실적 <b>' + esc(f.act) + '</b>까지</span><span>자료 ' + esc(f.data) + '</span>'; };
+  /* 12/23 검수: 날짜 범위의 물결표(1/1 ~ 1/24)는 줄표로, 겹친 단위 · 풀어 쓴 말 바로잡기 — 옛 화면에서 읽어 온 글에도 똑같이 */
+  RN.tidy = function (root) { const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); let n; while ((n = w.nextNode())) { const t = n.nodeValue; if (!t || t.length < 2) continue; const u = t.replace(/(\d\)?|[일월화수목금토]\)|시)\s*~\s*(?=\d|다음날|익일)/g, '$1–').replace(/톤\s*톤/g, '톤').replace(/고치기/g, '수정'); if (u !== t) n.nodeValue = u; } };
+  document.addEventListener('DOMContentLoaded', () => { const pg = document.querySelector('.page'); if (!pg) return; let q = 0; new MutationObserver(() => { if (q) return; q = 1; requestAnimationFrame(() => { q = 0; RN.tidy(pg); }); }).observe(pg, { childList: true, subtree: true, characterData: true }); });
   RN.tabs = function (nav, gi, cur) {
     const g = nav[gi]; if (!g) return '';
     return '<div class="tabs">' + g.sub.map((s) => '<a href="' + esc(RN.href(s.href)) + '" class="' + (RN.href(s.href) === cur ? 'cur' : '') + '">' + esc(s.t) + '</a>').join('') + '<i class="ink"></i></div>';

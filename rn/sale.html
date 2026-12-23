@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>세부판매계획 · 가동포털</title>
-<link rel="stylesheet" href="rn.css?v=1797984466">
+<link rel="stylesheet" href="rn.css?v=1797986322">
 <style>
 /* 세부판매계획 — 이 화면에만 쓰는 모양 */
 .sv { display: grid; grid-template-columns: 1.2fr 1.2fr 1fr 1fr; gap: 16px; margin-bottom: 16px; }
@@ -50,7 +50,7 @@ table.rt { border-collapse: separate; border-spacing: 0; width: 100%; table-layo
 @media (max-width: 1420px) { col.k0 { width: 150px; } col.k1 { width: 62px; } col.k4 { width: 78px; } table.rt { font-size: 12.5px; } .rt tr.po td, .rt tr.mo td { font-size: 12px; } .sc { padding: 13px 12px 14px 14px; } .sc .dn { gap: 12px; } .sv { gap: 12px; grid-template-columns: 1.25fr 1.25fr .9fr .9fr; } .lg2 { display: none; } }
 </style></head><body>
 <main class="page" id="pg"></main>
-<script src="rn.js?v=1797984466"></script><script src="viz.js?v=1797984466"></script><script src="bridge.js?v=1797984466"></script>
+<script src="rn.js?v=1797986322"></script><script src="viz.js?v=1797986322"></script><script src="bridge.js?v=1797986322"></script>
 <script>
 (async function () {
   const { $, $$, esc, num, T } = RN, CUR = 'sale.html';
@@ -104,7 +104,7 @@ table.rt { border-collapse: separate; border-spacing: 0; width: 100%; table-layo
       + '<div class="legend"><span><i style="background:linear-gradient(var(--e),var(--e)) no-repeat left bottom / 100% 4px"></i>판매계획</span><span><i style="background:color-mix(in srgb, var(--e) 40%, transparent)"></i>12월 생산 톤</span><span><i style="background:var(--bad-soft);border-color:var(--bad)"></i>입항 자료 없음</span></div></div>' + table(sec, cur);
     $$('.sc').forEach((b) => b.setAttribute('aria-pressed', +b.dataset.s === cur)); $('#src').textContent = sec.src; };
   $('#pg').innerHTML = '<div class="ph en"><h1>세부판매계획</h1><span class="as">기준 <b>' + esc(S.asof.replace('기준 ', '')) + '</b></span><span class="sp"></span><div class="seg" id="sg">' + S.secs.map((s, i) => '<button data-s="' + i + '" aria-pressed="' + (i === 0) + '">' + esc(s.name) + '</button>').join('') + '</div></div>'
-    + RN.tabs(D.nav, gi, CUR) + '<div class="sv">' + S.secs.map(card).join('') + mini('달별 판매계획', ['12월', '1월', '2월'], [1, 2, 3], 3) + mini('12월 생산 톤', ['상순', '중순', '하순'], [5, 6, 7], 4) + '</div><section id="tb" class="card en" style="--i:3"></section>'
+    + RN.tabs(D.nav, gi, CUR) + '<div class="sv">' + S.secs.map(card).join('') + mini('달별 판매계획', ['12월', '1월', '2월'], [1, 2, 3], 3) + mini('12월 생산', ['상순', '중순', '하순'], [5, 6, 7], 4) + '</div><section id="tb" class="card en" style="--i:3"></section>'
     + '<details class="card srcd en" style="--i:4"><summary>자료 기준</summary><p id="src"></p></details>';
   draw(); charts(); V.bind($('#pg')); RN.ink(); RN.seg($('#sg'));
   const pick = (i) => { cur = i; draw(); $$('#sg button').forEach((b) => b.setAttribute('aria-pressed', +b.dataset.s === cur)); const p = $('#sg .pill'), b = $('#sg button[aria-pressed="true"]'); p.style.left = b.offsetLeft + 'px'; p.style.width = b.offsetWidth + 'px'; };

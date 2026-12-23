@@ -1,15 +1,15 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>현황 · 가동포털</title>
-<link rel="stylesheet" href="rn.css?v=1797984466">
+<link rel="stylesheet" href="rn.css?v=1797986322">
 <style>
 .viz { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
-.vc { padding: 18px 20px 14px; position: relative; overflow: hidden; --e: var(--g); --es: var(--g-soft); --em: var(--g-mid); }
+.vc { padding: 14px 20px 8px; position: relative; overflow: hidden; --e: var(--g); --es: var(--g-soft); --em: var(--g-mid); }
 .vc.C { --e: var(--c); --es: var(--c-soft); --em: var(--c-mid); }
 .vc::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 3px; background: var(--e); }
 .vh { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
 .vh h2 { margin: 0; font-size: 17px; font-weight: 740; letter-spacing: -.02em; } .vh h2 small { font-size: 13.5px; font-weight: 500; color: var(--ink3); margin-left: 6px; }
 .vh .sp { flex: 1; }
-.vk { display: flex; gap: 22px; margin: 10px 0 4px; }
+.vk { display: flex; gap: 22px; margin: 6px 0 0; }
 .vk div { display: flex; flex-direction: column; } .vk span { font-size: 13.5px; color: var(--ink3); white-space: nowrap; } .vk b { font-size: 24px; font-weight: 760; letter-spacing: -.03em; line-height: 1.2; white-space: nowrap; } .vk b small { font-size: 13.5px; font-weight: 500; color: var(--ink3); margin-left: 3px; }
 .vk .bad b { color: var(--bad); } .vk .ok b { color: var(--ok); }
 .vlg { display: flex; gap: 14px; font-size: 13.5px; color: var(--ink3); margin-left: auto; align-items: center; flex-wrap: wrap; }
@@ -27,10 +27,11 @@
 .ch .draw { stroke-dasharray: var(--len); stroke-dashoffset: var(--len); animation: draw 1.3s var(--ease) .25s forwards; } @keyframes draw { to { stroke-dashoffset: 0; } }
 .ch .fade { opacity: 0; animation: fd .6s ease 1.1s forwards; } .ch .area.fade { animation-name: fda; } @keyframes fd { to { opacity: 1; } } @keyframes fda { to { opacity: .13; } }
 .ch .bar { transform-box: fill-box; transform-origin: bottom; animation: bup .7s var(--ease) both; } @keyframes bup { from { transform: scaleY(0); } }
-.hm { padding: 16px 20px 16px; margin-bottom: 16px; }
+.hm { padding: 12px 20px 12px; margin-bottom: 16px; }
+.stg { padding-top: 14px !important; padding-bottom: 12px !important; } .subs { margin-top: 9px !important; padding-top: 8px !important; gap: 5px !important; } .stk { padding-top: 11px !important; padding-bottom: 9px !important; } .ring { margin: 8px auto 8px !important; width: 116px !important; height: 116px !important; } .viz { margin-bottom: 14px; } .ent, .chk, .hm { margin-bottom: 14px !important; } .chk a { padding-top: 10px !important; padding-bottom: 9px !important; } .ph { margin-bottom: 10px !important; } .tabs { margin-bottom: 14px !important; }
 .hmg { display: grid; grid-template-columns: 64px repeat(var(--n), 1fr) 76px; gap: 3px; margin-top: 12px; align-items: center; }
 .hmg .hl { font-size: 13.5px; font-weight: 720; } .hmg .hd { font-size: 12.5px; color: var(--ink3); text-align: center; } .hmg .hd.we { color: var(--bad); } .hmg .hd.tdy { color: var(--card); background: var(--ink); border-radius: 5px; font-weight: 700; }
-.hmg .hc { height: 26px; border-radius: 5px; background: var(--e); opacity: 0; animation: hin .4s ease forwards; animation-delay: calc(var(--d) * 12ms + 300ms); position: relative; transition: transform .12s var(--ease), box-shadow .12s; cursor: default; }
+.hmg .hc { height: 19px; border-radius: 5px; background: var(--e); opacity: 0; animation: hin .4s ease forwards; animation-delay: calc(var(--d) * 12ms + 300ms); position: relative; transition: transform .12s var(--ease), box-shadow .12s; cursor: default; }
 .hmg .hc.pl { background: repeating-linear-gradient(135deg, var(--e) 0 4px, transparent 4px 7px); }
 .hmg .hc.z { background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--ink) 13%, transparent) 0 5px, transparent 5px 10px); --o: 1 !important; }
 .hmg .hc.tdy { box-shadow: 0 0 0 2px var(--ink); } .hmg .hc:hover { transform: scale(1.18); z-index: 2; box-shadow: 0 0 0 2px var(--ink); }
@@ -44,7 +45,7 @@
 @media (max-width: 1420px) { .vk b { font-size: 20px; } .vk { gap: 16px; } .hmg { grid-template-columns: 52px repeat(var(--n), 1fr) 66px; gap: 2px; } }
 </style></head><body>
 <main class="page" id="pg"></main><div class="tip" id="tip"></div>
-<script src="rn.js?v=1797984466"></script><script src="bridge.js?v=1797984466"></script>
+<script src="rn.js?v=1797986322"></script><script src="bridge.js?v=1797986322"></script>
 <script>
 (async function () {
   const { $, $$, esc, num, T } = RN, CUR = 'home.html';
@@ -83,7 +84,7 @@
   const pcn = (s) => parseFloat(s) || 0, nf = (n) => Math.round(n).toLocaleString('en-US');
   /* 누계 생산 선 + 일 생산 막대(축 하나씩, 위아래로) */
   function chart(host, o) {
-    const W = host.clientWidth || 640, H1 = 150, H2 = 54, PL = 44, PR = 74, PT = 14, GAP = 22, H = PT + H1 + GAP + H2 + 20, n = o.daily.length, iw = W - PL - PR, bw = iw / n;
+    const W = host.clientWidth || 640, H1 = 112, H2 = 40, PL = 44, PR = 74, PT = 14, GAP = 22, H = PT + H1 + GAP + H2 + 20, n = o.daily.length, iw = W - PL - PR, bw = iw / n;
     const cum = []; o.daily.reduce((a, v, i) => (cum[i] = a + v), 0); const end = cum[n - 1] || 0, max = Math.max(end, o.target || 0) * 1.08 || 1, dmax = Math.max(...o.daily, 1);
     const X = (i) => PL + bw * (i + .5), Y = (v) => PT + H1 - v / max * H1, la = o.last;
     const P = (a, b) => { let d = ''; for (let i = a; i <= b; i++) d += (d ? 'L' : 'M') + X(i).toFixed(1) + ' ' + Y(cum[i]).toFixed(1); return d; };
