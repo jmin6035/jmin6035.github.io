@@ -32,26 +32,27 @@
   function build() {
     J = {}; NOTE = '';
     const T0 = ST.texts.filter((t) => t.trim()); if (!T0.length) return;
-    const p = { rows: [] }; let err = ''; T0.forEach((t) => { const q = C.parse(t); if (q.err) err = q.err; else p.rows.push(...q.rows); });   // 12/22: 넣은 묶음마다 따로 읽음 — 한데 이어 읽으면 kg 표와 톤 표가 섞여 톤이 1,000배로 바뀜
+    const p = { rows: [] }; let err = ''; T0.forEach((t) => { const q = C.parse(t, 'cc'); if (q.err) err = q.err; else p.rows.push(...q.rows); });   // 12/22: 넣은 묶음마다 따로 읽음 — 한데 이어 읽으면 kg 표와 톤 표가 섞여 톤이 1,000배로 바뀜
     if (!p.rows.length) { NOTE = err; return; }
     const rows = [], seen = new Set();
     p.rows.forEach((o) => { if (seen.has(o.key) || ST.del.includes(o.key)) return; seen.add(o.key); o.src = 'in'; rows.push(o); });
-    const kidsOf = {};
+    const kidsOf = {}, GR = S.grem || {};
     rows.forEach((o) => {
       if (o.proc === 'cg') return;
       const c = S.cx[`${o.con}|${o.ln}`]; o.cx = c || null;
-      if (c && c.pg && !/매치 완료|소재 있음|생산 종료/.test(c.cst || '')) { const k = c.pg.replace('|', '-'); if (!ST.del.includes(k)) (kidsOf[k] || (kidsOf[k] = [])).push(o); }
+      if (c && c.pg && !/매치 완료|소재 있음|생산 종료/.test(c.cst || '') && !(GR[c.pg] != null && GR[c.pg] <= 0.5)) { const k = c.pg.replace('|', '-'); if (!ST.del.includes(k)) (kidsOf[k] || (kidsOf[k] = [])).push(o); }   // 12/24: 도금이 이미 끝난 계약(남은 도금 생산 0)은 붙이지 않음
     });
     Object.entries(kidsOf).forEach(([k, kids]) => {
-      let g = rows.find((r) => r.key === k);
+      let g = rows.find((r) => r.key === k && r.proc === 'cg');
       if (!g) {
-        const [con, ln] = k.split('-'), t = kids.reduce((s, x) => s + x.t, 0);
-        g = { con, ln, qv: t, qvKg: false, pre: [], tline: '', auto: true, src: 'auto' }; C.fill(g); g.t = t; g.key = k;
+        const gk = rows.some((r) => r.key === k) ? `${k}·도금` : k; if (ST.del.includes(gk)) return;   // 12/24: 연속 계약(컬러 계약 = 도금 계약)은 도금 공정을 따로 한 줄로
+        const [con, ln] = k.split('-'), rm = GR[`${con}|${ln}`], t = Math.min(kids.reduce((s, x) => s + x.t, 0), rm != null ? rm : Infinity);   // 도금은 남은 생산량까지만
+        g = { con, ln, qv: t, qvKg: false, pre: [], tline: '', auto: true, src: 'auto' }; C.fill(g); g.t = t; g.key = gk;
         if (!(g.thk > 0 && g.wdt > 0)) { const P = (S.gx[`${con}|${ln}`] || { po: [] }).po.map((x) => S.po[x]).find((x) => x && x.thk); if (P) { g.thk = P.thk; g.wdt = P.wdt; } }
         if (!(g.thk > 0 && g.wdt > 0)) return;   // 두께 · 폭을 못 찾은 도금 계약 = 잇지 않음(컬러는 자기 소재로)
         rows.push(g);
       }
-      g.kids = kids.map((x) => x.key); kids.forEach((x) => { x.pgKey = k; });
+      g.kids = kids.map((x) => x.key); kids.forEach((x) => { x.pgKey = g.key; });
     });
     rows.forEach((o, i) => { o.id = i; });
     C.assign(rows);
@@ -465,18 +466,18 @@
   const uniq = (rows, seen) => rows.filter((o) => !seen.has(o.key) && seen.add(o.key));
   function preview() {
     const el = $('sc-pv'), txt = ($('sc-in').value || '').trim(); if (!txt) { el.hidden = true; return; }
-    const p = C.parse(txt); el.hidden = false;
+    const p = C.parse(txt, 'cc'); el.hidden = false;
     if (p.err) { el.innerHTML = `<b class="pv-x">읽지 못함</b> ${esc(p.err)}`; return; }
     const seen = new Set(Object.keys(J).filter((k) => !J[k].auto)), all = p.rows.length, nw = uniq(p.rows, seen), dup = all - nw.length;
     el.innerHTML = `<b>추가 ${nw.length}건 · ${n0(nw.reduce((a, o) => a + o.t, 0))}t</b>${grpBy(nw)}${dup ? `<em>이미 있는 주문 ${dup}건 제외</em>` : ''}${badTxt(p.bad || [])}`;
   }
   function batches() {
-    const el = $('sc-bat'), seen = new Set(), L = ST.texts.map((t, i) => { const p = C.parse(t); return p.err ? null : { i, rows: uniq(p.rows, seen).filter((o) => !ST.del.includes(o.key)) }; }).filter((z) => z && z.rows.length);
+    const el = $('sc-bat'), seen = new Set(), L = ST.texts.map((t, i) => { const p = C.parse(t, 'cc'); return p.err ? null : { i, rows: uniq(p.rows, seen).filter((o) => !ST.del.includes(o.key)) }; }).filter((z) => z && z.rows.length);
     el.hidden = !L.length; el.innerHTML = `<b class="h">편성한 주문</b>` + L.map((z, n) => `<div class="bt"><b>${n + 1}차 · ${z.rows.length}건 ${n0(z.rows.reduce((a, o) => a + o.t, 0))}t</b>${grpBy(z.rows)}<button type="button" class="btn sm" data-bx="${z.i}">빼기</button></div>`).join('');
   }
   function add() {
     const txt = ($('sc-in').value || '').trim(); if (!txt) { $('sc-note').innerHTML = '<b>넣을 것이 없습니다</b> · 계약번호-행번을 붙여 넣으세요'; return; }
-    const p = C.parse(txt); if (p.err) { $('sc-note').innerHTML = `<b>읽지 못함</b> · ${esc(p.err)}`; return; }
+    const p = C.parse(txt, 'cc'); if (p.err) { $('sc-note').innerHTML = `<b>읽지 못함</b> · ${esc(p.err)}`; return; }
     const mode = document.querySelector('input[name="mode"]:checked').value;
     ST.texts.push(txt); ST.del = ST.del.filter((k) => !p.rows.some((o) => o.key === k));
     build();

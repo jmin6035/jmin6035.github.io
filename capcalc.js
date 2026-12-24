@@ -54,17 +54,18 @@
   const COLS = [['con', /계약|CON_NO/i], ['ln', /행번|SEQ/i], ['thk', /두께|THK/i], ['wdt', /^폭|폭$|WDT/i], ['top', /TOP|상도|앞면/i], ['back', /BACK|이면|뒷면/i], ['zn', /^Zn|도금량|강종/i],
     ['req', /요청량|생산요청(?!일)|대상량|편성량/], ['rem', /잔량/], ['ord', /주문량/], ['wgt', /중량|WGT|톤/i], ['man', /담당/], ['grp', /그룹|부서/], ['pf', /필름|PF|P\/F/i], ['sl', /SLEEVE|슬리브/i], ['spec', /규격/], ['aft', /후처리|AFT/i], ['oil', /도유|OIL/i], ['usg', /용도|USG/i]];
   const find = (M, o) => M[`${o.con}|${o.ln || ''}`] || Object.entries(M).find(([k]) => k.startsWith(o.con + '|'))?.[1];
+  let ASCC = false;   // 12/24: 도금 · 컬러 주문 양쪽에 있는 계약(PGC… 연속 계약)을 컬러로 읽는 중
   function fill(o) {   // 빈 칸은 MES 주문(계약 · 행번)에서: 두께 · 폭 · 도료 · 수량(요청량 없으면 잔량 → 주문량) · 슬리브 · 품명 · 예정 라인 — 도금 계약이면 도금 주문에서(강종 · 예정 CGL)
-    const g = o.top ? null : find(B.cgord || {}, o);
+    const g = o.top || ASCC ? null : find(B.cgord || {}, o);
     if (g) {
-      o.proc = 'cg'; o.mes = true; const used = [];
+      o.proc = 'cg'; o.mes = true; o.dual = !!find(B.ord || {}, o); const used = [];
       if (!(o.thk > 0)) { o.thk = g[0]; used.push('두께'); }
       if (!(o.wdt > 0)) { o.wdt = g[1]; used.push('폭'); }
       if (!(o.qv > 0)) { o.qv = g[3] > 0 ? g[3] : g[4]; o.qvKg = true; used.push(g[3] > 0 ? '잔량' : '주문량'); }
       o.cgFam = g[2]; o.mesLine = g[5]; o.cgGrp = g[6]; o.cgMan = g[7]; o.aft = o.aft || g[8]; o.oil = o.oil || g[9]; o.usg = o.usg || g[10]; o.cot = g[11] || ''; o.filled = used; return;
     }
     const M = (B.ord || {}), m = find(M, o);
-    if (/^PG/i.test(o.con) && !o.top) {   // 12/16 사용자 '도금 넣었는데 왜 컬러가 뜨노': 'PG…' = 도금 계약 — 도금 진행 주문에 없고 같은 번호 컬러 주문만 있어도 도금으로(붙여 넣은 표에 도료 칸이 있을 때만 컬러)
+    if (/^PG/i.test(o.con) && !o.top && !(ASCC && m)) {   // 12/16 사용자 '도금 넣었는데 왜 컬러가 뜨노': 'PG…' = 도금 계약 — 도금 진행 주문에 없고 같은 번호 컬러 주문만 있어도 도금으로(붙여 넣은 표에 도료 칸이 있을 때만 컬러)
       o.proc = 'cg'; o.mes = !!m; const used = [];
       if (m) { if (!(o.thk > 0)) { o.thk = m[0]; used.push('두께'); } if (!(o.wdt > 0)) { o.wdt = m[1]; used.push('폭'); } if (!(o.qv > 0)) { o.qv = m[4] > 0 ? m[4] : m[5]; o.qvKg = true; used.push(m[4] > 0 ? '잔량' : '주문량'); } }
       o.cgFam = /AZ|GL/i.test(o.zn || '') ? 'AZ' : /^M|ZM|MAC/i.test(o.zn || '') ? 'MAC' : /STS/i.test(o.zn || '') ? 'AL-STS' : 'AL'; o.filled = used; return;
@@ -145,7 +146,15 @@
     });
     return { out, bad, n: at.length };
   }
-  function parse(txt) {
+  /* 12/24 사용자 '컬러 주문서 넣었는데 도금 나오는 건 뭔데': 'PGC…' 연속 계약은 한 번호가 도금 주문 · 컬러 주문 양쪽에 있어 계약번호만 넣으면 도금으로만 읽혔음.
+     같이 넣은 줄에 컬러가 도금보다 많으면 컬러로 읽음(도금 목록에 섞여 있으면 12/16 대로 도금). mode 'cc' = 양쪽에 있으면 항상 컬러(생산 일정 시뮬레이션: 도금은 앞 공정으로 따로 붙임) */
+  function parse(txt, mode) {
+    const p = parse0(txt); if (p.err || !p.rows.some((o) => o.dual)) return p;
+    const nCC = p.rows.filter((o) => o.proc !== 'cg').length, nCG = p.rows.filter((o) => o.proc === 'cg' && !o.dual).length;
+    if (mode !== 'cc' && nCC <= nCG) return p;
+    ASCC = true; try { return parse0(txt); } finally { ASCC = false; }
+  }
+  function parse0(txt) {
     const c = cleanTxt(txt);
     const h = byHeader(c), t = byToken(c);
     const pick = h && h.out.length + (h.zero || []).length >= t.out.length ? h : t;   // 요청량 0 이라 뺀 줄도 머리 줄로 읽은 것으로 셈
