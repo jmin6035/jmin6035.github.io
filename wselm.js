@@ -43,11 +43,15 @@
   const picked = (l, i) => D.orders.filter((o) => o.l === l && wOf(o) === D.weeks[i].k && (NOLOC || !PEND.has(o.id))), plan = (l, i) => sum(D.targets.filter((t) => t.l === l), (t) => t.w[i]);
   let DT = {}, CGP = {}, CCPO = {};   // 도금 주문 생산량 · 컬러 쪽 입고(발주별) — 없으면 예전 판정
   function pgLeft(o, c) {                // 끝난 도금 계약의 코일이 아직 컬러로 안 들어온 것이 남았나
-    const need = Math.max(1.5, req(o) * 0.05), prod = CGP[c.pg], use = CCPO[c.pg];
+    const need = Math.max(1.5, req(o) * 0.05), prod = CGP[c.pg] != null ? CGP[c.pg] : (S.gprod || {})[c.pg], use = CCPO[c.pg];
     if (!use) return true;
     const ent = Object.values(use).reduce((a, v) => a + v.ent, 0);
     if (prod != null) return prod - ent > need;
-    const mine = use[(CCPO.by || {})[o.id.replace(/-(?=[^-]*$)/, '|')]];
+    const k = o.id.replace(/-(?=[^-]*$)/, '|'), mine = use[(CCPO.by || {})[k]], x = DT[k] || [], md_ = /^(\d+)\/(\d+)$/.exec(x[4] || '');
+    if (x[5] === '생산' && md_) {          // 12/24 검수: 생산 톤 자료가 없을 때 — 도금한 지 45일 안이면 아직 들어오는 중
+      const now = new Date(), d_ = new Date(now.getFullYear(), +md_[1] - 1, +md_[2]); if (d_ > now) d_.setFullYear(d_.getFullYear() - 1);
+      if ((now - d_) / 864e5 <= 45) return true;
+    }
     return !(mine && mine.ent > 0 && mine.stock < need);
   }
   function mat(o) {                                                     // 소재: 매치 → 입고 예정일(컬러 소재 또는 이어진 도금 계약 소재) → 없음
