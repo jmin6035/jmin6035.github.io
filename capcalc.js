@@ -324,9 +324,13 @@
   }
   /* 순서 평가(12/16 사용자 '최소화하는 결과 맞냐'): 앞이 같을 때만 다음을 봄 — ⓪ 도금 강종 전환 횟수 ① 두께 한도 넘음 ② 두께 오르내림 ③ 같은 묶음에서 폭 넓어짐 ④ 전환 휴지 분
      → 두께 순서를 깨지 않는 범위에서 휴지 최소. improveSeq = 1~3개 옮기기 · 구간 뒤집기를 줄지 않을 때까지(전환 분은 미리 표로 계산) */
+  const BASEP = { '1CCL': 'PGS', '2CCL': 'PGS', '3CCL': 'PCS', '4CCL': 'PPG' };   // 라인 주력 품명(실적에서 다른 품명 사이에 가장 자주 끼는 품명)
   function evalSeq(seq, l, D) {
     if (D) WK += seq.length;   // 계산량(12/21 사용자 '횟수 한도로 변경'): 순서 하나 평가 = 작업 수만큼
-    let c = 0, v = 0, f = 0, w = 0, m = 0;
+    let c = 0, v = 0, f = 0, w = 0, m = 0, g = 0;
+    /* 12/24 사용자 'PVC 하다가 PGS 하다가 이게 뭐고': 컬러는 라인의 주력 품명(1 · 2CCL PGS, 3CCL PCS, 4CCL PPG)만 사이사이 끼워 만들고 나머지 품명은 한 번에 몰아 만듦.
+       2026년 코일 실적 62,487개: 1CCL PVS2 를 다른 품명과 같이 만든 50일 중 중간에 끊긴 날 4일(8%) · PDF 7% · PGS4 0% / 주력 PGS 는 54%. → 주력 아닌 품명이 끊겼다 다시 나오는 횟수 g 를 두께 한도 다음 기준으로 */
+    if (!isCG(l)) { const base = BASEP[l], seen = {}; let prev = null; for (let i = 0; i < seq.length; i++) { const p = seq[i].item || ''; if (p !== prev) { if (p !== base && seen[p]) g++; seen[p] = 1; prev = p; } } }
     for (let i = 1; i < seq.length; i++) {
       const a = seq[i - 1], x = seq[i];
       if (isCG(l) && famBase(a.item) !== famBase(x.item)) c++;   // 도금: 강종 전환 횟수가 맨 앞(전환 1번 = 10~13시간)
@@ -335,7 +339,7 @@
       if (grpKey(a, l) === grpKey(x, l) && x.wdt > a.wdt + 0.5) w++;
       m += D ? D.get(a).get(x) : dmin(a, x, l);
     }
-    return isCG(l) ? [c, v, w, Math.round(m * 10) / 10, f] : [c, v, f, w, Math.round(m * 10) / 10];   // 도금(12/21 사용자 '둘 다 고쳐'): 두께 한도 → 폭 넓어짐 → 예상 더미 분 → 두께 오르내림(맨 뒤) — 1.35배 안 오르내림은 실제 코일 사이 시간 0~0.4분, 시험 172일 실제 순서와 같은 비율이 가장 높음(docs/capcalc_검증_1221.md)
+    return isCG(l) ? [c, v, w, Math.round(m * 10) / 10, f] : [c, v, g, f, w, Math.round(m * 10) / 10];   // 도금(12/21 사용자 '둘 다 고쳐'): 두께 한도 → 폭 넓어짐 → 예상 더미 분 → 두께 오르내림(맨 뒤) — 1.35배 안 오르내림은 실제 코일 사이 시간 0~0.4분, 시험 172일 실제 순서와 같은 비율이 가장 높음(docs/capcalc_검증_1221.md)
   }
   const cmpEv = (a, b) => { for (let i = 0; i < a.length; i++) if (Math.abs(a[i] - b[i]) > 1e-9) return a[i] - b[i]; return 0; };
   function improveSeq(seq0, l, END = Infinity) {
@@ -452,7 +456,7 @@
 
   // ───── 작업 순서 엑셀(12/20 사용자 '엑셀 서식 봐라 · t/hr 랑 L/S 같은 열 · 색 · 가운데 맞춤') — 전엔 화면 글자를 CSV 로(두 줄 칸이 한 열에 붙음)
   // 12/21 생산 일정 시뮬레이션(sched.html)이 같은 계산(주문 읽기 · 품명 · 라인 · t/hr · 작업 순서 · 전환 휴지)을 쓰게 — 이 화면이 아니면 여기까지만
-  window.CCE = { setB: (b) => { B = b; }, getB: () => B, parse, fill, itemOf, linesOf, tph, speed, steps, order, improveSeq, parts, isCG, capOf, LNO, LINES, CGL, ALL,
+  window.CCE = { BASEP, setB: (b) => { B = b; }, getB: () => B, parse, fill, itemOf, linesOf, tph, speed, steps, order, improveSeq, parts, isCG, capOf, LNO, LINES, CGL, ALL,
     assign: (rows) => { const keep = ROWS; ROWS = rows; assignRows(); ROWS = keep; return rows; }, setChg: (v) => { CHG = !!v; } };
   if (!document.getElementById('cc-in')) return;
   let LAST = null, xlsP = null;

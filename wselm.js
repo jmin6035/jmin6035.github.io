@@ -70,7 +70,7 @@
   const dnOf = (l) => { const m = {}; blocks(l).forEach((b) => (m[b.d] = (m[b.d] || 0) + b.min)); return m; };
   const kOf = (l, i) => l + i + JSON.stringify(picked(l, i).filter((o) => req(o) > 0.05).map((o) => [o.id, req(o)])) + JSON.stringify([(ED.ord || {})[ek(l, i)] || 0, (ED.fix || {})[l] || 0]);
   /* 12/23 사용자 '로딩이 너무 오래 걸린다': 전체 표가 뜰 때마다 라인 4 × 주차 5 의 작업 순서를 새로 짜느라 8초쯤 걸렸음 → 가능일수 숫자 두 개만 localStorage 에 적어 둠(선정 주문 · 요청량 · 주문 자료 시각 · 주 시작일이 같으면 그 값). 작업 순서 자체는 주간 · 계약번호 탭을 열 때 계산 */
-  const DQK = 'wselm-dq-v1', hsh = (t) => { let h = 5381; for (let i = 0; i < t.length; i++) h = ((h << 5) + h + t.charCodeAt(i)) | 0; return (h >>> 0).toString(36) + t.length.toString(36); };
+  const DQK = 'wselm-dq-v2', hsh = (t) => { let h = 5381; for (let i = 0; i < t.length; i++) h = ((h << 5) + h + t.charCodeAt(i)) | 0; return (h >>> 0).toString(36) + t.length.toString(36); };
   let DQ = null; const dqAll = () => { if (!DQ) { try { DQ = JSON.parse(localStorage.getItem(DQK) || '{}') || {}; } catch (e) { DQ = {}; } } return DQ; };
   const dqKey = (l, i) => { const w = D.weeks[i], t = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10); return l + '|' + w.k + '|' + hsh(kOf(l, i) + '|' + ((D.at && D.at.orders) || '') + '|' + (t > w.a ? t : w.a) + '|' + ((S && (S.created || S.savedAt || S.built)) || '')); };
   const dqGet = (l, i) => { const v = dqAll()[dqKey(l, i)]; return v ? { days: v[0], av: v[1] } : null; };

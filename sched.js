@@ -149,6 +149,9 @@
     const fx = info.filter((z) => z.E.fx != null && z.E.fx <= clk.i).sort((a, b) => a.E.fx - b.E.fx)[0]; if (fx) return fx.o;
     let av = info.filter((z) => z.E.e <= clk.i && (z.E.fx == null || z.E.fx <= clk.i));
     if (!av.length) { const m = Math.min(...info.map((z) => Math.max(z.E.e, z.E.fx || 0))); av = info.filter((z) => Math.max(z.E.e, z.E.fx || 0) === m); }
+    /* 12/24 사용자 'PVC 하다가 PGS 하다가 이게 뭐고': 납기순으로만 고르면 품명 · 강종이 왔다 갔다 함. 실제 생산(2026년 코일 실적)은 라인 주력 품명(1 · 2CCL PGS, 3CCL PCS, 4CCL PPG)만 사이에 끼우고
+       나머지 품명은 한 번에 몰아 만듦(1CCL PVS2 를 다른 품명과 같이 만든 50일 중 끊긴 날 4일) → 방금 한 품명(도금은 강종)이 주력이 아니고, 지금 넣을 수 있는 같은 품명이 남아 있으면 그것부터 끝냄 */
+    if (st.prev) { const gk = (o) => (isCG(l) ? fam(o.item) : o.item || ''), g0 = gk(st.prev), base = isCG(l) ? null : (C.BASEP || {})[l]; if (g0 && g0 !== base) { const same = av.filter((z) => gk(z.o) === g0); if (same.length) av = same; } }
     const due = (o) => o.dueEff || '9999-12-31', mat = (z) => z.E.e;
     const cost = (o) => chMin(st.prev, o, l) + (isCG(l) && st.prev && fam(st.prev.item) !== fam(o.item) ? 600 : 0);
     const key = ST.rule === 'mat' ? (a, b) => mat(a) - mat(b) || due(a.o).localeCompare(due(b.o)) || cost(a.o) - cost(b.o)
