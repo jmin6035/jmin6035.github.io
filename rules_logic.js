@@ -10,7 +10,7 @@
   const md = (d) => (d ? `${+String(d).slice(5, 7)}/${+String(d).slice(8, 10)}` : '-');
   const addD = (s, n) => { const d = new Date(String(s).slice(0, 10) + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
   const WD = '일월화수목금토', wd = (d) => WD[new Date(String(d).slice(0, 10) + 'T00:00:00Z').getUTCDay()];
-  const nextMonthEnd = () => { const t = new Date(Date.now() + 9 * 3600e3); return new Date(Date.UTC(t.getUTCFullYear(), t.getUTCMonth() + 2, 0)).toISOString().slice(0, 10); };
+  const nextMonthEnd = () => { const t = new Date(Date.now() + 2 * 3600e3); return new Date(Date.UTC(t.getUTCFullYear(), t.getUTCMonth() + 2, 0)).toISOString().slice(0, 10); };
   const scope = () => (window.UI && UI.scope ? UI.scope() : 'all');
   const AUTO = '<span class="rl-auto" title="화면에서 바꿀 수 없는 자동 규칙: 바꾸려면 결정 기록으로 요청">자동</span>';
   const EDIT = '<span class="rl-edit" title="위 수치 조정 표에서 바꿀 수 있음">수정 가능</span>';
@@ -267,7 +267,7 @@
   }
   window.RULES = {
     init(ctx) {
-      CTX = Object.assign({}, ctx, { today: new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10) });
+      CTX = Object.assign({}, ctx, { today: new Date(Date.now() + 2 * 3600e3).toISOString().slice(0, 10) });
       draw();
       if (window.UI && UI.onScope) UI.onScope(() => { draw(); });
     },
@@ -275,7 +275,7 @@
       PLANT = plant || 'G';
       if (!WHYON) {
         WHYON = true;
-        CTX = Object.assign({}, ctx, { today: new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10) });
+        CTX = Object.assign({}, ctx, { today: new Date(Date.now() + 2 * 3600e3).toISOString().slice(0, 10) });
         CTX.D = await loadData(ctx.PW, ctx.D || {});
         ['x-line', 'x-date', 'x-mat'].forEach((id) => document.getElementById(id).addEventListener('change', drawWhy));
       }

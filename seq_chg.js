@@ -9,7 +9,7 @@
   const WD = ['일', '월', '화', '수', '목', '금', '토'], md = (d) => (d ? `${+d.slice(5, 7)}/${+d.slice(8, 10)}` : '');
   const dnm = (d) => (d ? `${md(d)}(${WD[new Date(d.slice(0, 10) + 'T00:00:00Z').getUTCDay()]})` : '-');
   const when = (a) => (a ? `${md(a.slice(0, 10))} ${a.slice(11, 16)}` : '-');
-  const today = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
+  const today = new Date(Date.now() + 2 * 3600e3).toISOString().slice(0, 10);
   const GN = { 도금판매: '도금국내', 자동차강판판매: '자동차', 컬러건재판매: '컬러건재' }, gname = (g) => GN[g] || g || '그룹 미상';
   let SEQ = null, SCH = null, CF = {};   // CF[공장] = 저장소 확정본 기준 비교(있을 때만)
   const API = 'https://gatcqxrzaonjsixajrwd.supabase.co/rest/v1/cgl_week_seq', KEY = 'sb_publishable_BlfAhxz_v3yg6iJw_nbRaA_YMFAOS7K', H = { apikey: KEY, Authorization: 'Bearer ' + KEY };   // week_seq.js 와 같은 공개용 키(읽기)
@@ -125,7 +125,7 @@
       return { ln, o, GE, S, tot, cd: cand(ln, o.pl === 'C'), f, dn: o.ds ? o.ds.size : 0, nD }; });
     const part = SUM.find((L) => L.f < 1);
     /* 12/1 사용자 '11/25~12/1 일주일 생산이 1,000톤도 안 되나': 이번 주 라인 줄 = 지난 날 실적(MES, 수주 자료 daily) + 남은 날 대상재 = 한 주 합계, 주 계획 전체와 비교 */
-    const today9 = new Date(Date.now() + 9 * 36e5).toISOString().slice(0, 10);
+    const today9 = new Date(Date.now() + 2 * 36e5).toISOString().slice(0, 10);
     const cal0 = (L) => (L.o.ds && L.o.ds.size ? [...L.o.ds].sort()[0] : (((CGCAL && CGCAL.lines && CGCAL.lines[L.ln]) || [])[0] || {}).d || today9);
     /* 12/1 사용자 '라인 그룹별 물량은 주간 관제에 나와야 되는 거 아니냐': 주간 관제와 같은 식 — 주 = 지난 날 실적(MES) + 잔여일 계획(주간 관제 표와 같은 숫자), 대상재는 잔여일 계획과 비교 */
     for (const L of SUM) { const c0 = cal0(L); if (!(from < c0)) continue; let a = 0, nd = 0; for (const r of ((SJ && SJ.daily && SJ.daily[L.ln]) || [])) if (r[0] >= from && r[0] < c0 && r[0] <= to) { a += +r[2] || 0; nd++; }
@@ -146,7 +146,7 @@
     /* 12/1 사용자 '이렇게 빈 공간 만들어 주는 게 사용자 입장에서 좋은가': 넓은 화면 오른쪽 빈자리에 = 고른 라인(처음엔 차이가 가장 큰 라인)의 보충 후보 주문(납기 빠른 순) — 모자란 만큼 무엇으로 채울지 바로 */
     const gapOf = (L) => (L.tot.wk >= 0.5 ? L.tot.t - L.tot.wk : 0);
     const pick = SUM.find((L) => L.ln === sL) || SUM.slice().sort((a, b) => gapOf(a) - gapOf(b))[0] || SUM[0];
-    const side = !pick ? '' : (() => { const gap = gapOf(pick), L = pick.cd.L, today = (window.CT && CT.today && CT.today()) || new Date(Date.now() + 9 * 36e5).toISOString().slice(0, 10);
+    const side = !pick ? '' : (() => { const gap = gapOf(pick), L = pick.cd.L, today = (window.CT && CT.today && CT.today()) || new Date(Date.now() + 2 * 36e5).toISOString().slice(0, 10);
       let acc = 0; const need = gap < 0 ? -gap : 0, hasSp = L.slice(0, 12).some((x) => x.sp);   // 탑 컬러 · 강종이 다 빈 칸이면 열을 뺌
       const rows = L.slice(0, 12).map((x) => { acc += x.t; const fill = need >= 0.5 && acc - x.t < need; return `<tr class="${fill ? 'fill' : ''}"><td class="cn">${esc(x.con)}</td><td class="dst">${esc(x.dst || '-')}<small>${esc(x.g || '')}</small></td>${hasSp ? `<td>${esc(x.sp || '-')}</td>` : ''}<td class="r">${n0(x.t)}</td><td class="${x.due && today && x.due < today ? 'neg' : ''}">${x.due ? dnm(x.due) : '-'}</td></tr>`; });   /* 12/6: 판 아래에 놓일 때 12줄을 두 표로 나란히(한 표면 창 반 장을 차지) */
       const th = `<thead><tr><th>계약번호-행</th><th>목적지 · 고객<small>그룹</small></th>${hasSp ? `<th>${pick.o.pl === 'C' ? '탑 컬러' : '강종'}</th>` : ''}<th class="r">톤</th><th>납기</th></tr></thead>`, half = Math.ceil(rows.length / 2);
@@ -188,7 +188,7 @@
     if (!window.__lzOn) { window.__lzOn = 1; document.addEventListener('toggle', (e) => { const d = e.target; if (!d || !d.dataset || !d.dataset.lz) return; const box = d.querySelector('.sc-tw'); if (d.open && box && !box.firstChild) { box.innerHTML = LZ[d.dataset.lz] || ''; skipTidy(); } }, true); }   /* 접힌 표는 펼칠 때 그림 — 모든 칸(나중에 그리는 바뀐 것 목록 포함) */
     const sc = window.UI && UI.scope ? UI.scope() : 'all', W = (SEQ && SEQ.weeks) || {};
     const R = rows().filter((r) => sc === 'all' || (sc === 'C') === (r.kind === 'cc'));
-    const isNew = (r) => String(r.at).slice(0, 10) === today, nNew = R.filter(isNew).length, nBad = R.filter((r) => r.bad).length;
+    const pday = (v) => { const t = Date.parse(String(v).replace(' ', 'T').slice(0, 16) + 'Z'); return isNaN(t) ? String(v).slice(0, 10) : new Date(t - 7 * 3600e3).toISOString().slice(0, 10); }, isNew = (r) => pday(r.at) === today, nNew = R.filter(isNew).length, nBad = R.filter((r) => r.bad).length;
     const bs = ['cg', 'cc'].filter((k) => W[k] || CF[k]).map((k) => (CF[k] ? `${k === 'cg' ? '도금' : '컬러'} ${dnm(CF[k].week)} 주 · 기준 확정본 ${when(CF[k].base)}(${esc(CF[k].who || '')}) · 지금 ${esc(CF[k].now)}` : `${k === 'cg' ? '도금' : '컬러'} ${dnm(W[k].week)} 주 · 기준 ${when(W[k].base)} 첫 게시판(확정본 없음) · 지금 ${when(W[k].now)} 판`)).join(' / ');
     $('sc-head').innerHTML = `<div class="sc-k"><span>오늘 새로 <b class="${nNew ? 'neg' : ''}">${n0(nNew)}</b>건</span><span>확정 뒤 전체 <b>${n0(R.length)}</b>건</span><span>뒤로 · 순연 · 빠짐 <b class="${nBad ? 'neg' : ''}">${n0(nBad)}</b>건</span><span>${n0(R.reduce((q, r) => q + (+r.t || 0), 0))}t</span></div>`
       + `<p class="sc-base">${esc(bs || '확정 기준 자료 없음')} · 확정본(작업 순서 화면 '확정')이 있으면 그것, 없으면 그 주 첫 게시판이 기준</p>`;

@@ -41,7 +41,7 @@ ${td != null ? `<i class="td" style="left:${W((opt.tdBase || pl) / mx * td * 100
   // 다음 달 소재(11/17 사용자 '12월·1월 소재: 이미 나간 발주'): 확보 = 월초 재고(이달 월말 예상) + 이미 나간 발주 입고 예정 · 대비 = 그 달 사용 계획
   // 11/17 사용자 '재고는 재고대로 발주는 발주대로 구분': 다음 달 소재를 두 행으로: 소재별(도금 F/H·SUS / 컬러 CGI·AZ·EGI·SUS…)
   const SN = (n) => ({ 'GALVALUME(AZ)': 'AZ', 'PosMAC1.5': 'MAC1.5', 'PosMAC3.0': 'MAC3.0', 'ALUMINIUM': 'AL', 'F/H(GI/GL용)': 'F/H GI·GL', 'F/H(AL용)': 'F/H AL', 'F/H(Ti용)': 'F/H Ti' }[n] || n);
-  const TD = new Date().toLocaleDateString('sv-SE');
+  const TD = new Date(Date.now() + 2 * 3600e3).toISOString().slice(0, 10);   // 생산일(07시 기준)
   const mdd = (d) => (d ? `${+d.slice(5, 7)}/${+d.slice(8)}${d === TD ? '(오늘)' : ''}` : '');   // 마감이 오늘이면 '(오늘)'(11/17 검토)
   function matStock(p, v, sm) {
     if (!v || !v.by) return '<div class="hy-na">자료 없음</div>';

@@ -19,7 +19,7 @@
   const CG = [['C수출', '컬러수출', ['건재수출', '가전수출', '가전내수']], ['C건재', '컬러건재', ['주문재', '계획재']], ['C수요', '수요개발', ['수요개발']]];
 
   function curIdx() {   // 통합 계획 달 = portal.months(3개월 계획 첫 달부터)
-    const ms = (PO && PO.months) || [], ym = ((PO && PO.today) || new Date(Date.now() + 9 * 3600e3).toISOString()).slice(0, 7);
+    const ms = (PO && PO.months) || [], ym = ((PO && PO.today) || new Date(Date.now() + 2 * 3600e3).toISOString()).slice(0, 7);
     const i = ms.indexOf(ym); return { i: i < 0 ? 0 : i, ym: i < 0 ? ms[0] : ym };
   }
   function f3(g) {   // 판매 · 목표 · 기초 · 월 계획(F3) · 사유

@@ -4,7 +4,7 @@
   const $ = (id) => document.getElementById(id), GP = window.GP, P = window.RCP;
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const n0 = (v) => Math.round(v).toLocaleString('ko-KR'), WD = '일월화수목금토', pad = (n) => String(n).padStart(2, '0');
-  const TODAY = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10), PW_KEY = 'cgl-analysis-pw';
+  const TODAY = new Date(Date.now() + 2 * 3600e3).toISOString().slice(0, 10), PW_KEY = 'cgl-analysis-pw';
   const LINES = ['1CGL', '2CGL', '1CCL', '2CCL', '3CCL', '4CCL'], FAMS = ['AZ', 'AL', 'MAC', 'AL-STS'];
   const RK = (() => { const m = location.search.match(/[?&]rk=([a-z0-9]+)/); return m ? `runcal:${m[1]}` : 'runcal'; })();
   let PW = '', CAL = { d: {}, hist: [] }, DIRTY = 0, MON = '', KIND = 'cg', PREV = null, SAVED = null, CHG = new Set();

@@ -225,7 +225,7 @@
   }
   function ccCell(x, ln, KD, rem) {
     const c = x.c;
-    if (c.stop) { const pend = !(c.down || []).length && x.d < new Date(Date.now() + 9 * 36e5).toISOString().slice(0, 10); return cellH({ ln, d: x.d, off: pend ? '실적 집계 전' : '정지', tip: pend ? `${ln} ${mdw(x.d)} 지난 날 · MES 실적이 아직 안 들어옴` : `${ln} ${mdw(x.d)} 정지(휴지·수리)` }); }
+    if (c.stop) { const pend = !(c.down || []).length && x.d < new Date(Date.now() + 2 * 36e5).toISOString().slice(0, 10); return cellH({ ln, d: x.d, off: pend ? '실적 집계 전' : '정지', tip: pend ? `${ln} ${mdw(x.d)} 지난 날 · MES 실적이 아직 안 들어옴` : `${ln} ${mdw(x.d)} 정지(휴지·수리)` }); }
     const P = {}; x.items.forEach((i) => { if (i.item) P[i.item] = (P[i.item] || 0) + (+i.t || 0); });
     const top = Object.entries(P).sort((a, b) => b[1] - a[1])[0], em = Math.round(x.empty * 10) / 10;
     return cellH({ ln, d: x.d, rem, fl: c.woShort > 0 || em >= 1, t: x.t, chips: top ? `<span class="fam">${esc(top[0])}</span>` : '',
@@ -273,7 +273,7 @@
         const offOf = (d) => { if (kind(d) === 'pad') return null;
           if (kind(d) === 'pst') { const a = R.act(ln, d); return a && !(a.t >= 0.5) ? '정지' : null; }
           if (p === 'cg') { const c = R.cell(ln, d); return (c.cap || 0) < 1 ? (String(c.event || '').replace(/\s*\(.*\)$/, '') || '정지') : null; }
-          const c9 = R.cell(ln, d); return c9.stop ? (!(c9.down || []).length && d < new Date(Date.now() + 9 * 36e5).toISOString().slice(0, 10) ? '실적 집계 전' : '정지') : null; };   /* 12/1: 지난 날인데 실적이 아직 안 온 날(달력이 다 지난 날로 0시간 처리)을 '정지'로 보이던 것 */
+          const c9 = R.cell(ln, d); return c9.stop ? (!(c9.down || []).length && d < new Date(Date.now() + 2 * 36e5).toISOString().slice(0, 10) ? '실적 집계 전' : '정지') : null; };   /* 12/1: 지난 날인데 실적이 아직 안 온 날(달력이 다 지난 날로 0시간 처리)을 '정지'로 보이던 것 */
         const tds = []; let i = 0;
         while (i < W.length) {
           const d = W[i], o = offOf(d);

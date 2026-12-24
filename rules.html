@@ -168,7 +168,7 @@ html body main table :is(td, th, #al-c) { text-align: center !important; }   /* 
 </main>
 <footer class="foot"><div class="wrap"><span></span><span>POSCO STEELEON 도금·컬러 가동계획</span></div></footer>
 <script src="ui/shell.js?v=5909666367"></script>
-<script src="rules_logic.js?v=3639542617"></script>
+<script src="rules_logic.js?v=2265173281"></script>
 <script src="engine/crypto.js?v=1905645334"></script>
 <script>
 (function () {
@@ -263,7 +263,7 @@ html body main table :is(td, th, #al-c) { text-align: center !important; }   /* 
   }
   const DT = (s) => `<span class="dt${s === NEWEST ? ' new' : ''}">${esc(s)}</span>`;
   let NEWEST = '';
-  const lockTo = () => { const t = new Date(Date.now() + 9 * 3600e3 - 864e5); return new Date(Date.UTC(t.getUTCFullYear(), t.getUTCMonth() + 2, 0)).toISOString().slice(0, 10); };   // 판생 확정 다음 달 말(실적 기준일 = 어제의 다음 달 말, tools/order_replan.py)
+  const lockTo = () => { const t = new Date(Date.now() + 2 * 3600e3 - 864e5); return new Date(Date.UTC(t.getUTCFullYear(), t.getUTCMonth() + 2, 0)).toISOString().slice(0, 10); };   // 판생 확정 다음 달 말(실적 기준일 = 어제의 다음 달 말, tools/order_replan.py)
   const mdy = (d) => `${+d.slice(5, 7)}/${+d.slice(8, 10)}`;
   function drawKey() {
     const A = APPLIED, T = (k) => Math.min(A.target[k] ?? A.days[k], A.days[k]), L = LT || { selfLead: 8, selfLeadMin: 1 };

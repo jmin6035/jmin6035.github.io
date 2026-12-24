@@ -177,7 +177,7 @@
     let h = '';
     // 11/17 검토: 지난 보고가 그대로 보일 때: 끝난 최신 주(어제까지)가 보고 주보다 뒤면 위에 알림
     const wkGap = (() => {
-      const e0 = new Date(String(P.w1[1]).slice(0, 10) + 'T00:00:00'), y = new Date(); y.setHours(0, 0, 0, 0); y.setDate(y.getDate() - 1);
+      const e0 = new Date(String(P.w1[1]).slice(0, 10) + 'T00:00:00'), y = new Date(Date.now() - 7 * 3600e3); y.setHours(0, 0, 0, 0); y.setDate(y.getDate() - 1);
       const n = Math.floor((y - e0) / 864e5 / 7); if (!(n >= 1)) return null;
       const e = new Date(e0); e.setDate(e.getDate() + 7 * n); const s0 = new Date(e); s0.setDate(e.getDate() - 6);
       const f = (d) => `${d.getMonth() + 1}/${d.getDate()}`; return `${f(s0)}~${f(e)}`;

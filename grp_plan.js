@@ -90,7 +90,7 @@
       if (!a && !b) throw new Error('자료 없음');
       const L = a ? await GP.decryptJSON(a, pw) : null, W = b ? await GP.decryptJSON(b, pw).catch(() => null) : null;
       let CP = null; try { CP = await GP.decryptJSON(await GP.latest('cc_order_progress.enc.json'), pw); } catch (e) { CP = null; }
-      R = build(L, W, CP); TODAY = window.UI && UI.today ? UI.today() : new Date().toLocaleDateString('sv-SE'); MON = TODAY.slice(0, 7);
+      R = build(L, W, CP); TODAY = window.UI && UI.today ? UI.today() : new Date(Date.now() - 7 * 3600e3).toLocaleDateString('sv-SE'); MON = TODAY.slice(0, 7);
       try { localStorage.setItem(PW_KEY, pw); } catch (e) { /* 무시 */ }
       $('gp-lock').hidden = true; $('gp-main').hidden = false; draw();
     } catch (e) {
