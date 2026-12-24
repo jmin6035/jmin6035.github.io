@@ -199,6 +199,13 @@
     fixReset: () => { delete ED.fix[ln]; return done(); },
     del: (ids) => { ids.forEach((id) => { if (live(SEL[id])) PEND.add(id); }); return done(); },          // 저장 전까지는 이 화면에서만 뺌
     undel: () => { PEND.clear(); return done(); },
+    match: (text) => {                                                   // 12/24 사용자 '엑셀 양식 그대로 붙여넣으면 그 건들 선택 취소': 붙여넣은 줄에서 계약번호-행번을 찾아 이 주차 선정과 맞춤(읽기만)
+      const W = D.weeks[wk].k, by = {}, hit = new Set(); D.orders.forEach((o) => (by[o.id.toUpperCase()] = o)); let other = 0, unk = 0;
+      String(text || '').split(/\r?\n/).forEach((r) => { const c = r.split(/[\t,;]| {2,}/).map((x) => x.trim().replace(/^"|"$/g, '')), cand = [];
+        c.forEach((x, i) => { if (/^[A-Za-z0-9]{6,}-\d+$/.test(x)) cand.push(x.toUpperCase()); else if (/^[A-Za-z0-9]{6,}$/.test(x) && /^\d+$/.test(c[i + 1] || '')) cand.push(`${x}-${c[i + 1]}`.toUpperCase()); });
+        if (!cand.length) return; const o = cand.map((k) => by[k]).find(Boolean); if (!o) { unk++; return; } if (wOf(o) === W) hit.add(o.id); else other++; });
+      const ls = LINES.filter((l) => [...hit].some((id) => by[id.toUpperCase()].l === l)), rest = D.orders.filter((o) => ls.includes(o.l) && wOf(o) === W && !hit.has(o.id) && !PEND.has(o.id)).map((o) => o.id);
+      return { hit: [...hit], rest, other, unk, lines: ls.map((l) => [l, [...hit].filter((id) => by[id.toUpperCase()].l === l).length, rest.filter((id) => by[id.toUpperCase()].l === l).length]) }; },
     save: async () => {                                                 // 관리자만. 뺀 주문 = 마케팅 사이트와 같은 저장 기록에 주차 해제(그 주문은 마케팅 사이트에서 주차 미정으로) → 순서 · 정지 저장
       if (!ADM) throw new Error('관리자 암호가 필요합니다'); let n = 0;
       if (PEND.size) { await logs(); const ch = [...PEND].filter((id) => live(SEL[id])).map((id) => [id, SEL[id], null]);
