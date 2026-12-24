@@ -41,11 +41,24 @@
   function shut() { const c = new Set(D.weeks.filter((w) => (past(w) || HAND.weeks.includes(w.k)) && !HAND.open.includes(w.k)).map((w) => w.k)), ch = c.size !== CLOSED.size || [...c].some((k) => !CLOSED.has(k)); CLOSED = c; return ch; }
   const nc = () => { let i = 0; while (i < D.weeks.length - 1 && past(D.weeks[i])) i++; return i; }, wn = (i) => (i < nc() ? '확정' : `${i - nc() + 1}주차`);
   const picked = (l, i) => D.orders.filter((o) => o.l === l && wOf(o) === D.weeks[i].k && (NOLOC || !PEND.has(o.id))), plan = (l, i) => sum(D.targets.filter((t) => t.l === l), (t) => t.w[i]);
+  let DT = {}, CGP = {}, CCPO = {};   // 도금 주문 생산량 · 컬러 쪽 입고(발주별) — 없으면 예전 판정
+  function pgLeft(o, c) {                // 끝난 도금 계약의 코일이 아직 컬러로 안 들어온 것이 남았나
+    const need = Math.max(1.5, req(o) * 0.05), prod = CGP[c.pg], use = CCPO[c.pg];
+    if (!use) return true;
+    const ent = Object.values(use).reduce((a, v) => a + v.ent, 0);
+    if (prod != null) return prod - ent > need;
+    const mine = use[(CCPO.by || {})[o.id.replace(/-(?=[^-]*$)/, '|')]];
+    return !(mine && mine.ent > 0 && mine.stock < need);
+  }
   function mat(o) {                                                     // 소재: 매치 → 입고 예정일(컬러 소재 또는 이어진 도금 계약 소재) → 없음
     if (o.mch >= req(o) - 0.05) return { t: '매치', k: 'ok' };
     const c = S.cx[o.id.replace(/-(?=[^-]*$)/, '|')] || {}, pg = !!c.pg, po = pg ? (S.gx[c.pg] || {}).po || [] : c.po || [], ds = po.map((x) => S.po[x]).filter((p) => p && !p.done).flatMap((p) => p.arr.map((a) => a[0]).filter(Boolean)).sort(), d = ds[ds.length - 1] || '';
     const part = o.mch > 0.05 ? `${n0(o.mch)}톤 매치` : '';
-    if (pg && (S.grem || {})[c.pg] != null && S.grem[c.pg] <= 0.5) return { t: '도금 완료', s: part || '입고 대기', k: 'pt' };   // 12/24: 이어진 도금 계약이 이미 생산 끝남(남은 도금 생산 0) — 전엔 이것도 '도금 대기' · '도금 소재 m/d'로 나옴
+    if (pg && (S.grem || {})[c.pg] != null && S.grem[c.pg] <= 0.5) {
+      if (part || pgLeft(o, c)) return { t: '도금 완료', s: part || '입고 대기', k: 'pt' };
+      const x = DT[o.id.replace(/-(?=[^-]*$)/, '|')] || [];   // 12/24 검수: 도금 코일이 이미 컬러로 들어와 다 쓰임 → 대신 잡힌 도금 계약이 있으면 도금 대기, 없으면 소재 없음
+      return x[7] ? { t: '도금 대기', s: x[4] || '', k: 'pt' } : { t: '소재 없음', k: 'no' };
+    }   // 12/24: 이어진 도금 계약이 이미 생산 끝남(남은 도금 생산 0) — 전엔 이것도 '도금 대기' · '도금 소재 m/d'로 나옴
     if (d) return { t: `${pg ? '도금 소재 ' : '입고 '}${md(d)}`, s: part, k: 'pt', d };
     if (part) return { t: part, k: 'pt' };
     if (c.cst === '소재 있음') return { t: '소재 있음', s: '미매치', k: 'pt' };
@@ -252,6 +265,14 @@
       const f = async (n) => { const e = await GP.latest(n); if (!e) throw new Error('자료 없음: ' + n); return e; };
       const [k, w, c, s] = await Promise.all(['wsel_key.enc.json', 'wsel.enc.json', 'capcalc.enc.json', 'sched.enc.json'].map(f));
       MK = (await GP.decryptJSON(k, pw)).k; [D, B, S] = await Promise.all([GP.decryptJSON(w, MK), GP.decryptJSON(c, pw), GP.decryptJSON(s, pw)]); C.setB(B); C.setChg(true);
+      try {
+        const opt = async (n) => { try { const e = await GP.latest(n); return e ? await GP.decryptJSON(e, pw) : null; } catch (x) { return null; } };
+        const [dt, cg, cc] = await Promise.all(['sched_dt.enc.json', 'cg_order_progress.enc.json', 'cc_order_progress.enc.json'].map(opt)), key = (v) => String(v).replace(/-(?=[^-]*$)/, '|');
+        DT = (dt && dt.dt) || {}; CGP = {}; CCPO = {}; const by = {};
+        ((cg && cg.rows) || []).forEach((r) => { CGP[key(r.con)] = +r.prodT || 0; });
+        ((cc && cc.rows) || []).forEach((r) => { const k = key(r.con), x = S.cx[k], po = r.po; if (!x || !x.pg || !po || !po.no) return; (CCPO[x.pg] = CCPO[x.pg] || {})[po.no] = { ent: +po.entT || 0, stock: +po.stock || 0 }; by[k] = po.no; });
+        CCPO.by = by;
+      } catch (x) { /* 자료 없으면 예전 판정 */ }
       const [b, cl, sq] = await Promise.all([pull(SK), pull(SK + '_close'), pull(SK + '_seq')]); if (sq && sq.d) { ED = ed7(sq.d); EDB = JSON.stringify(ED); EDAT = sq.at; }
       try { const ap = sessionStorage.getItem('mk-apw'); if (ap) { const e = await fetch('published/wsel_admin.enc.json?t=' + Date.now(), { cache: 'no-store' }); if (e.ok) { await GP.decryptJSON(await e.json(), ap); ADM = true; } } } catch (x) { /* 관리자 아님 */ } SEL = (b && b.d.sel) || {}; if (b) SAVED = { at: b.at, who: b.who }; HAND = { weeks: (cl && cl.d.weeks) || [], open: (cl && cl.d.open) || [] }; shut(); wk = nc(); await logs();   // 처음 고르는 주 = 마감 안 된 1주차(mk/mk.js 와 같게)
       localStorage.setItem(PW_KEY, pw); $('#wm-lock').hidden = true; $('#wm-main').hidden = false; draw();
