@@ -348,6 +348,9 @@
   /* 생산 일정 달력(12/22 승인 시안) — 그리기는 schedcal.js. 여기서는 일마다 소재 묶음 · 상세를 붙임
      DT = published/sched_dt.enc.json(gadong-plan tools/sched_detail.py): 목적지 · 상도 · 소재 입고 · 도금 생산 · 목적지별 출항 반순 */
   let DT = { dt: {}, shp: {} };
+  /* 12/24 사용자 '부서확인필요 이거 뭔데 빨리 해결': 상세 자료(진행 중 주문만)에 없는 계약도 주문 원장의 부서(cgord[6] · cman)로 채움. 어디에도 없으면 MES 에 등록 안 된 계약 */
+  const DEPN = (v) => { v = String(v || '').replace(/그룹$/, ''); return !v ? '' : /^\d+$/.test(v) ? '기타' : /^자동차/.test(v) ? '자동차' : /^도금(판매)?$/.test(v) ? '도금국내' : v.replace(/판매$/, ''); };
+  const deptOf = (o) => { const k = keyOf(o), g = (B.cgord || {})[k], e = (o.proc !== 'cg' && DT.dt['C:' + k]) || DT.dt[k] || []; return DEPN(e[14]) || DEPN((S.cx[k] || {}).grp) || (o.proc === 'cg' && g ? DEPN(g[6]) : '') || DEPN(((B.cman || {})[o.con] || [])[0]) || (g ? DEPN(g[6]) : '') || 'MES 미등록'; };
   const keyOf = (o) => { const k = `${o.con}|${o.ln}`; if (DT.dt[k] || DT.dt['C:' + k]) return k; const a = Object.keys(DT.dt).filter((x) => x.startsWith(o.con + '|') && DT.dt[x][6] !== 'dn'); return a.length === 1 ? a[0] : k; };   // 행번이 MES 와 다르면 그 계약의 남은 줄(하나일 때만)
   function calData() {
     const js = Object.values(J), N = buckets().N, lines = Object.keys(R.lines).sort((a, b) => (isCG(b) - isCG(a)) || a.localeCompare(b));
@@ -375,7 +378,7 @@
       if (z[7] && z[8] > 0 && z[8] < need * 0.95 && !pend.length && !L.length) xt = (o.proc === 'cg' ? need : rem) * (1 - z[8] / need);
       const ls = [[id, Math.max(0, rem - xt) / o.t]]; if (xt) ls.push([lot('x', 'F/H 미발주', '#B4443A', 0), xt / o.t]); if (o.proc !== 'cg' && rem < o.t - 1) ls.push([lot('dn', '생산 완료 주문', '#94A0B0', 1.5), 1 - rem / o.t]);
       const ext = !pg && o.proc !== 'cg' && (o.cx || {}).mk !== '자가재' && !e[4];
-      const kd0 = o.proc === 'cg' && o.kids ? o.kids.map((k) => J[k]).filter(Boolean)[0] : null, dep = D0(kd0 || o)[14] || ((kd0 || o).cx || {}).grp || '부서 확인 필요';
+      const kd0 = o.proc === 'cg' && o.kids ? o.kids.map((k) => J[k]).filter(Boolean)[0] : null, dep = deptOf(kd0 || o);
       return { k: o.key, dep, auto: !!o.auto, no: o.proc === 'cg' && z[7] ? z[7] : keyOf(o).replace('|', '-') + nameOf(o).replace(`${o.con}-${o.ln}`, ''), l: R.job[o.key].l, it: isCG(R.job[o.key].l) ? steelTxt(o) || 'AZ' : itemTxt(o) || '-', seg: Object.assign({}, R.job[o.key].seg), v: pg ? pg.key : '', lots: ls, dst: e[0], top: e[1], thk: e[10] || o.thk, wdt: e[11] || o.wdt, due: o.due ? md(o.due) : '', m, ms, xt,
         p: pg ? `${R.job[pg.key].l} ${span(pg)}` : e[4] || (ext ? '외부 도금재' : ''), ps: pg ? '예정' : e[4] ? e[5] : ext ? '' : '예정일 없음' };
     });
@@ -458,7 +461,7 @@
 
   /* ── 조작 */
   /* 12/22 사용자 '추가로 데이터 더 넣어야 되는데 기능이 없는 것 같다': 넣기 전 확인(건수 · 톤 · 부서 · 이미 있는 주문) + 넣은 묶음 목록(빼기) */
-  const grpBy = (rows) => { const M = {}; rows.forEach((o) => { const k = keyOf(o), d = ((DT.dt['C:' + k] || DT.dt[k] || [])[14]) || ((S.cx[k] || {}).grp) || '부서 확인 필요', z = M[d] || (M[d] = { n: 0, t: 0 }); z.n++; z.t += o.t; });
+  const grpBy = (rows) => { const M = {}; rows.forEach((o) => { const d = deptOf(o), z = M[d] || (M[d] = { n: 0, t: 0 }); z.n++; z.t += o.t; });
     return Object.entries(M).sort((a, b) => b[1].t - a[1].t).map(([d, z]) => `<span><i style="--c:${SCAL.dcol(d)}"></i>${esc(d)} <b>${z.n}건 ${n0(z.t)}t</b></span>`).join(''); };
   const badTxt = (bad) => { if (!bad.length) return ''; const known = Object.keys(DT.dt), M = { '상도 · 품명 미등록(표째 붙여 넣기)': [], 'MES 주문 없음': [] };   // 못 넣은 계약을 이유와 함께 전부 보임
     bad.forEach((c) => { const k = known.find((x) => x.startsWith(c + '|')); M[k ? '상도 · 품명 미등록(표째 붙여 넣기)' : 'MES 주문 없음'].push(c); });
