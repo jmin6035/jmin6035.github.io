@@ -55,6 +55,8 @@
     return !(mine && mine.ent > 0 && mine.stock < need);
   }
   function cgWait(x) {                  // 12/24 검수: 작업지시 전 도금 대기는 모두 같은 글 — 생산 일정 상세의 라인 · 예정일
+    const wo = x[7] && (S.gwo || {})[String(x[7]).replace(/-(?=[^-]*$)/, '|')];   // 대신 잡힌 도금 계약에 작업지시가 내려갔으면 그 지시
+    if (wo) return { t: `도금 지시 ${md(wo[1])}`, s: wo[2] || '', k: 'pt', d: wo[1] };
     const m = x[5] === '예정' && /^(\dCGL)\s+(\d+\/\d+)$/.exec(x[4] || '');
     return m ? { t: `도금 예정 ${m[2]}`, s: `${m[1]} · 작업지시 전`, k: 'pt' } : { t: '도금 대기', s: '작업지시 전', k: 'pt' };
   }
@@ -70,7 +72,7 @@
     if (d) return { t: `${pg ? '도금 소재 ' : '입고 '}${md(d)}`, s: part, k: 'pt', d };
     if (part) return { t: part, k: 'pt' };
     if (c.cst === '소재 있음') return { t: '소재 있음', s: '미매치', k: 'pt' };
-    if (pg) { const wo = (S.gwo || {})[c.pg]; return wo ? { t: `도금 지시 ${md(wo[1])}`, s: wo[2] || '', k: 'pt', d: wo[1] } : cgWait(DT[o.id.replace(/-(?=[^-]*$)/, '|')] || []); }   // 12/24 사용자 '도금에 작업지시 내려간 것 확인해서 날짜': 도금 작업지시가 있으면 작업 예정일 · 라인
+    if (pg) { const x = DT[o.id.replace(/-(?=[^-]*$)/, '|')] || []; if (x[7]) return cgWait(x); const wo = (S.gwo || {})[c.pg]; return wo ? { t: `도금 지시 ${md(wo[1])}`, s: wo[2] || '', k: 'pt', d: wo[1] } : cgWait(x); }   // 12/24 사용자 '도금에 작업지시 내려간 것 확인해서 날짜': 도금 작업지시가 있으면 작업 예정일 · 라인
     return { t: c.cst === '입고 대기' ? '입고일 미정' : '소재 없음', k: 'no' };
   }
   /* ---------- 12/24 사용자 '여기서 순서를 짜 보려 한다 · 삭제 · S/D나 Test 는 그 날짜에 박아 놓고 시간 · 순서 설정' ----------
