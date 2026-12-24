@@ -45,6 +45,7 @@
     if (o.mch >= req(o) - 0.05) return { t: '매치', k: 'ok' };
     const c = S.cx[o.id.replace(/-(?=[^-]*$)/, '|')] || {}, pg = !!c.pg, po = pg ? (S.gx[c.pg] || {}).po || [] : c.po || [], ds = po.map((x) => S.po[x]).filter((p) => p && !p.done).flatMap((p) => p.arr.map((a) => a[0]).filter(Boolean)).sort(), d = ds[ds.length - 1] || '';
     const part = o.mch > 0.05 ? `${n0(o.mch)}톤 매치` : '';
+    if (pg && (S.grem || {})[c.pg] != null && S.grem[c.pg] <= 0.5) return { t: '도금 완료', s: part || '입고 대기', k: 'pt' };   // 12/24: 이어진 도금 계약이 이미 생산 끝남(남은 도금 생산 0) — 전엔 이것도 '도금 대기' · '도금 소재 m/d'로 나옴
     if (d) return { t: `${pg ? '도금 소재 ' : '입고 '}${md(d)}`, s: part, k: 'pt', d };
     if (part) return { t: part, k: 'pt' };
     if (c.cst === '소재 있음') return { t: '소재 있음', s: '미매치', k: 'pt' };
