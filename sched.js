@@ -488,6 +488,15 @@
     const l = J[k].line, s = ST.seq[l], i = s.indexOf(k); if (i < 0 || to < 0 || to >= s.length || to === i) return;
     s.splice(i, 1); s.splice(to, 0, k); log(`${nameOf(J[k])} ${i + 1} → ${to + 1}번째`); render();
   }
+  /* 12/24 사용자 '시뮬레이션 순서 편집도 스페이스로 체크되게': 체크한 여러 줄을 한 번에(새 판 rn/sched.html 이 부름) — 옮기기(-1 위 · 1 아래 · 'top' · 'bottom') · 고정('순서' · '') · 빼기 */
+  window.SCHED_BULK = (act, keys, arg) => { const ks = (keys || []).filter((k) => J[k]); if (!ks.length) return 0; const l = J[ks[0]].line, set = new Set(ks.filter((k) => J[k].line === l)); let s = ST.seq[l] || [];
+    if (act === 'move') { if (arg === 'top' || arg === 'bottom') { const a = s.filter((k) => set.has(k)), b = s.filter((k) => !set.has(k)); s = ST.seq[l] = arg === 'top' ? a.concat(b) : b.concat(a); }
+      else if (arg === -1) { for (let i = 1; i < s.length; i++) if (set.has(s[i]) && !set.has(s[i - 1])) [s[i - 1], s[i]] = [s[i], s[i - 1]]; }
+      else { for (let i = s.length - 2; i >= 0; i--) if (set.has(s[i]) && !set.has(s[i + 1])) [s[i + 1], s[i]] = [s[i], s[i + 1]]; }
+      log(`${set.size}건 순서 옮김`); render(); }
+    else if (act === 'lock') { set.forEach((k) => { if (arg) ST.lock[k] = arg; else delete ST.lock[k]; }); log(`${set.size}건 고정 ${arg || '풂'}`); render(); }
+    else if (act === 'del') { set.forEach((k) => ST.del.push(k)); log(`${set.size}건 뺌`); build(); render(); }
+    return set.size; };
   function bind() {
     $('sc-add').onclick = add; let pvT = 0; $('sc-in').addEventListener('input', () => { clearTimeout(pvT); pvT = setTimeout(preview, 200); });
     $('sc-bat').onclick = (e) => { const b = e.target.closest('[data-bx]'); if (!b) return; ST.texts.splice(+b.dataset.bx, 1); log('편성한 주문 묶음 뺌'); build(); render(); };
