@@ -40,7 +40,7 @@
   const due13 = (w) => new Date(w.k + 'T00:00:00+09:00').getTime() - 11 * 3600e3, past = (w) => Date.now() >= due13(w);
   function shut() { const c = new Set(D.weeks.filter((w) => (past(w) || HAND.weeks.includes(w.k)) && !HAND.open.includes(w.k)).map((w) => w.k)), ch = c.size !== CLOSED.size || [...c].some((k) => !CLOSED.has(k)); CLOSED = c; return ch; }
   const nc = () => { let i = 0; while (i < D.weeks.length - 1 && past(D.weeks[i])) i++; return i; }, wn = (i) => (i < nc() ? '확정' : `${i - nc() + 1}주차`);
-  const picked = (l, i) => D.orders.filter((o) => o.l === l && wOf(o) === D.weeks[i].k), plan = (l, i) => sum(D.targets.filter((t) => t.l === l), (t) => t.w[i]);
+  const picked = (l, i) => D.orders.filter((o) => o.l === l && wOf(o) === D.weeks[i].k && !PEND.has(o.id)), plan = (l, i) => sum(D.targets.filter((t) => t.l === l), (t) => t.w[i]);
   function mat(o) {                                                     // 소재: 매치 → 입고 예정일(컬러 소재 또는 이어진 도금 계약 소재) → 없음
     if (o.mch >= req(o) - 0.05) return { t: '매치', k: 'ok' };
     const c = S.cx[o.id.replace(/-(?=[^-]*$)/, '|')] || {}, pg = !!c.pg, po = pg ? (S.gx[c.pg] || {}).po || [] : c.po || [], ds = po.map((x) => S.po[x]).filter((p) => p && !p.done).flatMap((p) => p.arr.map((a) => a[0]).filter(Boolean)).sort(), d = ds[ds.length - 1] || '';
@@ -55,6 +55,7 @@
      ED.ord['라인|주 시작일'] = 손으로 정한 주문 순서(없으면 규칙 순서) · ED.fix[라인][정지 id] = { st 시작(분) · min 길이 · after 이 주문 뒤 · del · add(손으로 넣은 것: d 날짜 · txt) }
      Supabase cgl_capcalc skey 'wsel_seq' 저장본 하나(마케팅 암호로 잠금). 저장 · 삭제는 관리자 암호를 넣은 사람만(wsel_admin.enc.json 이 풀려야 함) */
   let ED = { ord: {}, fix: {} }, EDB = '{"ord":{},"fix":{}}', ADM = false, EDAT = null, BK = {};
+  const PEND = new Set();   // 12/24 사용자 '관리자 암호는 순서 편집 · 삭제 후 저장할 때만': 삭제는 저장 전까지 이 화면에서만 빠짐
   const ek = (l, i) => l + '|' + D.weeks[i].k, edTouch = () => { CACHE.clear(); BK = {}; };
   const m2t = (m) => { const v = Math.max(0, Math.min(1440, Math.round(m))); return `${String(Math.floor(v / 60)).padStart(2, '0')}:${String(v % 60).padStart(2, '0')}`; }, t2m = (t) => { const m = /^(\d{1,2}):(\d{2})$/.exec(String(t || '')); return m ? Math.min(1439, +m[1] * 60 + +m[2]) : 0; };
   function blocks(l) {                                                  // 그 라인의 정지 줄 = 가동 파일(계산에 쓰는 일별 정지 분과 합이 같게) + 손으로 고친 것
@@ -150,7 +151,7 @@
     const q = seq(ln, wk), c = q.tl.map(chk), k = (t) => c.filter((x) => x.includes(t)).length;
     return `<div class="wm-lh">${seg('ln', LINES.map((l) => [l, l, `${picked(l, wk).length}건`]), ln)}<span class="sp"></span><button class="btn" id="wm-cp">계약번호 복사</button><button class="btn" id="wm-xl">엑셀</button></div>
       <div class="wm-k"><div class="m"><b>${n1(q.days)}<small> / ${n1(q.av)}일</small></b><span>가능일수 / 가동 가능 일수</span></div><div><b>${n0(q.t)}<small> / ${n0(plan(ln, wk))}톤</small></b><span>선정 / 가동계획</span></div><div><b>${q.tl.length}<small>건</small></b><span>주문</span></div><div><b>${n1(q.tph)}</b><span>평균 t/시간</span></div><div><b>${hm(q.dm)}</b><span>전환 휴지</span></div><div class="${k('소재 미확보') ? 'lo' : ''}"><b>${k('소재 미확보')}<small>건</small></b><span>소재 미확보</span></div><div class="${k('주차 초과') ? 'lo' : ''}"><b>${k('주차 초과')}<small>건</small></b><span>주차 초과</span></div></div>
-      <section class="card" data-noexport><table class="wm-t con" data-adm="${ADM ? 1 : 0}" data-dirty="${JSON.stringify(ED) !== EDB ? 1 : 0}" data-manual="${q.manual ? 1 : 0}" data-fresh="${q.nFresh}" data-edat="${EDAT ? kst(EDAT) : ''}"><thead><tr>${HEAD.map((t) => `<th>${t === '두께' ? '두께×폭' : t === '계약번호' ? '계약번호-행번' : t === '고객사' ? '고객사<small>최종고객사</small>' : t === '생산 예정일' ? '생산 예정일<small>시각</small>' : /시간|휴지/.test(t) ? t + '<small>시:분</small>' : t}</th>`).filter((_, i) => i !== 4 && i !== 7 && i !== 12).join('')}</tr></thead><tbody>${(() => { let n = 0, prevD = '', ovd = false; const NC = HEAD.length - 3;
+      <section class="card" data-noexport><table class="wm-t con" data-adm="${ADM ? 1 : 0}" data-dirty="${JSON.stringify(ED) !== EDB || PEND.size ? 1 : 0}" data-pend="${PEND.size}" data-manual="${q.manual ? 1 : 0}" data-fresh="${q.nFresh}" data-edat="${EDAT ? kst(EDAT) : ''}"><thead><tr>${HEAD.map((t) => `<th>${t === '두께' ? '두께×폭' : t === '계약번호' ? '계약번호-행번' : t === '고객사' ? '고객사<small>최종고객사</small>' : t === '생산 예정일' ? '생산 예정일<small>시각</small>' : /시간|휴지/.test(t) ? t + '<small>시:분</small>' : t}</th>`).filter((_, i) => i !== 4 && i !== 7 && i !== 12).join('')}</tr></thead><tbody>${(() => { let n = 0, prevD = '', ovd = false; const NC = HEAD.length - 3;
         return q.rows.map((e) => { const f = e.d !== prevD; prevD = e.d;
           if (e.k === 'b') { const b = e.b; return `<tr class="fx${f ? ' df' : ''}" data-k="b" data-id="${esc(b.id)}" data-d="${b.d}" data-st="${m2t(b.st || 0)}" data-min="${Math.round(b.min)}" data-txt="${esc(b.txt)}" data-after="${esc(b.after || '')}" data-add="${b.add ? 1 : 0}"><td>–</td><td class="dd">${dw(b.d)}<small>${e.t0}–${e.t1}</small></td><td colspan="${NC - 4}" class="fxn"><b>${esc(b.txt)}</b></td><td>${hs(b.min)}</td><td colspan="2"></td></tr>`; }
           const z = e.z, o = z.x.o, i = n++, ov = z.over && !ovd; if (z.over) ovd = true;
@@ -181,7 +182,7 @@
   const seal = async (o) => { const iv = crypto.getRandomValues(new Uint8Array(12)); return JSON.stringify({ iv: b64(iv), ct: b64(new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, await lkey(), enc.encode(JSON.stringify(o))))) }); };
   const curIds = () => seq(ln, wk).tl.map((z) => z.x.o.id), fixOf = (id) => { const F = (ED.fix[ln] = ED.fix[ln] || {}); return (F[id] = F[id] || {}); }, done = () => { edTouch(); draw(); return true; };
   window.WSELM_ED = {
-    info: () => ({ adm: ADM, dirty: JSON.stringify(ED) !== EDB, at: EDAT, line: ln, week: D.weeks[wk].k, manual: !!(ED.ord[ek(ln, wk)] || []).length }),
+    info: () => ({ adm: ADM, dirty: JSON.stringify(ED) !== EDB || PEND.size > 0, pend: PEND.size, at: EDAT, line: ln, week: D.weeks[wk].k, manual: !!(ED.ord[ek(ln, wk)] || []).length }),
     unlock: async (pw) => { try { const e = await fetch('published/wsel_admin.enc.json?t=' + Date.now(), { cache: 'no-store' }); if (!e.ok) return false; await GP.decryptJSON(await e.json(), pw); ADM = true; try { sessionStorage.setItem('mk-apw', pw); } catch (x) { /* 이번 화면만 */ } draw(); return true; } catch (x) { return false; } },
     move: (id, beforeId) => { const a = curIds().filter((x) => x !== id), k = beforeId ? a.indexOf(beforeId) : -1; if (!curIds().includes(id)) return false; a.splice(k < 0 ? a.length : k, 0, id); ED.ord[ek(ln, wk)] = a; return done(); },
     step: (id, dir) => { const a = curIds(), k = a.indexOf(id), j = k + dir; if (k < 0 || j < 0 || j >= a.length) return false; [a[k], a[j]] = [a[j], a[k]]; ED.ord[ek(ln, wk)] = a; return done(); },
@@ -191,12 +192,15 @@
     fixAdd: (v) => { if (!/^\d{4}-\d\d-\d\d$/.test(v.d || '')) return false; const id = `u${Date.now().toString(36)}`; (ED.fix[ln] = ED.fix[ln] || {})[id] = { add: 1, d: v.d, st: t2m(v.st), min: Math.max(1, Math.min(1440, Math.round(+v.min || 60))), txt: String(v.txt || '정지').slice(0, 20) }; return done(); },
     fixDel: (id) => { const f = fixOf(id); f.del = 1; return done(); },
     fixReset: () => { delete ED.fix[ln]; return done(); },
-    save: async () => { if (!ADM) throw new Error('관리자 암호가 필요합니다'); await post({ who: 'mk', skey: SK + '_seq', state: 'save', payload: JSON.stringify(await GP.encryptJSON(ED, MK, '작업 순서')) }); EDB = JSON.stringify(ED); EDAT = new Date().toISOString(); draw(); return true; },
-    del: async (ids) => {                                               // 주차 해제: 마케팅 사이트와 같은 저장 기록에 남김 → 그 주문은 마케팅 사이트에서 주차 미정으로
-      if (!ADM) throw new Error('관리자 암호가 필요합니다'); await logs();
-      const ch = ids.filter((id) => live(SEL[id])).map((id) => [id, SEL[id], null]); if (!ch.length) return 0;
-      await post({ who: 'mk', skey: SK, state: 'log', payload: await seal({ who: '생산관리', ch }) });
-      ch.forEach(([id]) => { delete SEL[id]; Object.keys(ED.ord).forEach((k) => (ED.ord[k] = ED.ord[k].filter((x) => x !== id))); }); await logs(); edTouch(); draw(); return ch.length; },
+    del: (ids) => { ids.forEach((id) => { if (live(SEL[id])) PEND.add(id); }); return done(); },          // 저장 전까지는 이 화면에서만 뺌
+    undel: () => { PEND.clear(); return done(); },
+    save: async () => {                                                 // 관리자만. 뺀 주문 = 마케팅 사이트와 같은 저장 기록에 주차 해제(그 주문은 마케팅 사이트에서 주차 미정으로) → 순서 · 정지 저장
+      if (!ADM) throw new Error('관리자 암호가 필요합니다'); let n = 0;
+      if (PEND.size) { await logs(); const ch = [...PEND].filter((id) => live(SEL[id])).map((id) => [id, SEL[id], null]);
+        if (ch.length) { await post({ who: 'mk', skey: SK, state: 'log', payload: await seal({ who: '생산관리', ch }) }); ch.forEach(([id]) => { delete SEL[id]; Object.keys(ED.ord).forEach((k) => (ED.ord[k] = ED.ord[k].filter((x) => x !== id))); }); n = ch.length; }
+        PEND.clear(); await logs(); }
+      if (JSON.stringify(ED) !== EDB) { await post({ who: 'mk', skey: SK + '_seq', state: 'save', payload: JSON.stringify(await GP.encryptJSON(ED, MK, '작업 순서')) }); EDB = JSON.stringify(ED); EDAT = new Date().toISOString(); }
+      edTouch(); draw(); return n; },
   };
 
   // ---------- 열기 ----------
