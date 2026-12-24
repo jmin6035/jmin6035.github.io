@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>주차별 대상재 · 가동포털</title>
-<link rel="stylesheet" href="rn.css?v=1798090121">
+<link rel="stylesheet" href="rn.css?v=1798096498">
 <style>
 /* 주차 판: 계 + 6주 */
 .wkc { display: grid; grid-template-columns: 220px repeat(6, 1fr); margin-bottom: 16px; overflow: hidden; }
@@ -121,7 +121,7 @@ details.wkt { border-top: 1px solid var(--line); } details.wkt > summary { curso
 @media (max-width: 1420px) { .xt.pt { font-size: 12.5px; } .xt.pt th, .xt.pt td { padding: 0 5px; } .xt.pt td.gb { min-width: 104px; } .xt.pt td.gb .trk { width: 48px; margin-right: 5px; } .lgs { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; } .lgs.one { grid-template-columns: 1fr !important; } .lgs.one .lgc .lp { grid-template-columns: repeat(2, 1fr); } }
 </style></head><body>
 <main class="page" id="pg"></main>
-<script src="rn.js?v=1798090121"></script><script src="viz.js?v=1798090121"></script><script src="bridge.js?v=1798090121"></script>
+<script src="rn.js?v=1798096498"></script><script src="viz.js?v=1798096498"></script><script src="bridge.js?v=1798096498"></script>
 <script>
 (async function () {
   const { $, $$, esc, num, T } = RN, CUR = 'wselm.html';
@@ -196,14 +196,9 @@ details.wkt { border-top: 1px solid var(--line); } details.wkt > summary { curso
   const candsNow = () => { const E = ED(); let cs = []; try { cs = E ? E.cands() : []; } catch (x) { cs = []; } const tp = {}; cs.forEach((o) => (tp[o.p] = (tp[o.p] || 0) + o.t));
     cs.sort((x, y) => (tp[y.p] - tp[x.p]) || x.p.localeCompare(y.p) || (y.thk - x.thk) || (y.wdt - x.wdt)); return { cs, tp }; };
   const candsShown = (cs) => { const q = (UI.aq || '').trim().toUpperCase(); return cs.filter((o) => (!UI.ap || o.p === UI.ap) && (!q || (o.id + ' ' + o.man + ' ' + o.dst).toUpperCase().includes(q))); };
-  function addH(w) { const { cs, tp } = candsNow(), sh = candsShown(cs), m = UI.am, nh = m ? m.hit.length : 0, ns = [...ASEL].filter((id) => cs.some((o) => o.id === id)).length, ln = (V.lines.find((l) => l.on) || {}).n || '', md = (d) => (d ? (+d.slice(5, 7)) + '/' + (+d.slice(8, 10)) : '-');
-    const ps = Object.keys(tp).sort((a, b) => tp[b] - tp[a]);
-    return '<div class="edf addp"><div class="ah"><b>주문 추가</b><span>' + esc(w.n) + '에 넣기 · 저장 전까지 이 화면에서만</span></div>'
-      + '<div class="a1"><textarea id="ed-at" rows="2" aria-label="추가할 계약번호" placeholder="계약번호-행번 붙여넣기(엑셀 줄 그대로, 여러 라인 가능)">' + esc(UI.at || '') + '</textarea><span class="pr">' + (!m ? '붙여넣으면 주문과 맞춰 봅니다' : '넣을 수 있는 주문 <b>' + nh + '건</b>' + (m.lines.length ? '(' + m.lines.map((x) => x[0] + ' ' + x[1]).join(' · ') + ')' : '') + (m.mv ? ' · 그중 다른 주차에서 옮김 ' + m.mv + '건' : '') + (m.same ? ' · 이미 ' + esc(w.n) + ' ' + m.same + '건' : '') + (m.none ? ' · 주문잔여량 없음 ' + m.none + '건' : '') + (m.unk ? ' · 없는 계약번호 ' + m.unk + '건' : '')) + '</span><button class="btn' + (nh ? ' pri' : '') + '" type="button" data-ed="apaste"' + (nh ? '' : ' disabled') + '>붙여넣은 ' + nh + '건 추가</button></div>'
-      + '<div class="a2"><b>' + esc(ln) + ' 주차 미정 주문</b><span>' + cs.length + '건 ' + f0(cs.reduce((a, o) => a + o.t, 0)) + '톤</span><select id="af-p" aria-label="품명"><option value="">품명 전체</option>' + ps.map((p0) => '<option value="' + esc(p0) + '"' + (UI.ap === p0 ? ' selected' : '') + '>' + esc(p0) + ' · ' + f0(tp[p0]) + '톤</option>').join('') + '</select><input type="search" id="af-q" placeholder="계약번호 · 담당자 · 목적지" aria-label="찾기" value="' + esc(UI.aq || '') + '"><span class="sp"></span><button class="btn' + (ns ? ' pri' : '') + '" type="button" data-ed="asel"' + (ns ? '' : ' disabled') + '>선택 ' + ns + '건 추가</button><button class="btn" type="button" data-ed="addpx">닫기</button></div>'
-      + (sh.length ? '<div class="aw"><table class="xt al"><thead><tr><th class="ck"><input type="checkbox" id="as-all" aria-label="보이는 줄 모두"' + (sh.length && sh.every((o) => ASEL.has(o.id)) ? ' checked' : '') + '></th><th>계약번호-행번</th><th>품명</th><th>두께×폭</th><th>납기</th><th>담당자</th><th>최종목적지</th><th>주문잔여량<small>톤</small></th></tr></thead><tbody>'
-        + sh.slice(0, 300).map((o) => '<tr class="' + (ASEL.has(o.id) ? 'pk' : '') + '"><td class="ck"><input type="checkbox" data-as="' + esc(o.id) + '"' + (ASEL.has(o.id) ? ' checked' : '') + ' aria-label="선택"></td><td class="cn">' + esc(o.id) + '</td><td><b>' + esc(o.p) + '</b></td><td>' + o.thk + '×' + o.wdt + '</td><td>' + md(o.due) + '</td><td>' + esc(o.man || '-') + '</td><td>' + esc(o.dst || '-') + '</td><td>' + f1(o.t) + '</td></tr>').join('')
-        + '</tbody></table></div>' + (sh.length > 300 ? '<div class="an">' + sh.length + '건 중 300건 표시 · 품명이나 찾기로 좁혀 주세요</div>' : '') : '<div class="an">넣을 수 있는 주차 미정 주문 없음</div>') + '</div>'; }
+  function addH(w) { const m = UI.am, nh = m ? m.hit.length : 0;   // 12/24 사용자 '미정 주문은 필요 없다, 안 보여도 된다': 주차 미정 주문 목록은 뺌 — 계약번호 붙여넣기만
+    return '<div class="edf addp"><div class="ah"><b>주문 추가</b><span>' + esc(w.n) + '에 넣기 · 저장 전까지 이 화면에서만</span><span class="sp"></span><button class="btn" type="button" data-ed="addpx">닫기</button></div>'
+      + '<div class="a1"><textarea id="ed-at" rows="2" aria-label="추가할 계약번호" placeholder="계약번호-행번 붙여넣기(엑셀 줄 그대로, 여러 라인 가능)">' + esc(UI.at || '') + '</textarea><span class="pr">' + (!m ? '붙여넣으면 주문과 맞춰 봅니다' : '넣을 수 있는 주문 <b>' + nh + '건</b>' + (m.lines.length ? '(' + m.lines.map((x) => x[0] + ' ' + x[1]).join(' · ') + ')' : '') + (m.mv ? ' · 그중 다른 주차에서 옮김 ' + m.mv + '건' : '') + (m.same ? ' · 이미 ' + esc(w.n) + ' ' + m.same + '건' : '') + (m.none ? ' · 주문잔여량 없음 ' + m.none + '건' : '') + (m.unk ? ' · 없는 계약번호 ' + m.unk + '건' : '')) + '</span><button class="btn' + (nh ? ' pri' : '') + '" type="button" data-ed="apaste"' + (nh ? '' : ' disabled') + '>붙여넣은 ' + nh + '건 추가</button></div></div>'; }
   let CAL = null, CSEL = null;   // CSEL = 캘린더에서 누른 [날짜, 부서, 품명]
   const gS = (g) => String(g || '').replace('컬러', '');
   function calH() { const c = CAL; if (!c) return '<div class="calm"><div class="cbox"><div class="an">캘린더 계산 중</div></div></div>';
