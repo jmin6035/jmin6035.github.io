@@ -35,12 +35,12 @@
   const gkT = (g) => (g === '컬러건재' ? '건재' : g === '신수요개발' ? '수요' : '수출'), gkO = (o) => (o.grp === '컬러건재' ? '건재' : o.grp === '수요개발' ? '수요' : '수출'), GN = { 건재: '컬러건재', 수출: '컬러수출', 수요: '수요개발' };
   /* 12/23 마케팅 사이트(mk/mk.js)와 같은 규칙: ① 지금 주차 목록(목~수, 1주차 12/31~1/6)에 없는 주로 저장된 값은 미정 ② 요청량 = 저장값에 b(고칠 때 지시할 수 있던 양)가 있고 q ≤ b 이면 min(q, 미지시량) — 작업지시가 내려가면 같이 줄어듦 */
   const live = (s) => !!s && (!s.w || D.weeks.some((w) => w.k === s.w)), tg = (o) => (o.tgt != null ? o.tgt : Math.max(0, o.rem || 0));
-  const wOf = (o) => (live(SEL[o.id]) && SEL[o.id].w) || '', req = (o) => { const s = SEL[o.id]; return !live(s) || s.q == null ? tg(o) : s.b != null && s.q <= s.b + 0.05 ? Math.min(s.q, tg(o)) : s.q; };
+  const wOf = (o) => (!NOLOC && ADDL.has(o.id) ? ADDL.get(o.id) : (live(SEL[o.id]) && SEL[o.id].w) || ''), req = (o) => { const s = SEL[o.id]; return !live(s) || s.q == null ? tg(o) : s.b != null && s.q <= s.b + 0.05 ? Math.min(s.q, tg(o)) : s.q; };
   /* 마감 = mk/mk.js 와 같게(12/23): 그 주 시작(목) 전날 수요일 13시가 지났거나 손으로 닫은 주, 손으로 연 주는 열림. 13시가 지난 앞쪽 주는 '확정', 그다음 주부터 1주차 */
   const due13 = (w) => new Date(w.k + 'T00:00:00+09:00').getTime() - 11 * 3600e3, past = (w) => Date.now() >= due13(w);
   function shut() { const c = new Set(D.weeks.filter((w) => (past(w) || HAND.weeks.includes(w.k)) && !HAND.open.includes(w.k)).map((w) => w.k)), ch = c.size !== CLOSED.size || [...c].some((k) => !CLOSED.has(k)); CLOSED = c; return ch; }
   const nc = () => { let i = 0; while (i < D.weeks.length - 1 && past(D.weeks[i])) i++; return i; }, wn = (i) => (i < nc() ? '확정' : `${i - nc() + 1}주차`);
-  const picked = (l, i) => D.orders.filter((o) => o.l === l && wOf(o) === D.weeks[i].k && !PEND.has(o.id)), plan = (l, i) => sum(D.targets.filter((t) => t.l === l), (t) => t.w[i]);
+  const picked = (l, i) => D.orders.filter((o) => o.l === l && wOf(o) === D.weeks[i].k && (NOLOC || !PEND.has(o.id))), plan = (l, i) => sum(D.targets.filter((t) => t.l === l), (t) => t.w[i]);
   function mat(o) {                                                     // 소재: 매치 → 입고 예정일(컬러 소재 또는 이어진 도금 계약 소재) → 없음
     if (o.mch >= req(o) - 0.05) return { t: '매치', k: 'ok' };
     const c = S.cx[o.id.replace(/-(?=[^-]*$)/, '|')] || {}, pg = !!c.pg, po = pg ? (S.gx[c.pg] || {}).po || [] : c.po || [], ds = po.map((x) => S.po[x]).filter((p) => p && !p.done).flatMap((p) => p.arr.map((a) => a[0]).filter(Boolean)).sort(), d = ds[ds.length - 1] || '';
@@ -55,6 +55,8 @@
      ED.ord['라인|주 시작일'] = 손으로 정한 주문 순서(없으면 규칙 순서) · ED.fix[라인][정지 id] = { st 시작(분) · min 길이 · after 이 주문 뒤 · del · add(손으로 넣은 것: d 날짜 · txt) }
      Supabase cgl_capcalc skey 'wsel_seq' 저장본 하나(마케팅 암호로 잠금). 저장 · 삭제는 관리자 암호를 넣은 사람만(wsel_admin.enc.json 이 풀려야 함) */
   let ED = { ord: {}, fix: {}, h7: 1 }, EDB = '{"ord":{},"fix":{},"h7":1}', ADM = false, EDAT = null, BK = {};
+  /* 12/24 사용자 '뺀 것 빼고 얼마 나오는지 · 원하는 것 추가 · 다음에 할 것': 저장 전 변경 = 삭제(PEND) + 추가 · 다음 주차로(ADDL: 주문 → 주차 키). NOLOC = 변경 전 값을 셀 때만 켬 */
+  const ADDL = new Map(); let NOLOC = false, BASE = {};
   const PEND = new Set();   // 12/24 사용자 '관리자 암호는 순서 편집 · 삭제 후 저장할 때만': 삭제는 저장 전까지 이 화면에서만 빠짐
   const ek = (l, i) => l + '|' + D.weeks[i].k, edTouch = () => { CACHE.clear(); BK = {}; };
   /* 12/24 사용자 '우린 7시를 기준으로 한다 · 12/24 생산은 아침 7시부터': 하루 = 07:00 ~ 다음 날 07:00. 분 위치 0 = 07:00, 1,020 = 다음 날 00:00, 1,440 = 다음 날 07:00 */
@@ -96,9 +98,9 @@
     const due = () => todo(d).filter((b) => !b.after || !sorted.some((r) => r.key === b.after)).sort((a, b) => eff(a) - eff(b)).find((b) => eff(b) <= pos + 0.01);
     const nextS = () => { const a = todo(d).filter((b) => !b.after || !sorted.some((r) => r.key === b.after)).map(eff).filter((v) => v > pos + 0.01); return a.length ? Math.min(...a) : cap; };
     const endDay = () => { todo(d).forEach(put); d = addD(d, 1); pos = 0; ap = 0; aw = 0; };
-    const tl = st.map((z) => { let m = z.run + z.dm, s = null, sp = 0, t0w = '', guard = 0;
-      while (m > 0.0001 && guard++ < 4000) { const b = due(); if (b) { put(b); continue; } if (pos >= cap - 0.0001) { endDay(); continue; } const lim = nextS(), take = Math.min(m, lim - pos); if (take <= 0.0001) { endDay(); continue; } if (s == null) { s = d; sp = pos; t0w = wall(pos); } pos += take; m -= take; }
-      if (s == null) { s = d; sp = pos; t0w = wall(pos); } const e1 = d, ep = pos, mt = mat(z.x.o), row = { ...z, d0: s, d1: e1, t0: t0w, t1: wall(ep), over: e1 > w.b, mt, late: mt.k === 'no' || (mt.d && mt.d >= s), cd: z.cum / cap, fresh: fresh.has(z.x.key) };
+    const tl = st.map((z) => { let m = z.run + z.dm, s = null, sp = 0, t0w = '', guard = 0; const bd = {};
+      while (m > 0.0001 && guard++ < 4000) { const b = due(); if (b) { put(b); continue; } if (pos >= cap - 0.0001) { endDay(); continue; } const lim = nextS(), take = Math.min(m, lim - pos); if (take <= 0.0001) { endDay(); continue; } if (s == null) { s = d; sp = pos; t0w = wall(pos); } pos += take; m -= take; bd[d] = (bd[d] || 0) + take; }
+      if (s == null) { s = d; sp = pos; t0w = wall(pos); } const e1 = d, ep = pos, mt = mat(z.x.o), row = { ...z, d0: s, d1: e1, t0: t0w, t1: wall(ep), over: e1 > w.b, mt, late: mt.k === 'no' || (mt.d && mt.d >= s), cd: z.cum / cap, fresh: fresh.has(z.x.key), bd };
       evs.push({ k: 'o', z: row, d: s, s: sp });
       BL.filter((b) => b.after === z.x.key && b.d === d && !placed.has(b.id)).forEach(put);                 // '이 주문 뒤'로 둔 정지
       return row; });
@@ -156,11 +158,11 @@
     const q = seq(ln, wk), c = q.tl.map(chk), k = (t) => c.filter((x) => x.includes(t)).length;
     return `<div class="wm-lh">${seg('ln', LINES.map((l) => [l, l, `${picked(l, wk).length}건`]), ln)}<span class="sp"></span><button class="btn" id="wm-cp">계약번호 복사</button><button class="btn" id="wm-xl">엑셀</button></div>
       <div class="wm-k"><div class="m"><b>${n1(q.days)}<small> / ${n1(q.av)}일</small></b><span>가능일수 / 가동 가능 일수</span></div><div><b>${n0(q.t)}<small> / ${n0(plan(ln, wk))}톤</small></b><span>선정 / 가동계획</span></div><div><b>${q.tl.length}<small>건</small></b><span>주문</span></div><div><b>${n1(q.tph)}</b><span>평균 t/시간</span></div><div><b>${hm(q.dm)}</b><span>전환 휴지</span></div><div class="${k('소재 미확보') ? 'lo' : ''}"><b>${k('소재 미확보')}<small>건</small></b><span>소재 미확보</span></div><div class="${k('주차 초과') ? 'lo' : ''}"><b>${k('주차 초과')}<small>건</small></b><span>주차 초과</span></div></div>
-      <section class="card" data-noexport><table class="wm-t con" data-adm="${ADM ? 1 : 0}" data-dirty="${JSON.stringify(ED) !== EDB || PEND.size ? 1 : 0}" data-pend="${PEND.size}" data-manual="${q.manual ? 1 : 0}" data-fresh="${q.nFresh}" data-edat="${EDAT ? kst(EDAT) : ''}"><thead><tr>${HEAD.map((t) => `<th>${t === '두께' ? '두께×폭' : t === '계약번호' ? '계약번호-행번' : t === '고객사' ? '고객사<small>최종고객사</small>' : t === '생산 예정일' ? '생산 예정일<small>07시 기준</small>' : t !== 't/시간' && /시간|휴지/.test(t) ? t + '<small>시:분</small>' : t}</th>`).filter((_, i) => i !== 4 && i !== 7 && i !== 12).join('')}</tr></thead><tbody>${(() => { let n = 0, prevD = '', ovd = false; const NC = HEAD.length - 3;
+      <section class="card" data-noexport><table class="wm-t con" data-adm="${ADM ? 1 : 0}" data-dirty="${JSON.stringify(ED) !== EDB || PEND.size || ADDL.size ? 1 : 0}" data-pend="${PEND.size}" data-add="${[...ADDL.values()].filter((w) => w === D.weeks[wk].k).length}" data-mv="${[...ADDL.values()].filter((w) => w !== D.weeks[wk].k).length}" data-manual="${q.manual ? 1 : 0}" data-fresh="${q.nFresh}" data-edat="${EDAT ? kst(EDAT) : ''}"><thead><tr>${HEAD.map((t) => `<th>${t === '두께' ? '두께×폭' : t === '계약번호' ? '계약번호-행번' : t === '고객사' ? '고객사<small>최종고객사</small>' : t === '생산 예정일' ? '생산 예정일<small>07시 기준</small>' : t !== 't/시간' && /시간|휴지/.test(t) ? t + '<small>시:분</small>' : t}</th>`).filter((_, i) => i !== 4 && i !== 7 && i !== 12).join('')}</tr></thead><tbody>${(() => { let n = 0, prevD = '', ovd = false; const NC = HEAD.length - 3;
         return q.rows.map((e) => { const f = e.d !== prevD; prevD = e.d;
           if (e.k === 'b') { const b = e.b; return `<tr class="fx${f ? ' df' : ''}" data-k="b" data-id="${esc(b.id)}" data-d="${b.d}" data-st="${m2t(b.st || 0)}" data-min="${Math.round(b.min)}" data-txt="${esc(b.txt)}" data-after="${esc(b.after || '')}" data-add="${b.add ? 1 : 0}"><td>–</td><td class="dd">${dw(b.d)}<small>${e.t0}–${e.t1}</small></td><td colspan="${NC - 4}" class="fxn"><b>${esc(b.txt)}</b></td><td>${hs(b.min)}</td><td colspan="2"></td></tr>`; }
           const z = e.z, o = z.x.o, i = n++, ov = z.over && !ovd; if (z.over) ovd = true;
-          return `${ov ? `<tr class="ov"><td colspan="${NC}">여기부터 ${wn(wk)}(${D.weeks[wk].lab}) 초과</td></tr>` : ''}<tr class="${f ? 'df' : ''}${z.fresh ? ' nw' : ''}" data-k="o" data-id="${esc(o.id)}"><td><b>${i + 1}</b></td><td class="dd">${dT(z)}<small>${tT(z)}</small></td><td>${n1(z.cd)}</td><td class="cn">${esc(o.id)}</td><td><b>${esc(o.p)}</b></td><td>${o.thk}×${o.wdt}</td><td>${esc(o.top || '-')}</td><td>${esc(slT(o))}</td><td>${esc(pfT(o))}</td><td class="tx" title="${esc(o.cus)}${o.lc ? ' / 최종 ' + esc(o.lc) : ''}">${esc(cn(o.cus))}${o.lc && cn(o.lc) !== cn(o.cus) ? `<small>${esc(cn(o.lc))}</small>` : ''}</td><td class="tx" title="${esc(o.dst)}">${esc(o.dst || '-')}</td><td>${esc(o.man || '-')}</td><td>${md(o.due)}</td><td>${o.ord != null ? n1(o.ord) : '-'}</td><td class="kk">${n1(z.x.t)}</td><td title="${esc(z.src)}">${n1(z.th)}</td><td>${hs(z.run)}</td><td>${z.dm > 0.5 ? hs(z.dm) : '-'}</td><td class="m-${z.mt.k}">${z.mt.t}${z.mt.s ? `<small>${z.mt.s}</small>` : ''}</td><td class="lo" title="${chk(z).join(', ')}">${chk(z).map((x) => CS[x]).join('·')}${z.fresh ? '<small>새 신청</small>' : ''}</td></tr>`; }).join(''); })()}</tbody><tfoot><tr><td colspan="13">${q.tl.length}건 계</td><td>${n1(sum(q.tl, (z) => z.x.o.ord || 0))}</td><td>${n1(q.t)}</td><td>${n1(q.tph)}</td><td>${hs(q.run)}</td><td>${hs(q.dm)}</td><td colspan="2"></td></tr></tfoot></table></section>
+          return `${ov ? `<tr class="ov"><td colspan="${NC}">여기부터 ${wn(wk)}(${D.weeks[wk].lab}) 초과</td></tr>` : ''}<tr class="${f ? 'df' : ''}${z.fresh ? ' nw' : ''}${ADDL.has(o.id) ? ' ad' : ''}" data-k="o" data-id="${esc(o.id)}"><td><b>${i + 1}</b></td><td class="dd">${dT(z)}<small>${tT(z)}</small></td><td>${n1(z.cd)}</td><td class="cn">${esc(o.id)}</td><td><b>${esc(o.p)}</b></td><td>${o.thk}×${o.wdt}</td><td>${esc(o.top || '-')}</td><td>${esc(slT(o))}</td><td>${esc(pfT(o))}</td><td class="tx" title="${esc(o.cus)}${o.lc ? ' / 최종 ' + esc(o.lc) : ''}">${esc(cn(o.cus))}${o.lc && cn(o.lc) !== cn(o.cus) ? `<small>${esc(cn(o.lc))}</small>` : ''}</td><td class="tx" title="${esc(o.dst)}">${esc(o.dst || '-')}</td><td>${esc(o.man || '-')}</td><td>${md(o.due)}</td><td>${o.ord != null ? n1(o.ord) : '-'}</td><td class="kk">${n1(z.x.t)}</td><td title="${esc(z.src)}">${n1(z.th)}</td><td>${hs(z.run)}</td><td>${z.dm > 0.5 ? hs(z.dm) : '-'}</td><td class="m-${z.mt.k}">${z.mt.t}${z.mt.s ? `<small>${z.mt.s}</small>` : ''}</td><td class="lo" title="${chk(z).join(', ')}">${chk(z).map((x) => CS[x]).join('·')}${ADDL.has(o.id) ? '<small>추가</small>' : z.fresh ? '<small>새 신청</small>' : ''}</td></tr>`; }).join(''); })()}</tbody><tfoot><tr><td colspan="13">${q.tl.length}건 계</td><td>${n1(sum(q.tl, (z) => z.x.o.ord || 0))}</td><td>${n1(q.t)}</td><td>${n1(q.tph)}</td><td>${hs(q.run)}</td><td>${hs(q.dm)}</td><td colspan="2"></td></tr></tfoot></table></section>
       <p class="wm-n">${q.manual ? '순서는 손으로 정한 순서입니다(새 신청은 맨 뒤). 시간은 생산 가능일 계산과 같은 규칙입니다.' : '순서 · 시간은 생산 가능일 계산과 같은 규칙입니다.'} 하루는 07:00 ~ 익일 07:00입니다. 정지(S/D · Test · 청소 · 수리)는 가동 파일의 그 날짜에 둡니다. 이미 작업지시가 내려간 물량은 넣지 않았습니다.${q.miss ? ` 두께 · 폭을 못 찾은 ${q.miss}건은 뺐습니다.` : ''}</p>`;
   }
   const rowX = (z, i) => { const o = z.x.o, k = o.id.lastIndexOf('-'); return [i + 1, dT(z) + (z.t0 ? ' ' + tT(z) : ''), Math.round(z.cd * 10) / 10, o.id.slice(0, k), o.id.slice(k + 1), o.p, +o.thk, +o.wdt, o.top, slT(o), pfT(o), o.cus, o.lc || '', o.dst || '', o.man, o.due, o.ord != null ? Math.round(o.ord * 10) / 10 : '', Math.round(z.x.t * 10) / 10, Math.round(z.th * 10) / 10, Math.round(z.run), Math.round(z.dm), z.mt.t + (z.mt.s ? ' ' + z.mt.s : ''), chk(z).join(', ')]; };
@@ -186,8 +188,14 @@
   const b64 = (u8) => { let t = ''; for (let i = 0; i < u8.length; i += 0x8000) t += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(t); };
   const seal = async (o) => { const iv = crypto.getRandomValues(new Uint8Array(12)); return JSON.stringify({ iv: b64(iv), ct: b64(new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, await lkey(), enc.encode(JSON.stringify(o))))) }); };
   const curIds = () => seq(ln, wk).tl.map((z) => z.x.o.id), fixOf = (id) => { const F = (ED.fix[ln] = ED.fix[ln] || {}); return (F[id] = F[id] || {}); }, done = () => { edTouch(); draw(); return true; };
+  const idsIn = (text) => { const by = {}; D.orders.forEach((o) => (by[o.id.toUpperCase()] = o)); const out = [];   // 붙여넣은 줄마다 계약번호-행번 → 주문(없으면 null)
+    String(text || '').split(/\r?\n/).forEach((r) => { const c = r.split(/[\t,;]| {2,}/).map((x) => x.trim().replace(/^"|"$/g, '')), cand = [];
+      c.forEach((x, i) => { if (/^[A-Za-z0-9]{6,}-\d+$/.test(x)) cand.push(x.toUpperCase()); else if (/^[A-Za-z0-9]{6,}$/.test(x) && /^\d+$/.test(c[i + 1] || '')) cand.push(`${x}-${c[i + 1]}`.toUpperCase()); });
+      if (cand.length) out.push(cand.map((k) => by[k]).find(Boolean) || null); }); return out; };
+  const sumOf = (l, i) => { const q = seq(l, i), by = {}; q.tl.forEach((z) => (by[z.x.o.p || '-'] = (by[z.x.o.p || '-'] || 0) + z.x.t)); return { n: q.tl.length, t: q.t, days: q.days, av: q.av, plan: plan(l, i), late: q.tl.filter((z) => z.x.o.due && z.d1 > z.x.o.due).length, by }; };
+  const baseOf = (l, i) => { const k = ek(l, i); if (!PEND.size && !ADDL.size) return (BASE[k] = sumOf(l, i)); if (!BASE[k]) { NOLOC = true; try { BASE[k] = sumOf(l, i); } finally { NOLOC = false; } } return BASE[k]; };
   window.WSELM_ED = {
-    info: () => ({ adm: ADM, dirty: JSON.stringify(ED) !== EDB || PEND.size > 0, pend: PEND.size, at: EDAT, line: ln, week: D.weeks[wk].k, manual: !!(ED.ord[ek(ln, wk)] || []).length }),
+    info: () => ({ adm: ADM, dirty: JSON.stringify(ED) !== EDB || PEND.size > 0 || ADDL.size > 0, pend: PEND.size, next: D.weeks[wk + 1] ? wn(wk + 1) : '', at: EDAT, line: ln, week: D.weeks[wk].k, manual: !!(ED.ord[ek(ln, wk)] || []).length }),
     unlock: async (pw) => { try { const e = await fetch('published/wsel_admin.enc.json?t=' + Date.now(), { cache: 'no-store' }); if (!e.ok) return false; await GP.decryptJSON(await e.json(), pw); ADM = true; try { sessionStorage.setItem('mk-apw', pw); } catch (x) { /* 이번 화면만 */ } draw(); return true; } catch (x) { return false; } },
     move: (id, beforeId) => { const a = curIds().filter((x) => x !== id), k = beforeId ? a.indexOf(beforeId) : -1; if (!curIds().includes(id)) return false; a.splice(k < 0 ? a.length : k, 0, id); ED.ord[ek(ln, wk)] = a; return done(); },
     step: (id, dir) => { const a = curIds(), k = a.indexOf(id), j = k + dir; if (k < 0 || j < 0 || j >= a.length) return false; [a[k], a[j]] = [a[j], a[k]]; ED.ord[ek(ln, wk)] = a; return done(); },
@@ -198,7 +206,28 @@
     fixDel: (id) => { const f = fixOf(id); f.del = 1; return done(); },
     fixReset: () => { delete ED.fix[ln]; return done(); },
     del: (ids) => { ids.forEach((id) => { if (live(SEL[id])) PEND.add(id); }); return done(); },          // 저장 전까지는 이 화면에서만 뺌
-    undel: () => { PEND.clear(); return done(); },
+    undel: () => { PEND.clear(); ADDL.clear(); return done(); },
+    /* 추가: 그 주차에 넣을 수 있는 주문(이 라인 · 주차 미정) / 붙여넣은 계약번호 맞춤 / 넣기 / 다음 주차로 */
+    cands: () => D.orders.filter((o) => o.l === ln && !wOf(o) && tg(o) > 0.05).map((o) => ({ id: o.id, p: o.p || '', thk: +o.thk || 0, wdt: +o.wdt || 0, due: o.due || '', man: o.man || '', dst: o.dst || '', t: tg(o) })),
+    addMatch: (text) => { const W = D.weeks[wk].k, hit = new Set(); let same = 0, unk = 0, none = 0; idsIn(text).forEach((o) => { if (!o) { unk++; return; } if (wOf(o) === W && !PEND.has(o.id)) { same++; return; } if (!(tg(o) > 0.05)) { none++; return; } hit.add(o.id); });
+      const by = {}; D.orders.forEach((o) => (by[o.id] = o)); const a = [...hit]; return { hit: a, same, unk, none, mv: a.filter((id) => wOf(by[id]) && wOf(by[id]) !== W).length, lines: LINES.map((l) => [l, a.filter((id) => by[id].l === l).length]).filter((x) => x[1]) }; },
+    add: (ids) => { const W = D.weeks[wk].k; ids.forEach((id) => { PEND.delete(id); if (((live(SEL[id]) && SEL[id].w) || '') === W) ADDL.delete(id); else ADDL.set(id, W); }); return done(); },
+    next: (ids) => { const nx = D.weeks[wk + 1]; if (!nx) return false; ids.forEach((id) => { PEND.delete(id); ADDL.set(id, nx.k); }); return done(); },
+    /* 변경 전 → 후(지금 라인 · 주차): 건 · 톤 · 가능일수 · 가동계획 · 납기 경과 · 품명별 톤 */
+    diff: () => { const b = baseOf(ln, wk), a = sumOf(ln, wk), ps = [...new Set(Object.keys(b.by).concat(Object.keys(a.by)))].map((p) => [p, b.by[p] || 0, a.by[p] || 0]).filter((x) => Math.abs(x[2] - x[1]) > 0.05).sort((x, y) => Math.abs(y[2] - y[1]) - Math.abs(x[2] - x[1]));
+      return { b, a, ps, del: PEND.size, add: [...ADDL.values()].filter((w) => w === D.weeks[wk].k).length, mv: [...ADDL.values()].filter((w) => w !== D.weeks[wk].k).length }; },
+    sumAll: (base) => { const o = {}; LINES.forEach((l) => { const v = base ? baseOf(l, wk) : sumOf(l, wk); o[l] = { n: v.n, t: v.t, days: v.days, av: v.av, plan: v.plan, late: v.late }; }); return o; },
+    /* 가동 일정 캘린더(지금 라인): 고른 주차가 걸친 달의 날짜마다 품명별 톤 · 정지 · 쓴 시간. 주차마다 따로 깐 순서를 날짜로 모음 */
+    cal: () => { const w0 = D.weeks[wk], mon = addD(w0.a, 3).slice(0, 7), cap = C.capOf(ln), days = {}, wks = [];
+      const at = (d) => days[d] || (days[d] = { d, it: {}, st: [], used: 0, ov: 0, wk: '' });
+      D.weeks.forEach((w, i) => { if (w.b < TODAY || w.a.slice(0, 7) > mon || w.b.slice(0, 7) < mon) return; const q = seq(ln, i); wks.push({ i, n: wn(i), a: w.a, b: w.b, t: q.t, c: q.tl.length, on: i === wk });
+        for (let x = w.a; x <= w.b; x = addD(x, 1)) at(x).wk = wn(i);
+        q.tl.forEach((z) => { const tot = z.run + z.dm || 1; Object.entries(z.bd || {}).forEach(([d, m]) => { const y = at(d), t = z.x.t * m / tot, k = `${GN[gkO(z.x.o)] || z.x.o.grp || '-'}|${z.x.o.p || '-'}`, e = y.it[k] || (y.it[k] = { t: 0, os: [] }); e.t += t; e.os.push([z.x.o.id, Math.round(t * 10) / 10, wn(i)]); y.used += m; if (d > w.b) y.ov += t; }); }); });
+      blocks(ln).forEach((b) => { if (b.d.slice(0, 7) === mon) at(b.d).st.push([b.txt, Math.round(b.min)]); });
+      return { mon, line: ln, cap, wks, days: Object.values(days).filter((y) => y.d.slice(0, 7) === mon).map((y) => ({ d: y.d, wk: y.wk, st: y.st, ov: Math.round(y.ov * 10) / 10, pct: Math.round(100 * y.used / cap), it: Object.entries(y.it).map(([k, e]) => [k.split('|')[0], k.split('|')[1], Math.round(e.t * 10) / 10, e.os]).sort((a, b) => b[2] - a[2]) })) }; },   // [부서, 품명, 톤, [[계약번호-행번, 톤, 주차]]]
+    /* 안: 지금 변경 내용을 꺼내고 다시 넣기(저장은 새 화면이 이 브라우저에 함) */
+    snap: () => ({ wk: D.weeks[wk].k, pend: [...PEND], add: [...ADDL], ord: JSON.parse(JSON.stringify(ED.ord)), fix: JSON.parse(JSON.stringify(ED.fix)) }),
+    load: (s) => { const ok = new Set(D.orders.map((o) => o.id)); PEND.clear(); ADDL.clear(); (s.pend || []).forEach((id) => { if (ok.has(id) && live(SEL[id])) PEND.add(id); }); (s.add || []).forEach(([id, w]) => { if (ok.has(id) && D.weeks.some((x) => x.k === w)) ADDL.set(id, w); }); ED.ord = JSON.parse(JSON.stringify(s.ord || {})); ED.fix = JSON.parse(JSON.stringify(s.fix || {})); return done(); },
     match: (text) => {                                                   // 12/24 사용자 '엑셀 양식 그대로 붙여넣으면 그 건들 선택 취소': 붙여넣은 줄에서 계약번호-행번을 찾아 이 주차 선정과 맞춤(읽기만)
       const W = D.weeks[wk].k, by = {}, hit = new Set(); D.orders.forEach((o) => (by[o.id.toUpperCase()] = o)); let other = 0, unk = 0;
       String(text || '').split(/\r?\n/).forEach((r) => { const c = r.split(/[\t,;]| {2,}/).map((x) => x.trim().replace(/^"|"$/g, '')), cand = [];
@@ -208,9 +237,10 @@
       return { hit: [...hit], rest, other, unk, lines: ls.map((l) => [l, [...hit].filter((id) => by[id.toUpperCase()].l === l).length, rest.filter((id) => by[id.toUpperCase()].l === l).length]) }; },
     save: async () => {                                                 // 관리자만. 뺀 주문 = 마케팅 사이트와 같은 저장 기록에 주차 해제(그 주문은 마케팅 사이트에서 주차 미정으로) → 순서 · 정지 저장
       if (!ADM) throw new Error('관리자 암호가 필요합니다'); let n = 0;
-      if (PEND.size) { await logs(); const ch = [...PEND].filter((id) => live(SEL[id])).map((id) => [id, SEL[id], null]);
-        if (ch.length) { await post({ who: 'mk', skey: SK, state: 'log', payload: await seal({ who: '생산관리', ch }) }); ch.forEach(([id]) => { delete SEL[id]; Object.keys(ED.ord).forEach((k) => (ED.ord[k] = ED.ord[k].filter((x) => x !== id))); }); n = ch.length; }
-        PEND.clear(); await logs(); }
+      if (PEND.size || ADDL.size) { await logs(); const ch = [...PEND].filter((id) => live(SEL[id])).map((id) => [id, SEL[id], null]);
+        ADDL.forEach((w, id) => { if (PEND.has(id)) return; const cur = live(SEL[id]) ? SEL[id] : null; if (cur && cur.w === w) return; ch.push([id, cur, Object.assign({}, cur || {}, { w })]); });
+        if (ch.length) { await post({ who: 'mk', skey: SK, state: 'log', payload: await seal({ who: '생산관리', ch }) }); ch.forEach(([id, , to]) => { if (to) SEL[id] = to; else { delete SEL[id]; Object.keys(ED.ord).forEach((k) => (ED.ord[k] = ED.ord[k].filter((x) => x !== id))); } }); n = ch.length; }
+        PEND.clear(); ADDL.clear(); BASE = {}; await logs(); }
       if (JSON.stringify(ED) !== EDB) { await post({ who: 'mk', skey: SK + '_seq', state: 'save', payload: JSON.stringify(await GP.encryptJSON(ED, MK, '작업 순서')) }); EDB = JSON.stringify(ED); EDAT = new Date().toISOString(); }
       edTouch(); draw(); return n; },
   };
