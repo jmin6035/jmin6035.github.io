@@ -22,3 +22,5 @@ html:not(#a):not(#b):not(#c) body main #wm-main table.con :is(th,td){padding:2px
 /* 이 화면은 컬러 4개 라인만 다뤄 위쪽 전체/도금/컬러 단추 · 이전 양식이 필요 없다 */
 body:has(#shell[data-page="wselm"]) .shell-head :is(.hd-scope, #v2-flag) { display: none !important; }
 .wm-t thead th small { display: block; font-weight: 500; font-size: 12px; }
+
+#wm-main .con th{word-break:keep-all}
