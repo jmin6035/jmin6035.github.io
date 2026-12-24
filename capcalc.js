@@ -56,7 +56,7 @@
   const find = (M, o) => M[`${o.con}|${o.ln || ''}`] || Object.entries(M).find(([k]) => k.startsWith(o.con + '|'))?.[1];
   let ASCC = false;   // 12/24: 도금 · 컬러 주문 양쪽에 있는 계약(PGC… 연속 계약)을 컬러로 읽는 중
   function fill(o) {   // 빈 칸은 MES 주문(계약 · 행번)에서: 두께 · 폭 · 도료 · 수량(요청량 없으면 잔량 → 주문량) · 슬리브 · 품명 · 예정 라인 — 도금 계약이면 도금 주문에서(강종 · 예정 CGL)
-    const g = o.top || ASCC ? null : find(B.cgord || {}, o);
+    const g = o.top || (ASCC && find(B.ord || {}, o)) ? null : find(B.cgord || {}, o);   // 12/24 검수: 연속 계약 때 컬러 주문에도 있는 줄만 도금 주문을 건너뜀(순수 도금 줄은 그대로 도금)
     if (g) {
       o.proc = 'cg'; o.mes = true; o.dual = !!find(B.ord || {}, o); const used = [];
       if (!(o.thk > 0)) { o.thk = g[0]; used.push('두께'); }
