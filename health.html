@@ -51,7 +51,7 @@ ol.fix li { margin: 8px 0; font-size: 16px; } ol.fix code { background: var(--ti
     h += `<section class="card"><h2>갱신 중단 시 점검 절차</h2><ol class="fix">
       <li>자동 실행 컴퓨터가 켜져 있고 로그인돼 있는지(MES 받기가 Edge 화면을 직접 조작)</li>
       <li>작업 스케줄러에 등록됐는지: 명령 프롬프트에서 <code>schtasks /Query /TN "CGL 자동수집"</code>: 없으면 설치 폴더의 <code>register_task.bat</code> 실행</li>
-      <li>직접 한 번 실행: <code>run_auto.bat</code> → 끝나고 이 화면 새로고침</li>
+      <li>직접 한 번 실행: 설치 폴더에서 <code>py mes_download.py</code> → 끝나고 이 화면 새로고침</li>
       <li>실패 기록: 설치 폴더 <code>out\\auto_log.txt</code> 마지막 줄(‘실패:’로 시작): MES 화면 변경·암호 만료가 흔한 원인</li></ol></section>`;
     /* 11/23 수정 방(장치 방 넘김, docs/35 '공개본은 검사 통과 때만'): 2시간 갱신이 검사에서 막혀 직전 공개 판을 유지 중이면 맨 위에 한 줄. 파일이 없거나 hold 거짓이면 안 보임 */
     try {
@@ -64,6 +64,10 @@ ol.fix li { margin: 8px 0; font-size: 16px; } ol.fix code { background: var(--ti
           + (H.hold ? `<p class="lead">이번 2시간 갱신이 검사에서 막혀 공개 화면은 직전 판 그대로입니다. 사유: ${esc(why[0] || '검사 실패')}${why.length > 1 ? ` 외 ${why.length - 1}건` : ''} (판정 ${kst(H.at)})</p>` : '')
           + (H.stale ? `<p class="lead">도금 실적이 ${md(H.actAsOf)} 기준에 머물러 있습니다(하루 넘게 새 실적 없음).</p>` : '') + '</section>' + h;
       }
+    } catch (e) { /* 표시만 빠짐 */ }
+    try {   // 12/28 사용자 '앞으로 이 문제가 발생 안 하려면': 사내 PC 가상 메모리 2GB 미만이면 맨 위에 경고
+      const P = await get(SUPA + 'pc_health.json'), lo = P && Math.min(P.free0, P.free1) < 2;
+      if (P) { const c = `<section class="card"><h2>사내 PC <small>마지막 실행 ${kst(P.at + '+09:00')} · ${P.ok ? '성공' : '실패'}</small></h2><p class="lead">가상 메모리 남음 <b${lo ? ' style="color:var(--bad)"' : ''}>${P.free1}GB</b> / ${P.limit}GB · 마지막으로 켠 때 ${kst(P.boot + '+09:00')}${lo ? '. <b>2GB 미만: 메모리를 많이 쓰는 창을 닫거나 PC를 다시 켜야 자동 실행이 돕니다.</b>' : ''}</p></section>`; h = lo || !P.ok ? c + h : h + c; }
     } catch (e) { /* 표시만 빠짐 */ }
     $('h-main').innerHTML = h; UI.reveal($('h-main'));
   })();

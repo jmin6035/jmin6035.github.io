@@ -389,7 +389,7 @@ ${V3.lgd([['bar', '기준 안', 'background:var(--st2)'], ['bar', '기준 넘음
     const hold = H && (H.hold || H.stale) ? `<div class="hold">${H.hold ? `직전 판 유지 · ${kst(H.since || H.at)}부터${H.count > 1 ? ` · ${H.count}회` : ''}` : ''}${H.stale ? ` 도금 실적 ${md(H.actAsOf)} 기준에 머묾` : ''}</div>` : '';
     const right = `<div style="display:flex;flex-direction:column;gap:12px">${hold}<section class="card"><h2>갱신 멈췄을 때 점검<small>순서대로</small></h2><ol class="ck">
 <li><i>1</i><span>자동 실행 컴퓨터 켜짐 · 로그인</span></li><li><i>2</i><span>작업 스케줄러 등록 확인 <code>schtasks /Query /TN "CGL 자동수집"</code></span></li>
-<li><i>3</i><span><code>run_auto.bat</code> 직접 실행 → 새로고침</span></li><li><i>4</i><span>실패 기록 <code>out\\auto_log.txt</code> 마지막 줄</span></li></ol></section>
+<li><i>3</i><span>설치 폴더에서 <code>py mes_download.py</code> 실행 → 새로고침</span></li><li><i>4</i><span>실패 기록 <code>out\\auto_log.txt</code> 마지막 줄</span></li></ol></section>
 <section class="card"><h2>기준 · 사양 문서<small>5건</small><a href="docs.html">문서</a></h2><div class="docs">
 <a href="doc.html?d=glossary">용어 · 정의<small>확인 대기</small></a><a href="doc.html?d=conditions">계획 조건식</a><a href="doc.html?d=procure_guide">발주 검토 사용법</a><a href="doc.html?d=requests">협조 요청 메일</a><a href="doc.html?d=ops">운영 매뉴얼</a></div></section></div>`;
     m.innerHTML = kp + `<div class="g2" style="grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)">${left}${right}</div>`;
