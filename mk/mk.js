@@ -182,7 +182,7 @@
       <p class="mk-asof" title="가동계획 ${md(D.at.plan)} 반영, ${esc(D.at.planSrc || '')}">주문 <b>${md(D.at.orders)}</b> 기준</p>
       <span class="mk-sp"></span>${st}
       <span class="mk-me"><b>${esc(ME)}</b>${ADM || !D.acl ? '' : `<span class="gp">${all_() ? '전 그룹' : MY().join(' · ')}</span>`}<button id="mk-out" class="mk-link">나가기</button></span>
-      ${ADM ? '<button id="mk-adm" class="ht">관리</button>' : ''}<button id="mk-his" class="ht">조정 이력</button><button id="mk-xl" class="ht" title="고른 주문을 네 라인 전부 한 파일로">전 라인 엑셀</button>
+      ${ADM ? '<button id="mk-adm" class="ht">관리</button>' : ''}<button id="mk-his" class="ht">조정 이력</button>${(D.wdone || []).some(see) ? `<button id="mk-wo" class="ht" title="확정된 작업지시가 주문잔여량을 다 덮어 주문 목록에서 뺀 주문">지시 내려간 주문 ${(D.wdone || []).filter(see).length}건</button>` : ''}<button id="mk-xl" class="ht" title="고른 주문을 네 라인 전부 한 파일로">전 라인 엑셀</button>
       ${lastMine() ? '<button id="mk-uns" class="ht" title="내가 방금 저장한 것만 저장 전으로">저장 취소</button>' : ''}<button id="mk-save" class="mk-pri"${DIRTY.size ? '' : ' disabled'}>저장</button></header>`;
   }
   const SK_ = { w: (o) => wOf(o) || '9', q: (o) => req(o), cn: (o) => o.id, sq: (o) => +o.id.slice(o.id.lastIndexOf('-') + 1) || 0, man: (o) => o.man, tw: (o) => (o.thk || 0) * 1e7 + (o.wdt || 0), top: (o) => o.top || '', p: (o) => o.p || '',
@@ -346,6 +346,7 @@
     if (t.id === 'mk-save') return save();
     if (t.id === 'mk-xl') return excel();
     if (t.id === 'mk-his') return history_();
+    if (t.id === 'mk-wo') return wdone_();
     if (t.id === 'mk-rst') return reset();
     if (t.id === 'mk-uns') return unsave();
     if (t.id === 'mk-adm') return admin();
@@ -408,6 +409,10 @@
 
   // ---------- 조정 이력(누가 · 언제 · 전 → 후, 한 줄 또는 저장 한 번 단위로 되돌림. 관리자가 아니면 내 저장만) ----------
   function win(title, body, cls) { const g = document.createElement('dialog'); g.className = 'dw ' + (cls || ''); g.innerHTML = `<header><h2>${title}</h2><button class="x" aria-label="닫기">닫기</button></header><div class="db">${body}</div>`; g.addEventListener('close', () => { g.remove(); draw(true); }); $('.x', g).onclick = () => g.close(); document.body.appendChild(g); g.showModal(); return g; }
+  /* 12/28 사용자 승인: 작업지시가 다 내려가 주문 목록에 없는 주문 — '주문이 조회가 안 된다'는 문의에 답하는 창. 내 그룹 · 내 담당 주문만(see) */
+  function wdone_() { const L4 = ['1CCL', '2CCL', '3CCL', '4CCL'], a = (D.wdone || []).filter(see).sort((x, y) => L4.indexOf(x.l) - L4.indexOf(y.l) || (x.sd || '9').localeCompare(y.sd || '9') || x.id.localeCompare(y.id));
+    const hd = ['라인', '계약번호-행번', '품명', '두께×폭', '담당자', '납기', '주문잔여량<small>톤</small>', '지시량<small>톤</small>', '작업 예정일'];
+    win(`작업지시 내려간 주문 ${a.length}건`, `<p class="as">확정된 작업지시가 주문잔여량을 다 덮어 주문 목록에 없는 주문입니다<span>주문 자료 ${md(D.at.orders)} 기준 · 주문잔여량 ${n1(a.reduce((x, o) => x + o.rem, 0))}톤</span></p><table class="mk-t dt_"><thead><tr>${hd.map((t) => `<th>${t}</th>`).join('')}</tr></thead><tbody>${a.map((o) => `<tr><td>${o.l}</td><td><b>${esc(o.id)}</b></td><td>${esc(o.p || '-')}</td><td>${o.thk}×${o.wdt}</td><td>${esc(o.man || '-')}</td><td>${md(o.due)}</td><td>${n1(o.rem)}</td><td>${n1(o.wo)}</td><td>${md(o.sd)}</td></tr>`).join('')}</tbody></table>`, 'wo'); }
   async function history_() {
     const b = $('#mk-his'); b.disabled = true; try { await logs(10); } catch (e) { /* 가진 것으로 */ }
     const f = { who: '', w: '', q: '' }, g = win('조정 이력', '');
