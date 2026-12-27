@@ -181,7 +181,7 @@
   function top() {
     const st = DIRTY.size ? `<span class="mk-state d">저장 안 한 변경 ${DIRTY.size}건</span>` : `<span class="mk-state">${SAVED ? `마지막 저장 ${md(kst(SAVED.at))} ${esc(SAVED.who)}` : '저장된 선택 없음'}</span>`;
     return `<header class="mk-top"><h1>주차별 대상재 선정</h1>
-      <p class="mk-asof${oldH() >= 5 ? ' old' : ''}" title="MES 에서 받은 시각. 그 뒤에 바뀐 주문 · 작업지시 · 생산은 다음 자료부터 보입니다. 가동계획 ${md(D.at.plan)} 반영, ${esc(D.at.planSrc || '')}">MES <b>${md(D.at.orders)}</b> 기준${oldH() >= 5 ? ` <i>${oldH() >= 48 ? Math.floor(oldH() / 24) + '일' : oldH() + '시간'} 전 자료</i>` : ''}</p>
+      <p class="mk-asof${oldH() >= 5 ? ' old' : ''}" title="MES 에서 받은 시각. 그 뒤에 바뀐 주문 · 작업지시 · 생산은 다음 자료부터 보입니다. 가동계획 ${md(D.at.plan)} 반영, ${esc(D.at.planSrc || '')}">MES <b>${md(D.at.orders)}</b> 기준${oldH() >= 5 ? ` <i>${oldH() >= 48 ? Math.floor(oldH() / 24) + '일' : oldH() + '시간'} 전 자료</i>` : ''}${D.at.src === 'screen' ? '<em class="sv">화면 값</em>' : '<em class="sv no" title="MES 작업지시 대상 선정 화면을 아직 못 읽어 작업지시 · 생산 자료로 계산한 값입니다. MES 와 다를 수 있습니다.">계산값 · 화면 대조 전</em>'}</p>
       <span class="mk-sp"></span>${st}
       <span class="mk-me"><b>${esc(ME)}</b>${ADM || !D.acl ? '' : `<span class="gp">${all_() ? '전 그룹' : MY().join(' · ')}</span>`}<button id="mk-out" class="mk-link">나가기</button></span>
       ${ADM ? '<button id="mk-adm" class="ht">관리</button>' : ''}<button id="mk-his" class="ht">조정 이력</button>${(D.wdone || []).some(see) ? `<button id="mk-wo" class="ht" title="확정된 작업지시가 내려간 주문(MES 기준). 미지시량이 남은 주문은 주문 목록에도 있음">지시 내려간 주문 ${(D.wdone || []).filter(see).length}건</button>` : ''}<button id="mk-xl" class="ht" title="고른 주문을 네 라인 전부 한 파일로">전 라인 엑셀</button>
