@@ -2,7 +2,7 @@
    누가 여나 = 수주섹션 · 처음 알고 싶은 것 = '마케팅이 고른 것으로 이번 주 라인이 며칠 도나, 무엇부터 만드나'.
    자료  wsel.enc.json(주문 · 가동계획 톤) + 마케팅 저장값(Supabase cgl_capcalc skey 'wsel': 옛 저장본 'save' 위에 'log' 를 차례로 얹음 — mk/mk.js 와 같은 규칙) + capcalc.enc.json(t/hr · 전환 휴지) + sched.enc.json(소재 입고)
    열쇠  wsel_key.enc.json(분석 암호로 잠근 마케팅 암호, tools/wsel_data.py admin())
-   순서 · 시간 = 생산 가능일 계산(capcalc.js CCE)과 같은 계산. 생산 예정일 = 주차 첫날(지났으면 오늘)부터 하루 용량(실적 보정 뺌)에서 그날 정기 휴지(B.down)를 뺀 시간으로 차례로 채움 */
+   순서 · 시간 = 생산 가능일 계산(capcalc.js CCE)과 같은 계산. 생산 예정일 = 주차 첫날(지났으면 오늘)부터 하루 24시간에서 그날 정기 휴지(B.down)를 뺀 시간으로 차례로 채움 */
 (function () {
   'use strict';
   const C = window.CCE, $ = (s, r) => (r || document).querySelector(s), PW_KEY = 'cgl-analysis-pw', LINES = ['1CCL', '2CCL', '3CCL', '4CCL'];
