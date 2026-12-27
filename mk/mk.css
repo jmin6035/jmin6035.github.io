@@ -132,3 +132,4 @@ dialog button:not(.mk-pri,.at button){border-color:var(--strong);background:#fff
 .mk-o tbody tr.te td{border-bottom:3px solid #2a5be8!important}
 
 .mk-asof.old,.mk-asof.old b{color:var(--bad,#c5341c)}.mk-asof i{font-style:normal;font-weight:700;margin-left:4px}
+td.lf{color:var(--bad,#c5341c);font-weight:700}
