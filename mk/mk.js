@@ -176,10 +176,12 @@
     return [...M.values()].map((m) => Object.assign(m, { ch: chosen(line, m.gk, m.pk), sub: m.gk === '수출' ? [m.gs.includes('수출건재') ? '건재' : '', m.gs.some((g) => g.startsWith('수출가전')) ? '가전 ' + m.gs.filter((g) => g.startsWith('수출가전')).map((g) => g.replace('수출가전 ', '')).join('·') : ''].filter(Boolean).join(' · ') : '' }));
   }
   const pct = (v, c) => (v > 0.5 ? Math.round(c / v * 100) + '%' : c > 0.05 ? '계획 외' : '0%');
+  // 12/28 사용자 '또 mes랑 안 맞는데': 사내 PC 가 멈춰 나흘 묵은 자료였는데 머리 시각만으로는 눈에 안 띔 → 5시간 넘으면 빨갛게 몇 시간 전인지
+  const oldH = () => Math.floor((Date.now() - Date.parse(D.at.orders.replace(' ', 'T') + ':00+09:00')) / 36e5);
   function top() {
     const st = DIRTY.size ? `<span class="mk-state d">저장 안 한 변경 ${DIRTY.size}건</span>` : `<span class="mk-state">${SAVED ? `마지막 저장 ${md(kst(SAVED.at))} ${esc(SAVED.who)}` : '저장된 선택 없음'}</span>`;
     return `<header class="mk-top"><h1>주차별 대상재 선정</h1>
-      <p class="mk-asof" title="가동계획 ${md(D.at.plan)} 반영, ${esc(D.at.planSrc || '')}">주문 <b>${md(D.at.orders)}</b> 기준</p>
+      <p class="mk-asof${oldH() >= 5 ? ' old' : ''}" title="MES 에서 받은 시각. 그 뒤에 바뀐 주문 · 작업지시 · 생산은 다음 자료부터 보입니다. 가동계획 ${md(D.at.plan)} 반영, ${esc(D.at.planSrc || '')}">MES <b>${md(D.at.orders)}</b> 기준${oldH() >= 5 ? ` <i>${oldH() >= 48 ? Math.floor(oldH() / 24) + '일' : oldH() + '시간'} 전 자료</i>` : ''}</p>
       <span class="mk-sp"></span>${st}
       <span class="mk-me"><b>${esc(ME)}</b>${ADM || !D.acl ? '' : `<span class="gp">${all_() ? '전 그룹' : MY().join(' · ')}</span>`}<button id="mk-out" class="mk-link">나가기</button></span>
       ${ADM ? '<button id="mk-adm" class="ht">관리</button>' : ''}<button id="mk-his" class="ht">조정 이력</button>${(D.wdone || []).some(see) ? `<button id="mk-wo" class="ht" title="확정된 작업지시가 주문잔여량을 다 덮어 주문 목록에서 뺀 주문">지시 내려간 주문 ${(D.wdone || []).filter(see).length}건</button>` : ''}<button id="mk-xl" class="ht" title="고른 주문을 네 라인 전부 한 파일로">전 라인 엑셀</button>
