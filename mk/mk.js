@@ -459,9 +459,9 @@
   }
   async function mail(el) {
     el.onclick = null; if (!ADM.cp) { el.innerHTML = '<div class="mk-empty">컬러진도율 자료가 없어 메일을 만들 수 없습니다.</div>'; return; }
-    if (!window.MKMail) await new Promise((ok, no) => { const e = document.createElement('script'); e.src = 'mail.js?v=48'; e.onload = ok; e.onerror = no; document.head.appendChild(e); });
+    if (!window.MKMail) await new Promise((ok, no) => { const e = document.createElement('script'); e.src = 'mail.js?v=49'; e.onload = ok; e.onerror = no; document.head.appendChild(e); });
     await document.fonts.load("700 24px 'Pretendard Variable'", '가0').catch(() => 0);
-    const wi = nc(), d0 = new Date(new Date(D.weeks[wi].k + 'T00:00:00Z') - 864e5).toISOString().slice(0, 10), dow = '일월화수목금토'[new Date(d0 + 'T00:00:00Z').getUTCDay()], MK = SK + '_mail'; let M, txt = {};
+    const wi = (() => { let i = nc(); while (i < D.weeks.length - 1 && CLOSED.has(D.weeks[i].k)) i++; return i; })(), d0 = new Date(new Date(D.weeks[wi].k + 'T00:00:00Z') - 864e5).toISOString().slice(0, 10), dow = '일월화수목금토'[new Date(d0 + 'T00:00:00Z').getUTCDay()], MK = SK + '_mail'; let M, txt = {};
     try { const t = await pull(MK); txt = (t && t.d) || {}; } catch (e) { /* 기본 문구로 */ }
     el.innerHTML = `<div class="df"><label>입력 기한<input type="text" id="ml-d" value="${md(d0)}(${dow}) 13시"></label><label>양식<select id="ml-k"><option value="1">첫 안내(안내사항 · 사용법 먼저)</option><option value="">매주(생산대상재 먼저)</option></select></label><label class="gr">제목<input type="text" id="ml-s"></label></div>
       <div class="df"><button data-x="bold"><b>굵게</b></button><button data-x="underline"><u>밑줄</u></button><button data-x="red" style="color:var(--bad)">빨간 글씨</button><button data-x="undo">실행 취소</button><button id="ml-0">처음 문구로</button><button id="ml-w">문구 저장</button><span class="mk-sp"></span><button id="ml-f">아웃룩 파일 받기</button><button id="ml-c" class="mk-pri">메일 내용 복사</button></div>
@@ -469,8 +469,8 @@
     const say = (t) => ($('#ml-m').textContent = t), doc = () => $('#ml-v').contentDocument, due = () => $('#ml-d').value.trim(); let dd = due();
     const withI = (h) => h.replace(/cid:att(\d)/g, (a, i) => M.imgs[+i]);
     const html = () => [...doc().body.children].map((x) => x.outerHTML).join('').replace(/src="(data:image[^"]+)"/g, (a, u) => { const i = M.imgs.indexOf(u); return i >= 0 ? `src="cid:att${i}"` : a; }).replace(/ data-x="\w+"/g, '');
-    const grab = () => { const o = {}; doc().querySelectorAll('[data-x]').forEach((x) => (o[x.dataset.x] = x.innerHTML.split(M.wk).join('{주차}').split(dd).join('{기한}'))); return o; };   // 고친 문구(주차 · 기한은 자리표로)
-    const make = () => new Promise((ok) => { M = window.MKMail({ first: !!$('#ml-k').value, wi, cp: ADM.cp, w: D, due: due(), url: 'https://jmin6035.github.io/mk/', txt }); dd = due(); $('#ml-s').value = M.subject; const v = $('#ml-v'); v.onload = () => { doc().body.contentEditable = 'true'; ok(); }; v.srcdoc = `<style>body{margin:20px 24px;outline:0}[data-x]{border-radius:6px;outline:1px dashed #b9c6de;outline-offset:6px}</style>${withI(M.html)}`; });
+    const grab = () => { const o = {}; doc().querySelectorAll('[data-x]').forEach((x) => (o[x.dataset.x] = x.innerHTML.split(M.no).join('{번호}').split(M.wk).join('{주차}').split(dd).join('{기한}'))); return o; };   // 고친 문구(주차 · 기한은 자리표로)
+    const make = () => new Promise((ok) => { M = window.MKMail({ first: !!$('#ml-k').value, wi, no: wn(wi), cp: ADM.cp, w: D, due: due(), url: 'https://jmin6035.github.io/mk/', txt }); dd = due(); $('#ml-s').value = M.subject; const v = $('#ml-v'); v.onload = () => { doc().body.contentEditable = 'true'; ok(); }; v.srcdoc = `<style>body{margin:20px 24px;outline:0}[data-x]{border-radius:6px;outline:1px dashed #b9c6de;outline-offset:6px}</style>${withI(M.html)}`; });
     $('#ml-k').value = D.weeks[wi].k <= '2026-12-31' ? '1' : ''; await make(); $('#ml-k').onchange = () => { txt = Object.assign(txt, grab()); make(); };
     $('#ml-d').onchange = () => { txt = Object.assign(txt, grab()); make(); };
     $$('.df button[data-x]', el).forEach((b) => { b.onmousedown = (e) => e.preventDefault(); b.onclick = () => (b.dataset.x === 'red' ? doc().execCommand('foreColor', false, '#d42a1c') : doc().execCommand(b.dataset.x)); });
