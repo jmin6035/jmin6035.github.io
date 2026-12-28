@@ -18,7 +18,7 @@
       ring: (X, Y, r, lw, v, col) => { const A = -Math.PI / 2; x.lineWidth = lw; x.strokeStyle = '#dfe4ec'; x.beginPath(); x.arc(X, Y, r, 0, 7); x.stroke(); if (v > 0) { x.strokeStyle = col; x.beginPath(); x.arc(X, Y, r, A, A + Math.min(1, v) * 2 * Math.PI); x.stroke(); } } }; return o; }
   // 사용법 그림: 실제 화면을 옮겨 그린 여섯 칸(세 칸씩 두 장, 주문 · 고객사는 만든 값). 파란 동그라미 번호 = 아래 설명의 번호
   const CW = 390, CH = 222;
-  function steps(part, wn) { wn = wn || '1주차';
+  function steps(part, wn, lab, wn2, lab2) { wn = wn || '1주차';
     const c = cv(WD, CH), { x, box, txt, ring } = c, X = (i) => i * 405, W5 = '#eceff4';
     const no = (t, a, b) => { x.fillStyle = '#e03131'; x.beginPath(); x.arc(a, b, 10, 0, 7); x.fill(); txt(t, a, b + 0.5, 12, 700, '#fff', 'center'); };
     const ck = (a, b, on) => { box(a, b, 14, 14, 4, on ? BL : '#fff', on ? BL : '#aeb7c5'); if (on) { x.strokeStyle = '#fff'; x.lineWidth = 2; x.beginPath(); x.moveTo(a + 3.2, b + 7); x.lineTo(a + 6, b + 9.8); x.lineTo(a + 10.8, b + 4.2); x.stroke(); } };
@@ -28,7 +28,7 @@
     if (part === 1) {
       let a = X(0); box(a + 85, 14, 220, 194, 14, '#fff'); txt('주차별 대상재 선정', a + 105, 36, 15, 700); box(a + 105, 50, 180, 26, 8, W5); box(a + 107, 52, 88, 22, 6, '#fff'); txt('담당자', a + 151, 63.5, 12, 700, INK, 'center'); txt('관리자', a + 240, 63.5, 12, 400, MU, 'center'); txt('이름', a + 105, 89, 11, 400, MU); box(a + 105, 97, 180, 25, 6, '#f3f5f9'); txt('홍길동', a + 114, 110, 12.5, 600); txt('암호', a + 105, 134, 11, 400, MU); box(a + 105, 142, 180, 25, 6, '#f3f5f9'); txt('••••••', a + 114, 155, 12.5, 600); btn('들어가기', a + 105, 175, 180, 25, BL); no('1', a + 85, 63); no('2', a + 85, 110); no('3', a + 85, 155);
       a = X(1); box(a + 16, 16, 300, 32, 9, '#dfe4ec'); box(a + 19, 19, 70, 26, 7, '#fff'); LN.forEach((l, i) => txt(l, a + 54 + i * 74, 32.5, 13, 700, i ? MU : INK, 'center'));
-      [['1주차', '12/31~1/6', 0.6, '840', '1,400톤', '부족 560'], ['2주차', '1/7~1/13', 0, '0', '1,957톤', '부족 1,957']].forEach(([n1, d, v, p, q, l], i) => { const b = a + 16 + i * 182; box(b, 60, 176, 76, 12, '#fff', i ? '' : BL); ring(b + 32, 98, 20, 7, v, GR); txt(Math.round(v * 100) + '%', b + 32, 98.5, 10, 700, INK, 'center'); txt(n1, b + 62, 78, 13, 700); txt(d, b + 99, 78, 11, 400, MU); txt(p, b + 62, 98, 14, 700); txt('/ ' + q, b + 62 + (i ? 14 : 30), 98, 12.5, 600); txt(l, b + 62, 118, 12, 700, RED); });
+      [[wn, lab || '12/31~1/6', 0.6, '840', '1,400톤', '부족 560'], [wn2 || '다음 주차', lab2 || '', 0, '0', '1,957톤', '부족 1,957']].forEach(([n1, d, v, p, q, l], i) => { const b = a + 16 + i * 182; box(b, 60, 176, 76, 12, '#fff', i ? '' : BL); ring(b + 32, 98, 20, 7, v, GR); txt(Math.round(v * 100) + '%', b + 32, 98.5, 10, 700, INK, 'center'); txt(n1, b + 62, 78, 13, 700); txt(d, b + 99, 78, 11, 400, MU); txt(p, b + 62, 98, 14, 700); txt('/ ' + q, b + 62 + (i ? 14 : 30), 98, 12.5, 600); txt(l, b + 62, 118, 12, 700, RED); });
       [['PVS2', '840 / 1,400', 0.6], ['PGS', '0 / 320', 0]].forEach(([p, q, v], i) => { const b = a + 16 + i * 182; box(b, 148, 176, 50, 11, '#fff'); if (v) box(b, 148, 176 * v, 50, 11, '#bfe0dc'); txt(p, b + 12, 164, 13.5, 700); txt('컬러수출', b + 54, 164, 11.5, 700, GR); txt(q, b + 12, 183, 12.5, 600); }); no('1', a + 11, 32); no('2', a + 11, 72); no('3', a + 11, 160);
       a = X(2); ['고객사 전체', '최종고객사 전체', '품명 전체'].forEach((t, i) => { box(a + 16 + i * 121, 14, 116, 26, 7, '#fff'); txt(t, a + 25 + i * 121, 27.5, 11.5, 500); txt('⌄', a + 122 + i * 121, 25, 11, 700, MU, 'center'); }); box(a + 16, 50, 358, 24, 0, '#f6f7fa', '#e1e5ec'); [['주차', 55], ['요청량', 111], ['계약번호', 184], ['품명', 275]].forEach(([t, d]) => txt(t, a + 16 + d, 62.5, 11.5, 700, INK, 'center'));
       row(a + 16, 74, 0, '', '20.0', 'PXCXKC27A101', 'PVS2'); row(a + 16, 101, 1, '', '35.0', 'PXCXKC27A102', 'PVS2'); row(a + 16, 128, 1, '', '15.0', 'PXCXKC27A103', 'PVS2'); row(a + 16, 155, 0, '', '50.0', 'PXCXKC27A104', 'PGS'); no('1', a + 11, 14); no('2', a + 10, 115); no('3', a + 150, 157); txt('체크한 줄은 파랗게 바뀝니다', a + 195, 203, 12, 500, MU, 'center');
@@ -56,7 +56,7 @@
     use2: three([li('④ 주차에 넣기', ['[1주차에 넣기]를 누르면 체크한 주문이 들어갑니다.', '이후 주차는 [다른 주차]에서 고릅니다.', '주문을 주차 칸으로 끌어다 놓아도 됩니다.']), li('⑤ 저장하기', ['오른쪽 위 [저장]을 눌러야 접수됩니다.', '마지막 저장 시각과 이름이 나오면 접수된 것입니다.', '마감 전까지는 언제든 다시 고칠 수 있습니다.']), `<td width="368" valign="top" align="left" style="padding:0 18px 0 4px;word-break:keep-all"><b style="font-size:15px">⑥ 잘못 넣었을 때</b><div style="font-size:13.5px;margin-top:3px">상황에 맞는 버튼을 누르면 됩니다. [저장 취소]는 저장한 뒤에만 오른쪽 위에 나타납니다.</div><div style="font-size:13.5px;margin-top:3px">마감된 주차는 되돌릴 수 없습니다.</div></td>`]),
     end: '<p>사이트 암호는 별도로 안내드리겠습니다.</p><p>감사합니다.</p>',
   };
-  window.MKMail = function ({ cp, w, due, url, txt, first, wi, no: wno }) {
+  window.MKMail = function ({ cp, w, due, url, txt, first, wi, no: wno, no2 }) {
     wno = wno || '1주차';   // 12/28 사용자 '2주차 메일': 주차 번호를 사이트 주차 표와 같게(전엔 늘 '1주차'). 저장한 문구 속 '1주차'도 이번 번호로
     const m = +cp.upto.slice(5, 7), d = +cp.upto.slice(8, 10);
     const K = Object.fromEntries(cp.rows.map((r) => [r.k, r])), P = (...k) => k.map((i) => K[i]).filter(Boolean);
@@ -77,7 +77,7 @@
       return tr((dom != null ? td(B(dom), span ? `rowspan="${span}"` : '') : '') + td(nm) + td(n(p)) + td(B(n(a))) + td(g < -0.5 ? R('-' + n(-g)) : '+' + n(g)), bg); };
     const t1 = tb(tr(['향선', '그룹', `${m}월 계획`, '실적', '계획 대비'].map((x) => td(B(x))).join(''), '#eef1f6')
       + pr('컬러건재', P('건재'), '', '내수', 2) + pr('컬러수출(가전)', P('가전내수')) + pr('컬러수출(건재)', P('수출건재'), '', '수출', 3) + pr('컬러수출(가전)', P('가전수출')) + pr('수요개발', P('수요개발')) + pr('1급외', P('주문외'), '', '-') + pr(B('계'), cp.rows, '#eaeffa', ''), WD, 14, 6);
-    const imgs = [steps(1), steps(2, wno)];
+    const imgs = [steps(1, wno, w.weeks[wi].lab, no2, (w.weeks[wi + 1] || {}).lab), steps(2, wno)];
     let k = 0; const sn = () => `${++k}. `, img = (i) => `<p style="margin:0 0 6px"><img src="cid:att${i}" width="${WD}" height="${CH}" alt="사용법 그림"></p>`;
     const P1 = () => H(`${sn()}${wno}(${wk}) 생산대상재`, '가동계획 기준, 단위 톤, 생산일수는 24시간 가동 기준(휴지 제외)', 1) + X('plan') + t2 + `<div style="height:12px;font-size:1px;line-height:12px">&nbsp;</div>` + t3, P2 = () => H(`${sn()}안내사항`, '', 1) + X('info'), P3 = () => H(`${sn()}사이트 사용법`, '그림의 빨간 번호와 아래 번호가 같습니다.', 1) + img(0) + X('use1') + `<div style="height:16px;font-size:1px;line-height:16px">&nbsp;</div>` + img(1) + X('use2');
     const html = `<div style="${FF};font-size:15px;line-height:1.55;color:${INK};width:${WD}px">${X(first ? 'intro' : 'introw')}`

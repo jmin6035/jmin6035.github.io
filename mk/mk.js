@@ -77,12 +77,12 @@
   let HAND = { weeks: [], open: [] };
   const due13 = (w) => new Date(w.k + 'T00:00:00+09:00').getTime() - 11 * 3600e3, past = (w) => Date.now() >= due13(w);
   function shut() { const c = new Set(D.weeks.filter((w) => (past(w) || HAND.weeks.includes(w.k)) && !HAND.open.includes(w.k)).map((w) => w.k)), ch = c.size !== CLOSED.size || [...c].some((k) => !CLOSED.has(k)); CLOSED = c; return ch; }
-  const nc = () => { let i = 0; while (i < D.weeks.length - 1 && past(D.weeks[i])) i++; return i; }, wn = (i) => (i < nc() ? '확정' : `${i - nc() + 1}주차`);   // 마감이 지난 주는 '확정', 그다음 주가 1주차
+  const nc = () => { let i = 0; while (i < D.weeks.length - 1 && past(D.weeks[i])) i++; return i; }, wn = (i) => (i < nc() ? '확정' : `${Math.floor((new Date(new Date(D.weeks[i].a + 'T00:00:00Z').getTime() + 3 * 864e5).getUTCDate() - 1) / 7) + 1}주차`);   // 12/28 검수 틀림: 번호 = 그 주가 든 달의 몇째 주(12/31~1/6 = 1주차, 1/7~1/13 = 2주차). 전엔 마감이 지나면 다음 주가 다시 1주차가 돼 메일의 '2주차'와 어긋남
   async function load() {
     const e = await (await fetch('../published/wsel.enc.json?t=' + Date.now(), { cache: 'no-store' })).json();
     DSTAMP = e.created || e.ct; D = await GP.decryptJSON(e, PW); D.ord = Object.fromEntries(D.orders.map((o) => [o.id, o]));
     const [s] = await Promise.all([pull(SK), closes()]); BASE = (s && s.d && s.d.sel) || {}; SEL = JSON.parse(JSON.stringify(BASE)); SAVED = s ? { at: s.at, who: s.who } : null;
-    await logs(); PRE.clear(); week = nc();
+    await logs(); PRE.clear(); week = nc(); while (week < D.weeks.length - 1 && CLOSED.has(D.weeks[week].k)) week++;   // 12/28: 손으로 마감한 주는 건너뛰고 입력 중인 첫 주를 골라 둠
   }
   const who = () => (localStorage.getItem('mk-who') || '').trim();
   const wkN = (k) => { if (!k) return '미정'; const i = D.weeks.findIndex((w) => w.k === k); return i >= 0 ? `${wn(i)}` : `${md(k)} 주`; };
@@ -459,7 +459,7 @@
   }
   async function mail(el) {
     el.onclick = null; if (!ADM.cp) { el.innerHTML = '<div class="mk-empty">컬러진도율 자료가 없어 메일을 만들 수 없습니다.</div>'; return; }
-    if (!window.MKMail) await new Promise((ok, no) => { const e = document.createElement('script'); e.src = 'mail.js?v=50'; e.onload = ok; e.onerror = no; document.head.appendChild(e); });
+    if (!window.MKMail) await new Promise((ok, no) => { const e = document.createElement('script'); e.src = 'mail.js?v=51'; e.onload = ok; e.onerror = no; document.head.appendChild(e); });
     await document.fonts.load("700 24px 'Pretendard Variable'", '가0').catch(() => 0);
     const wi = (() => { let i = nc(); while (i < D.weeks.length - 1 && CLOSED.has(D.weeks[i].k)) i++; return i; })(), d0 = new Date(new Date(D.weeks[wi].k + 'T00:00:00Z') - 864e5).toISOString().slice(0, 10), dow = '일월화수목금토'[new Date(d0 + 'T00:00:00Z').getUTCDay()], MK = SK + '_mail'; let M, txt = {};
     try { const t = await pull(MK); txt = (t && t.d) || {}; } catch (e) { /* 기본 문구로 */ }
@@ -470,7 +470,7 @@
     const withI = (h) => h.replace(/cid:att(\d)/g, (a, i) => M.imgs[+i]);
     const html = () => [...doc().body.children].map((x) => x.outerHTML).join('').replace(/src="(data:image[^"]+)"/g, (a, u) => { const i = M.imgs.indexOf(u); return i >= 0 ? `src="cid:att${i}"` : a; }).replace(/ data-x="\w+"/g, '');
     const grab = () => { const o = {}; doc().querySelectorAll('[data-x]').forEach((x) => (o[x.dataset.x] = x.innerHTML.split(M.no).join('{번호}').split(M.wk).join('{주차}').split(dd).join('{기한}'))); return o; };   // 고친 문구(주차 · 기한은 자리표로)
-    const make = () => new Promise((ok) => { M = window.MKMail({ first: !!$('#ml-k').value, wi, no: wn(wi), cp: ADM.cp, w: D, due: due(), url: 'https://jmin6035.github.io/mk/', txt }); dd = due(); $('#ml-s').value = M.subject; const v = $('#ml-v'); v.onload = () => { doc().body.contentEditable = 'true'; ok(); }; v.srcdoc = `<style>body{margin:20px 24px;outline:0}[data-x]{border-radius:6px;outline:1px dashed #b9c6de;outline-offset:6px}</style>${withI(M.html)}`; });
+    const make = () => new Promise((ok) => { M = window.MKMail({ first: !!$('#ml-k').value, wi, no: wn(wi), no2: wi + 1 < D.weeks.length ? wn(wi + 1) : '', cp: ADM.cp, w: D, due: due(), url: 'https://jmin6035.github.io/mk/', txt }); dd = due(); $('#ml-s').value = M.subject; const v = $('#ml-v'); v.onload = () => { doc().body.contentEditable = 'true'; ok(); }; v.srcdoc = `<style>body{margin:20px 24px;outline:0}[data-x]{border-radius:6px;outline:1px dashed #b9c6de;outline-offset:6px}</style>${withI(M.html)}`; });
     $('#ml-k').value = D.weeks[wi].k <= '2026-12-31' ? '1' : ''; await make(); $('#ml-k').onchange = () => { txt = Object.assign(txt, grab()); make(); };
     $('#ml-d').onchange = () => { txt = Object.assign(txt, grab()); make(); };
     $$('.df button[data-x]', el).forEach((b) => { b.onmousedown = (e) => e.preventDefault(); b.onclick = () => (b.dataset.x === 'red' ? doc().execCommand('foreColor', false, '#d42a1c') : doc().execCommand(b.dataset.x)); });

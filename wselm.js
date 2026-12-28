@@ -39,7 +39,7 @@
   /* 마감 = mk/mk.js 와 같게(12/23): 그 주 시작(목) 전날 수요일 13시가 지났거나 손으로 닫은 주, 손으로 연 주는 열림. 13시가 지난 앞쪽 주는 '확정', 그다음 주부터 1주차 */
   const due13 = (w) => new Date(w.k + 'T00:00:00+09:00').getTime() - 11 * 3600e3, past = (w) => Date.now() >= due13(w);
   function shut() { const c = new Set(D.weeks.filter((w) => (past(w) || HAND.weeks.includes(w.k)) && !HAND.open.includes(w.k)).map((w) => w.k)), ch = c.size !== CLOSED.size || [...c].some((k) => !CLOSED.has(k)); CLOSED = c; return ch; }
-  const nc = () => { let i = 0; while (i < D.weeks.length - 1 && past(D.weeks[i])) i++; return i; }, wn = (i) => (i < nc() ? '확정' : `${i - nc() + 1}주차`);
+  const nc = () => { let i = 0; while (i < D.weeks.length - 1 && past(D.weeks[i])) i++; return i; }, wn = (i) => (i < nc() ? '확정' : `${Math.floor((new Date(new Date(D.weeks[i].a + 'T00:00:00Z').getTime() + 3 * 864e5).getUTCDate() - 1) / 7) + 1}주차`);
   const picked = (l, i) => D.orders.filter((o) => o.l === l && wOf(o) === D.weeks[i].k && (NOLOC || !PEND.has(o.id))), plan = (l, i) => sum(D.targets.filter((t) => t.l === l), (t) => t.w[i]);
   let DT = {}, CGP = {}, CCPO = {};   // 도금 주문 생산량 · 컬러 쪽 입고(발주별) — 없으면 예전 판정
   function pgLeft(o, c) {                // 끝난 도금 계약의 코일이 아직 컬러로 안 들어온 것이 남았나
@@ -99,9 +99,9 @@
   const dnOf = (l) => { const m = {}; blocks(l).forEach((b) => (m[b.d] = (m[b.d] || 0) + b.min)); return m; };
   const kOf = (l, i) => l + i + JSON.stringify(picked(l, i).filter((o) => req(o) > 0.05).map((o) => [o.id, req(o)])) + JSON.stringify([(ED.ord || {})[ek(l, i)] || 0, (ED.fix || {})[l] || 0]);
   /* 12/23 사용자 '로딩이 너무 오래 걸린다': 전체 표가 뜰 때마다 라인 4 × 주차 5 의 작업 순서를 새로 짜느라 8초쯤 걸렸음 → 가능일수 숫자 두 개만 localStorage 에 적어 둠(선정 주문 · 요청량 · 주문 자료 시각 · 주 시작일이 같으면 그 값). 작업 순서 자체는 주간 · 계약번호 탭을 열 때 계산 */
-  const DQK = 'wselm-dq-v2', hsh = (t) => { let h = 5381; for (let i = 0; i < t.length; i++) h = ((h << 5) + h + t.charCodeAt(i)) | 0; return (h >>> 0).toString(36) + t.length.toString(36); };
+  const DQK = 'wselm-dq-v3', hsh = (t) => { let h = 5381; for (let i = 0; i < t.length; i++) h = ((h << 5) + h + t.charCodeAt(i)) | 0; return (h >>> 0).toString(36) + t.length.toString(36); };
   let DQ = null; const dqAll = () => { if (!DQ) { try { DQ = JSON.parse(localStorage.getItem(DQK) || '{}') || {}; } catch (e) { DQ = {}; } } return DQ; };
-  const dqKey = (l, i) => { const w = D.weeks[i], t = new Date(Date.now() + 2 * 3600e3).toISOString().slice(0, 10); return l + '|' + w.k + '|' + hsh(kOf(l, i) + '|' + ((D.at && D.at.orders) || '') + '|' + (t > w.a ? t : w.a) + '|' + ((S && (S.created || S.savedAt || S.built)) || '')); };
+  const dqKey = (l, i) => { const w = D.weeks[i], t = new Date(Date.now() + 2 * 3600e3).toISOString().slice(0, 10); return l + '|' + w.k + '|' + hsh(kOf(l, i) + '|' + ((D.at && D.at.orders) || '') + '|' + (t > w.a ? t : w.a) + '|' + ((S && (S.created || S.savedAt || S.built)) || '') + '|' + C.capOf(l) + '|' + (D.downs || []).filter((x) => x.l === l && x.d >= w.a && x.d <= w.b).map((x) => x.d + x.min).join(',')); };   // 12/28 검수 틀림: 하루 용량 · 정지가 바뀌면 저장값을 다시 계산
   const dqGet = (l, i) => { const v = dqAll()[dqKey(l, i)]; return v ? { days: v[0], av: v[1] } : null; };
   const dqPut = (l, i, q) => { try { const A = dqAll(), k = dqKey(l, i); if (A[k]) return; A[k] = [Math.round(q.days * 1000) / 1000, Math.round(q.av * 1000) / 1000, Date.now()]; const ks = Object.keys(A); if (ks.length > 400) ks.sort((a, b) => A[a][2] - A[b][2]).slice(0, ks.length - 300).forEach((x) => delete A[x]); localStorage.setItem(DQK, JSON.stringify(A)); } catch (e) { /* 저장 못 해도 계산은 됨 */ } };
   let lt = 0; function later() { if (lt) return; lt = setTimeout(() => { lt = 0; for (const l of LINES) for (let i = 0; i < D.weeks.length; i++) if (!CACHE.has(kOf(l, i)) && !dqGet(l, i)) { dqPut(l, i, seq(l, i)); if (tab === 'all') draw(); return; } }, 20); }
