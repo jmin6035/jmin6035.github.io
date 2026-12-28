@@ -73,7 +73,7 @@
     const md2 = (d) => (+d.slice(5, 7)) + '/' + (+d.slice(8));
     const stage = (o) => o.stg || `${(o.sup || '발주').replace(/\(주\)|주식회사/g, '').trim()} 미입고`, st = (o) => { const late = o.dle && o.dle < D.today, dl = o.dle ? `인도납기 ${md2(o.dle)}${late ? ' 지남' : ''}` : '인도납기 없음';
       // 12/28 사용자 '연산강철 하나만 적혀 있으면 어쩌라는 건데 · 생산 중은 뭐가 생산인데': 이 칸은 소재 입고만 — 발주 없음 = 미발주, 다 들어옴 = 입고 완료, 일부 = 입고량 / 발주량, 안 들어옴 = 공정(없으면 업체명 미입고) / 인도납기
-      if (!(o.pur > 0.05)) return o.nc ? `<td class="gs" title="MES 주문 줄에 주문확정일이 없음">주문 미확정</td>` : `<td class="gs late" title="MES 주문 줄 · 소재 발주 표 어디에도 이 계약의 소재 발주번호가 없음">발주번호 없음</td>`;   // 12/28 사용자 '왜 미발주가 있냐': 주문 줄의 발주번호로 이은 뒤에도 남는 것만
+      if (!(o.pur > 0.05)) return `<td class="gs late" title="MES 주문 줄 · 소재 발주 표에 이 계약의 소재 발주번호가 없음">소재 발주번호 없음</td>`;   // 12/28 사용자 '소재 발주번호 없음으로 바꿔라 전부, 주문확정은 의미 없다'
       if (o.ent > 0.05 && !(o.ri > 0.05)) return `<td class="gs ok">입고 완료</td>`;
       if (/입고 완료/.test(o.st)) return `<td class="gs ok">입고 완료</td>`;
       if (o.ent > 0.05) return `<td class="gs" title="발주 ${n1(o.pur)}톤 중 ${n1(o.ent)}톤 입고, ${n1(o.ri)}톤 남음 · ${esc(stage(o))} · ${dl}"><b>입고 ${n1(o.ent)}</b> / ${n1(o.pur)}톤</td>`;
