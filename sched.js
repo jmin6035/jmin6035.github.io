@@ -24,6 +24,7 @@
   let NDAY = 14, ZM = 'auto'; const RULES = { due: '납기 우선', chg: '전환 최소', mat: '소재입고순' };
   const MCLS = { POSCO: 'po', 외부: 'ex', 수입: 'im' };
 
+  let MISS = [], CUTS = [];   // MISS = 주문을 못 찾은 번호 · CUTS = 일부 생산돼 잔량만 편성한 것
   let DONE = [], LINKF = null;   // DONE = 넣은 주문 가운데 이미 생산이 끝난 것(일정에서 뺌) · LINKF = 주문진도 확인(rn 화면이 넣어 줌): (공정, 계약) → { done, pg }
   let HOLD = [];   // 넣은 컬러 주문 가운데 자가재 도금 계약을 안 넣은 것 — 일정에서 빼고 따로 알림(12/28 사용자 '내가 넣은 계약번호-행번만 가지고 짜야지')
   let B = null, S = null, PW = '', ST = fresh(), J = {}, R = null, V0 = TODAY, SEL = '', EDL = '', SAVES = [], CUR = { key: '', vers: [], vi: 0 }, CMP = null, DIRTY = 0, NOTE = '', SELD = null;
@@ -32,18 +33,23 @@
 
   /* ── 붙여 넣은 계약 → 일(job): 컬러 계약이면 이어진 자가재 도금 계약을 자동으로 붙임 */
   function build() {
-    J = {}; NOTE = ''; HOLD = []; DONE = [];
+    J = {}; NOTE = ''; HOLD = []; DONE = []; MISS = []; CUTS = [];
     const T0 = ST.texts.filter((t) => t.trim()); if (!T0.length) return;
-    const p = { rows: [] }; let err = ''; T0.forEach((t) => { const q = C.parse(t, 'cc'); if (q.err) err = q.err; else p.rows.push(...q.rows); });   // 12/22: 넣은 묶음마다 따로 읽음 — 한데 이어 읽으면 kg 표와 톤 표가 섞여 톤이 1,000배로 바뀜
+    const p = { rows: [] }; let err = ''; T0.forEach((t) => { const q = C.parse(t, 'cc'); if (q.err) err = q.err; else { p.rows.push(...q.rows); (q.bad || []).forEach((k) => { const m = k.match(/^([^-]+)-?(.*)$/); MISS.push({ con: m[1], ln: m[2] }); }); } });   // 12/22: 넣은 묶음마다 따로 읽음 — 한데 이어 읽으면 kg 표와 톤 표가 섞여 톤이 1,000배로 바뀜
     if (!p.rows.length) { NOTE = err; return; }
     const rows = [], seen = new Set();
     p.rows.forEach((o) => { if (seen.has(o.key) || ST.del.includes(o.key)) return; seen.add(o.key); o.src = 'in'; rows.push(o); });
     const kidsOf = {}, GR = S.grem || {};
     rows.forEach((o) => {
-      o.fin = !!(LINKF && LINKF(o.proc, `${o.con}-${o.ln}`).done); if (o.proc === 'cg' || o.fin) return;
+      const gk0 = `${o.con}|${o.ln}`, K = LINKF ? LINKF(o.proc, `${o.con}-${o.ln}`) : null, seen0 = o.mesX || S.cx[gk0] || S.gx[gk0];
+      if (K && !seen0 && !K.has) { if (!(o.thk > 0 && o.wdt > 0) || (o.filled || []).includes('두께')) o.miss = true; return; }
+      o.fin = !!(K && K.done);
+      if (!o.fin && K && K.rem != null && K.rem < o.t - 0.5) { o.tIn = o.t; o.t = K.rem; }   // 12/28 검수: 일부 생산된 주문은 잔량만 편성
+      if (o.proc === 'cg' || o.fin) return;
       const c = S.cx[`${o.con}|${o.ln}`]; o.cx = c || null;
-      if (c && c.pg && !/매치 완료|소재 있음|생산 종료/.test(c.cst || '') && !(GR[c.pg] != null && GR[c.pg] <= 0.5)) { const k = c.pg.replace('|', '-'); if (!ST.del.includes(k)) (kidsOf[k] || (kidsOf[k] = [])).push(o); }
-      else { const k = LINKF ? LINKF('cc', `${o.con}-${o.ln}`).pg : ''; if (k && k !== o.key && !ST.del.includes(k)) (kidsOf[k] || (kidsOf[k] = [])).push(o); }   // 12/24: 도금이 이미 끝난 계약(남은 도금 생산 0)은 붙이지 않음
+      const alt = (K ? K.pg : []).filter((k) => k !== o.key && !ST.del.includes(k)), own = c && c.pg && !/매치 완료|소재 있음|생산 종료/.test(c.cst || '') && !(GR[c.pg] != null && GR[c.pg] <= 0.5) ? c.pg.replace('|', '-') : '';
+      const cand = [...new Set([own === o.key ? own : '', ...alt, own])].filter((k) => k && !ST.del.includes(k)); if (!cand.length) return;   // 연속 계약 → 소재가 잡힌 도금 계약(같은 규격 포함) → 주문진도의 도금 계약
+      const k = cand.find((x) => rows.some((r) => r.key === x)) || cand[0]; o.pgs = cand; (kidsOf[k] || (kidsOf[k] = [])).push(o);   // 12/24: 도금이 이미 끝난 계약(남은 도금 생산 0)은 붙이지 않음
     });
     Object.entries(kidsOf).forEach(([k, kids]) => {
       let g = rows.find((r) => r.key === k && r.proc === 'cg');
@@ -58,6 +64,7 @@
       }
       g.kids = kids.map((x) => x.key); kids.forEach((x) => { x.pgKey = g.key; });
     });
+    rows.filter((o) => o.miss).forEach((o) => { MISS.push(o); rows.splice(rows.indexOf(o), 1); });
     rows.forEach((o, i) => { o.id = i; });
     C.assign(rows);
     rows.forEach((o) => {
@@ -65,6 +72,7 @@
       const gk = `${o.con}|${o.ln}`;
       o.dueMes = (o.proc === 'cg' ? (S.gx[gk] || {}).due : (o.cx || {}).due) || '';
       if (o.fin) { o.due = o.dueMes; DONE.push(o); return; }
+      if (o.tIn) CUTS.push(o);
       if (o.noPg) { o.due = o.dueMes; HOLD.push(o); return; }
       o.pos = (o.proc === 'cg' ? (S.gx[gk] || {}).po : o.pgKey ? [] : (o.cx || {}).po) || [];
       J[o.key] = o;
@@ -205,7 +213,7 @@
   const pnB = (o, cls = 'pn') => (o.proc === 'cg' ? '' : `<i class="${cls}">${esc(o.label || o.item || '')}</i>`);
   const steelTxt = (o) => (o.proc === 'cg' ? o.item : o.steel || '');
   const itemTxt = (o) => (o.proc === 'cg' ? o.item : o.label || o.item || '');
-  const st1 = (k) => { const r = R.job[k], o = J[k]; return r.slack == null || r.slack >= 0 ? 'n' : o.due < ST.start ? 'p' : 'l'; };
+  const st1 = (k) => { const r = R.job[k], o = J[k]; return r.slack == null || r.slack >= 0 ? 'n' : o.due < TODAY ? 'p' : 'l'; };   // 이미 납기 경과 = 오늘 기준(시작일 기준이면 아직 안 지난 주문까지 셈 — 12/28 검수)
   const st3 = (k) => { const o = J[k], kd = o.auto ? (o.kids || []).filter((x) => J[x] && R.job[x]) : []; if (!kd.length) return st1(k); const v = kd.map(st1); return v.includes('l') ? 'l' : v.includes('n') ? 'n' : 'p'; };   // 자가재 도금(자동) = 이어진 컬러 주문 판정   // n 납기 내 · l 납기 경과 예상 · p 이미 납기 경과(투입 전)
   const supS = (n) => String(n || '').replace(/\(.*\)/, '');
   let UNIT = 'auto', GMODE = 'line', GSET = false, ADDOPEN = false;
@@ -268,7 +276,7 @@
     const sh = { p: 0, l: 0, n: 0 }; part.forEach(([k, v]) => { sh[st3(k)] += v; });
     const a = sh.p / t * 100, c = (sh.p + sh.l) / t * 100;
     const bg = `linear-gradient(to right,var(--g-p) 0 ${a.toFixed(1)}%,var(--g-l) ${a.toFixed(1)}% ${c.toFixed(1)}%,var(--g-n) ${c.toFixed(1)}% 100%)`;
-    const tip = `${n0(t)}t · ${part.length}건${sh.l > 0.5 ? ` · 납기 경과 예상 ${n0(sh.l)}t` : ''}${sh.p > 0.5 ? ` · 이미 납기 경과 ${n0(sh.p)}t` : ''}\n` + part.sort((x, y) => y[1] - x[1]).slice(0, 25).map(([k, v]) => { const o = J[k], r = R.job[k]; return `${steelTxt(o)}${o.proc === 'cg' ? '' : ' ' + (o.label || '')} ${o.thk}×${o.wdt} ${n0(v)}t · 납기 ${md(o.due)}${r.slack != null && r.slack < 0 ? (o.due < ST.start ? ' (이미 경과)' : ` (${-r.slack}일 경과)`) : ''}`; }).join('\n') + (part.length > 25 ? `\n… 외 ${part.length - 25}건` : '');
+    const tip = `${n0(t)}t · ${part.length}건${sh.l > 0.5 ? ` · 납기 경과 예상 ${n0(sh.l)}t` : ''}${sh.p > 0.5 ? ` · 이미 납기 경과 ${n0(sh.p)}t` : ''}\n` + part.sort((x, y) => y[1] - x[1]).slice(0, 25).map(([k, v]) => { const o = J[k], r = R.job[k]; return `${steelTxt(o)}${o.proc === 'cg' ? '' : ' ' + (o.label || '')} ${o.thk}×${o.wdt} ${n0(v)}t · 납기 ${md(o.due)}${r.slack != null && r.slack < 0 ? (o.due < TODAY ? ' (이미 경과)' : ` (${-r.slack}일 경과)`) : ''}`; }).join('\n') + (part.length > 25 ? `\n… 외 ${part.length - 25}건` : '');
     return { t, h: `<td class="g-p${sh.l / t > 0.5 ? ' g-lt' : ''}${extra}" style="background:${bg}" title="${esc(tip)}">${n0(t)}${sh.l > 0.5 && sh.l < t - 0.5 ? `<small>${n0(sh.l)}</small>` : ''}</td>` };
   }
   function grid() {
@@ -499,7 +507,7 @@
     s.splice(i, 1); s.splice(to, 0, k); log(`${nameOf(J[k])} ${i + 1} → ${to + 1}번째`); render();
   }
   /* 12/24 사용자 '시뮬레이션 순서 편집도 스페이스로 체크되게': 체크한 여러 줄을 한 번에(새 판 rn/sched.html 이 부름) — 옮기기(-1 위 · 1 아래 · 'top' · 'bottom') · 고정('순서' · '') · 빼기 */
-  window.SCHED_SNAP = () => ({ J, R, ST, S, HOLD, DONE, off: (l, d) => { const i = dIdx(ST.start, d); if (i < 0) return false; CURFAM = ''; return capDay(l, i) < 1; } });   // 소재 흐름(rn/flow.js)이 읽음
+  window.SCHED_SNAP = () => ({ J, R, ST, S, HOLD, DONE, MISS, CUTS, NOTE, today: TODAY, off: (l, d) => { const i = dIdx(ST.start, d); if (i < 0) return false; CURFAM = ''; return capDay(l, i) < 1; } });   // 소재 흐름(rn/flow.js)이 읽음
   window.SCHED_LINK = (f) => { LINKF = f; if (S && ST.texts.length) { build(); render(); } };
   window.SCHED_AUTOPG = (v) => { if (!!v === !!ST.autoPg) return; ST.autoPg = !!v; build(); plan('reroll'); log(`자가재 도금 ${v ? '연결분 포함' : '입력분만'}`); render(); };
   window.SCHED_BULK = (act, keys, arg) => { const ks = (keys || []).filter((k) => J[k]); if (!ks.length) return 0; const l = J[ks[0]].line, set = new Set(ks.filter((k) => J[k].line === l)); let s = ST.seq[l] || [];
@@ -563,7 +571,8 @@
       const a = await r.json(); if (!a.length) return; const p = await GP.decryptJSON(JSON.parse(a[0].payload), PW); RC = p.d || null; RCAT = kst(a[0].at); RCSTS = new Set(Object.keys(RC || {}).filter((k) => RC[k] && RC[k].s).map((k) => k.slice(0, k.indexOf('|') + 8)));
       render(); } catch (e) { /* 없으면 하루 24시간 */ }
   }
-  async function loadSaves() {
+  async function loadSaves() { try { await loadSaves0(); } finally { window.SCHED_SAVED = true; } }
+  async function loadSaves0() {
     try {
       const r = await fetch(`${API}?select=id,at,who,skey,state,payload&skey=like.sch:*&order=id.desc&limit=300`, { headers: HD });
       const L = await r.json(), M = new Map();

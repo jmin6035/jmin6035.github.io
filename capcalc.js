@@ -55,10 +55,11 @@
     ['req', /요청량|생산요청(?!일)|대상량|편성량/], ['rem', /잔량/], ['ord', /주문량/], ['wgt', /중량|WGT|톤/i], ['man', /담당/], ['grp', /그룹|부서/], ['pf', /필름|PF|P\/F/i], ['sl', /SLEEVE|슬리브/i], ['spec', /규격/], ['aft', /후처리|AFT/i], ['oil', /도유|OIL/i], ['usg', /용도|USG/i]];
   const find = (M, o) => M[`${o.con}|${o.ln || ''}`] || Object.entries(M).find(([k]) => k.startsWith(o.con + '|'))?.[1];
   let ASCC = false;   // 12/24: 도금 · 컬러 주문 양쪽에 있는 계약(PGC… 연속 계약)을 컬러로 읽는 중
-  function fill(o) {   // 빈 칸은 MES 주문(계약 · 행번)에서: 두께 · 폭 · 도료 · 수량(요청량 없으면 잔량 → 주문량) · 슬리브 · 품명 · 예정 라인 — 도금 계약이면 도금 주문에서(강종 · 예정 CGL)
+  function fill(o) { o.mesX = [B.ord, B.cgord].some((M) => M && M[`${o.con}|${o.ln || ''}`]); fill0(o); }   // mesX = 계약번호-행번이 MES 주문에 그대로 있음(mes 는 같은 계약 다른 행번으로 채운 것도 참)
+  function fill0(o) {   // 빈 칸은 MES 주문(계약 · 행번)에서: 두께 · 폭 · 도료 · 수량(요청량 없으면 잔량 → 주문량) · 슬리브 · 품명 · 예정 라인 — 도금 계약이면 도금 주문에서(강종 · 예정 CGL)
     const g = o.top || (ASCC && find(B.ord || {}, o)) ? null : find(B.cgord || {}, o);   // 12/24 검수: 연속 계약 때 컬러 주문에도 있는 줄만 도금 주문을 건너뜀(순수 도금 줄은 그대로 도금)
     if (g) {
-      o.proc = 'cg'; o.mes = true; o.dual = !!find(B.ord || {}, o); const used = [];
+      o.proc = 'cg'; o.mes = true; o.mesKg = g[4]; o.dual = !!find(B.ord || {}, o); const used = [];
       if (!(o.thk > 0)) { o.thk = g[0]; used.push('두께'); }
       if (!(o.wdt > 0)) { o.wdt = g[1]; used.push('폭'); }
       if (!(o.qv > 0)) { o.qv = g[3] > 0 ? g[3] : g[4]; o.qvKg = true; used.push(g[3] > 0 ? '잔량' : '주문량'); }
@@ -71,7 +72,7 @@
       o.cgFam = /AZ|GL/i.test(o.zn || '') ? 'AZ' : /^M|ZM|MAC/i.test(o.zn || '') ? 'MAC' : /STS/i.test(o.zn || '') ? 'AL-STS' : 'AL'; o.filled = used; return;
     }
     o.proc = m || o.top ? 'cc' : (/^(AZ|AL|M|ZM|GL|A)\d/i.test(o.zn || '') || /STS/i.test(o.zn || '') ? 'cg' : 'cc');
-    o.mes = !!m; if (!m) return;
+    o.mes = !!m; if (!m) return; o.mesKg = m[5];
     const used = [];
     if (!(o.thk > 0)) { o.thk = m[0]; used.push('두께'); }
     if (!(o.wdt > 0)) { o.wdt = m[1]; used.push('폭'); }
@@ -111,7 +112,7 @@
       const w = nv(g('wgt'));
       o.qv = isFinite(o.q[2]) && o.q[2] > 0 ? o.q[2] : isFinite(o.q[1]) && o.q[1] > 0 ? o.q[1] : isFinite(o.q[0]) && o.q[0] > 0 ? o.q[0] : w;
       fill(o);
-      if (!(o.thk > 0 && o.thk < 5) || !(o.wdt >= 300 && o.wdt <= 2000) || !(o.qv > 0)) { bad.push(con); continue; }
+      if (!(o.thk > 0 && o.thk < 5) || !(o.wdt >= 300 && o.wdt <= 2000) || !(o.qv > 0)) { bad.push(con + (ln ? '-' + ln : '')); continue; }
       out.push(o);
     }
     return out.length ? { out, bad, zero } : null;
@@ -126,7 +127,7 @@
       const pre = []; for (let b = i0 - 1; b >= 0 && b >= i0 - 6; b--) { const t = tk[b]; if (!/[가-힣]/.test(t) || /\d/.test(t) || HEADW.has(t)) break; pre.unshift(t); }
       o.pre = pre;
       if (/^[A-Z]?\d{2,4}$/.test(seg[j] || '') && !/^\d{4}$/.test(seg[j] || '')) o.ln = seg[j++];
-      if (seg.length - j <= 2 && seg.slice(j).every((t) => isQty(t) || !t)) { o.qv = seg[j] ? nv(seg[j]) : NaN; fill(o); if (o.thk > 0 && o.wdt > 0 && o.qv > 0) out.push(o); else bad.push(o.con); return; }   // 계약번호 [행번] [요청량] 만 적은 줄 → MES 로 채움
+      if (seg.length - j <= 2 && seg.slice(j).every((t) => isQty(t) || !t)) { o.qv = seg[j] ? nv(seg[j]) : NaN; fill(o); if (o.thk > 0 && o.wdt > 0 && o.qv > 0) out.push(o); else bad.push(o.con + (o.ln ? '-' + o.ln : '')); return; }   // 계약번호 [행번] [요청량] 만 적은 줄 → MES 로 채움
       while (j < seg.length && !(/^\d*\.?\d+$/.test(seg[j]) && nv(seg[j]) > 0.1 && nv(seg[j]) < 4)) j++;
       o.thk = nv(seg[j++]);
       while (j < seg.length && !(/^[\d,]+(\.\d+)?$/.test(seg[j]) && nv(seg[j]) >= 500 && nv(seg[j]) <= 2000)) j++;
@@ -141,7 +142,7 @@
       if (/^([A-Z]|0)$/.test(seg[j] || '')) { o.slRaw = seg[j++]; }                            // SLEEVE(T · 0)
       o.pf = hasPF(o.pfRaw); o.sl = hasSL(o.slRaw);
       fill(o);
-      if (!(o.thk > 0 && o.thk < 5) || !(o.wdt >= 300 && o.wdt <= 2000) || !(o.qv > 0)) { bad.push(o.con); return; }
+      if (!(o.thk > 0 && o.thk < 5) || !(o.wdt >= 300 && o.wdt <= 2000) || !(o.qv > 0)) { bad.push(o.con + (o.ln ? '-' + o.ln : '')); return; }
       out.push(o);
     });
     return { out, bad, n: at.length };
@@ -161,7 +162,8 @@
     if (!pick.out.length) return { err: t.n ? `계약번호 ${t.n}건을 찾았지만 두께 · 폭 · 수량을 읽지 못했습니다.` : '계약번호(예: PXCXMC26A002)가 있는 줄을 찾지 못했습니다. 계약번호만 한 줄에 하나씩 적어도 됩니다(뒤에 행번 · 요청량 kg 은 있으면)' };
     const out = pick.out;
     const qs = out.filter((o) => !o.qvKg).map((o) => o.qv).sort((a, b) => a - b);
-    const kg = qs.length > 0 && qs[Math.floor(qs.length / 2)] > 300;   // 메일 · 엑셀 표 = kg(22,180 = 22.2t) — 12/16 사용자 '안된다': 도금 진행 표는 톤(75 · 25 …)인데 한 줄이 300t 넘는다고 전부 kg 으로 봐 59건 12t · 0.0일 → 가운데 값으로 판단
+    let kg = qs.length > 0 && qs[Math.floor(qs.length / 2)] > 300;   // 메일 · 엑셀 표 = kg(22,180 = 22.2t) — 12/16 사용자 '안된다': 도금 진행 표는 톤(75 · 25 …)인데 한 줄이 300t 넘는다고 전부 kg 으로 봐 59건 12t · 0.0일 → 가운데 값으로 판단
+    if (kg && qs[qs.length - 1] < 5000 && out.some((o) => !o.qvKg && o.qv > 300 && o.mesKg > 0 && o.qv * 1000 <= o.mesKg * 1.1)) kg = false;   // 12/28: 600톤 주문 한 건만 톤으로 적으면 0.6톤으로 읽던 것 — MES 주문량 안에 드는 톤이면 톤
     out.forEach((o, i) => { o.t = o.qv / (kg || o.qvKg ? 1000 : 1); o.id = i; o.ln = o.ln || ''; o.key = `${o.con}-${o.ln}`; o.tline = titleAt(c, o.con); });
     return { rows: out, kg, bad: pick.bad, zero: pick.zero || [], how: pick === h ? '머리 줄' : '계약번호 순서' };
   }
