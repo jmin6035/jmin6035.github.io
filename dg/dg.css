@@ -43,3 +43,11 @@ table.d-t { border-collapse: separate; border-spacing: 0; width: 100%; font-size
 @media (max-width: 1420px) { .d-t { font-size: 13px; } .d-t th, .d-t td { padding: 0 3px; } .d-t td.el { max-width: 78px; } .d-t td.dt input { width: 88px; font-size: 12.5px; padding: 0; } .d-t td input.q { width: 52px; } .d-t td.dt span { display: none; } }
 dialog.d-wide { max-width: min(1100px, 94vw); width: 94vw; padding: 0; } .d-wh { display: flex; align-items: center; justify-content: space-between; padding: 16px 20px; border-bottom: 1px solid var(--line); } .d-wh h3 { margin: 0; font-size: 17px; } .d-wb { max-height: 70vh; overflow: auto; padding: 0 0 4px; } .d-wb .d-note { padding: 20px; }
 dialog.d-wide .d-wh { display: flex; justify-content: space-between; align-items: center; margin: 0; gap: 12px; } dialog.d-wide .d-wb { display: block; margin: 0; }
+/* 12/28 검수 16:21 어긋남: 고객사 · 목적지가 잘리는데 소재 입고 칸은 비어 있음 → 두 칸이 남는 폭을 받게, 주문량 · 생산량은 1421px 부터 보이게, 글씨 13.5px(1420px 아래만 13px) */
+.d-t td.el, .d-t th.el { max-width: 0 !important; overflow: hidden; text-overflow: ellipsis; } .d-t th.elc { width: 13%; } .d-t th.eld { width: 10%; }
+@media (min-width: 1641px) { .d-t .nw { display: table-cell !important; } }
+@media (min-width: 1421px) { table.d-t { font-size: 13.5px !important; } }
+@media (max-width: 1420px) { table.d-t { font-size: 13px !important; } }
+.d-wk h3 em.nowt { font-style: normal; font-size: 12.5px; font-weight: 650; margin-left: 8px; padding: 1px 7px; border-radius: 99px; background: var(--es); color: var(--e); } .d-t td.dt input.pa { color: var(--bad); }
+.d-t td.gs:last-child { line-height: 1.15; padding-top: 0; padding-bottom: 0; } .d-t td.gs:last-child b + small { display: block; font-size: 12px; font-weight: 500; color: var(--ink3); } .d-t td.gs.late:last-child b + small { color: var(--bad); } .d-t td.gs:last-child b:has(+ small) { display: block; font-size: 12.5px; }
+.d-t th.elc { width: 16%; } .d-t th.eld { width: 11%; }
