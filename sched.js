@@ -43,7 +43,7 @@
     rows.forEach((o) => {
       const gk0 = `${o.con}|${o.ln}`, K = LINKF ? LINKF(o.proc, `${o.con}-${o.ln}`) : null, seen0 = o.mesX || S.cx[gk0] || S.gx[gk0];
       if (K && !seen0 && !K.has) { if (!(o.thk > 0 && o.wdt > 0) || (o.filled || []).includes('두께')) o.miss = true; return; }
-      o.fin = !!(K && K.done);
+      o.fin = !!(K && K.done); if (K && K.im) o.im = 1;
       if (!o.fin && K && K.rem != null && K.rem < o.t - 0.5) { o.tIn = o.t; o.t = K.rem; }   // 12/28 검수: 일부 생산된 주문은 잔량만 편성
       if (o.proc === 'cg' || o.fin) return;
       const c = S.cx[`${o.con}|${o.ln}`]; o.cx = c || null;
@@ -110,12 +110,19 @@
   }
 
   /* ── 일정 계산 */
-  let RC = null, RCAT = '', CURFAM = '', RCSTS = new Set();   // 가동 일정(runcal) — 라인|날짜 → { h 가동시간, f 강종별 톤, m 표시 }
+  let RC = null, RCAT = '', CURFAM = '', CURK = '', RCSTS = new Set();   // 가동 일정(runcal) — 라인|날짜 → { h 가동시간, f 강종별 톤, m 표시 }
   const rcOf = (l, i) => (RC && ST.useCal !== false ? RC[`${l}|${addD(ST.start, i)}`] : null);
+  const stsPart = (e) => { if (!e || !e.s) return 0; const q = e.q ? Object.values(e.q).reduce((a, v) => a + v, 0) : 0, t = e.t || Object.values(e.f || {}).reduce((a, v) => a + v, 0); return q && t ? Math.min(1, q / t) : 1; };   // 그날 생산량 가운데 AL-STS(임가공 + 직판) 몫(1/28 직판 200 / 1,000 = 0.2)
+  /* 12/28 사용자 '계약번호-행번 넣을 때 임가공이나 AL-STS 는 자동으로 그 날짜에 깔리게, 나머지는 그 날짜 피해서': 고정일(임가공 · 직판)마다 정해진 톤만큼 따로 깐다.
+     고정 톤을 넘는 AL-STS 는 고정일이 없는 달로(CURK = 'over'). 고정 줄에서는 1톤 = 1분으로 세어 그날 톤을 정확히 맞춤 */
+  const kindOf = (o) => (o.im ? '임가공' : '직판'), isSts = (l, o) => o.proc === 'cg' && o.item === 'AL-STS' && ST.useCal !== false && [...RCSTS].some((k) => k.startsWith(l + '|'));
+  const fixT = (e, k) => (e && e.s ? (e.q ? e.q[k] || 0 : e.t || 0) : 0);
+  const fixLeft = (l, clk, k) => { let v = 0; for (let i = clk.i; i < clk.i + 400; i++) v += Math.max(0, fixT(rcOf(l, i), k) - (i === clk.i ? clk.u : 0)); return v; };
   const capDay = (l, i) => { const e = rcOf(l, i), h = e && e.h != null ? e.h : 24;
-    if (e && CURFAM && isCG(l) && (CURFAM === 'AL-STS' ? (!e.s && RCSTS.has(`${l}|${addD(ST.start, i).slice(0, 7)}`)) : !!e.s)) return 0;   // 특기사항 고정: AL-STS 는 적힌 생산일에만, 그날은 AL-STS 만
+    if (CURK === 'over') { if (RCSTS.has(`${l}|${addD(ST.start, i).slice(0, 7)}`)) return 0; } else if (CURK) return fixT(e, CURK);
+    if (e && CURFAM && isCG(l) && (CURFAM === 'AL-STS' ? (!e.s && RCSTS.has(`${l}|${addD(ST.start, i).slice(0, 7)}`)) : stsPart(e) >= 0.999)) return 0;   // 특기사항 고정: AL-STS 는 적힌 생산일에만. 그날 톤이 전부 AL-STS 면 다른 강종 못 넣음
     if (e && ST.famWin && CURFAM && isCG(l) && Object.keys(e.f || {}).length && !(e.f[CURFAM] > 0 || (CURFAM === 'AL-STS' && e.f.AL > 0))) return 0;   // 도금 강종 구간 맞춤: 그날 계획 강종이 아니면 못 넣음
-    return Math.max(0, C.capOf(l) * h / 24 - (ST.stops[`${l}|${addD(ST.start, i)}`] || 0) * 60); };
+    return Math.max(0, C.capOf(l) * h / 24 * (e && isCG(l) && CURFAM && e.s ? (CURFAM === 'AL-STS' ? stsPart(e) : 1 - stsPart(e)) : 1) - (ST.stops[`${l}|${addD(ST.start, i)}`] || 0) * 60); };
   const xOf = (l, c) => { const cp = capDay(l, c.i); return c.i + (cp > 0 ? Math.min(1, c.u / cp) : 1); };
   function advance(l, clk, m, seg) {
     let guard = 0;
@@ -136,8 +143,10 @@
     const fx = ST.lock[o.key] === '날짜' && ST.fix[o.key] ? dIdx(ST.start, ST.fix[o.key]) : null;
     return { e: Math.max(0, e), why, fx };
   }
-  function place(l, st, o) {   // st = { clk, prev } — 이 일을 줄 끝에 놓음
-    const E = earliest(o), clk = st.clk;
+  function place(l, st0, o) {   // st = { clk, prev } — 이 일을 줄 끝에 놓음. AL-STS 는 고정일 줄(임가공 · 직판)에 따로
+    const E = earliest(o); let st = st0, fk = '';
+    if (isSts(l, o)) { const k = kindOf(o), t = trackOf(st0, k), c = t.clk.i < E.e ? { i: E.e, u: 0 } : t.clk; if (fixLeft(l, c, k) >= o.t - 0.5) { st = t; fk = k; } else fk = 'over'; }
+    const clk = st.clk, onFix = fk && fk !== 'over';
     let want = E.e, conf = '';
     if (E.fx != null) {
       if (E.e > E.fx) conf = `${E.why === '소재' ? `소재 ${md(o.mat.d)} 입고` : E.why === '자가재' ? `도금 ${md(addD(ST.start, E.e - 1))} 끝` : `${md(ST.after[o.key])} 이후 조건`} · ${md(ST.fix[o.key])} 고정 불가`;
@@ -146,18 +155,19 @@
     let idle = 0;
     if (clk.i < want) { idle = want - clk.i - (clk.u > 0 ? 1 : 0); clk.i = want; clk.u = 0; }
     if (E.fx != null && !conf && clk.i > E.fx) conf = `앞 작업이 ${md(addD(ST.start, clk.i))}까지 · ${md(ST.fix[o.key])} 고정 불가`;
-    const ch = chMin(st.prev, o, l), run = o.t / C.tph(l, o) * 60;
-    CURFAM = o.proc === 'cg' ? o.item : '';
+    const ch = onFix ? 0 : chMin(st.prev, o, l), run = o.t / C.tph(l, o) * 60, mv = onFix ? o.t : run;
+    CURFAM = o.proc === 'cg' ? o.item : ''; CURK = fk;
     advance(l, clk, ch);
     if (capDay(l, clk.i) - clk.u <= 1e-6) { clk.i++; clk.u = 0; }
     const s = { i: clk.i, u: clk.u }, seg = {};
-    advance(l, clk, run, (i, m) => { seg[i] = (seg[i] || 0) + m / run * o.t; });
-    const e = { i: clk.i, u: clk.u }; CURFAM = '';
+    advance(l, clk, mv, (i, m) => { seg[i] = (seg[i] || 0) + m / mv * o.t; });
+    const e = { i: clk.i, u: clk.u }, x0 = xOf(l, s), x1 = xOf(l, e); CURFAM = ''; CURK = '';
     const endD = addD(ST.start, e.u <= 1e-6 && e.i > s.i ? e.i - 1 : e.i), slack = o.due ? dIdx(endD, o.due) : null;
-    const r = { l, s, e, x0: xOf(l, s), x1: xOf(l, e), seg, ch, run, idle: Math.max(0, idle), E, conf, sD: addD(ST.start, s.i), eD: endD, slack };
+    const r = { l, s, e, x0, x1, seg, ch, run, idle: Math.max(0, idle), E, conf, sD: addD(ST.start, s.i), eD: endD, slack };
     R.job[o.key] = r; st.prev = o;
     return r;
   }
+  const trackOf = (st, k) => { const m = st.sub || (st.sub = {}); return m[k] || (m[k] = { clk: { i: 0, u: 0 }, prev: null }); };
   function pick(l, st, rest, pos, lockAt) {
     const lk = rest.find((o) => lockAt[o.key] === pos); if (lk) return lk;
     const clk = st.clk, info = rest.map((o) => ({ o, E: earliest(o) }));
@@ -188,7 +198,7 @@
         const seq = old.slice();
         if (seq.length && rest.length) {   // 뒤에 이어 붙이기: 새 일이 앞 순서의 빈 날(소재 · 자가재 기다림)에 들어가도 기존 일이 늦어지지 않으면 그 빈 날에 끼움
           const sim = (ks) => { const s2 = { clk: { i: 0, u: 0 }, prev: null }, o2 = {}; ks.forEach((k) => { const r = place(l, s2, J[k]); o2[k] = r; }); return o2; };
-          rest.slice().sort((a, b) => (a.dueEff || '9999').localeCompare(b.dueEff || '9999')).forEach((o) => {
+          rest.filter((o) => !isSts(l, o)).sort((a, b) => (a.dueEff || '9999').localeCompare(b.dueEff || '9999')).forEach((o) => {
             const base = sim(seq);
             for (let p = 0; p < seq.length; p++) {
               if (!(base[seq[p]].idle > 0) || ST.lock[seq[p]] === '순서') continue;
@@ -199,7 +209,9 @@
         }
         seq.forEach((k) => { place(l, st, J[k]); out.push(k); });
       }
-      while (rest.length) { const o = pick(l, st, rest, out.length, lockAt); place(l, st, o); out.push(o.key); rest.splice(rest.indexOf(o), 1); }
+      const run1 = (A, s1) => { while (A.length) { const o = pick(l, s1, A, out.length, lockAt); place(l, st, o); out.push(o.key); A.splice(A.indexOf(o), 1); } };
+      const fxd = rest.filter((o) => isSts(l, o)); run1(rest.filter((o) => !fxd.includes(o)), st); ['임가공', '직판'].forEach((k) => run1(fxd.filter((o) => kindOf(o) === k), trackOf(st, k)));
+      if (out.some((k) => isSts(l, J[k]))) out.sort((a, b) => R.job[a].x0 - R.job[b].x0);
       ST.seq[l] = out;
       if (out.length) R.lines[l] = { keys: out, run: out.reduce((s, k) => s + R.job[k].run, 0), ch: out.reduce((s, k) => s + R.job[k].ch, 0), idle: out.reduce((s, k) => s + R.job[k].idle, 0), t: out.reduce((s, k) => s + J[k].t, 0) };
     }
@@ -508,7 +520,7 @@
     s.splice(i, 1); s.splice(to, 0, k); log(`${nameOf(J[k])} ${i + 1} → ${to + 1}번째`); render();
   }
   /* 12/24 사용자 '시뮬레이션 순서 편집도 스페이스로 체크되게': 체크한 여러 줄을 한 번에(새 판 rn/sched.html 이 부름) — 옮기기(-1 위 · 1 아래 · 'top' · 'bottom') · 고정('순서' · '') · 빼기 */
-  window.SCHED_SNAP = () => ({ J, R, ST, S, HOLD, DONE, MISS, CUTS, NOTE, today: TODAY, off: (l, d) => { const i = dIdx(ST.start, d); if (i < 0) return false; CURFAM = ''; return capDay(l, i) < 1; } });   // 소재 흐름(rn/flow.js)이 읽음
+  window.SCHED_SNAP = () => ({ FIX: (l, i) => { const e = rcOf(l, i); return e && e.s ? e.q || {} : null; }, J, R, ST, S, HOLD, DONE, MISS, CUTS, NOTE, today: TODAY, off: (l, d) => { const i = dIdx(ST.start, d); if (i < 0) return false; CURFAM = ''; return capDay(l, i) < 1; } });   // 소재 흐름(rn/flow.js)이 읽음
   window.SCHED_LINK = (f) => { LINKF = f; if (S && ST.texts.length) { build(); render(); } };
   window.SCHED_AUTOPG = (v) => { if (!!v === !!ST.autoPg) return; ST.autoPg = !!v; build(); plan('reroll'); log(`자가재 도금 ${v ? '연결분 포함' : '입력분만'}`); render(); };
   window.SCHED_BULK = (act, keys, arg) => { const ks = (keys || []).filter((k) => J[k]); if (!ks.length) return 0; const l = J[ks[0]].line, set = new Set(ks.filter((k) => J[k].line === l)); let s = ST.seq[l] || [];

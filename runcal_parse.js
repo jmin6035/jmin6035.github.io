@@ -51,8 +51,9 @@
       if (B.w1 < 0 && !Object.keys(B.lines).length && !buf.length) { const w = WD.indexOf(r[B.first] || ''); if (w >= 0 && (r[B.first] || '').length === 1) { B.w1 = w; return; } }
       const head = r.slice(0, B.first).filter(Boolean), lab = head.join('').replace(/\s/g, '');
       if (/^특기사항/.test(lab)) { flush(); B.done = 1; B.sts = {}; B.stsK = {}; }
-      if (B.done) { if (B.done > 5) return; B.done++;   // 특기사항: AL-STS 생산일과 (임) · (직) — 날짜 칸에 적힌 글만 읽음
-        Object.entries(B.cols).forEach(([c, d]) => { const v = r[c] || ''; if (/STS/i.test(v)) B.sts[d] = 1; const k = v.match(/^\(([^)]+)\)$/); if (k) B.stsK[d] = k[1].trim(); }); return; }
+      if (B.done) { if (B.done > 8) return; B.done++;   // 특기사항: AL-STS 생산일과 (임) · (직) — 날짜 칸에 적힌 글만 읽음
+        Object.entries(B.cols).forEach(([c, d]) => { const v = r[c] || ''; if (/STS/i.test(v)) B.sts[d] = 1; const k = v.match(/^\(([^)]+)\)$/); if (k) B.stsK[d] = k[1].trim(); });
+        const lb = Object.values(B.cols).length && Object.keys(B.cols).map((c) => (r[c] || '').trim()).find((v) => v === '임' || v === '직'); if (lb) { const nm = lb === '임' ? '임가공' : '직판'; B.stsQ = B.stsQ || {}; Object.entries(B.cols).forEach(([c, d]) => { const v = +String(r[c] || '').replace(/,/g, ''); if (v > 0) (B.stsQ[d] = B.stsQ[d] || {})[nm] = v; }); } return; }   // '임' · '직' 줄 = 날짜별 톤
       const line = head.find((c) => LINE.test(c.replace(/\s/g, ''))) || '', l2 = lab.replace(/[1-4]C[GC]L/, '');
       if (line && buf.some((x) => x.line && x.line !== line.replace(/\s/g, ''))) flush();
       buf.push({ r, line: line.replace(/\s/g, ''), lab: l2, fam: famOf(l2) });
@@ -62,7 +63,7 @@
     const out = [];
     blocks.forEach((b) => { const n = Object.keys(b.cols).length, ls = Object.keys(b.lines); if (!ls.length) return;
       const g2 = b.ymIso ? { ym: b.ymIso, sure: true } : guessYm(b.title, n, b.w1, today);
-      if (b.sts && b.lines['2CGL']) Object.keys(b.sts).forEach((d) => { if (b.lines['2CGL'][d]) b.lines['2CGL'][d].s = b.stsK[d] || '생산'; });
+      if (b.sts && b.lines['2CGL']) Object.keys(b.sts).forEach((d) => { if (b.lines['2CGL'][d]) { b.lines['2CGL'][d].s = b.stsK[d] || '생산'; if (b.stsQ && b.stsQ[d]) b.lines['2CGL'][d].q = b.stsQ[d]; } });
       out.push({ ym: g2.ym, sure: g2.sure, kind: ls.some((l) => /CGL/.test(l)) ? 'cg' : 'cc', titleYm: b.title ? `${b.title[0]}-${pad(b.title[1])}` : '', n, lines: b.lines }); });
     return out;
   }
