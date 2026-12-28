@@ -421,13 +421,14 @@
     }).sort((a, b) => a.ord - b.ord || a.key.localeCompare(b.key));
     return `<div class="g-wrap"><table class="g-f" data-v3="off"><thead><tr><th>업체</th><th>강종</th><th>소재 입고</th><th></th><th>도금</th><th></th><th>컬러</th><th>생산 완료</th><th>납기</th></tr></thead><tbody>${rows.map((r) => r.h).join('')}</tbody></table></div>`;
   }
+  const uqN = (a) => new Set(a.map((o) => o.base || o.key)).size;   // 나눠 생산하는 조각은 한 주문
   function lateTable() {
     const el = $('sc-late'), js = Object.values(J).filter((o) => !o.auto), late = js.filter((o) => st3(o.key) === 'l');
     if (!Object.keys(J).length) { el.innerHTML = ''; return; }
-    const D = {}; late.forEach((o) => { const k = `${o.due}|${itemTxt(o)}`, r = R.job[o.key], z = D[k] || (D[k] = { due: o.due, it: itemTxt(o), n: 0, t: 0, m: 0, e: '', l: new Set() }); z.n++; z.t += o.t; z.m = Math.max(z.m, -r.slack); if (r.eD > z.e) z.e = r.eD; z.l.add(r.l); });
+    const D = {}; late.forEach((o) => { const k = `${o.due}|${itemTxt(o)}`, r = R.job[o.key], z = D[k] || (D[k] = { due: o.due, it: itemTxt(o), n: 0, t: 0, m: 0, e: '', l: new Set(), ks: new Set() }); z.n = z.ks.add(o.base || o.key).size; z.t += o.t; z.m = Math.max(z.m, -r.slack); if (r.eD > z.e) z.e = r.eD; z.l.add(r.l); });
     const rows = Object.values(D).sort((a, b) => a.due.localeCompare(b.due) || b.t - a.t).map((z) => `<tr><td>${md(z.due)}</td><td>${esc(z.it)}</td><td>${z.n}</td><td>${n0(z.t)}</td><td>${[...z.l].join(' · ')}</td><td>${md(z.e)}</td><td class="bd">${z.m}일</td></tr>`).join('');
     const past = js.filter((o) => st3(o.key) === 'p');
-    el.innerHTML = `<div class="hd2 g-h"><b>납기 경과 예상</b><span>납기일 · ${late.some((o) => o.proc !== 'cg') ? '품명' : '강종'}별</span></div>${late.length ? `<table class="g-l" data-v3="off"><thead><tr><th>납기</th><th>${late.some((o) => o.proc !== 'cg') ? '강종 · 품명' : '강종'}</th><th>건</th><th>톤</th><th>라인</th><th>생산 완료</th><th>경과</th></tr></thead><tbody>${rows}</tbody><tfoot><tr><th colspan="2">계</th><td>${late.length}</td><td>${n0(late.reduce((a, o) => a + o.t, 0))}</td><td colspan="3"></td></tr></tfoot></table>` : '<p class="g-ok">없음</p>'}${past.length ? `<p class="g-pp">이미 납기 경과 <b>${past.length}건 · ${n0(past.reduce((a, o) => a + o.t, 0))}t</b> — ${md(past.map((o) => R.job[o.key].sD).sort()[0])}~${md(past.map((o) => R.job[o.key].eD).sort().pop())} 생산</p>` : ''}`;
+    el.innerHTML = `<div class="hd2 g-h"><b>납기 경과 예상</b><span>납기일 · ${late.some((o) => o.proc !== 'cg') ? '품명' : '강종'}별</span></div>${late.length ? `<table class="g-l" data-v3="off"><thead><tr><th>납기</th><th>${late.some((o) => o.proc !== 'cg') ? '강종 · 품명' : '강종'}</th><th>건</th><th>톤</th><th>라인</th><th>생산 완료</th><th>경과</th></tr></thead><tbody>${rows}</tbody><tfoot><tr><th colspan="2">계</th><td>${uqN(late)}</td><td>${n0(late.reduce((a, o) => a + o.t, 0))}</td><td colspan="3"></td></tr></tfoot></table>` : '<p class="g-ok">없음</p>'}${past.length ? `<p class="g-pp">이미 납기 경과 <b>${uqN(past)}건 · ${n0(past.reduce((a, o) => a + o.t, 0))}t</b> — ${md(past.map((o) => R.job[o.key].sD).sort()[0])}~${md(past.map((o) => R.job[o.key].eD).sort().pop())} 생산</p>` : ''}`;
   }
   function prog() {   // 그룹별 진도율: 목표 · 실적(이번 달) + 이 판 물량(이번 달 안에 만드는 몫)
     const mon = ST.start.slice(0, 7), endM = addD(mon + '-01', 40).slice(0, 7) + '-01';
@@ -494,7 +495,7 @@
   }
   function add() {
     const txt = ($('sc-in').value || '').trim(); if (!txt) { $('sc-note').innerHTML = '<b>넣을 것이 없습니다</b> · 계약번호-행번을 붙여 넣으세요'; return; }
-    const p = C.parse(txt, 'cc'); if (p.err) { $('sc-note').innerHTML = `<b>읽지 못함</b> · ${esc(p.err)}`; return; }
+    const p = C.parse(txt, 'cc'); if (p.err) { MISS = [...txt.toUpperCase().matchAll(/\b([A-Z]{3,4}[A-Z0-9]{5,10})[-\s]+([A-Z]?\d{2,4})\b/g)].map((m) => ({ con: m[1], ln: m[2] })); render(); $('sc-note').innerHTML = `<b>읽지 못함</b> · ${esc(p.err)}`; return; }   // 12/28 검수: 없는 번호만 넣어도 '주문 없음'으로 보이게
     const mode = document.querySelector('input[name="mode"]:checked').value;
     ST.texts.push(txt); ST.del = ST.del.filter((k) => !p.rows.some((o) => o.key === k));
     build();

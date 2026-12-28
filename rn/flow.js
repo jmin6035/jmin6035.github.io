@@ -11,7 +11,7 @@
   const DEP = (g) => String(g || '').replace(/판매그룹|그룹|부품개발/g, '') || '부서 확인';
 
   async function load() { const r = await fetch('../published/flow.enc.json?t=' + Math.floor(Date.now() / 6e4), { cache: 'no-store' }); if (!r.ok) return null;
-    const D = await window.GP.decryptJSON(await r.json(), localStorage.getItem('cgl-analysis-pw')); return { g: D.g, c: Object.fromEntries(D.c.map((x) => [x.id, x])), x: D.x ? new Set(D.x) : null, today: D.today }; }
+    const D = await window.GP.decryptJSON(await r.json(), localStorage.getItem('cgl-analysis-pw')); return { g: D.g, c: Object.fromEntries(D.c.map((x) => [x.id, x])), x: D.xr ? new Map(['cc', 'cg'].flatMap((p) => Object.entries(D.xr[p]).map(([k, t]) => [p + k, t]))) : null, today: D.today }; }
 
   /* 주문 하나의 소재: 재고 · 입고(날짜) · 부족 · 이미 생산한 톤. 합 = 넣은 톤 */
   function matOf(o, F, S) { const id = o.con + '-' + o.ln, cg = o.proc === 'cg', q = (cg ? F.g : F.c)[id]; let need = o.t; const m = { st: 0, in: [], no: 0, done: 0, why: '', po: [], sup: '' };
@@ -28,7 +28,7 @@
     const get = (o, cg) => { const l = o.line, p = cg ? famOf(o.item) : o.label || o.item || '-', d = DEP(o.grp), k = l + '|' + d + '|' + p; if (!M.has(k)) M.set(k, { k, l, cg, d, p, st: 0, raw: {}, g: {}, c: {}, t: 0, own: 0, no: 0, od: 0, pt: 0, end: 0, fam: {}, L: [] }); return M.get(k); };
     const add = (o, i, v) => { o[i] = (o[i] || 0) + v; }, seg = (key, to, f) => Object.entries((R.job[key] || { seg: {} }).seg).forEach(([i, v]) => add(to, +i, v * f));
     const raw = (m, x, f) => { m.st += x.st * f; m.no += x.no * f; m.end += x.done * f; x.in.forEach((z) => add(m.raw, diff(d0, z[0]), z[1] * f)); };
-    const judge = (m, o) => { const r = R.job[o.key]; if (o.due && o.due < (N.today || d0)) m.pt++; else if (r && r.slack != null && r.slack < 0) m.od++; };
+    const judge = (m, o) => { const r = R.job[o.key]; if (o.due && o.due < (N.today || d0)) (m.ptS = m.ptS || new Set()).add(o.con + o.ln), m.pt = m.ptS.size; else if (r && r.slack != null && r.slack < 0) (m.odS = m.odS || new Set()).add(o.con + o.ln), m.od = m.odS.size; };
     const used = {};
     jobs.filter((o) => o.proc !== 'cg').forEach((o) => { const m = get(o), g = o.pgKey && J[o.pgKey]; m.t += o.t; m.L.push({ o, g, m: mat[g ? g.key : o.key] }); judge(m, o); seg(o.key, m.c, 1);
       if (g) { const kt = sum(g.kids, (k) => (J[k] ? J[k].t : 0)), f = Math.min(1, g.t / kt) * o.t / g.t; used[g.key] = (used[g.key] || 0) + f; raw(m, mat[g.key], f); seg(g.key, m.g, f); m.own += g.t * f; m.fam[g.line + ' ' + famOf(g.item)] = 1; } else raw(m, mat[o.key], 1); });
@@ -81,7 +81,7 @@
   /* 판 편성 화면이 부름: head() = 제목 옆 글, body() = 표 */
   RN.flow = { async load() { try { F = F || await load(); } catch (e) { console.warn(e); } F = F || { g: {}, c: {}, x: null, today: '' }; },
     /* 주문진도 확인: 진도(잔량 있는 주문)에 없으면 생산 완료 · 자가재로 쓸 도금 계약(원래 계약이 끝났으면 같은 규격 계약) */
-    link(proc, id) { const q = (proc === 'cg' ? F.g : F.c)[id], a = q && q.pg && q.pg[0]; return { has: !!q || !!(F.x && F.x.has(id)), done: !!F.x && !q && !F.x.has(id), rem: q ? q.t : null, pg: a && a[1] > Math.max(3, q.t * .07) ? q.pg.map((x) => x[0]) : [] }; }, set(n) { N = n; G = groups(N, F); return G.length; },
+    link(proc, id) { const q = (proc === 'cg' ? F.g : F.c)[id], a = q && q.pg && q.pg[0]; const x = F.x && F.x.get(proc + id); return { has: !!q || x != null, done: !!F.x && !q && x == null, rem: q ? q.t : x == null ? null : x, pg: a && a[1] > Math.max(3, q.t * .07) ? q.pg.map((x) => x[0]) : [] }; }, set(n) { N = n; G = groups(N, F); return G.length; },
     head() { const js = Object.values(N.J), inn = js.filter((o) => !o.auto), same = (o) => /·도금$/.test(o.key), au = js.filter((o) => o.auto && !same(o)), cn = js.filter((o) => o.auto && same(o)), t = (a) => nf(sum(a, (o) => o.t)); return '소재 → 자가재 → 컬러<small>입력한 주문 ' + new Set(inn.map(idOf)).size + '건 ' + t(inn) + '톤' + (au.length ? ' · 연결 자가재 ' + au.length + '건 ' + t(au) + '톤' : '') + (cn.length ? ' · 연속 계약 도금 ' + cn.length + '건 ' + t(cn) + '톤' : '') + '</small>' + (N.HOLD.length ? '<button type="button" class="hld" id="fhold">자가재 계약 미입력 ' + N.HOLD.length + '건 ' + t(N.HOLD) + '톤 제외</button>' : '') + (N.DONE.length + N.CUTS.length ? '<button type="button" class="hld dn_" id="fdone">생산 완료 ' + nf(sum(N.DONE, (o) => o.t) + sum(N.CUTS, (o) => o.tIn - o.t)) + '톤 제외</button>' : '') + (N.MISS.length ? '<button type="button" class="hld" id="fmiss">주문 없음 ' + N.MISS.length + '건' + (sum(N.MISS, (o) => o.t || 0) ? ' ' + t(N.MISS.filter((o) => o.t)) + '톤' : '') + ' 제외</button>' : ''); },
     any() { return N.HOLD.length + N.DONE.length + N.MISS.length > 0; },
     body() { return '<div class="fw">' + (G.length ? table() : '<div class="none-b"><b>편성할 주문 없음</b><span>입력한 주문 모두 제외</span></div>') + '<svg aria-hidden="true"></svg></div>'; },
