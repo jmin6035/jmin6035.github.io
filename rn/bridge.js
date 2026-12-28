@@ -14,6 +14,7 @@
       b.querySelector('.m').textContent = msg || ''; const i = b.querySelector('input'); setTimeout(() => i.focus(), 50);
       b.querySelector('form').onsubmit = (e) => { e.preventDefault(); if (!i.value) return; try { localStorage.setItem(PWK, i.value); } catch (x) {} b.remove(); res(); }; });
   }
+  RN.lock = lockForm;   // 옛 화면을 띄우지 않는 새 화면(rn/flow.js)도 같은 암호 창
   /* RN.old('gyehoek.html', { ready: '.gk-wrap table', root: '#main' }) → { doc, win, click(sel), wait(), close() } */
   RN.old = async function (url, o) {
     o = o || {};
@@ -46,7 +47,7 @@
   };
   RN.fail = (el, e) => { el.classList.remove('stale'); freshNote(false); el.innerHTML = '<div class="card rnfail" style="padding:28px;color:var(--bad);font-weight:650">' + RN.esc(e && e.message || e) + '</div>'; };
   /* 다시 열 때 바로 보이기: 마지막으로 그린 화면을 이 브라우저에 두었다가 먼저 보여 주고, 새 자료가 오면 바꾼다(머리 줄에 '새 자료 받는 중'). 저장은 화면이 다 그려져 멈춘 뒤 */
-  const CK = 'rnc:' + location.pathname.replace(/^.*\//, ''), CMAX = 900000;
+  const CK = 'rnc:' + location.pathname.replace(/^.*\//, '') + (/[?&]v=board/.test(location.search) ? '#board' : ''), CMAX = 900000;
   const cget = () => { try { const o = JSON.parse(localStorage.getItem(CK) || 'null'); return o && o.h && Date.now() - o.t < 36 * 3600 * 1000 ? o : null; } catch (e) { return null; } };
   const cput = (h) => { if (h.length > CMAX) return; const v = JSON.stringify({ t: Date.now(), h }); for (let k = 0; k < 4; k++) { try { localStorage.setItem(CK, v); return; } catch (e) { let old = null, ot = Infinity; for (let i = 0; i < localStorage.length; i++) { const key = localStorage.key(i); if (key && key.indexOf('rnc:') === 0 && key !== CK) { let t = 0; try { t = JSON.parse(localStorage.getItem(key)).t; } catch (x) {} if (t < ot) { ot = t; old = key; } } } if (!old) return; localStorage.removeItem(old); } } };
   RN.stale = false;

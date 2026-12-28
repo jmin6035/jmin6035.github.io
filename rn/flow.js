@@ -1,0 +1,119 @@
+/* 생산 일정 시뮬레이션 — 소재 흐름(12/28 사용자 '소재가 언제 들어와서 자가재를 언제 생산해서 컬러까지 간다 이게 표현이 돼야 된다' · 시안 승인 '이 흐름으로 만들기')
+   자료 = published/flow.enc.json(tools/flow_data.py, 2시간 갱신). 여기서는 날짜에 까는 계산과 그림만 한다.
+   도금: 도금 캘린더의 날짜별 강종 · 가동시간 안에서 차수마다 배치(입항일 먼저 / 납기 우선). 소재가 전량 입고된 다음 날부터.
+   컬러: 휴지를 뺀 가동시간 안에서 선정 주차 → 납기 순, 같은 부서 · 품명끼리. 자가재는 도금이 끝난 다음 날부터. */
+(function () {
+  const RN = window.RN, { $, $$, esc } = RN, DAY = 864e5, NCOL = 26, MIN = 100;
+  const CG = ['1CGL', '2CGL'], CC = ['1CCL', '2CCL', '3CCL', '4CCL'];
+  const addD = (d, n) => new Date(Date.parse(d + 'T00:00:00Z') + n * DAY).toISOString().slice(0, 10), diff = (a, b) => Math.round((Date.parse(b + 'T00:00:00Z') - Date.parse(a + 'T00:00:00Z')) / DAY);
+  const md = (d) => (d ? +d.slice(5, 7) + '/' + +d.slice(8, 10) : '-'), nf = (v) => Math.round(v).toLocaleString('en-US'), sum = (a, f) => a.reduce((x, y) => x + f(y), 0);
+  const HOL = new Set(['2026-12-25', '2027-01-01', '2027-02-08', '2027-02-09', '2027-03-01', '2027-05-05', '2027-05-13', '2027-08-16', '2027-09-14', '2027-09-15', '2027-09-16', '2027-10-04', '2027-10-11', '2027-12-25']);
+  const wd = (d) => new Date(d + 'T00:00:00Z').getUTCDay(), WD = '일월화수목금토';
+
+  async function load(name) { const r = await fetch('../published/' + name + '?t=' + Math.floor(Date.now() / 6e4), { cache: 'no-store' }); if (!r.ok) throw Object.assign(new Error('소재 흐름 자료 없음'), { none: r.status === 404 });
+    const env = await r.json(); for (let i = 0; i < 4; i++) { let pw = null; try { pw = localStorage.getItem('cgl-analysis-pw'); } catch (e) {} if (!pw) { await RN.lock(i ? '암호가 틀렸습니다' : ''); continue; }
+      try { return await window.GP.decryptJSON(env, pw); } catch (e) { try { localStorage.removeItem('cgl-analysis-pw'); } catch (x) {} } } throw new Error('암호를 확인하지 못했습니다'); }
+
+  /* ── 배치 계산: (자료, 조건) → { 도금 줄, 컬러 줄, 묶음 } */
+  function windows(D) {                                     // 도금 차수 = 강종이 이어지는 구간. 이름은 구간 날이 더 많은 달의 몇 번째인지(오늘 걸친 구간은 '진행 중')
+    const W = []; CG.forEach((l) => { let c = null; D.cg[l].forEach((x) => { if (!c || c.f !== x[1]) { c = { l, f: x[1], a: x[0], b: x[0] }; W.push(c); } c.b = x[0]; }); });
+    const n = {}; W.forEach((w) => { if (w.a === D.today) { w.n = '진행 중'; return; } const m = addD(w.a, Math.floor(diff(w.a, w.b) / 2)).slice(0, 7), k = w.l + m; n[k] = (n[k] || 0) + 1; w.n = +m.slice(5) + '월 ' + n[k] + '차'; });
+    return W; }
+  function run(D, C) {
+    const d0 = D.today, W = windows(D), H = 60, idx = (d) => diff(d0, d);
+    const lay = (q, take) => { let left = q.hr; return { q, left, seg: [], take }; };
+    // 도금
+    const G = {}; Object.entries(D.g).forEach(([k, r]) => { const t = r.t - (r.no || 0); if (t <= 0.5) return; const last = r.in.length ? r.in.map((x) => x[0]).sort().pop() : ''; G[k] = { k, r, t, hr: t / r.h, rd: last ? Math.max(0, idx(last) + 1) : 0, seg: [], left: t / r.h, ar: r.ar && r.ar >= d0 ? r.ar : '' }; });
+    const by = {}; CG.forEach((l) => { by[l] = Object.values(G).filter((x) => x.r.l === l); });
+    const fam = (x) => (x.r.f === 'AL-STS' ? 'AL' : x.r.f);
+    CG.forEach((l) => { const L = D.cg[l]; let cur = null; L.forEach((x, i) => { const w = W.find((v) => v.l === l && v.a <= x[0] && x[0] <= v.b); if (!C.win.has(w.n)) { cur = null; return; }
+        const nx = W.find((v) => v.l === l && v.f === w.f && v.a > w.b), nb = nx ? nx.a : addD(w.b, 10); let h = C.cal ? x[2] : x[3] ? x[2] : 22;
+        const pr = (z) => (C.ord === 'ar' ? (z.ar && z.ar <= nb ? '0' + z.ar : '1' + (z.r.ar || z.r.due || '9')) : (z.ar && z.r.due && z.ar < z.r.due ? z.ar : z.r.due || '9')) + z.k;
+        const Q = by[l].filter((z) => z.left > 1e-6 && fam(z) === w.f && z.rd <= i).sort((a, b) => (pr(a) < pr(b) ? -1 : 1));
+        if (cur && cur.left > 1e-6 && fam(cur) === w.f && Q.includes(cur)) { Q.splice(Q.indexOf(cur), 1); Q.unshift(cur); }
+        for (const z of Q) { if (h <= 1e-6) break; const u = Math.min(h, z.left); h -= u; z.left -= u; z.seg.push([i, u * z.r.h, x[1]]); if (z.left <= 1e-6) { z.end = i; } cur = z; } }); });
+    // 컬러
+    const wk = (q) => { const i = D.weeks.findIndex((w) => w.k === q.w); return i < 0 ? null : i; }, P = []; let outT = 0, outN = 0;
+    D.c.forEach((q) => { const i = wk(q); if (i == null ? !C.wk.has('x') : !C.wk.has(D.weeks[i].k)) return; const t = q.t - (q.no || 0); if (t <= 0.5) return; let rd = 0, ok = true;
+      (q.in || []).forEach((x) => { rd = Math.max(rd, idx(x[0]) + 1); });
+      const wa = i == null ? 0 : Math.max(0, idx(D.weeks[i].a)), late = q.due && q.due < d0 ? 0 : q.due ? Math.max(0, Math.floor(diff(d0, q.due) / 7)) : 99;
+      P.push({ q, t, left: t / q.h, rd: Math.max(rd, wa), ok, rk: i == null ? 100 + late : i, seg: [] }); });
+    // 같은 도금 계약을 여러 컬러 주문이 나눠 쓰면 앞 순서(주차 → 납기)부터: 그 주문 몫까지 도금된 다음 날부터 생산
+    const use = {}; P.slice().sort((a, b) => a.rk - b.rk || ((a.q.due || '9') < (b.q.due || '9') ? -1 : 1)).forEach((p) => (p.q.pg || []).forEach(([k, t]) => { const g = G[k]; if (!g) { p.ok = false; return; } use[k] = (use[k] || 0) + t; let c = 0; const s = g.seg.find((x) => (c += x[1]) >= Math.min(use[k], g.t) - 0.5); if (!s) p.ok = false; else { p.rd = Math.max(p.rd, s[0] + 1); p.pd = Math.max(p.pd == null ? -1 : p.pd, s[0]); } }));
+    CC.forEach((l) => { const A = P.filter((p) => p.q.l === l && p.ok), key = (p) => p.q.d + '|' + p.q.p; let pv = '', cur = null; const vol = {}; A.forEach((p) => { const k = p.rk + key(p); vol[k] = (vol[k] || 0) + p.t; });
+      for (let i = 0; i < H; i++) { let h = C.cal ? 24 - ((D.cc[l] || {})[addD(d0, i)] || 0) : 24; if (i === 0) h = Math.min(h, Math.max(0, 31 - (+String(D.asOf).slice(11, 13) || 7)));   // 오늘은 자료 시각 뒤 남은 시간(하루 = 07시~07시)
+
+        while (h > 1e-6) { let z = cur && cur.left > 1e-6 ? cur : null; if (!z) { const R = A.filter((p) => p.left > 1e-6 && p.rd <= i); if (!R.length) break; const mn = Math.min(...R.map((p) => p.rk)), S = R.filter((p) => p.rk === mn); S.sort((a, b) => (key(a) !== pv) - (key(b) !== pv) || vol[mn + key(b)] - vol[mn + key(a)] || (key(a) < key(b) ? -1 : key(a) > key(b) ? 1 : 0) || ((a.q.due || '9') < (b.q.due || '9') ? -1 : 1)); z = S[0]; }
+          const u = Math.min(h, z.left); h -= u; z.left -= u; z.seg.push([i, u * z.q.h]); cur = z; pv = key(z); if (z.left <= 1e-6) { z.end = i; cur = null; } } } });
+    // 묶음(컬러 라인 · 부서 · 품명): 자가재로 만드는 몫만
+    const M = new Map(), add = (o, i, v) => { if (i < NCOL) o[i] = (o[i] || 0) + v; };
+    P.forEach((p) => { const pg = p.q.pg || []; if (!pg.length) return; const own = sum(pg, (x) => x[1]); if (!p.ok || !p.seg.length || p.seg[0][0] >= NCOL) { outT += own; outN++; return; }
+      const k = p.q.l + '|' + p.q.d + '|' + p.q.p, m = M.get(k) || { k, l: p.q.l, d: p.q.d, p: p.q.p, raw: {}, st: 0, g: {}, c: {}, fam: {}, t: 0, no: 0, od: 0, L: [] }; M.set(k, m);
+      const f = own / p.t; p.seg.forEach(([i, v]) => add(m.c, i, v * f)); m.t += own; m.no += p.q.no || 0; m.L.push(p); if (p.end != null && p.q.due && p.q.due >= d0 && addD(d0, p.end) > p.q.due) m.od++;
+      pg.forEach(([gk, t]) => { const g = G[gk], s = t / g.t; g.seg.forEach(([i, v]) => add(m.g, i, v * s)); const n = g.r.l + ' ' + g.r.f; m.fam[n] = (m.fam[n] || 0) + t; const rs = t / Math.max(0.1, g.r.st + sum(g.r.in, (x) => x[1])); m.st += g.r.st * rs; g.r.in.forEach((x) => add(m.raw, Math.max(0, idx(x[0])), x[1] * rs)); }); });
+    return { W, G, P, M: [...M.values()], outT, outN }; }
+
+  /* ── 그림 */
+  let D = null, R = null, el = null; const ST = { view: 'flow', open: new Set(), C: null };
+  const days = () => Array.from({ length: NCOL }, (_, i) => { const d = addD(D.today, i), w = wd(d); return { d, i, w: WD[w], we: w === 0 || w === 6 || HOL.has(d), t: i === 0 || d.slice(8) === '01' ? md(d) : +d.slice(8) }; });
+  const thead = (a, ds, z) => '<thead><tr>' + a.map((x) => '<th rowspan="2" class="' + (x[1] || '') + '">' + x[0] + '</th>').join('') + ds.map((d) => '<th class="' + (d.we ? 'we' : '') + '">' + d.t + '</th>').join('') + z.map((x) => '<th rowspan="2" class="' + (x[1] || '') + '">' + x[0] + '</th>').join('') + '</tr><tr>' + ds.map((d) => '<th class="' + (d.we ? 'we' : '') + '">' + d.w + '</th>').join('') + '</tr></thead>';
+  const off = (l, d) => ST.C.cal && ((D.cc[l] || {})[d] || 0) >= 23.9;
+  const cells = (o, c, ds, l) => ds.map((d) => { const v = o[d.i] || 0, on = v >= .5; return '<td class="d' + (d.we ? ' we' : '') + (on ? ' a ' + (typeof c === 'function' ? c(d.i) : c) : l && off(l, d.d) ? ' rs' : '') + '">' + (on ? nf(v) : '') + '</td>'; }).join('');
+  function flow() { const ds = days(); let gi = 0, h = '<table class="gt fl_"><colgroup><col style="width:52px"><col style="width:96px"><col style="width:80px"><col style="width:52px">' + '<col>'.repeat(NCOL) + '<col style="width:56px"><col style="width:66px"></colgroup>' + thead([['라인', 'c0'], ['컬러 품명'], ['단계'], ['재고', 'stx']], ds, [['합계', 'tot'], ['판정', 'jd']]) + '<tbody>';
+    let any = 0;
+    CC.forEach((l) => { const A = R.M.filter((m) => m.l === l); if (!A.length) return; any = 1; const op = ST.open.has(l), big = A.filter((m) => m.t >= MIN || op), sm = A.filter((m) => m.t < MIN), rows = []; big.sort((a, b) => Math.min(...Object.keys(a.c)) - Math.min(...Object.keys(b.c)) || b.t - a.t);
+      big.forEach((m) => { gi++; const fm = Object.entries(m.fam).sort((a, b) => b[1] - a[1]).map((x) => x[0]), ln = [...new Set(fm.map((x) => x.slice(0, 4)))].sort(), lab = fm.length === 1 ? fm[0] : ln.length === 1 ? ln[0] : '1 · 2CGL', at = (s) => 'data-g="' + gi + '" data-s="' + s + '" data-k="' + esc(m.k) + '"', rt = m.st + sum(Object.values(m.raw), (v) => v);
+        const jd = (m.no >= 1 ? '<em>부족 ' + nf(m.no) + '</em>' : '') + (m.od ? '<em class="w">경과 예상<br>' + m.od + '건</em>' : '') || '정상';
+        rows.push([at(0), 'g0', '<th class="nmx" rowspan="3"><b>' + esc(m.p) + '</b><span>' + esc(m.d) + '</span><span>' + m.L.length + '건</span></th><th class="sg">소재 입고</th><td class="stx' + (m.st >= .5 ? ' a rw' : '') + '">' + (m.st >= .5 ? nf(m.st) : '') + '</td>' + cells(m.raw, 'rw', ds) + '<td class="tot">' + nf(rt) + '</td><td class="jd" rowspan="3">' + jd + '</td>']);
+        rows.push([at(1), '', '<th class="sg">' + lab + '</th><td class="stx"></td>' + cells(m.g, 'gl_', ds) + '<td class="tot">' + nf(sum(Object.values(m.g), (v) => v)) + '</td>']);
+        rows.push([at(2), '', '<th class="sg">' + l + '</th><td class="stx"></td>' + cells(m.c, 'cl_', ds, l) + '<td class="tot">' + nf(sum(Object.values(m.c), (v) => v)) + '</td>']); });
+      if (sm.length) { const c = {}; sm.forEach((m) => Object.entries(m.c).forEach(([i, v]) => { c[i] = (c[i] || 0) + v; })); rows.push(['data-op="' + l + '"', 'g0 sm', '<th class="nmx" colspan="2"><button type="button" class="opb" aria-expanded="' + op + '"><i>›</i>' + (op ? '100톤 미만 접기' : '100톤 미만 ' + sm.length + '품명') + '</button></th><td class="stx"></td>' + (op ? '<td colspan="' + NCOL + '"></td>' : cells(c, 'cm_', ds, l)) + '<td class="tot">' + nf(sum(sm, (m) => m.t)) + '</td><td class="jd"></td>']); }
+      rows.forEach((r, j) => { h += '<tr ' + r[0] + ' class="' + (j ? '' : 'gr ') + r[1] + '">' + (j ? '' : '<th class="c0 lnC" rowspan="' + rows.length + '">' + l + '</th>') + r[2] + '</tr>'; }); });
+    return any ? h + '</tbody></table>' : '<div class="none-b"><b>조건에 맞는 자가재 컬러 주문 없음</b></div>'; }
+  function lines() { const ds = days(), day = {}, put = (o, k, i, v) => { if (i < NCOL) { (o[k] = o[k] || {})[i] = (o[k][i] || 0) + v; } }, B = {}, JJ = {}, IT = {}, dest = {}; R.P.forEach((p) => (p.q.pg || []).forEach(([k]) => { if (p.ok) dest[k] = dest[k] || p.q.l; }));
+    Object.values(R.G).forEach((g) => { const k = g.r.l + '|' + (dest[g.k] ? '자가재 → ' + dest[g.k] : g.r.grp === '자가재' ? '자가재 · 그 밖' : g.r.grp); g.seg.forEach(([i, v]) => { put(B, k, i, v); put(day, 'g', i, v); }); });
+    R.P.forEach((p) => { const k = p.q.l + '|' + p.q.d, it = k + '|' + p.q.p, f = sum(p.q.pg || [], (x) => x[1]) / p.t; p.seg.forEach(([i, v]) => { put(B, k, i, v); put(IT, it, i, v); put(JJ, k, i, v * f); put(JJ, it, i, v * f); put(day, 'c', i, v); }); });
+    const tot = (o) => sum(Object.values(o || {}), (v) => v), O1 = { '도금수출': 0, '도금판매': 1, '자동차': 2 }, O2 = { '컬러수출': 0, '컬러건재': 1, '수요개발': 2 };
+    let h = '<table class="gt g9"><colgroup><col style="width:62px"><col style="width:116px">' + '<col>'.repeat(NCOL) + '<col style="width:64px"></colgroup>' + thead([['라인', 'c0'], ['부서 · 품명', 'c1']], ds, [['합계', 'tot']]) + '<tbody>';
+    [...CG, ...CC].forEach((l) => { const k = CC.includes(l), rows = [], rs = Object.keys(B).filter((x) => x.startsWith(l + '|')).sort((a, b) => { const p = a.slice(5), q = b.slice(5), r = (x) => (k ? O2[x] ?? 9 : O1[x] ?? (x.includes('→') ? 3 : 4)); return r(p) - r(q) || (p < q ? -1 : 1); });
+      if (!k) { let s = ''; R.W.filter((w) => w.l === l).forEach((w, j) => { const a = diff(D.today, w.a), b = Math.min(NCOL - 1, diff(D.today, w.b)); if (a >= NCOL) return; const zs = Object.values(R.G).filter((g) => g.r.l === l && g.seg.some((x) => x[0] >= a && x[0] <= diff(D.today, w.b))), t = sum(zs, (g) => sum(g.seg.filter((x) => x[0] >= a && x[0] <= diff(D.today, w.b)), (x) => x[1])), st = sum(zs, (g) => g.r.st / g.t * sum(g.seg.filter((x) => x[0] >= a && x[0] <= diff(D.today, w.b)), (x) => x[1])), n = b - a + 1;
+          s += '<td class="chx k' + w.f + '" colspan="' + n + '">' + (j ? '<span class="mk">M/C</span>' : '') + '<b>' + w.f + (n > 2 ? ' ' + w.n : '') + '</b>' + (n > 6 && t ? ' ' + nf(t) + ' · 소재 재고 ' + Math.round(st / t * 100) + '%' : '') + '</td>'; }); rows.push(['', '차수', s, '']); }
+      else { const rest = ds.filter((d) => off(l, d.d)); if (rest.length) { let s = ''; for (let i = 0; i < NCOL; i++) { let n = 0; while (i + n < NCOL && off(l, ds[i + n].d)) n++; if (n) { s += '<td class="hatx" colspan="' + n + '">' + (n > 2 ? '휴지 ' + md(ds[i].d) + '–' + md(ds[i + n - 1].d) : n > 1 ? '휴지' : '휴지') + '</td>'; i += n - 1; } else s += '<td class="d' + (ds[i].we ? ' we' : '') + '"></td>'; } rows.push(['', '휴지', s, '']); } }
+      rs.forEach((r) => { const n = r.slice(5), its = k ? Object.keys(IT).filter((x) => x.startsWith(r + '|')).sort((a, b) => tot(IT[b]) - tot(IT[a])) : [], op = ST.open.has(r), cl = (o) => (i) => (k ? ((JJ[o] || {})[i] || 0) / ((B[o] || IT[o])[i] || 1) >= .5 ? 'sj' : 'kC' : n.includes('→') ? 'sg_' : 'k' + D.cg[l][i][1]);
+        rows.push([k ? 'data-op="' + esc(r) + '"' : '', (k ? '<button type="button" class="opb" aria-expanded="' + op + '"><i>›</i>' : '') + esc(n) + (k ? '<em>' + its.length + '</em></button>' : ''), cells(B[r], cl(r), ds, k ? l : ''), nf(tot(B[r]))]); if (op) its.forEach((x) => rows.push(['class2', esc(x.split('|')[2]), cells(IT[x], cl(x), ds, l), nf(tot(IT[x]))])); });
+      rows.forEach((r, j) => { h += '<tr ' + (r[0] === 'class2' ? '' : r[0]) + ' class="' + (j ? '' : 'gr') + (r[0] === 'class2' ? ' p2' : '') + '">' + (j ? '' : '<th class="c0 ' + (k ? 'lnC' : 'lnG') + '" rowspan="' + rows.length + '">' + l + '</th>') + '<th class="c1">' + r[1] + '</th>' + r[2] + '<td class="tot">' + r[3] + '</td></tr>'; }); });
+    [['g', '도금 합계'], ['c', '컬러 합계']].forEach(([x, n], j) => { h += '<tr class="sumr' + (j ? '' : ' gr') + '"><th class="c1" colspan="2">' + n + '</th>' + ds.map((d) => '<td class="d a">' + ((day[x] || {})[d.i] >= .5 ? nf(day[x][d.i]) : '') + '</td>').join('') + '<td class="tot">' + nf(tot(day[x])) + '</td></tr>'; });
+    return h + '</tbody></table>'; }
+  /* 화살표: 재고 · 입고 → 도금 → 컬러. 한 줄 안에 앞 물량이 막고 있으면 줄 사이로 돌아간다 */
+  function arrows() { const w = $('.fw', el), s = w && $('svg', w); if (!s) return; if (ST.view !== 'flow') { s.innerHTML = ''; return; } const Q = w.getBoundingClientRect(); s.setAttribute('width', Q.width); s.setAttribute('height', Q.height); let p = '';
+    const X = (e) => { const r = e.getBoundingClientRect(); return { l: r.left - Q.left, r: r.right - Q.left, b: r.bottom - Q.top, c: r.left + r.width / 2 - Q.left, m: r.top + r.height / 2 - Q.top }; }, num = (e) => RN.num(e.textContent), stk = (e) => e.classList.contains('stx');
+    const L = (x, y) => { const u = X(x), v = X(y); if (v.l - u.c < 9) return; if ($$('td.a', y.parentElement).some((e) => { const q = X(e); return q.r > u.c - 1 && q.l < v.l - 2; })) { const k = v.l - 9; if (k - u.c < 6) return; p += `<path d="M${u.c} ${u.b - 1}V${u.b + 1}H${k - 4}Q${k} ${u.b + 1} ${k} ${u.b + 5}V${v.m - 4}Q${k} ${v.m} ${k + 4} ${v.m}H${v.l - 1}" marker-end="url(#fk)"/>`; } else p += `<path d="M${u.c} ${u.b}V${v.m - 5}Q${u.c} ${v.m} ${u.c + 5} ${v.m}H${v.l - 2}" marker-end="url(#fk)"/>`; };
+    const runs = (A) => { const o = []; A.forEach((e) => { const l = o[o.length - 1]; if (l && l[l.length - 1].nextElementSibling === e) l.push(e); else o.push([e]); }); return o; };
+    for (const g of new Set($$('tr[data-g]', w).map((r) => r.dataset.g))) { const f = (n) => $$('tr[data-g="' + g + '"][data-s="' + n + '"] td.a', w), a = f(0), rb = runs(f(1)), rc = runs(f(2)), st = a.find(stk), ar = a.filter((e) => !stk(e));
+      rb.forEach((q, i) => { const t = X(q[0]); if (!i && st) return L(st, q[0]); if (i && t.l - X(rb[i - 1][rb[i - 1].length - 1]).r <= 60) return; const bf = ar.filter((e) => X(e).r <= t.l + 1).sort((m, n) => num(n) - num(m))[0]; if (bf) L(bf, q[0]); });
+      rc.forEach((q, i) => { const t = X(q[0]), pv = i ? X(rc[i - 1][0]).l : -1, cand = rb.filter((z) => X(z[0]).r <= t.l + 1 && X(z[0]).l >= pv - 1); if (cand.length) L((i ? cand[cand.length - 1] : cand[0])[0], q[0]); }); }
+    s.innerHTML = '<defs><marker id="fk" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 .5 7.5 4 0 7.5z" fill="var(--ink)" stroke="none"/></marker></defs><g fill="none" stroke="var(--ink)" stroke-width="1.7">' + p + '</g>'; }
+  /* 주문 상세: 묶음을 누르면 계약번호마다 소재 → 도금 → 컬러 */
+  function detail(k) { const m = R.M.find((x) => x.k === k); if (!m) return; const dy = (s) => { const a = s.map((x) => x[0]), p = md(addD(D.today, Math.min(...a))), q = md(addD(D.today, Math.max(...a))); return p === q ? p : p + '–' + q; };
+    const rows = m.L.slice().sort((a, b) => b.t - a.t).map((p) => p.q.pg.map(([gk, t], i) => { const g = R.G[gk], n = p.q.pg.length, r = g.r, inn = r.in.map((x) => '입고 ' + md(x[0]) + ' ' + nf(x[1]) + '톤 · ' + esc(x[2])).filter((x, j, A) => A.indexOf(x) === j).slice(0, 3), po = [...new Set([r.po, ...r.in.map((x) => x[3])].filter(Boolean))].map((x) => x.replace(/-010$/, '')).slice(0, 3);
+        const lead = i ? '' : '<td class="cn" rowspan="' + n + '">' + esc(p.q.id) + '</td><td rowspan="' + n + '"><b>' + nf(sum(p.q.pg, (x) => x[1])) + '</b></td>', od = p.end != null && p.q.due && addD(D.today, p.end) > p.q.due;
+        return '<tr class="' + (i ? '' : 'nw') + '">' + lead + '<td>' + esc(po.join(' · ') || '-') + '</td><td>' + [r.st >= .5 ? '재고 ' + nf(r.st) + '톤' + (r.sup ? ' · ' + esc(r.sup) : '') : '', ...inn].filter(Boolean).join('<br>') + '</td><td class="cn">' + esc(gk) + '</td><td>' + r.l + ' ' + r.f + '</td><td>' + nf(t) + '</td><td>' + dy(g.seg.filter((x) => p.pd == null || x[0] <= p.pd).slice(n > 1 ? 0 : -1).concat([[p.pd == null ? g.seg[0][0] : p.pd]])) + '</td>' + (i ? '' : '<td rowspan="' + n + '"><b>' + p.q.l + ' ' + dy(p.seg) + '</b></td><td rowspan="' + n + '" class="' + (od ? 'bd' : '') + '">' + md(p.q.due) + '</td><td rowspan="' + n + '" class="' + (p.q.no ? 'bd' : '') + '">' + (p.q.no ? nf(p.q.no) + '톤 ' + esc(p.q.why) : '-') + '</td>') + '</tr>'; }).join('')).join('');
+    shut(); const e = document.createElement('div'); e.className = 'dlg'; e.id = 'fdlg'; e.innerHTML = '<div class="box" role="dialog" aria-label="주문 상세" style="width:min(1240px,95vw)"><div class="dh"><b>' + esc(m.p) + '</b><mark>' + esc(m.d) + '</mark><span>' + m.l + ' · ' + m.L.length + '건</span><strong>' + nf(m.t) + '<small>톤</small></strong><button class="ico" type="button" aria-label="닫기">✕</button></div><div class="db"><table class="xt"><thead><tr><th>컬러 계약</th><th>톤</th><th>소재 발주번호</th><th>소재 F/H</th><th>도금 계약</th><th>도금 라인</th><th>도금 톤</th><th>도금 생산</th><th>컬러 생산</th><th>납기</th><th>부족</th></tr></thead><tbody>' + rows + '</tbody></table></div></div>';
+    document.body.append(e); e.addEventListener('click', (x) => { if (x.target === e || x.target.closest('.ico')) shut(); }); }
+  const shut = () => { const d = $('#fdlg'); if (d) d.remove(); };
+  function draw() { R = run(D, ST.C); const C = ST.C, wins = [...new Set(windows(D).map((w) => w.n))], chip = (a, k, on, t) => '<button type="button" data-' + a + '="' + esc(k) + '" aria-pressed="' + on + '">' + esc(t) + '</button>', seg = (id, L, v) => '<div class="seg" id="' + id + '">' + L.map((x) => '<button type="button" data-v="' + x[0] + '" aria-pressed="' + (x[0] === v) + '">' + x[1] + '</button>').join('') + '</div>';
+    const t = sum(R.M, (m) => m.t), n = sum(R.M, (m) => m.L.length), last = md(addD(D.today, NCOL - 1));
+    el.innerHTML = '<section class="card opt"><span class="lb">도금 차수</span><div class="deps">' + wins.filter((w) => windows(D).some((x) => x.n === w && diff(D.today, x.a) < NCOL)).map((w) => chip('w', w, C.win.has(w), w)).join('') + '</div><span class="vr"></span><span class="lb">컬러</span><div class="deps">' + D.weeks.map((w, i) => chip('k', w.k, C.wk.has(w.k), (i + 1) + '주차').replace('>', ' title="' + md(w.a) + '–' + md(w.b) + '">')).join('') + chip('k', 'x', C.wk.has('x'), '미선정') + '</div><span class="vr"></span><span class="lb">도금 순서</span>' + seg('fo', [['ar', '입항일 먼저'], ['due', '납기 우선']], C.ord) + '<span class="sp"></span><label class="sw"><input type="checkbox" id="fcal"' + (C.cal ? ' checked' : '') + '><i></i>가동 일정 반영</label></section>'
+      + '<section class="card calc"><div class="calh"><h2>' + (ST.view === 'flow' ? '소재 → 자가재 → 컬러<small>' + n + '건 ' + nf(t) + '톤 · 묶음을 누르면 계약번호' + (R.outN ? ' · ' + last + ' 이후 ' + R.outN + '건 ' + nf(R.outT) + '톤' : '') + '</small>' : '라인별 생산 일정<small>톤 · 부서를 누르면 품명</small>') + '</h2><div class="rt">'
+      + (ST.view === 'flow' ? '<div class="stp3"><b class="r">소재 입고</b>→<b class="g">도금 자가재</b>→<b class="c">컬러</b></div>' : '<div class="legend"><span><i style="background:var(--az)"></i>AZ</span><span><i style="background:var(--al)"></i>AL</span><span><i style="background:var(--mac)"></i>MAC</span><span><i style="background:var(--g);border:0"></i>컬러로 가는 자가재</span><span><i style="background:var(--cc)"></i>컬러</span><span><i style="background:var(--c);border:0"></i>자가재 쓰는 컬러</span></div>')
+      + seg('fv', [['flow', '소재 흐름'], ['line', '달력']], ST.view) + '</div></div><div class="fw">' + (ST.view === 'flow' ? flow() : lines()) + '<svg aria-hidden="true"></svg></div></section>';
+    ['#fo', '#fv'].forEach((q) => RN.seg($(q, el))); arrows(); }
+  RN.flow = async function (root) { D = await load('flow.enc.json'); el = root; const W = windows(D); ST.C = { win: new Set(W.map((w) => w.n)), wk: new Set([...D.weeks.map((w) => w.k), 'x']), ord: 'ar', cal: true }; el.redraw = draw;
+    const tg = (s, k) => { s.has(k) ? s.delete(k) : s.add(k); draw(); };
+    el.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b && b.dataset.w) return tg(ST.C.win, b.dataset.w); if (b && b.dataset.k) return tg(ST.C.wk, b.dataset.k); if (b && b.closest('#fo')) { ST.C.ord = b.dataset.v; return draw(); } if (b && b.closest('#fv')) { ST.view = b.dataset.v; return draw(); }
+      const r = e.target.closest('tr[data-op]'); if (r && (b || r.classList.contains('sm'))) return tg(ST.open, r.dataset.op); const g = e.target.closest('tr[data-g]'); if (g && !String(getSelection())) detail(g.dataset.k); });
+    el.addEventListener('change', (e) => { if (e.target.id === 'fcal') { ST.C.cal = e.target.checked; draw(); } });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') shut(); }); let tm = 0; addEventListener('resize', () => { clearTimeout(tm); tm = setTimeout(arrows, 120); }); if (document.fonts && document.fonts.ready) document.fonts.ready.then(arrows);
+    return D; };
+  RN.flowCalc = { run, windows };                          // 검사(tests/test_flow.js)가 부름
+})();
