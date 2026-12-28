@@ -86,7 +86,8 @@
     const gapd = new Set(); for (const r of rets) for (let i = 0; i < (+rule.gap || 0); i++) gapd.add(GP.addDays(r, i));
     const made = {}; for (const [d, ln, a, c, t] of act.rows) if (ln === l && a === rule.alloy) made[d] = (made[d] || 0) + t;
     const slots = [];
-    for (const m of MR.months(rule.from, D1)) for (const [a, b] of ((rule.slotsOf || {})[m] || rule.slots)) {   // 12/21: 달별 칸(가동 일정 화면의 AL-STS 생산일)
+    for (const m of MR.months(rule.from, D1)) for (const [a0, b0] of ((rule.slotsOf || {})[m] || rule.slots)) { const ml = new Date(+m.slice(0, 4), +m.slice(5, 7), 0).getDate(), a = Math.min(a0, ml), b = Math.min(b0, ml);   // 12/28: 그 달에 없는 날(2월 31일)은 달 끝으로 — cglplan/macrule.py 와 같음
+        // 12/21: 달별 칸(가동 일정 화면의 AL-STS 생산일)
       const s0 = `${m}-${String(a).padStart(2, '0')}`, s1 = `${m}-${String(b).padStart(2, '0')}`;
       const ds = GP.dateRange(s0, s1 < D1 ? s1 : D1).filter((d) => d > t0 && !gapd.has(d) && !GP.isBlackout(P, l, d));
       if (ds.length) slots.push({ from: s0, to: s1, days: ds, cap: Math.max(0, rule.cap - Object.entries(made).filter(([d]) => s0 <= d && d <= s1).reduce((p, [, v]) => p + v, 0)) });
