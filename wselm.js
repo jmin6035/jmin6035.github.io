@@ -155,13 +155,13 @@
       const KP = W.map((_, i) => sum(ls, (l) => { const T = new Set(D.targets.filter((t) => t.l === l && t.w[i] > 0.05).map((t) => gkT(t.g) + '|' + t.pk)); return sum(items(l, i).filter((x) => T.has(x.g + '|' + x.pk)), (x) => x.t); }));   // 12/23: 선정 중 가동계획에 있는 그룹 · 품명 몫
       const Q = one ? W.map((_, i) => (CACHE.has(kOf(ls[0], i)) ? seq(ls[0], i) : dqGet(ls[0], i))) : null; if (one && Q.includes(null)) later();
       return `<tbody class="${one ? '' : 'sum'}"><tr><td class="ln" rowspan="${one ? 6 : 5}">${nm}</td><td class="rh">가동계획</td>${P.map((v) => `<td>${n0(v)}</td>`).join('')}<td>${n0(sum(P, (v) => v))}</td></tr>
-        <tr class="k"><td class="rh">선정</td>${K.map((v) => `<td>${n0(v)}</td>`).join('')}<td>${n0(sum(K, (v) => v))}</td></tr><tr><td class="rh">지시</td>${G.map((v) => `<td>${n0(v)}</td>`).join('')}<td>${n0(sum(G, (v) => v))}</td></tr><tr><td class="rh">계획 품명 선정</td>${KP.map((v) => `<td>${n0(v)}</td>`).join('')}<td>${n0(sum(KP, (v) => v))}</td></tr><tr><td class="rh">과부족</td>${P.map((v, i) => df(K[i] - v)).join('')}${df(sum(K, (v) => v) - sum(P, (v) => v))}</tr>
+        <tr class="k"><td class="rh">선정</td>${K.map((v) => `<td>${n0(v)}</td>`).join('')}<td>${n0(sum(K, (v) => v))}</td></tr><tr><td class="rh">지시</td>${G.map((v) => `<td>${n0(v)}</td>`).join('')}<td>${n0(sum(G, (v) => v))}</td></tr><tr><td class="rh">계획 품명 신청</td>${KP.map((v) => `<td>${n0(v)}</td>`).join('')}<td>${n0(sum(KP, (v) => v))}</td></tr><tr><td class="rh">과부족</td>${P.map((v, i) => df(K[i] - v)).join('')}${df(sum(K, (v) => v) - sum(P, (v) => v))}</tr>
         ${one ? `<tr><td class="rh">가능일수</td>${Q.map((q) => !q ? '<td class="mu">계산 중</td>' : `<td class="${q.days > q.av + 0.05 ? 'lo' : ''}">${n1(q.days)}<small> / ${n1(q.av)}일</small></td>`).join('')}<td>${Q.includes(null) ? '' : n1(sum(Q, (q) => q.days)) + '<small>일</small>'}</td></tr>` : ''}</tbody>`; };
     h += LINES.map((l) => blk(l, [l])).join('') + blk('전 라인', LINES) + '</table></section>';
-    return h + '<p class="wm-n">단위 톤. 가능일수 = 선정한 주문을 작업 순서대로 만들 때 걸리는 일수 / 그 주 가동 가능 일수(정기 휴지 뺌).</p>';
+    return h + '<p class="wm-n">단위 톤. 가능일수 = 신청한 주문을 작업 순서대로 만들 때 걸리는 일수 / 그 주 가동 가능 일수(정기 휴지 뺌).</p>';
   }
   function wkH(wk) {
-    let h = `<section class="card" data-noexport><table class="wm-t"><thead><tr><th>라인</th><th>그룹</th><th>품명</th><th>가동계획</th><th>선정</th><th>과부족</th><th>선정 주문</th><th>주차 미정 주문</th><th>가능일수<small>선정 / 가동 가능</small></th><th>지시</th></tr></thead>`;
+    let h = `<section class="card" data-noexport><table class="wm-t"><thead><tr><th>라인</th><th>그룹</th><th>품명</th><th>가동계획</th><th>신청</th><th>과부족</th><th>신청 주문</th><th>주차 미정 주문</th><th>가능일수<small>신청 / 가동 가능</small></th><th>지시</th></tr></thead>`;
     for (const l of LINES) {
       const M = new Map(), row = (g, pk, p) => { const k = g + '|' + pk; if (!M.has(k)) M.set(k, { g, pk, p, v: 0, s: 0, n: 0, f: 0, z: 0 }); return M.get(k); };
       D.targets.forEach((t) => { if (t.l === l && t.w[wk] > 0.05) row(gkT(t.g), t.pk, t.p).v += t.w[wk]; });
@@ -169,7 +169,7 @@
       D.orders.forEach((o) => { const r = o.l === l && !wOf(o) && M.get(gkO(o) + '|' + o.pk); if (r) r.f += tg(o); });
       const R = [...M.values()].sort((a, b) => '건재수출수요'.indexOf(a.g) - '건재수출수요'.indexOf(b.g) || b.v - a.v || b.s - a.s), q = seq(l, wk), byP = {};
       q.tl.forEach((z) => { const k = gkO(z.x.o) + '|' + z.x.o.pk; byP[k] = (byP[k] || 0) + (z.run + z.dm) / C.capOf(l); });
-      if (!R.length) { h += `<tbody><tr><td class="ln">${l}</td><td colspan="8" class="mu">가동계획 · 선정 없음</td></tr></tbody>`; continue; }
+      if (!R.length) { h += `<tbody><tr><td class="ln">${l}</td><td colspan="8" class="mu">가동계획 · 신청 없음</td></tr></tbody>`; continue; }
       h += '<tbody>' + R.map((r, i) => { const n = R.filter((x) => x.g === r.g).length, f = !i || R[i - 1].g !== r.g; return `<tr>${i ? '' : `<td class="ln" rowspan="${R.length + 1}">${l}</td>`}${f ? `<td rowspan="${n}" class="rh">${GN[r.g]}</td>` : ''}<td><b>${esc(r.p)}</b></td><td>${r.v > 0.05 ? n0(r.v) : '계획 외'}</td><td class="kk">${n0(r.s)}</td>${df(r.s - r.v)}<td>${r.n}건</td><td>${r.f > 0.5 ? n0(r.f) : '-'}</td><td>${byP[r.g + '|' + r.pk] ? n1(byP[r.g + '|' + r.pk]) + '일' : '-'}</td><td>${n0(r.z)}</td></tr>`; }).join('')
         + `<tr class="wsum"><td colspan="2">${l} 계</td><td>${n0(sum(R, (r) => r.v))}</td><td class="kk">${n0(sum(R, (r) => r.s))}</td>${df(sum(R, (r) => r.s - r.v))}<td>${sum(R, (r) => r.n)}건</td><td>${n0(sum(R, (r) => r.f))}</td><td class="${q.days > q.av + 0.05 ? 'lo' : ''}">${n1(q.days)} / ${n1(q.av)}일</td><td>${n0(sum(R, (r) => r.z))}</td></tr></tbody>`;
     }
@@ -179,22 +179,27 @@
   let HIST = {};
   function histH(h) {
     return `<table class="wm-t"><tbody>${LINES.map((l) => { const R = h.rows.filter((r) => r[0] === l).sort((a, b) => '건재수출수요'.indexOf(a[1]) - '건재수출수요'.indexOf(b[1]) || b[3] - a[3] || b[4] - a[4]), S_ = (n) => sum(R, (r) => r[n]);
-      if (!R.length) return `<tr><td class="ln">${l}</td><td colspan="8" class="mu">가동계획 · 선정 없음</td></tr>`;
+      if (!R.length) return `<tr><td class="ln">${l}</td><td colspan="8" class="mu">가동계획 · 신청 없음</td></tr>`;
       return R.map((r, i) => `<tr>${i ? '' : `<td class="ln" rowspan="${R.length + 1}">${l}</td>`}${!i || R[i - 1][1] !== r[1] ? `<td rowspan="${R.filter((x) => x[1] === r[1]).length}" class="rh">${GN[r[1]]}</td>` : ''}<td><b>${esc(r[2])}</b></td><td>${r[3] > 0.05 ? n0(r[3]) : '계획 외'}</td><td class="kk">${n0(r[4])}</td>${df(r[4] - r[3])}<td>${r[5]}건</td><td>-</td><td>-</td><td>${n0(r[4] - r[6])}</td></tr>`).join('') + `<tr class="wsum"><td colspan="2">${l} 계</td><td>${n0(S_(3))}</td><td class="kk">${n0(S_(4))}</td>${df(S_(4) - S_(3))}<td>${S_(5)}건</td><td>-</td><td>-</td><td>${n0(S_(4) - S_(6))}</td></tr>`; }).join('')}</tbody></table>`;
   }
   const wkNo = (a) => Math.floor((new Date(new Date(a + 'T00:00:00Z').getTime() + 3 * 864e5).getUTCDate() - 1) / 7) + 1;
   /* 신청 현황 한 장(12/28 사용자 '이걸 그대로 마케팅에 진도율 독려로 스크린샷해서 보낼 건데' · '라인별로 하라고'): 라인 → 그룹 → 품명별 가동계획 · 신청 · 부족. 그 주 계획보다 더 신청한 톤은 같은 표에 과부족 + 로(12/28 사용자 '주차 다른 게 왜 계획 외냐' · '계획이 뭔지 계획 외가 뭔지 구분이 안 된다' · '퍼센트는 주문이 찬 기준으로' · '1·3·4주차 계획 왜 넣냐'): 퍼센트 = 신청 전체 ÷ 그 주 가동계획. 다른 주차 · 다른 라인 계획은 화면에 안 적음 */
   const PG = (g) => (g === '컬러건재' ? '컬러건재' : g === '신수요개발' ? '수요개발' : /가전/.test(g) ? '컬러수출(가전)' : '컬러수출(건재)'), PGO = ['컬러건재', '컬러수출(건재)', '컬러수출(가전)', '컬러수출', '수요개발'];
-  window.WSELM_SHEET = (i) => { const w = D.weeks[i], M = new Map(), X = new Map(), key = (g, l, pk) => g + '|' + l + '|' + pk;
+  const SH = (i) => { const w = D.weeks[i], M = new Map(), X = new Map(), key = (g, l, pk) => g + '|' + l + '|' + pk;
     D.targets.forEach((t) => { if (!(t.w[i] > 0.05)) return; const n = PG(t.g), k = key(n, t.l, t.pk); if (!M.has(k)) M.set(k, { n, gk: gkT(t.g), l: t.l, p: t.p, pk: t.pk, v: 0, s: 0, f: 0, c: 0 }); M.get(k).v += t.w[i]; });
     const R = [...M.values()], gn = (gk, l, pk) => { const T = D.targets.filter((t) => gkT(t.g) === gk), t = T.find((y) => y.pk === pk && y.l === l) || T.find((y) => y.pk === pk); return t ? PG(t.g) : GN[gk]; }, ex = (gk, l, p, pk, t) => { const n = gn(gk, l, pk), k = key(n, l, pk); if (!X.has(k)) X.set(k, { n, gk, l, p, pk, v: 0, s: 0, f: 0, c: 0 }); const y = X.get(k); y.s += t; y.c++; };   // 그 주 계획이 없는 품명도 같은 표의 한 줄(계획 –)
     LINES.forEach((l) => items(l, i).forEach((x) => { const c = R.filter((r) => r.gk === x.g && r.l === l && r.pk === x.pk); if (!c.length) return ex(x.g, l, x.p, x.pk, x.t); let t = x.t; c[0].c++; c.forEach((r, n) => { const u = n === c.length - 1 ? t : Math.min(t, Math.max(0, r.v - r.s)); r.s += u; t -= u; }); }));
     R.push(...[...X.values()].filter((x) => x.s > 0.5));
-    D.orders.forEach((o) => { if (!wOf(o)) { const r = R.find((y) => y.gk === gkO(o) && y.l === o.l && y.pk === o.pk); if (r) r.f += tg(o); } });
     R.forEach((r) => { r.v = Math.round(r.v); r.s = Math.round(r.s); r.d = Math.min(r.s, r.v); r.lack = r.v - r.d; r.o = r.s - r.d; });   // 줄마다 반올림한 톤으로 라인 · 전체를 더해 화면 안 합계가 맞게
     R.forEach((r) => { r.x = r.v > 0 ? 0 : 1; });   // 이 주 가동계획이 있는 품명 / 없는데 신청한 품명
     const G = LINES.map((n) => ({ n, gs: PGO.map((g) => ({ n: g, rows: R.filter((r) => r.l === n && r.n === g).sort((a, b) => a.x - b.x || b.lack - a.lack || b.v - a.v || b.s - a.s) })).filter((g) => g.rows.length) })).filter((l) => l.gs.length), du = new Date(due13(w) + 9 * 3600e3);
-    return { no: `${+addD(w.a, 3).slice(5, 7)}월 ${wkNo(w.a)}주차`, a: dw(w.a), b: dw(w.b), due: `${du.getUTCMonth() + 1}/${du.getUTCDate()}(${'일월화수목금토'[du.getUTCDay()]}) 13시`, closed: CLOSED.has(w.k), at: SAVED ? kst(SAVED.at) : '', plan: sum(R, (r) => r.v), done: sum(R, (r) => r.d), lack: Math.round(sum(R, (r) => r.v)) - Math.round(sum(R, (r) => r.d)), G, off: LINES.filter((l) => !G.some((g) => g.n === l)), req: sum(R, (r) => r.s), over: sum(R, (r) => (r.x ? 0 : r.o)) }; };
+    return { no: `${+addD(w.a, 3).slice(5, 7)}월 ${wkNo(w.a)}주차`, a: dw(w.a), b: dw(w.b), left: Math.floor((due13(w) - (Math.floor((Date.now() + 9 * 3600e3) / 864e5) * 864e5 - 9 * 3600e3)) / 864e5),   // 달력 날짜로 셈(12/29 → 1/6 = 8일)
+      due: `${du.getUTCMonth() + 1}/${du.getUTCDate()}(${'일월화수목금토'[du.getUTCDay()]}) 13시`, closed: CLOSED.has(w.k), at: SAVED ? kst(SAVED.at) : '', plan: sum(R, (r) => r.v), done: sum(R, (r) => r.d), lack: Math.round(sum(R, (r) => r.v)) - Math.round(sum(R, (r) => r.d)), G, off: LINES.filter((l) => !G.some((g) => g.n === l)), req: sum(R, (r) => r.s), over: sum(R, (r) => (r.x ? 0 : r.o)) }; };
+  /* 주차 미정 주문(12/28 검수 17:05 틀림: 같은 주문을 3~5주차마다 다시 세어 합 7,613톤, 실제 5,218톤): 가까운 주차의 부족부터 채움 — 한 주문은 한 주차에만 셈 */
+  window.WSELM_SHEET = (i) => { const pool = new Map(), k = (gk, l, pk) => gk + '|' + l + '|' + pk; let out;
+    D.orders.forEach((o) => { if (!wOf(o)) pool.set(k(gkO(o), o.l, o.pk), (pool.get(k(gkO(o), o.l, o.pk)) || 0) + tg(o)); });
+    for (let j = 0; j <= i; j++) { const z = SH(j); if (!CLOSED.has(D.weeks[j].k)) z.G.forEach((l) => l.gs.forEach((g) => g.rows.forEach((r) => { const q = k(r.gk, r.l, r.pk), u = Math.min(Math.round(pool.get(q) || 0), r.lack); if (u > 0) { r.f = u; pool.set(q, pool.get(q) - u); } }))); if (j === i) out = z; }
+    return out; };
   window.WSELM_PAST = () => { const L = Object.values(HIST).filter((h) => !D.weeks.some((w) => w.k === h.a)).map((h) => ({ k: h.a, h })); D.weeks.forEach((w, i) => { if (CLOSED.has(w.k)) L.push({ k: w.k, i }); });
     return L.filter((x) => x.i != null || !D.weeks.some((w) => w.k === x.k) || CLOSED.has(x.k)).sort((a, b) => (a.k < b.k ? 1 : -1)).map((x) => { const i = D.weeks.findIndex((w) => w.k === x.k), t = x.h ? x.h.rows : null, w = x.h || D.weeks[i];
       return { k: x.k, i, y: +x.k.slice(0, 4), m: +addD(x.k, 3).slice(5, 7), n: wkNo(x.k) + '주차', r: w.lab.replace('~', '–'), at: (HIST[x.k] || {}).at || '', d: t ? sum(t, (r) => Math.min(r[3], r[4])) : window.WSELM_SHEET(i).done, z: t ? sum(t, (r) => r[4] - r[6]) : sum(LINES, (l) => sum(items(l, i), (y) => y.t - y.left)), p: t ? sum(t, (r) => r[3]) : sum(LINES, (l) => plan(l, i)), s: t ? sum(t, (r) => r[4]) : sum(LINES, (l) => sum(items(l, i), (y) => y.t)), c: t ? sum(t, (r) => r[5]) : sum(LINES, (l) => items(l, i).length), html: x.h ? histH(x.h) : wkH(i) }; }); };
@@ -205,7 +210,7 @@
   const slT = (o) => (o.sl == null ? '-' : o.sl === '' || o.sl === '0' ? '없음' : o.sl), pfT = (o) => (!o.pf ? '미확인' : o.pf === '00' ? '없음' : o.pf);   // 슬리브 종류 · 보호필름 종류 코드(00 = 없음, 빈칸 = 자료 없음)
   function conH() {
     const Ls = LINES.filter((l) => picked(l, wk).length);
-    if (!Ls.length) return `<section class="card wm-e">${wn(wk)}에 선정한 주문이 없습니다.</section>`;
+    if (!Ls.length) return `<section class="card wm-e">${wn(wk)}에 신청한 주문이 없습니다.</section>`;
     if (!Ls.includes(ln)) ln = Ls[0];
     const q = seq(ln, wk), c = q.tl.map(chk), k = (t) => c.filter((x) => x.includes(t)).length;
     return `<div class="wm-lh">${seg('ln', LINES.map((l) => [l, l, `${picked(l, wk).length}건`]), ln)}<span class="sp"></span><button class="btn" id="wm-cp">계약번호 복사</button><button class="btn" id="wm-xl">엑셀</button></div>
