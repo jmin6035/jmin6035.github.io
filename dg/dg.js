@@ -73,8 +73,8 @@
     const stage = (o) => o.stg || `${(o.sup || '발주').replace(/\(주\)|주식회사/g, '').trim()} 미입고`, st = (o) => { const late = o.dle && o.dle < D.today, dl = o.dle ? `인도납기 ${md2(o.dle)}${late ? ' 지남' : ''}` : '인도납기 없음';
       // 12/28 사용자 '연산강철 하나만 적혀 있으면 어쩌라는 건데 · 생산 중은 뭐가 생산인데': 이 칸은 소재 입고만 — 발주 없음 = 미발주, 다 들어옴 = 입고 완료, 일부 = 입고량 / 발주량, 안 들어옴 = 공정(없으면 업체명 미입고) / 인도납기
       if (!(o.pur > 0.05)) return `<td class="gs late" title="MES 주문 줄 · 소재 발주 표에 이 계약의 소재 발주번호가 없음">소재 발주번호 없음</td>`;   // 12/28 사용자 '소재 발주번호 없음으로 바꿔라 전부, 주문확정은 의미 없다'
-      if (o.ent > 0.05 && !(o.ri > 0.05) && !o.sh && !o.pu) return `<td class="gs ok">입고 완료</td>`;
-      if (o.ent > 0.05 && (o.pu || (o.sh && !(o.ri > 0.05)))) return `<td class="gs" title="입고 ${n1(o.ent)}톤 · 생산 ${n1(o.prod)}톤 · 지시 ${n1(o.wo)}톤 · 미지시량 ${n1(o.tgt)}톤${o.pu ? ' · 발주량 자료 없음' : ` · 발주 ${n1(o.pur)}톤`}"><b>입고 ${n1(o.ent)}</b> / 주문 ${n1(o.ordc || o.ord)}톤</td>`;
+      if (o.ent > 0.05 && !o.sh && (o.pu || !(o.ri > 0.05))) return `<td class="gs ok">입고 완료</td>`;
+      if (o.ent > 0.05 && o.sh && (o.pu || !(o.ri > 0.05))) return `<td class="gs" title="입고 ${n1(o.ent)}톤 · 생산 ${n1(o.prod)}톤 · 지시 ${n1(o.wo)}톤 · 미지시량 ${n1(o.tgt)}톤${o.pu ? ' · 발주량 자료 없음' : ` · 발주 ${n1(o.pur)}톤`}"><b>입고 ${n1(o.ent)}</b> / 주문 ${n1(o.ordc || o.ord)}톤</td>`;
       if (o.ent > 0.05) return `<td class="gs" title="발주 ${n1(o.pur)}톤 중 ${n1(o.ent)}톤 입고, ${n1(o.ri)}톤 남음 · ${esc(stage(o))} · ${dl}"><b>입고 ${n1(o.ent)}</b> / 발주 ${n1(o.pur)}톤</td>`;
       return `<td class="gs${late ? ' late' : ''}"><b>${esc(stage(o))}</b><small>${dl}</small></td>`; };
     const cT = sum(list.filter((o) => ck.has(o.id)), req), nSel = pool.filter((o) => SEL[o.id]).length, nDt = pool.filter((o) => DT[o.id]).length;
