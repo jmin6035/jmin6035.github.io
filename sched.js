@@ -114,12 +114,12 @@
   const rcOf = (l, i) => (RC && ST.useCal !== false ? RC[`${l}|${addD(ST.start, i)}`] : null);
   const stsPart = (e) => { if (!e || !e.s) return 0; const q = e.q ? Object.values(e.q).reduce((a, v) => a + v, 0) : 0, t = e.t || Object.values(e.f || {}).reduce((a, v) => a + v, 0); return q && t ? Math.min(1, q / t) : 1; };   // 그날 생산량 가운데 AL-STS(임가공 + 직판) 몫(1/28 직판 200 / 1,000 = 0.2)
   /* 12/28 사용자 '계약번호-행번 넣을 때 임가공이나 AL-STS 는 자동으로 그 날짜에 깔리게, 나머지는 그 날짜 피해서': 고정일(임가공 · 직판)마다 정해진 톤만큼 따로 깐다.
-     고정 톤을 넘는 AL-STS 는 고정일이 없는 달로(CURK = 'over'). 고정 줄에서는 1톤 = 1분으로 세어 그날 톤을 정확히 맞춤 */
+     고정 톤을 넘는 AL-STS 는 마지막 고정일이 있는 달의 다음 달부터(CURK = 'over'). 고정 줄에서는 1톤 = 1분으로 세어 그날 톤을 정확히 맞춤 */
   const kindOf = (o) => (o.im ? '임가공' : '직판'), isSts = (l, o) => o.proc === 'cg' && o.item === 'AL-STS' && ST.useCal !== false && [...RCSTS].some((k) => k.startsWith(l + '|'));
   const fixT = (e, k) => (e && e.s ? (e.q ? e.q[k] || 0 : e.t || 0) : 0);
   const fixLeft = (l, clk, k) => { let v = 0; for (let i = clk.i; i < clk.i + 400; i++) v += Math.max(0, fixT(rcOf(l, i), k) - (i === clk.i ? clk.u : 0)); return v; };
   const capDay = (l, i) => { const e = rcOf(l, i), h = e && e.h != null ? e.h : 24;
-    if (CURK === 'over') { if (RCSTS.has(`${l}|${addD(ST.start, i).slice(0, 7)}`)) return 0; } else if (CURK) return fixT(e, CURK);
+    if (CURK === 'over') { if (`${l}|${addD(ST.start, i).slice(0, 7)}` <= [...RCSTS].filter((k) => k.startsWith(l + '|')).sort().pop()) return 0; } else if (CURK) return fixT(e, CURK);
     if (e && CURFAM && isCG(l) && (CURFAM === 'AL-STS' ? (!e.s && RCSTS.has(`${l}|${addD(ST.start, i).slice(0, 7)}`)) : stsPart(e) >= 0.999)) return 0;   // 특기사항 고정: AL-STS 는 적힌 생산일에만. 그날 톤이 전부 AL-STS 면 다른 강종 못 넣음
     if (e && ST.famWin && CURFAM && isCG(l) && Object.keys(e.f || {}).length && !(e.f[CURFAM] > 0 || (CURFAM === 'AL-STS' && e.f.AL > 0))) return 0;   // 도금 강종 구간 맞춤: 그날 계획 강종이 아니면 못 넣음
     return Math.max(0, C.capOf(l) * h / 24 * (e && isCG(l) && CURFAM && e.s ? (CURFAM === 'AL-STS' ? stsPart(e) : 1 - stsPart(e)) : 1) - (ST.stops[`${l}|${addD(ST.start, i)}`] || 0) * 60); };
