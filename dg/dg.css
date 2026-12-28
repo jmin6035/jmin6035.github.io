@@ -51,3 +51,5 @@ dialog.d-wide .d-wh { display: flex; justify-content: space-between; align-items
 .d-wk h3 em.nowt { font-style: normal; font-size: 12.5px; font-weight: 650; margin-left: 8px; padding: 1px 7px; border-radius: 99px; background: var(--es); color: var(--e); } .d-t td.dt input.pa { color: var(--bad); }
 .d-t td.gs:last-child { line-height: 1.15; padding-top: 0; padding-bottom: 0; } .d-t td.gs:last-child b + small { display: block; font-size: 12px; font-weight: 500; color: var(--ink3); } .d-t td.gs.late:last-child b + small { color: var(--bad); } .d-t td.gs:last-child b:has(+ small) { display: block; font-size: 12.5px; }
 .d-t th.elc { width: 16%; } .d-t th.eld { width: 11%; }
+/* 검수 16:49 어긋남: 생산량 칸은 1421px 부터 보임(주문량은 1641px 부터) */
+.d-t .nw2 { display: none; } @media (min-width: 1421px) { .d-t .nw2 { display: table-cell; } } @media (max-width: 1640px) { .d-t .nw2 { border-left: 2px solid var(--sep); } }
