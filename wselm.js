@@ -35,7 +35,7 @@
   const gkT = (g) => (g === '컬러건재' ? '건재' : g === '신수요개발' ? '수요' : '수출'), gkO = (o) => (o.grp === '컬러건재' ? '건재' : o.grp === '수요개발' ? '수요' : '수출'), GN = { 건재: '컬러건재', 수출: '컬러수출', 수요: '수요개발' };
   /* 12/23 마케팅 사이트(mk/mk.js)와 같은 규칙: ① 지금 주차 목록(목~수, 1주차 12/31~1/6)에 없는 주로 저장된 값은 미정 ② 요청량 = 저장값에 b(고칠 때 지시할 수 있던 양)가 있고 q ≤ b 이면 min(q, 미지시량) — 작업지시가 내려가면 같이 줄어듦 */
   const live = (s) => !!s && (!s.w || D.weeks.some((w) => w.k === s.w)), tg = (o) => (o.tgt != null ? o.tgt : Math.max(0, o.rem || 0));
-  const wOf = (o) => (!NOLOC && ADDL.has(o.id) ? ADDL.get(o.id) : (live(SEL[o.id]) && SEL[o.id].w) || ''), req = (o) => { const s = SEL[o.id]; return !live(s) || s.q == null ? tg(o) : s.b != null && s.q <= s.b + 0.05 ? Math.min(s.q, tg(o)) : s.q; };
+  const wOf = (o) => (!NOLOC && ADDL.has(o.id) ? ADDL.get(o.id) : (live(SEL[o.id]) && SEL[o.id].w) || ''), req = (o) => { const s = SEL[o.id]; return !live(s) || s.q == null ? tg(o) : o.wo > 0 || (s.b != null && s.q <= s.b + 0.05) ? Math.min(s.q, tg(o)) : s.q; };
   /* 마감 = mk/mk.js 와 같게(12/23): 그 주 시작(목) 전날 수요일 13시가 지났거나 손으로 닫은 주, 손으로 연 주는 열림. 13시가 지난 앞쪽 주는 '확정', 그다음 주부터 1주차 */
   const due13 = (w) => new Date(w.k + 'T00:00:00+09:00').getTime() - 11 * 3600e3, past = (w) => Date.now() >= due13(w);
   function shut() { const c = new Set(D.weeks.filter((w) => (past(w) || HAND.weeks.includes(w.k)) && !HAND.open.includes(w.k)).map((w) => w.k)), ch = c.size !== CLOSED.size || [...c].some((k) => !CLOSED.has(k)); CLOSED = c; return ch; }
