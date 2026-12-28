@@ -46,7 +46,7 @@
   const full = (o) => { const r = REQ[o.id], v = req(o); return r && r.w === wOf(o) ? Math.max(r.t, v) : v; };
   const items = (l, i) => { const w = D.weeks[i].k, ids = new Set(D.orders.map((o) => o.id)), a = picked(l, i).map((o) => ({ g: gkO(o), pk: o.pk, p: o.p, t: full(o), left: Math.min(full(o), req(o)) }));
     Object.entries(REQ).forEach(([id, r]) => { if (r.w === w && r.l === l && !ids.has(id) && (SEL[id] || {}).w === w) a.push({ g: r.g, pk: r.pk, p: r.p, t: r.t, left: 0 }); }); return a; };
-  let DT = {}, CGP = {}, CCPO = {};   // 도금 주문 생산량 · 컬러 쪽 입고(발주별) — 없으면 예전 판정
+  let DT = {}, CGP = {}, CCPO = {}, CCR = {};   // 도금 주문 생산량 · 컬러 쪽 입고(발주별) — 없으면 예전 판정
   function pgLeft(o, c) {                // 끝난 도금 계약의 코일이 아직 컬러로 안 들어온 것이 남았나
     const need = Math.max(1.5, req(o) * 0.05), prod = CGP[c.pg] != null ? CGP[c.pg] : (S.gprod || {})[c.pg], use = CCPO[c.pg];
     if (!use) return true;
@@ -65,6 +65,10 @@
     const m = x[5] === '예정' && /^(\dCGL)\s+(\d+\/\d+)$/.exec(x[4] || '');
     return m ? { t: `도금 예정 ${m[2]}`, s: `${m[1]} · 작업지시 전`, k: 'pt' } : { t: '도금 대기', s: '작업지시 전', k: 'pt' };
   }
+  function held(o) {                    // 12/28 규칙 19: MES 확보량이 있거나 그 주문 발주의 소재가 컬러에 요청량 이상 있으면 '없음 · 미정'이라 하지 않음
+    const r = CCR[o.id.replace(/-(?=[^-]*$)/, '|')];
+    return r && (r.mat >= 0.5 || (req(o) > 0.5 && r.stock >= req(o))) ? { t: '소재 있음', s: '미매치', k: 'pt' } : null;
+  }
   function mat(o) {                                                     // 소재: 매치 → 입고 예정일(컬러 소재 또는 이어진 도금 계약 소재) → 없음
     if (o.mch >= req(o) - 0.05) return { t: '매치', k: 'ok' };
     const c = S.cx[o.id.replace(/-(?=[^-]*$)/, '|')] || {}, pg = !!c.pg, po = pg ? (S.gx[c.pg] || {}).po || [] : c.po || [], ds = po.map((x) => S.po[x]).filter((p) => p && !p.done).flatMap((p) => p.arr.map((a) => a[0]).filter(Boolean)).sort(), d = ds[ds.length - 1] || '';
@@ -72,13 +76,13 @@
     if (pg && (S.grem || {})[c.pg] != null && S.grem[c.pg] <= 0.5) {
       if (part || pgLeft(o, c)) return { t: '도금 완료', s: part || '입고 대기', k: 'pt' };
       const x = DT[o.id.replace(/-(?=[^-]*$)/, '|')] || [];   // 12/24 검수: 도금 코일이 이미 컬러로 들어와 다 쓰임 → 대신 잡힌 도금 계약이 있으면 도금 대기, 없으면 소재 없음
-      return x[7] ? cgWait(x) : { t: '소재 없음', k: 'no' };
+      return held(o) || (x[7] ? cgWait(x) : { t: '소재 없음', k: 'no' });
     }   // 12/24: 이어진 도금 계약이 이미 생산 끝남(남은 도금 생산 0) — 전엔 이것도 '도금 대기' · '도금 소재 m/d'로 나옴
     if (d) return { t: `${pg ? '도금 소재 ' : '입고 '}${md(d)}`, s: part, k: 'pt', d };
     if (part) return { t: part, k: 'pt' };
     if (c.cst === '소재 있음') return { t: '소재 있음', s: '미매치', k: 'pt' };
-    if (pg) { const x = DT[o.id.replace(/-(?=[^-]*$)/, '|')] || []; if (x[7]) return cgWait(x); const wo = (S.gwo || {})[c.pg]; return wo ? { t: `도금 지시 ${md(wo[1])}`, s: wo[2] || '', k: 'pt', d: wo[1] } : cgWait(x); }   // 12/24 사용자 '도금에 작업지시 내려간 것 확인해서 날짜': 도금 작업지시가 있으면 작업 예정일 · 라인
-    return { t: c.cst === '입고 대기' ? '입고일 미정' : '소재 없음', k: 'no' };
+    if (pg) { const h = held(o); if (h) return h; const x = DT[o.id.replace(/-(?=[^-]*$)/, '|')] || []; if (x[7]) return cgWait(x); const wo = (S.gwo || {})[c.pg]; return wo ? { t: `도금 지시 ${md(wo[1])}`, s: wo[2] || '', k: 'pt', d: wo[1] } : cgWait(x); }   // 12/24 사용자 '도금에 작업지시 내려간 것 확인해서 날짜': 도금 작업지시가 있으면 작업 예정일 · 라인
+    return held(o) || { t: c.cst === '입고 대기' ? '입고일 미정' : '소재 없음', k: 'no' };
   }
   /* ---------- 12/24 사용자 '여기서 순서를 짜 보려 한다 · 삭제 · S/D나 Test 는 그 날짜에 박아 놓고 시간 · 순서 설정' ----------
      ED.ord['라인|주 시작일'] = 손으로 정한 주문 순서(없으면 규칙 순서) · ED.fix[라인][정지 id] = { st 시작(분) · min 길이 · after 이 주문 뒤 · del · add(손으로 넣은 것: d 날짜 · txt) }
@@ -305,11 +309,11 @@
       const [k, w, c, s] = await Promise.all(['wsel_key.enc.json', 'wsel.enc.json', 'capcalc.enc.json', 'sched.enc.json'].map(f));
       MK = (await GP.decryptJSON(k, pw)).k; [D, B, S] = await Promise.all([GP.decryptJSON(w, MK), GP.decryptJSON(c, pw), GP.decryptJSON(s, pw)]); C.setB(B); C.setChg(true);
       try {
-        const opt = async (n) => { try { const e = await GP.latest(n); return e ? await GP.decryptJSON(e, pw) : null; } catch (x) { return null; } };
+        const opt = async (n) => { try { const e = await GP.fetchPublished(['published/' + n]); return e ? await GP.decryptJSON(e, pw) : null; } catch (x) { return null; } };   // 12/28: 소재 판정은 계약 전체가 필요 — latest 는 주문 자료를 걸러 1,759줄 가운데 1,022줄만 줌
         const [dt, cg, cc] = await Promise.all(['sched_dt.enc.json', 'cg_order_progress.enc.json', 'cc_order_progress.enc.json'].map(opt)), key = (v) => String(v).replace(/-(?=[^-]*$)/, '|');
-        DT = (dt && dt.dt) || {}; CGP = {}; CCPO = {}; const by = {};
+        DT = (dt && dt.dt) || {}; CGP = {}; CCPO = {}; CCR = {}; const by = {};
         ((cg && cg.rows) || []).forEach((r) => { CGP[key(r.con)] = +r.prodT || 0; });
-        ((cc && cc.rows) || []).forEach((r) => { const k = key(r.con), x = S.cx[k], po = r.po; if (!x || !x.pg || !po || !po.no) return; (CCPO[x.pg] = CCPO[x.pg] || {})[po.no] = { ent: +po.entT || 0, stock: +po.stock || 0 }; by[k] = po.no; });
+        ((cc && cc.rows) || []).forEach((r) => { const k = key(r.con), x = S.cx[k], po = r.po; CCR[k] = { mat: +r.matT || 0, stock: po ? +po.stock || 0 : 0 }; if (!x || !x.pg || !po || !po.no) return; (CCPO[x.pg] = CCPO[x.pg] || {})[po.no] = { ent: +po.entT || 0, stock: +po.stock || 0 }; by[k] = po.no; });
         CCPO.by = by;
       } catch (x) { /* 자료 없으면 예전 판정 */ }
       const [b, cl, sq] = await Promise.all([pull(SK), pull(SK + '_close'), pull(SK + '_seq')]); if (sq && sq.d) { ED = ed7(sq.d); EDB = JSON.stringify(ED); EDAT = sq.at; }
