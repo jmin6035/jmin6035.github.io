@@ -24,13 +24,15 @@
   let NDAY = 14, ZM = 'auto'; const RULES = { due: '납기 우선', chg: '전환 최소', mat: '소재입고순' };
   const MCLS = { POSCO: 'po', 외부: 'ex', 수입: 'im' };
 
+  let DONE = [], LINKF = null;   // DONE = 넣은 주문 가운데 이미 생산이 끝난 것(일정에서 뺌) · LINKF = 주문진도 확인(rn 화면이 넣어 줌): (공정, 계약) → { done, pg }
+  let HOLD = [];   // 넣은 컬러 주문 가운데 자가재 도금 계약을 안 넣은 것 — 일정에서 빼고 따로 알림(12/28 사용자 '내가 넣은 계약번호-행번만 가지고 짜야지')
   let B = null, S = null, PW = '', ST = fresh(), J = {}, R = null, V0 = TODAY, SEL = '', EDL = '', SAVES = [], CUR = { key: '', vers: [], vi: 0 }, CMP = null, DIRTY = 0, NOTE = '', SELD = null;
   function fresh() { return { texts: [], seq: {}, lock: {}, fix: {}, after: {}, due: {}, line: {}, stops: {}, del: [], hist: [], rule: 'due', start: TODAY }; }
   const log = (what) => { ST.hist.unshift({ at: new Date().toISOString(), what }); ST.hist = ST.hist.slice(0, 60); DIRTY++; };
 
   /* ── 붙여 넣은 계약 → 일(job): 컬러 계약이면 이어진 자가재 도금 계약을 자동으로 붙임 */
   function build() {
-    J = {}; NOTE = '';
+    J = {}; NOTE = ''; HOLD = []; DONE = [];
     const T0 = ST.texts.filter((t) => t.trim()); if (!T0.length) return;
     const p = { rows: [] }; let err = ''; T0.forEach((t) => { const q = C.parse(t, 'cc'); if (q.err) err = q.err; else p.rows.push(...q.rows); });   // 12/22: 넣은 묶음마다 따로 읽음 — 한데 이어 읽으면 kg 표와 톤 표가 섞여 톤이 1,000배로 바뀜
     if (!p.rows.length) { NOTE = err; return; }
@@ -38,12 +40,14 @@
     p.rows.forEach((o) => { if (seen.has(o.key) || ST.del.includes(o.key)) return; seen.add(o.key); o.src = 'in'; rows.push(o); });
     const kidsOf = {}, GR = S.grem || {};
     rows.forEach((o) => {
-      if (o.proc === 'cg') return;
+      o.fin = !!(LINKF && LINKF(o.proc, `${o.con}-${o.ln}`).done); if (o.proc === 'cg' || o.fin) return;
       const c = S.cx[`${o.con}|${o.ln}`]; o.cx = c || null;
-      if (c && c.pg && !/매치 완료|소재 있음|생산 종료/.test(c.cst || '') && !(GR[c.pg] != null && GR[c.pg] <= 0.5)) { const k = c.pg.replace('|', '-'); if (!ST.del.includes(k)) (kidsOf[k] || (kidsOf[k] = [])).push(o); }   // 12/24: 도금이 이미 끝난 계약(남은 도금 생산 0)은 붙이지 않음
+      if (c && c.pg && !/매치 완료|소재 있음|생산 종료/.test(c.cst || '') && !(GR[c.pg] != null && GR[c.pg] <= 0.5)) { const k = c.pg.replace('|', '-'); if (!ST.del.includes(k)) (kidsOf[k] || (kidsOf[k] = [])).push(o); }
+      else { const k = LINKF ? LINKF('cc', `${o.con}-${o.ln}`).pg : ''; if (k && k !== o.key && !ST.del.includes(k)) (kidsOf[k] || (kidsOf[k] = [])).push(o); }   // 12/24: 도금이 이미 끝난 계약(남은 도금 생산 0)은 붙이지 않음
     });
     Object.entries(kidsOf).forEach(([k, kids]) => {
       let g = rows.find((r) => r.key === k && r.proc === 'cg');
+      if (!g && !ST.autoPg && !rows.some((r) => r.key === k)) { kids.forEach((x) => { x.noPg = k; }); return; }   // 넣지 않은 도금 계약은 스스로 붙이지 않음('연결분 포함'을 고를 때만). 연속 계약(같은 계약번호-행번)은 넣은 주문의 도금 공정이라 그대로
       if (!g) {
         const gk = rows.some((r) => r.key === k) ? `${k}·도금` : k; if (ST.del.includes(gk)) return;   // 12/24: 연속 계약(컬러 계약 = 도금 계약)은 도금 공정을 따로 한 줄로
         const [con, ln] = k.split('-'), rm = GR[`${con}|${ln}`], t = Math.min(kids.reduce((s, x) => s + x.t, 0), rm != null ? rm : Infinity);   // 도금은 남은 생산량까지만
@@ -60,6 +64,8 @@
       const L = ST.line[o.key]; if (L && o.cands.includes(L)) o.line = L;
       const gk = `${o.con}|${o.ln}`;
       o.dueMes = (o.proc === 'cg' ? (S.gx[gk] || {}).due : (o.cx || {}).due) || '';
+      if (o.fin) { o.due = o.dueMes; DONE.push(o); return; }
+      if (o.noPg) { o.due = o.dueMes; HOLD.push(o); return; }
       o.pos = (o.proc === 'cg' ? (S.gx[gk] || {}).po : o.pgKey ? [] : (o.cx || {}).po) || [];
       J[o.key] = o;
     });
@@ -211,7 +217,7 @@
     batches();
     $('sc-dirty').hidden = !DIRTY; $('sc-dirty').textContent = `저장 안 한 변경 ${DIRTY}`;
     const js = Object.values(J);
-    $('sc-note').innerHTML = NOTE ? `<b>읽지 못함</b> · ${esc(NOTE)}` : js.length ? `<b>${js.filter((o) => !o.auto).length}건</b> · 컬러 ${js.filter((o) => o.proc !== 'cg').length} · 도금 ${js.filter((o) => o.proc === 'cg' && !o.auto).length}${js.some((o) => o.auto) ? ` · 자가재 도금 자동 ${js.filter((o) => o.auto).length}` : ''}` : '계약번호-행번 입력 후 <b>편성</b>';
+    $('sc-note').innerHTML = NOTE ? `<b>읽지 못함</b> · ${esc(NOTE)}` : js.length ? `<b>${js.filter((o) => !o.auto).length}건</b> · 컬러 ${js.filter((o) => o.proc !== 'cg').length} · 도금 ${js.filter((o) => o.proc === 'cg' && !o.auto).length}${js.some((o) => o.auto) ? ` · 연결 자가재 도금 ${js.filter((o) => o.auto).length}` : ''}${HOLD.length ? ` · 자가재 계약 미입력 ${HOLD.length}건 제외` : ''}${DONE.length ? ` · 생산 완료 ${DONE.length}건 제외` : ''}` : '계약번호-행번 입력 후 <b>편성</b>';
     document.querySelectorAll('#sc-rule button').forEach((b) => b.classList.toggle('on', b.dataset.r === ST.rule));
     const uc = $('sc-usecal'), fw = $('sc-famwin'); if (uc) { uc.checked = ST.useCal !== false; uc.disabled = !RC; fw.checked = !!ST.famWin; fw.disabled = !RC || ST.useCal === false; $('sc-rcat').textContent = RC ? `저장 ${RCAT}` : '저장된 가동 일정 없음'; }
     document.querySelectorAll('#sc-part button').forEach((b) => b.classList.toggle('on', (b.dataset.p === '1') === !!ST.part));
@@ -493,6 +499,9 @@
     s.splice(i, 1); s.splice(to, 0, k); log(`${nameOf(J[k])} ${i + 1} → ${to + 1}번째`); render();
   }
   /* 12/24 사용자 '시뮬레이션 순서 편집도 스페이스로 체크되게': 체크한 여러 줄을 한 번에(새 판 rn/sched.html 이 부름) — 옮기기(-1 위 · 1 아래 · 'top' · 'bottom') · 고정('순서' · '') · 빼기 */
+  window.SCHED_SNAP = () => ({ J, R, ST, S, HOLD, DONE, off: (l, d) => { const i = dIdx(ST.start, d); if (i < 0) return false; CURFAM = ''; return capDay(l, i) < 1; } });   // 소재 흐름(rn/flow.js)이 읽음
+  window.SCHED_LINK = (f) => { LINKF = f; if (S && ST.texts.length) { build(); render(); } };
+  window.SCHED_AUTOPG = (v) => { if (!!v === !!ST.autoPg) return; ST.autoPg = !!v; build(); plan('reroll'); log(`자가재 도금 ${v ? '연결분 포함' : '입력분만'}`); render(); };
   window.SCHED_BULK = (act, keys, arg) => { const ks = (keys || []).filter((k) => J[k]); if (!ks.length) return 0; const l = J[ks[0]].line, set = new Set(ks.filter((k) => J[k].line === l)); let s = ST.seq[l] || [];
     if (act === 'move') { if (arg === 'top' || arg === 'bottom') { const a = s.filter((k) => set.has(k)), b = s.filter((k) => !set.has(k)); s = ST.seq[l] = arg === 'top' ? a.concat(b) : b.concat(a); }
       else if (arg === -1) { for (let i = 1; i < s.length; i++) if (set.has(s[i]) && !set.has(s[i - 1])) [s[i - 1], s[i]] = [s[i], s[i - 1]]; }
