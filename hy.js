@@ -46,8 +46,8 @@ ${td != null ? `<i class="td" style="left:${W((opt.tdBase || pl) / mx * td * 100
   function matStock(p, v, sm) {
     if (!v || !v.by) return '<div class="hy-na">자료 없음</div>';
     const L = v.by.filter((z) => z[3] > 0.5), cap = sm && sm.cap, bg = sm ? sm.beg : v.beg, en = sm ? sm.end : v.endT, su = sm && sm.sus;
-    return `<div class="hy-row"><div class="hy-num sk"><span class="kv"><span class="hlb">월초</span><b>${n0(bg)}<small>톤</small></b></span><span class="ar">→</span><span class="kv"><span class="hlb">월말</span><b class="${(cap && en > cap) || (en < 0.5 && bg > 0.5) ? 'bad' : ''}">${n0(en)}<small>톤</small>${en < 0.5 && bg > 0.5 ? ' (재고 없음)' : cap ? `<small> · 상한의</small> ${pct(en, cap)}%` : ''}</b></span></div>
-<div class="hy-mn">${(v.shortBy || []).filter((z) => z[6] && (p !== 'G' || z[0] !== 'SUS')).map((z) => `<b class="bad">${esc(SN(z[0]))} <b class="dt">${mdd(z[6])}</b>부터 부족</b> · `).join('')}월말 = 추가 발주 없을 때${cap ? ` · 상한 ${n0(cap)}톤` : ''}</div>
+    return `<div class="hy-row"><div class="hy-num sk"><span class="kv"><span class="hlb">월초</span><b>${n0(bg)}<small>톤</small></b></span><span class="ar">→</span><span class="kv"><span class="hlb">월말</span><b class="${(cap && en > cap) || (en < 0.5 && bg > 0.5) ? 'bad' : ''}">${n0(en)}<small>톤</small>${en < 0.5 && bg > 0.5 ? ' (재고 없음)' : cap ? `<small> · 적정재고의</small> ${pct(en, cap)}%` : ''}</b></span></div>
+<div class="hy-mn">${(v.shortBy || []).filter((z) => z[6] && (p !== 'G' || z[0] !== 'SUS')).map((z) => `<b class="bad">${esc(SN(z[0]))} <b class="dt">${mdd(z[6])}</b>부터 부족</b> · `).join('')}월말 = 추가 발주 없을 때${cap ? ` · 적정재고 ${n0(cap)}톤` : ''}</div>
 <div class="hy-sub">${L.filter(([n, , , u]) => u >= 0.5 && !(p === 'G' && n === 'SUS')).map(([n, b, , u]) => `<div class="sr"><span class="sn">${esc(SN(n))}</span><div class="hy-trk sm ${p}"><i class="fl" style="width:${W(Math.min(100, b / u * 100))}"></i></div><span class="sv">월초 재고로 ${b >= u ? '<b>충분</b>' : `<b>${pct(b, u)}%</b>`}</span></div>`).join('')}</div></div>`;   // 11/17 검토: 100% 넘으면 '충분'(1151% 같은 값 안 보임)
   }
   function matPo(p, v) {
@@ -82,7 +82,7 @@ ${lines.filter(Boolean).map((l) => `<div class="hy-ms">${l}</div>`).join('')}${s
     const mx = Math.max(cap, ...rows.map((r) => r[1] || 0)) * 1.08, xc = cap / mx * 100;
     const one = ([lb, x, extra]) => { const y = x || 0, w = Math.min(y, cap) / mx * 100, o = Math.max(0, y - cap) / mx * 100, over = y > cap;
       return `<div class="sk-r"><span class="sk-l">${lb}</span><div class="sk-b"><i class="in" style="width:${W(w)}"></i>${o > 0 ? `<i class="ov" style="left:${W(xc)};width:${W(o)}"></i>` : ''}</div><span class="sk-v"><b class="${over ? 'bad' : ''}">${n0(y)}</b><small>톤</small> <em class="${over ? 'bad' : ''}">${pct(y, cap)}%</em>${extra || ''}</span></div>`; };
-    return `<div class="hy-row sk2"><div class="sk-cap" style="--xc:${xc}%"><span>상한 ${n0(cap)}톤</span></div><div class="sk-w" style="--xc:${xc}%">${rows.map(one).join('')}</div>${v.lab ? `<div class="hy-mn"${v.sr != null ? ` title="판생 재고 ${n0(v.sr)}톤"` : ''}>${esc(v.lab)}</div>` : ''}</div>`;
+    return `<div class="hy-row sk2"><div class="sk-cap" style="--xc:${xc}%"><span>적정재고 ${n0(cap)}톤</span></div><div class="sk-w" style="--xc:${xc}%">${rows.map(one).join('')}</div>${v.lab ? `<div class="hy-mn"${v.sr != null ? ` title="판생 재고 ${n0(v.sr)}톤"` : ''}>${esc(v.lab)}</div>` : ''}</div>`;
   }
   function stockEnd(v) {
     if (!v || v.end == null || !v.cap) return '<div class="hy-na">계획 기간 밖 · 자료 없음</div>';
@@ -128,7 +128,7 @@ ${lines.filter(Boolean).map((l) => `<div class="hy-ms">${l}</div>`).join('')}${s
 <div class="hy-tabs">${tabs.map((t, i) => `<button type="button" data-mi="${i}" class="${i === MI ? 'on' : ''}">${t}</button>`).join('')}</div></div>
 <div class="hy-g${PS.length < 2 ? ' one' : ''}"><div></div>${PS.map((p) => `<div class="hd ${p === 'G' ? 'g' : 'c'}">${p === 'G' ? '도금' : '컬러'}</div>`).join('')}
 ${R.map(([a, b, u, f]) => `${sec(a, b, u)}${PS.map((p) => cell(p, a, f(p))).join('')}`).join('')}</div>
-<div class="hy-lg">${M ? `${UI.inScope('G') ? '<span><i class="k-g"></i>도금 주문·소재 확보</span>' : ''}${UI.inScope('C') ? '<span><i class="k-c"></i>컬러 주문·소재 확보</span>' : ''}` : '<span><i class="k-g"></i>도금 실적</span><span><i class="k-c"></i>컬러 실적</span>'}${M ? '' : '<span><i class="k-rm"></i>남은 계획</span><span><i class="k-tg"></i>판생 계획</span><span><i class="k-td"></i>오늘까지 목표</span>'}<span><i class="k-ov2"></i>상한 넘는 재고</span>${M ? '<span>○ 월말</span>' : '<span class="bad">빨강 = 7일치 미만</span>'}</div>`;
+<div class="hy-lg">${M ? `${UI.inScope('G') ? '<span><i class="k-g"></i>도금 주문·소재 확보</span>' : ''}${UI.inScope('C') ? '<span><i class="k-c"></i>컬러 주문·소재 확보</span>' : ''}` : '<span><i class="k-g"></i>도금 실적</span><span><i class="k-c"></i>컬러 실적</span>'}${M ? '' : '<span><i class="k-rm"></i>남은 계획</span><span><i class="k-tg"></i>판생 계획</span><span><i class="k-td"></i>오늘까지 목표</span>'}<span><i class="k-ov2"></i>적정재고 넘는 재고</span>${M ? '<span>○ 월말</span>' : '<span class="bad">빨강 = 7일치 미만</span>'}</div>`;
     m.querySelectorAll('.hy-tabs button').forEach((b) => b.addEventListener('click', () => { MI = +b.dataset.mi; try { sessionStorage.setItem('hy-mi', MI); } catch (e) { /* 무시 */ } render(D); }));
   }
   let LD = null, SUB = false;

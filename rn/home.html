@@ -45,7 +45,7 @@
 @media (max-width: 1420px) { .vk b { font-size: 20px; } .vk { gap: 16px; } .hmg { grid-template-columns: 52px repeat(var(--n), 1fr) 66px; gap: 2px; } }
 </style></head><body>
 <main class="page" id="pg"></main><div class="tip" id="tip"></div>
-<script src="rn.js?v=1798432295"></script><script src="bridge.js?v=1229q"></script>
+<script src="rn.js?v=1798432295"></script><script src="bridge.js?v=1229r"></script>
 <script>
 (async function () {
   const { $, $$, esc, num, T } = RN, CUR = 'home.html';
@@ -141,7 +141,7 @@
       + (cur && chk.length ? '<section class="card chk en" style="--i:1;--n:' + chk.length + '"><div class="h"><span>확인할 것</span><b>' + chk.length + '</b></div>' + chk.map((a) => '<a class="' + a.lv + '" href="' + esc(RN.href(a.href)) + '"><span class="t">' + esc(a.t) + '</span><span class="v">' + esc(a.b) + '</span><span class="d">' + esc(a.d) + '</span><span class="go">→</span></a>').join('') + '</section>' : '')
       + (cur && G.cal ? viz(G) + heat(G.cal) : '')
       + ent('g', '도금', '1CGL · 2CGL', kd('도금 생산'), 4) + ent('c', '컬러', '1 ~ 4CCL', kd('컬러 생산'), 5)
-      + '<div class="lg en" style="--i:4"><span><i></i>판생 계획 균등(오늘까지)</span><span><i class="r"></i>판생 계획</span><span><i class="r"></i>재고 상한</span><span class="bd">빨강 = 상한 초과 · 7일치 미만</span></div>';
+      + '<div class="lg en" style="--i:4"><span><i></i>판생 계획 균등(오늘까지)</span><span><i class="r"></i>판생 계획</span><span><i class="r"></i>적정재고</span><span class="bd">빨강 = 적정재고 초과 · 7일치 미만</span></div>';
     RN.ink(); RN.seg($('#mon')); RN.count(pg);
     $$('.chost').forEach((h) => chart(h, { name: h.dataset.nm, mon: MON, days: G.cal.days, daily: G.cal.tot[h.dataset.k] || [], last: +h.dataset.l, target: +h.dataset.t, total: +h.dataset.a || 0 }));
     const tip = $('#tip'); $$('.hc').forEach((c) => { c.addEventListener('mousemove', (e) => { const [a, b] = c.dataset.tip.split('|'); tip.innerHTML = '<span>' + esc(a) + '</span><b>' + esc(b) + '</b>'; tip.classList.add('on'); tip.style.left = Math.min(innerWidth - tip.offsetWidth - 12, e.clientX + 14) + 'px'; tip.style.top = (e.clientY + 16) + 'px'; }); c.addEventListener('mouseleave', () => tip.classList.remove('on')); });
