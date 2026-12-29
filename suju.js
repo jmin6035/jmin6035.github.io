@@ -265,8 +265,9 @@
       `(소재 ON + 소재 OFF) ÷ 판매계획: 02 현황과 같은 값 · 소재 ON(확정) ${T(on)}t · OFF ${T(off)}t · 기준선(${md(D.cut)}까지 편성) ${T(sb)}t 대비 확정 ${pct(prog)}`);
     const PMx = UI.prodMon(D, ['1CGL', '2CGL', '1CCL', '2CCL', '3CCL', '4CCL'].filter((l) => inPl(/CGL/.test(l) ? 'G' : 'C')));
     const p0 = PMx && PMx.pct0 != null ? Math.round(PMx.pct0) : null;
-    const k2 = kc('#prod', '생산 달성', PMx ? UI.rate(p0) : '', PMx ? pctK(PMx.pct) : '–', PMx ? `실적 ${T(PMx.act)} / 월 계획 ${T(PMx.mon)}t · ${md(D.asOf)}까지 월차 대비 ${p0 == null ? '–' : p0 + '%'}` : '',
-      `큰 숫자 = 1일부터 ${md(D.asOf)}까지 실적 ÷ 월 계획(지금 계획의 이달 합계 = 지난 날 실적 + 앞날 계획) · 작은 글씨·색 = ${md(D.asOf)}까지 월차(이달 첫 계획) ${PMx ? T(PMx.due0) : '–'}t 대비 · 판생속보 일정 누계 ${T(lsch)}t 대비 ${pct(ach)}(참고)`);
+    const PANM = D.lines.filter((l) => inPl(l.pl)).reduce((a, l) => a + (l.month || 0), 0);   // 12/29: 판생 계획 = 판생속보 라인별 월차 합
+    const k2 = kc('#prod', '생산 달성', '', PMx && PANM ? pctK(PMx.act / PANM * 100) : '–', PMx && PANM ? `실적 ${T(PMx.act)} / 판생 계획 ${T(PANM)}t · ${md(D.asOf)}까지` : '',
+      `1일부터 ${md(D.asOf)}까지 실적 ÷ 판생 계획(판매생산속보 생산 월차계획)`);
     const rl = []; if (D.mats) for (const x of D.mats.filter((y) => inPl(y.plant) && y.st === '경고')) rl.push(CT.matNm(x.name));
     for (const it of ((D.matLate || {}).items || [])) { if (!inPl(it.plant)) continue; const f = it.first || (it.sizes || []).map((z) => z[3]).filter(Boolean).sort()[0]; if (f && f.slice(0, 7) === D.month) rl.push(it.name); }
     const k3 = kc('#mat', '소재 결품 위험', rl.length ? 'bad' : 'ok', `${rl.length}<small>건</small>`, rl.length ? `${esc(rl.slice(0, 2).join(' · '))}${rl.length > 2 ? ` 외 ${rl.length - 2}건` : ''}` : '결품 위험 소재 없음',
@@ -312,56 +313,55 @@
       if (g.stockSt === '부족') a.push(['bad', '재고 부족', `월말 예상 ${T(g.end)}t < 안전재고 ${T(g.safety)}t`]);
       else if (g.stockSt === '경고' || g.stockSt === '주의') a.push([SC[g.stockSt], '재고 과다', `월말 예상 ${T(g.end)}t${g.endDays != null ? ` = ${g.endDays}일분 · 상한 ${g.cap}일` : ''}${g.stockGrp ? ` · ${g.stockGrp} 기준` : ''}`]);
       return a; };
-    const NC = 15, na = (tip, bk) => `<td class="n mu${bk ? ' bk' : ''}"${tip ? ` title="${esc(tip)}"` : ''}>–</td>`, nb = (v, cls = '', tip = '') => v == null ? na(tip, /bk/.test(cls)) : `<td class="n${cls ? ' ' + cls : ''}"${tip ? ` title="${esc(tip)}"` : ''}>${T(v)}</td>`;
+    const NC = 10, na = (tip, bk) => `<td class="n mu${bk ? ' bk' : ''}"${tip ? ` title="${esc(tip)}"` : ''}>–</td>`, nb = (v, cls = '', tip = '') => v == null ? na(tip, /bk/.test(cls)) : `<td class="n${cls ? ' ' + cls : ''}"${tip ? ` title="${esc(tip)}"` : ''}>${T(v)}</td>`;
     const pc = (v, cls, tip) => (v == null ? na(tip) : `<td class="n pc ${cls}"${tip ? ` title="${esc(tip)}"` : ''}>${pct(v)}</td>`);
     const comboOf = (g) => g.achGrp || g.shipGrp || g.stockGrp || null;
     // 섹션별 셀(그룹 줄 = 그룹 자기 값 · 합으로만 있는 값은 '–')
-    const ordCells = (g) => (g.base == null ? `${nb(g.sales, 'bk', g.salesSrc)}${na('주문 받지 않는 그룹(계획 생산)')}${na()}${na()}${na()}`
-      : `${nb(g.sales, 'bk', g.salesSrc)}${nb(g.base)}<td class="n" title="등록 주문(소재 매치 전 포함) ${T(g.ordReg)}t"><b>${T(g.orders)}</b></td>${nb(g.gap, g.gap > 0 ? 'xr' : '')}`
+    const ordCells = (g) => (g.base == null ? `${nb(g.sales, 'bk', g.salesSrc)}${na('주문 받지 않는 그룹(계획 생산)')}${na()}${na()}`
+      : `${nb(g.sales, 'bk', g.salesSrc)}<td class="n" title="등록 주문(소재 매치 전 포함) ${T(g.ordReg)}t"><b>${T(g.orders)}</b></td>${nb(g.gap, g.gap > 0 ? 'xr' : '')}`
         + (g.progGrp ? `<td class="n pc mu" title="그룹 자체 ${pct(g.prog)} · 판정은 아래 3그룹 합 줄">${pct(g.prog)}</td>`
           // 11/13: 확정이 기준선의 150% 넘음 = 앞날 계획에 이 그룹 편성이 거의 없음(기준선 = 실적뿐): % 로 쓰면 381.9% 처럼 읽혀 '편성 부족'으로 표시
           : g.progSt === '확인' ? `<td class="n pc xo" title="${esc(`확정 ${T(g.orders)}t > 기준선(${md(D.cut)}까지 계획 편성) ${T(g.base)}t: 앞날 계획에 편성 없는 주문 ${T(g.orders - g.base)}t, 편성 확인 · 확정률 ${pct(g.prog)} 은 계산 안 함`)}">편성 부족</td>`
           : pc(g.prog, pcl(g.progSt), `확정 ÷ 기준선 · ${g.progSt || ''}`)));
     const prodCells = (g) => { const x = GM(g);
-      return `${nb(x.mon, 'bk', `월 계획 = 지금 계획의 이달 합계(지난 날 실적 + 앞날 계획) · 그룹 월 계획(판매 + 목표 − 기초) ${T(g.planMon)}t${g.achGrp ? `(${g.achGrp})` : ''}`)}<td class="n">${T(x.act)}</td>`
-        + (x.mon ? pc(mv(g), pcl(mSt(g), mGap(g) > 5), `실적 ${T(x.act)}t ÷ 월 계획 ${T(x.mon)}t · ${md(D.asOf)}까지 월차 계획 ${T(x.due0)}t 대비 ${pct(x.pct0)}`) : na('이달 계획 없음')); };
+      return `<td class="n bk">${T(x.act)}</td>`; };
     const shipCells = (g, own) => (!own ? `${na('출하는 합으로만 있음: 아래 합 줄', 1)}${na()}${na()}` : g.shipMon == null ? `${na('출하 없음', 1)}${na()}${na()}`
       : `${nb(g.shipMon, 'bk', '판매생산속보 이달 출하 계획')}${nb(g.shipAct)}${pc(sv(g), pcl(sSt(g)), `기준(출하 실적 패턴) ${pct(sk(g))} · 기준선 ${T(g.shipDue)}t`)}`);
-    const stkCells = (g, own, caps) => (!own ? `${na('재고는 합으로만 있음: 아래 합 줄', 1)}${na()}`
+    const stkCells = (g, own, caps) => (!own ? `${na('재고는 합으로만 있음: 아래 합 줄', 1)}`
       : `${nb(g.end, g.stockSt === '부족' ? 'bk xr' : 'bk', g.safety != null ? `안전재고 ${T(g.safety)}t` : '')}`
-        + (g.endDays == null ? na(g.key === '계획재' ? '목표 대비로 판정' : '') : `<td class="n ${g.stockSt === '경고' ? 'xr' : g.stockSt === '주의' ? 'xo' : ''}" title="예상 일수 / 상한 ${caps || g.cap + '일'}">${g.endDays}일</td>`));
+        );
     const badge = (is) => { const t = is.find((x) => x[0] === 'bad') || is[0]; return t ? `<span class="ct-b ${t[0]}">${t[1]}${is.length > 1 ? ` 외 ${is.length - 1}` : ''}</span>` : '<span class="ct-b ok">정상</span>'; };   // 가장 급한 문제 하나 + 나머지 개수
     const row = (g) => { const is = ISS(g), acts = D.actions.filter((a) => (a.text || '').startsWith(g.name + ' ')), op = !!OP['mx:' + g.key];
       const dt = `<tr class="sj2-dt"${op ? '' : ' hidden'}><td colspan="${NC}"><div class="w"><div class="mt">${esc(g.type)} · ${esc(g.dept)}</div>`
         + (is.length ? `<ul>${is.map(([c, t, d]) => `<li><span class="${c === 'bad' ? 'neg' : 'wrn'}">${t}</span> ${esc(d)}</li>`).join('')}</ul>` : '<p class="mu">문제 없음</p>')
         + (acts.length ? `<div class="ac">조치 ${acts.map((a) => `${md(a.due)} ${esc(a.dept || '')}`).join(' · ')}</div>` : '') + '</div></td></tr>';
       return `<tr class="sj2-g${op ? ' open' : ''}" data-mx="${esc(g.key)}" tabindex="0" aria-expanded="${op}" title="누르면 세부"><td class="nm"><i class="cv"></i><b>${esc(g.name)}</b></td>`
-        + ordCells(g) + prodCells(g) + shipCells(g, !g.shipGrp) + stkCells(g, !g.stockGrp) + `<td class="sx">${badge(is)}</td></tr>` + dt; };
+        + ordCells(g) + prodCells(g) + shipCells(g, !g.shipGrp) + stkCells(g, !g.stockGrp) + `</tr>` + dt; };
     // 합 줄: 묶음으로만 판정하는 값(첫 그룹에 들어 있는 묶음 값)
     const comboRow = (key, M) => { const g = M[0], s = (k) => M.reduce((a, x) => a + (x[k] || 0), 0), hasP = M.some((x) => x.progGrp);
-      const ord = hasP ? `${nb(s('sales'), 'bk')}${nb(s('base'))}<td class="n"><b>${T(s('orders'))}</b></td>${nb(s('gap'), s('gap') > 0 ? 'xr' : '')}${pc(g.progJ, pcl(g.progSt), '3그룹 합 확정 ÷ 기준선')}` : '<td class="bk"></td><td></td><td></td><td></td><td></td>';
+      const ord = hasP ? `${nb(s('sales'), 'bk')}<td class="n"><b>${T(s('orders'))}</b></td>${nb(s('gap'), s('gap') > 0 ? 'xr' : '')}${pc(g.progJ, pcl(g.progSt), '3그룹 합 확정 ÷ 기준선')}` : '<td class="bk"></td><td></td><td></td><td></td>';
       const caps = [...new Set(M.map((x) => x.cap))].length > 1 ? M.map((x) => `${x.name.replace('컬러', '')} ${x.cap}일`).join(' · ') : '';
       return `<tr class="sj2-cb" title="${esc(M.map((x) => x.name).join(' + '))}"><td class="nm">${esc(key)}</td>${ord}`
-        + (g.achGrp === key ? (() => { const x = UI.grpMon(D, M.map((y) => y.key)); return `${nb(x.mon, 'bk')}${nb(x.act)}${pc(x.pct, '', `${md(D.asOf)}까지 월차 대비 ${pct(x.pct0)}`)}`; })() : '<td class="bk"></td><td></td><td></td>') + (g.shipGrp === key ? shipCells(g, true) : '<td class="bk"></td><td></td><td></td>')
-        + (g.stockGrp === key ? stkCells(g, true, caps) : '<td class="bk"></td><td></td>') + '<td class="sx"></td></tr>'; };
+        + (g.achGrp === key ? (() => { const x = UI.grpMon(D, M.map((y) => y.key)); return `${nb(x.act, 'bk')}`; })() : '<td class="bk"></td>') + (g.shipGrp === key ? shipCells(g, true) : '<td class="bk"></td><td></td><td></td>')
+        + (g.stockGrp === key ? stkCells(g, true, caps) : '<td class="bk"></td>') + '</tr>'; };
     // 11/13: 소계 확정 = 그룹마다 기준선까지만 더함(기준선 넘는 주문이 다른 그룹 부족을 가리지 않게: 컬러 소계 87.9% 인데 부족 5,283t 이던 것) → 기준선 − 확정 = 부족
     const sub = (nm, L, cls) => { const s = (k) => L.reduce((a, g) => a + (g[k] || 0), 0), dm = L.filter((g) => g.base != null), b = dm.reduce((a, g) => a + g.base, 0), o = dm.reduce((a, g) => a + Math.min(g.orders, g.base), 0), oX = dm.reduce((a, g) => a + Math.max(0, g.orders - g.base), 0), gp = dm.reduce((a, g) => a + (g.gap || 0), 0);
       const GX = UI.grpMon(D, L.map((g) => g.key)), pv = b ? o / b * 100 : null, a = GX.act;
       const pmS = GX.mon, shU = [...new Map(L.filter((g) => g.shipMon != null).map((g) => [g.shipGrp || g.key, g])).values()], shM = shU.reduce((x, g) => x + g.shipMon, 0), shA = shU.reduce((x, g) => x + g.shipAct, 0);
-      return `<tr class="sj2-sub ${cls}"><td class="nm">${nm}</td>${nb(s('sales'), 'bk')}${nb(b)}${nb(o, '', `그룹별 기준선까지 확정 합${oX >= 0.5 ? ` · 기준선 넘는 확정 ${T(oX)}t 제외(전체 확정 ${T(o + oX)}t)` : ''}`)}${nb(gp, gp > 0 ? 'xr' : '')}${pc(pv, pv != null && pv < 90 ? 'xr' : '', '확정(그룹별 기준선까지) ÷ 기준선 = 1 − 부족 ÷ 기준선')}`
-        + `${nb(pmS, 'bk')}${nb(a)}${pc(pmS ? a / pmS * 100 : null, '', `실적 ÷ 월 계획 · ${md(D.asOf)}까지 월차 대비 ${pct(GX.pct0)}`)}${nb(shM, 'bk')}${nb(shA)}${pc(shM ? shA / shM * 100 : null, '', '출하 실적 ÷ 월 계획')}<td class="bk"></td><td></td><td class="sx"></td></tr>`; };
+      return `<tr class="sj2-sub ${cls}"><td class="nm">${nm}</td>${nb(s('sales'), 'bk')}${nb(o, '', `그룹별 기준선까지 확정 합${oX >= 0.5 ? ` · 기준선 넘는 확정 ${T(oX)}t 제외(전체 확정 ${T(o + oX)}t)` : ''}`)}${nb(gp, gp > 0 ? 'xr' : '')}${pc(pv, pv != null && pv < 90 ? 'xr' : '', '확정(그룹별 기준선까지) ÷ 기준선 = 1 − 부족 ÷ 기준선')}`
+        + `${nb(a, 'bk')}${nb(shM, 'bk')}${nb(shA)}${pc(shM ? shA / shM * 100 : null, '', '출하 실적 ÷ 월 계획')}<td class="bk"></td></tr>`; };
     let body = '';
     for (const p of ['G', 'C']) { const L = G.filter((g) => g.plant === p); if (!L.length) continue;
       body += sub(`${PN(p)} 소계${p === 'G' ? ' <small>자가재 제외</small>' : ''}`, L.filter((g) => g.key !== '자가재'), '');
       L.forEach((g, i) => { body += row(g); const k = comboOf(g); if (k && (!L[i + 1] || comboOf(L[i + 1]) !== k)) body += comboRow(k, D.groups.filter((x) => comboOf(x) === k)); }); }   // 그룹 하나만 골라도 합 줄은 묶음 전체 값
     if (G.some((g) => g.plant === 'C') && G.some((g) => g.plant === 'G')) body += sub('전체 합계 <small>자가재 제외</small>', G.filter((g) => g.key !== '자가재'), 'tot');
-    const hd = `<tr class="g"><th rowspan="2" class="nm">그룹</th><th colspan="5" class="bk" title="기준선 = ${md(D.month + '-01')}~${md(D.cut)} 생산 편성: 오늘까지 확정됐어야 할 양">수주 <small>기준선 ${md(D.cut)}까지 편성</small></th>`
-      + `<th colspan="3" class="bk" title="진도 = 실적 ÷ 월 계획(지금 계획의 이달 합계) · 색 = ${md(D.asOf)}까지 월차(이달 첫 계획) 대비">생산 <small>색 = 월차 대비</small></th><th colspan="3" class="bk" title="진도 = 출하 실적 ÷ 월 계획 · 기준 = 그룹 출하 실적 패턴(칸에 마우스)">출하 <small>기준 = 그룹 출하 패턴</small></th>`
-      + `<th colspan="2" class="bk">재고 <small>예상 월말</small></th><th rowspan="2" class="sx">상태</th></tr>`
-      + `<tr><th class="n bk" title="이달 판매(출하) 목표">판매계획</th><th class="n" title="오늘까지 확정됐어야 할 양">기준선</th><th class="n" title="실적 + 소재 매치 잔량">확정</th><th class="n" title="기준선 − 확정">부족</th><th class="n" title="확정 ÷ 기준선 · 100% = 정상(주문 확보율 카드 = (소재 ON + OFF) ÷ 판매계획과 다름)">확정률</th>`
-      + `<th class="n bk" title="지금 계획의 이달 합계(지난 날 실적 + 앞날 계획)">월 계획</th><th class="n">실적</th><th class="n" title="실적 ÷ 월 계획">진도</th><th class="n bk" title="판매생산속보 이달 출하 계획">월 계획</th><th class="n">실적</th><th class="n" title="출하 실적 ÷ 월 계획">진도</th>`
-      + `<th class="n bk">월말(t)</th><th class="n" title="예상 재고 일수(마우스 = 상한)">일수</th></tr>`;
-    const cg = `<colgroup><col class="c-nm">${'<col class="c-n">'.repeat(4)}<col class="c-p"><col class="c-n"><col class="c-n"><col class="c-p"><col class="c-n"><col class="c-n"><col class="c-p"><col class="c-n"><col class="c-d"><col class="c-st"></colgroup>`;
+    const hd = `<tr class="g"><th rowspan="2" class="nm">그룹</th><th colspan="4" class="bk">수주</th>`
+      + `<th class="bk">생산 <small>${md(D.asOf)}까지</small></th><th colspan="3" class="bk" title="진도 = 출하 실적 ÷ 월 계획 · 기준 = 그룹 출하 실적 패턴(칸에 마우스)">출하 <small>기준 = 그룹 출하 패턴</small></th>`
+      + `<th class="bk">재고 <small>예상 월말</small></th></tr>`
+      + `<tr><th class="n bk" title="이달 판매(출하) 목표">판매계획</th><th class="n" title="실적 + 소재 매치 잔량">확정</th><th class="n" title="기준선 − 확정">부족</th><th class="n" title="확정 ÷ 기준선 · 100% = 정상(주문 확보율 카드 = (소재 ON + OFF) ÷ 판매계획과 다름)">확정률</th>`
+      + `<th class="n bk">실적</th><th class="n bk" title="판매생산속보 이달 출하 계획">판생 계획</th><th class="n">실적</th><th class="n" title="출하 실적 ÷ 월 계획">진도</th>`
+      + `<th class="n bk">월말(t)</th></tr>`;
+    const cg = `<colgroup><col class="c-nm">${'<col class="c-n">'.repeat(3)}<col class="c-p"><col class="c-n"><col class="c-n"><col class="c-n"><col class="c-p"><col class="c-n"></colgroup>`;
     return card(2, '그룹 관제 매트릭스', `${+D.month.slice(5)}월 · 톤 · 줄을 누르면 세부`, `<div class="ct-wrap sj2-mxw"><table class="ct-t sj2-mx">${cg}<thead>${hd}</thead><tbody>${body}</tbody></table></div>`);
   }
 
