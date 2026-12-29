@@ -82,7 +82,7 @@ ${lines.filter(Boolean).map((l) => `<div class="hy-ms">${l}</div>`).join('')}${s
     const mx = Math.max(cap, ...rows.map((r) => r[1] || 0)) * 1.08, xc = cap / mx * 100;
     const one = ([lb, x, extra]) => { const y = x || 0, w = Math.min(y, cap) / mx * 100, o = Math.max(0, y - cap) / mx * 100, over = y > cap;
       return `<div class="sk-r"><span class="sk-l">${lb}</span><div class="sk-b"><i class="in" style="width:${W(w)}"></i>${o > 0 ? `<i class="ov" style="left:${W(xc)};width:${W(o)}"></i>` : ''}</div><span class="sk-v"><b class="${over ? 'bad' : ''}">${n0(y)}</b><small>톤</small> <em class="${over ? 'bad' : ''}">${pct(y, cap)}%</em>${extra || ''}</span></div>`; };
-    return `<div class="hy-row sk2"><div class="sk-cap" style="--xc:${xc}%"><span>적정재고 ${n0(cap)}톤</span></div><div class="sk-w" style="--xc:${xc}%">${rows.map(one).join('')}</div>${v.lab ? `<div class="hy-mn"${v.sr != null ? ` title="판생 재고 ${n0(v.sr)}톤"` : ''}>${esc(v.lab)}</div>` : ''}</div>`;
+    return `<div class="hy-row sk2"><div class="sk-cap" style="--xc:${xc}%"><span>적정재고 ${n0(cap)}톤${v.fc ? ` · 월말 전망 ${n0(v.fc)}톤` : ''}</span></div><div class="sk-w" style="--xc:${xc}%">${rows.map(one).join('')}</div>${v.lab ? `<div class="hy-mn"${v.sr != null ? ` title="판생 재고 ${n0(v.sr)}톤"` : ''}>${esc(v.lab)}</div>` : ''}</div>`;
   }
   function stockEnd(v) {
     if (!v || v.end == null || !v.cap) return '<div class="hy-na">계획 기간 밖 · 자료 없음</div>';
