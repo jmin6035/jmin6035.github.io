@@ -105,7 +105,7 @@ table.xt { border-collapse: separate; border-spacing: 0; width: 100%; font-size:
 @media (max-width: 1420px) { .gmx { grid-template-columns: 120px repeat(3, 1fr); gap: 0 12px; } .gm { grid-template-columns: 1fr 52px; gap: 6px; } .k4 .vdn { width: 70px !important; height: 70px !important; } }
 </style></head><body>
 <main class="page" id="pg"></main>
-<script src="rn.js?v=1798432295"></script><script src="bridge.js?v=1229d"></script><script src="viz.js?v=1798431978"></script>
+<script src="rn.js?v=1798432295"></script><script src="bridge.js?v=1229e"></script><script src="viz.js?v=1798431978"></script>
 <script>
 const K = (function () {
   const esc = RN.esc, $ = RN.$, $$ = RN.$$;
@@ -261,28 +261,31 @@ const X = (function () {
   const mxT = K.T(V.mx.tb, { cls: 'mx', hidden: 1, sum: (r) => r.k === 'sub', rc: (r) => (r.k === 'g' ? 'g ' : r.k === 'cb' ? 'cb ' : r.k === 'dt' ? 'dt ' : '') + (r.e || ''), ra: (r) => ' data-e="' + (r.e || '') + '" data-k="' + r.k + '" data-mx="' + esc(r.mx || '') + '"' + (r.k === 'dt' ? ' hidden' : ''),
     fmt: (c, ci, r) => r.k === 'dt' ? '<div class="dtw"><div class="mt">' + esc(r.dt.mt) + '</div><ul>' + r.dt.li.map((l) => '<li><em class="pl ' + plk(l[0]) + '">' + esc(l[0]) + '</em>' + ton(l[1]) + '</li>').join('') + '</ul><div class="ac">' + esc(r.dt.ac) + '</div></div>' : ci === 14 && c.t ? '<em class="pl ' + (c.tn || 'warn') + '">' + esc(c.t) + '</em>' : '' });
   // 일별 계획 캘린더
-  const C = V.cal; let line = '', sec = '';
+  const C = V.cal; let line = '', sec = '', keep = null;   // 12/29 사용자 '나머지 화면도 우리 계획 숫자 전부 지워라': 계획 줄은 그리지 않고 실적 줄만
   const cb = C.rows.map((r) => { const wk = /wk/.test(r.c), isSec = /sec/.test(r.c), sum = /sum/.test(r.c); let col = 0;
     if (isSec) { sec = r.cells[0].t; return '<tr class="sec" data-e="' + (/^도금/.test(sec) ? 'G' : 'C') + '"><th colspan="' + (C.days.length + 3) + '">' + esc(sec) + '</th></tr>'; }
     const first = r.cells[0], plan = r.cells.some((c) => c.h && c.t === '계획'), actual = r.cells.some((c) => c.h && c.t === '실적');
-    const tds = r.cells.map((c) => { const k = c.k || '';
+    if (plan) { keep = r.cells.filter((c) => c.h && c.t !== '계획'); return ''; }
+    const cells = (actual && keep ? keep.map((c) => Object.assign({}, c, { rs: 0 })) : []).concat(r.cells); keep = null;
+    const tds = cells.map((c) => { const k = c.k || '';
       if (c.h) return '<th class="' + (/c0/.test(k) ? 'c0 ' + (/^도금/.test(sec) ? 'lnG' : 'lnC') : 'c1') + '"' + (c.rs ? ' rowspan="' + c.rs + '"' : '') + (c.cs ? ' colspan="' + c.cs + '"' : '') + '>' + esc(c.t) + '</th>';
-      if (/tot/.test(k)) return '<td class="tot' + (/lo/.test(k) ? ' lo' : '') + '">' + esc(c.t) + '</td>';
+      if (/tot/.test(k)) return '<td class="tot">' + esc(c.t) + '</td>';
       const d = C.days[col], cs = c.cs || 1; col += cs; const dc = cs === 1 && d ? (d.we ? ' we' : '') + (d.tdy ? ' tdy' : '') : '';
       if (wk) return '<td class="' + k + '" colspan="' + cs + '"' + (c.ttl ? ' data-tip="' + esc(c.ttl) + '"' : '') + '>' + esc(c.t) + '</td>';
       if (/sp/.test(k)) return '<td class="sp" colspan="' + cs + '">' + esc(c.t) + '</td>';
-      return '<td class="' + (/\by\b/.test(k) ? 'mc ' : '') + (/lo/.test(k) ? 'lo ' : '') + dc + '"' + (c.ttl ? ' data-tip="' + ton(c.ttl) + '"' : '') + '>' + esc(c.t) + '</td>'; }).join('');
+      return '<td class="' + (/\by\b/.test(k) ? 'mc ' : '') + dc + '"' + (c.ttl ? ' data-tip="' + ton(c.ttl) + '"' : '') + '>' + esc(c.t) + '</td>'; }).join('');
     return '<tr class="' + (wk ? 'wk' : '') + (sum ? ' sumr' : '') + (actual ? ' ac' : '') + (plan && !sum ? ' pr' : '') + '" data-e="' + (wk ? '' : /^도금/.test(sec) ? 'G' : 'C') + '">' + tds + '</tr>'; }).join('');
   const ch = '<tr><th class="c0" rowspan="2" colspan="2">구분</th>' + C.days.map((d) => '<th class="' + (d.we ? 'we' : '') + (d.tdy ? ' tdy' : '') + '">' + d.d + '</th>').join('') + '<th class="tot" rowspan="2">계</th></tr><tr>' + C.days.map((d) => '<th class="' + (d.we ? 'we' : '') + (d.tdy ? ' tdy' : '') + '">' + d.w + '</th>').join('') + '</tr>';
   const fold = (t, s, inner, at) => '<details class="card fd"' + (at || '') + '><summary>' + esc(t) + (s ? '<small>' + s + '</small>' : '') + '</summary><div class="in">' + inner + '</div></details>';
   const S = V.spec;
+  if (S.tb && S.tb.body) S.tb.body = S.tb.body.filter((r) => !r.cells.some((c) => /예상/.test(c.t || '')));   // 12/29: 우리 계획으로 셈하던 월말 재고 기준 줄 빼기
   $('#pg').innerHTML = '<div class="ph en"><h1>그룹별</h1><span class="as">' + esc(V.pills[1]).replace(/(\d+\/\d+\(.\))/, '<b>$1</b>') + ' · ' + esc(V.pills[2].replace(/^.*까지 · /, '')) + '</span><span class="sp"></span>' + K.segH('ent', ['전체', '도금', '컬러']) + '<select class="gsel" id="grp" aria-label="그룹">' + V.opts.map((o, i) => '<option value="' + esc(V.optv[i]) + '">' + esc(o) + '</option>').join('') + '</select></div>'
     + RN.tabs(NAV, gi, CUR)
     + '<section class="card k4 en" style="--i:1">' + kp2 + '</section>'
     + K.pn(V.sch.t, esc(V.sch.s), sch, { i: 3 })
-    + fold(V.mx.t, '수주 · 생산 · 출하 · 재고 · 톤 · 줄을 누르면 세부', '<div class="calh"><span class="sp"></span>' + K.xlb('section:has(table.sj2-mx) .xbtn') + '</div><div class="gw">' + mxT + '</div>', ' id="mxf" open')
-    + fold(C.t, '라인 · 그룹별 계획과 실적 · 톤', '<div class="calh"><div class="legend" style="margin-left:0"><span><i style="background:var(--card);box-shadow:inset 0 -3px 0 var(--ink)"></i>M/C · S/D</span><span><i style="background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--ink) 9%,var(--card)) 0 4px,var(--card) 4px 8px)"></i>정지 · 휴지</span><span><i style="background:var(--today)"></i>오늘</span><span><i style="background:var(--g-soft)"></i>확정된 생산주</span><span><i style="background:var(--warn-soft)"></i>수주 중</span><span class="bad">빨강 = 실적이 계획 미달</span></div><span class="sp"></span>' + K.xlb('.sj2-calc .xbtn') + '</div><div class="gw mx" style="--mx:640px"><table class="gt sc"><colgroup><col style="width:92px"><col style="width:46px">' + C.days.map(() => '<col>').join('') + '<col style="width:62px"></colgroup><thead>' + ch + '</thead><tbody>' + cb + '</tbody></table></div>', ' id="calf"')
-    + fold('기준·사양', '신호등 기준 · 용어 · 산식', '<h3>신호등 기준</h3><div class="gw">' + K.T(S.tb) + '</div><h3>용어·산식</h3><dl class="dl">' + S.dl.filter((x) => !/^(기준선|생산 계획·실적)$/.test(x[0])).map((x) => '<dt>' + esc(x[0]) + '</dt><dd>' + ton(x[1]) + '</dd>').join('') + '</dl>');
+    + fold(V.mx.t, '수주 · 생산 · 출하 · 톤 · 줄을 누르면 세부', '<div class="calh"><span class="sp"></span>' + K.xlb('section:has(table.sj2-mx) .xbtn') + '</div><div class="gw">' + mxT + '</div>', ' id="mxf" open')
+    + fold(C.t.replace('계획 캘린더', '실적 캘린더'), '라인 · 그룹별 실적 · 톤', '<div class="calh"><div class="legend" style="margin-left:0"><span><i style="background:var(--card);box-shadow:inset 0 -3px 0 var(--ink)"></i>M/C · S/D</span><span><i style="background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--ink) 9%,var(--card)) 0 4px,var(--card) 4px 8px)"></i>정지 · 휴지</span><span><i style="background:var(--today)"></i>오늘</span><span><i style="background:var(--g-soft)"></i>확정된 생산주</span><span><i style="background:var(--warn-soft)"></i>수주 중</span></div><span class="sp"></span>' + K.xlb('.sj2-calc .xbtn') + '</div><div class="gw mx" style="--mx:640px"><table class="gt sc"><colgroup><col style="width:92px"><col style="width:46px">' + C.days.map(() => '<col>').join('') + '<col style="width:62px"></colgroup><thead>' + ch + '</thead><tbody>' + cb + '</tbody></table></div>', ' id="calf"')
+    + fold('기준·사양', '신호등 기준 · 용어 · 산식', '<h3>신호등 기준</h3><div class="gw">' + K.T(S.tb) + '</div><h3>용어·산식</h3><dl class="dl">' + S.dl.filter((x) => !/^(기준선|생산 계획·실적|일별 계획 캘린더|재고)$/.test(x[0])).map((x) => '<dt>' + esc(x[0]) + '</dt><dd>' + ton(x[1]) + '</dd>').join('') + '</dl>');
   RN.ink(); RN.seg($('#ent')); RN.count($('#pg')); VZ.bind(pg);
   const osel = (i) => old.doc.querySelectorAll('table.sj2-act select.sj-in')[i]; const syncSel = () => $$('.xt.ac select').forEach((s, i) => { const os = osel(i); if (os && document.activeElement !== s) s.value = os.value; });
   $$('.xt.ac select').forEach((s, i) => { s.addEventListener('change', () => { const os = osel(i); if (os) X.set(os, s.value); }); }); syncSel(); old.watch(syncSel, '#ct-main');   /* 조치 상태(공유 저장소)는 표보다 늦게 온다 */

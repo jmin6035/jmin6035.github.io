@@ -111,7 +111,7 @@ table.xt { border-collapse: separate; border-spacing: 0; width: 100%; font-size:
 @media (max-width: 1420px) { .mx2 { grid-template-columns: 170px 1fr; } .v2 { grid-template-columns: 1fr 1.6fr; } }
 </style></head><body>
 <main class="page" id="pg"></main>
-<script src="rn.js?v=1798432295"></script><script src="bridge.js?v=1229d"></script><script src="viz.js?v=1798431978"></script>
+<script src="rn.js?v=1798432295"></script><script src="bridge.js?v=1229e"></script><script src="viz.js?v=1798431978"></script>
 <script>
 const K = (function () {
   const esc = RN.esc, $ = RN.$, $$ = RN.$$;
@@ -246,7 +246,7 @@ const X = (function () {
     const hd = qa('#ps-trend .ps-head > span').map(T), n = (s) => (s.match(/([\d,]+)t/g) || []).map((a) => +a.replace(/[,t]/g, '')), pcx = (s) => (s.match(/(\d+)%/) || [0, ''])[1];
     const ch = X.chart(q('#ps-trend svg.cv'), 64); ch.R = 118; ch.L = 52; const act = [], plan = [];
     qa('#ps-trend svg.cv rect.hit').forEach((r) => { const tip = (r.dataset.tip || '').replace(/<br>/g, ' · ').replace(/<[^>]+>/g, ''), m = tip.match(/재고 ([\d,]+)t/); if (!m) return; const p = [ch.F(+r.getAttribute('x') + (+r.getAttribute('width')) / 2), +m[1].replace(/,/g, ''), tip]; if (/예상/.test(tip)) plan.push(p.concat([''])); else act.push(p); });
-    if (act.length) { ch.act = act; ch.plan = plan.length ? [act[act.length - 1].concat([''])].concat(plan) : []; }
+    if (act.length) { ch.act = act; ch.plan = []; } ch.lab = (ch.lab || []).filter((t) => t.k !== 'plan' && !/월말|예상/.test(t.t || ''));
     const trend = { now: n(hd[0])[0], nowL: (hd[0].match(/t (.*?) ·/) || [0, ''])[1], tgt: n(hd[0])[1], pct: pcx(hd[0]), mon: hd[1].split(' ')[0], prodA: n(hd[1])[0], prodE: n(hd[1])[1], shipA: n(hd[1])[2], shipE: n(hd[1])[3], end: n(hd[2])[0], endPct: pcx(hd[2]), endL: hd[2].split(' ')[0] + ' 예상', lg: qa('#ps-trend .legend span').map(T), c: ch };
     const share = X.table(q('#ps-share table')), det = {};
     qa('#ps-share tr.ps-sdet').forEach((tr) => { det[tr.id] = qa('.ps-shd > div', tr).map((dv) => ({ h: T(q('h4', dv)), chips: qa('.ps-chip', dv).map((c) => { const b = q('b', c); return [T(b), b.nextSibling ? String(b.nextSibling.nodeValue || '').trim() : '', T(q('em', c))]; }) })); });
@@ -267,8 +267,8 @@ const X = (function () {
   const ton = (s) => esc(s).replace(/(\d)t(?![a-z0-9])/gi, '$1톤'), f = (n) => n.toLocaleString('en-US'), Sx = V.secs;
   const P = (id, inner, o) => K.pn(Sx[id][0], (o && o.note) || '', inner, Object.assign({ unit: '톤', act: K.xlb('#' + id + ' .xbtn') }, o || {}));
   // ── 재고 수준
-  const t = V.trend, mx = Math.max(t.now, t.end) * 1.06, w = (v) => (v / mx * 100).toFixed(1);
-  const rw = (k, a, e) => '<div class="rw"><span class="k">' + k + '</span><div class="trk"><i style="width:' + Math.min(100, a / e * 100).toFixed(1) + '%"></i></div><span class="v"><b>' + f(a) + '</b> / 예상 ' + f(e) + '</span></div>';
+  const t = V.trend, mx = t.now * 1.06, w = (v) => (v / mx * 100).toFixed(1);
+  const rw = (k, a, e) => '<div class="rw"><span class="k">' + k + '</span><span class="v"><b>' + f(a) + '</b>톤</span></div>';
   const VZ = RN.viz, pv = (s) => parseFloat(String(s).replace(/,/g, '').replace('−', '-')) || 0;
 
   const mh = V.mst.head[1].cells.map((c) => c.t), mr = V.mst.body.filter((r) => !K.isSum(r)), mcol = ['c', 'ink2'];
@@ -281,8 +281,8 @@ const X = (function () {
   const tsegs = [{ v: Math.min(t.now, t.tgt), c: 'c', t: '적정 재고', label: f(t.tgt) + '톤' }].concat(t.now > t.tgt ? [{ v: t.now - t.tgt, c: 'bad', t: '초과', label: f(t.now - t.tgt) + '톤' }] : []);
   const hero = '<section class="card pn hero en" style="--i:1"><div class="hl"><h2>' + esc(Sx['ps-trend'][0].replace(' 추이', '')) + '<small>' + esc(t.nowL) + '</small></h2><div class="n"><b data-n="' + t.now + '">' + f(t.now) + '</b><small>톤</small><em class="pl bad">적정 재고의 ' + t.pct + '%</em></div>'
     + '<div class="dl2" style="margin-top:14px">' + VZ.donut(tsegs, { size: 108, w: 12, label: t.pct + '<small>%</small>', sub: '적정 대비' }) + VZ.legend(tsegs) + '</div>'
-    + '<div class="rows">' + rw(t.mon + ' 생산', t.prodA, t.prodE) + rw(t.mon + ' 출하', t.shipA, t.shipE) + '<div class="end">' + esc(t.endL) + '<b>' + f(t.end) + '</b>톤<span>적정 재고의 ' + t.endPct + '%</span></div></div></div>'
-    + '<div class="hr"><div class="lgd"><span><i style="border-color:var(--c)"></i>' + esc(t.lg[0]) + '</span><span><i class="d" style="border-color:var(--c)"></i>' + esc(t.endL) + '</span><span><i class="t"></i>' + ton(t.lg[1].replace('목표', '적정 재고')) + '</span></div><div class="cv" id="trend"></div></div></section>';
+    + '<div class="rows">' + rw(t.mon + ' 생산', t.prodA, t.prodE) + rw(t.mon + ' 출하', t.shipA, t.shipE) + '</div></div>'
+    + '<div class="hr"><div class="lgd"><span><i style="border-color:var(--c)"></i>' + esc(t.lg[0]) + '</span><span><i class="t"></i>' + ton(t.lg[1].replace('목표', '적정 재고')) + '</span></div><div class="cv" id="trend"></div></div></section>';
   const stock = hero + '<div class="vrow v2">' + mstC + mixC + '</div>' + P('ps-mst', '<div class="gw">' + K.T(V.mst) + '</div>', { i: 2 }) + K.pn(Sx['ps-mix'][0], '', '<div class="mxl">' + V.mix.line.replace(/(\d)t/g, '$1톤') + '</div><div class="gw">' + K.T(V.mix.tb) + '</div>', { i: 3, unit: '톤', act: K.xlb('#ps-mix .xbtn') });
   // ── 월별 생산량
   const kn = { order: '소재 발주 마감', arrive: '소재 입고 필요', prod: '생산 계획', done: '생산 실적' };

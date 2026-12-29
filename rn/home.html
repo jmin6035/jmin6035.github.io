@@ -45,7 +45,7 @@
 @media (max-width: 1420px) { .vk b { font-size: 20px; } .vk { gap: 16px; } .hmg { grid-template-columns: 52px repeat(var(--n), 1fr) 66px; gap: 2px; } }
 </style></head><body>
 <main class="page" id="pg"></main><div class="tip" id="tip"></div>
-<script src="rn.js?v=1798432295"></script><script src="bridge.js?v=1229d"></script>
+<script src="rn.js?v=1798432295"></script><script src="bridge.js?v=1229e"></script>
 <script>
 (async function () {
   const { $, $$, esc, num, T } = RN, CUR = 'home.html';
@@ -121,7 +121,7 @@
         + '<div class="ring"><svg viewBox="0 0 132 132"><circle class="bg" cx="66" cy="66" r="' + R + '"/><circle class="fg" cx="66" cy="66" r="' + R + '" stroke-dasharray="' + C + '" stroke-dashoffset="' + C + '" data-to="' + (C * (1 - Math.min(100, pct) / 100)) + '"/>' + (td ? '<circle class="tk" cx="66" cy="66" r="' + R + '" stroke-dasharray="2 ' + (C - 2) + '" stroke-dashoffset="' + (-C * td / 100) + '"/>' : '') + '</svg><div class="in"><b>' + pct + '<small>%</small></b><span>생산 진도</span></div></div>'
         + (cur && pv != null ? '<span class="verd' + (bad ? ' bad' : '') + '">판생 계획 균등 대비 ' + (pv >= 0 ? '+' : '−') + nf(Math.abs(pv)) + '톤</span>' : '') + '</div>'
         + st.map((s) => stage(s, k)).join('')
-        + H.stock.map((t) => { const x = t[k]; return '<div class="stk"><div class="l">' + esc(t.name) + '<small>' + esc(x.cap) + (x.mn ? ' · ' + esc(x.mn) : '') + '</small></div>' + x.rows.map((r) => '<div class="kr' + (r.bad ? ' bad' : '') + '"><span class="kl">' + esc(r.l) + '</span><div class="kb"><i style="width:' + r.in + '%"></i>' + (r.ov ? '<i class="ov" style="left:' + r.in + '%;width:' + r.ov + '%"></i>' : '') + '<u style="left:' + x.xc + '%"></u></div><span class="kv"><b>' + esc(r.v) + '</b> <em>' + esc(r.pct) + '</em></span></div>').join('') + '<div class="cap"><span class="up">' + esc((x.rows[0] || {}).d1 || '') + '</span><span></span></div></div>'; }).join('')
+        + H.stock.map((t) => { const x = t[k]; return '<div class="stk"><div class="l">' + esc(t.name) + '<small>' + esc(x.cap) + (x.mn ? ' · ' + esc(x.mn) : '') + '</small></div>' + x.rows.filter((r) => !/월말/.test(r.l)).map((r) => '<div class="kr' + (r.bad ? ' bad' : '') + '"><span class="kl">' + esc(r.l) + '</span><div class="kb"><i style="width:' + r.in + '%"></i>' + (r.ov ? '<i class="ov" style="left:' + r.in + '%;width:' + r.ov + '%"></i>' : '') + '<u style="left:' + x.xc + '%"></u></div><span class="kv"><b>' + esc(r.v) + '</b> <em>' + esc(r.pct) + '</em></span></div>').join('') + '<div class="cap"><span class="up">' + esc((x.rows[0] || {}).d1 || '') + '</span><span></span></div></div>'; }).join('')
         + (H.work[k].length ? '<div class="stk wk"><div class="l">작업 가능 주문<small>기준 7일치</small></div>' + H.work[k].map((w) => { const dd = parseFloat(w.d) || 0; return '<div class="kr wr' + (w.r ? ' bad' : '') + '"><span class="kl">' + esc(w.n) + '</span><div class="kb"><i' + (w.r ? ' class="ov" style="border-radius:5px;' : ' style="') + 'width:' + Math.min(100, dd / 14 * 100).toFixed(1) + '%"></i><u style="left:50%"></u></div><span class="kv"><b>' + esc(w.d.replace('일치', '')) + '</b><em>일치</em> · ' + esc(w.v) + '톤</span></div>'; }).join('') + '</div>' : '')
         + '</section>'; };
     const chk = G.chk, kd = (l) => G.kpi.find((k) => k.l === l), MON = parseInt(H.title) || '';
