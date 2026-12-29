@@ -49,7 +49,10 @@
     const HF = HyperFormula.buildFromSheets(sheets, { licenseKey: 'gpl-v3', useColumnIndex: true, smartRounding: true });
     const o = { id, B, HF, SID: HF.getSheetId(B.sheet), BASE, ED: {}, SAVED: {}, VERS: [], CELL, hideR: new Set(B.hideR || []) };
     await loadVers(o);
-    if (o.VERS[0]) { setMany(o, o.VERS[0].edits || {}); o.SAVED = Object.assign({}, o.ED); }
+    // 12/29 사용자 '지메일 선행관리 자료로 선행관리 탭 숫자 바꿔라': 메일 값이 들어간 열(B.patch.cols)은 그 전에 저장된 고침 · 세부판매계획 이음보다 메일 값이 먼저
+    const PC = new Set((B.patch && B.patch.cols) || []);
+    if (id === 'hoeui' && PC.size) for (let i = LINKM.length - 1; i >= 0; i--) if (PC.has(LINKM[i][2])) { LINKM[i][4] = null; LINKM.splice(i, 1); }
+    if (o.VERS[0]) { const E = Object.assign({}, o.VERS[0].edits || {}); if (PC.size && String(o.VERS[0].at || '') < String(B.patch.at || '')) Object.keys(E).forEach((a) => { if (PC.has(a.match(/[A-Z]+/)[0])) delete E[a]; }); setMany(o, E); o.SAVED = Object.assign({}, o.ED); }
     BK[id] = o; return o;
   }
   async function loadVers(o) {
@@ -272,7 +275,7 @@
     monSel(); pushLinks(); BK.hoeui.SAVED = Object.assign({}, BK.hoeui.ED);   // 처음 이음 값 = 저장된 세부판매계획 그대로(고친 칸으로 세지 않음)
     $('pi-lock').hidden = true; $('pi-main').hidden = false;
     const L = [BK.hoeui.VERS[0], BK.sebu.VERS[0]].filter(Boolean).sort((x, y) => (x.at < y.at ? 1 : -1))[0];
-    $('pi-meta').textContent = `${[...new Set([BK.hoeui.B.src, BK.sebu.B.src])].join(' · ')} 회의 · 세부판매계획${L ? ` · 마지막 저장 ${kst(L.at)}${L.who ? ' ' + L.who : ''}` : ''} · 단위 톤`;
+    $('pi-meta').textContent = `${[...new Set([BK.hoeui.B.src, BK.sebu.B.src])].join(' · ')} 회의 · 세부판매계획${L ? ` · 마지막 저장 ${kst(L.at)}${L.who ? ' ' + L.who : ''}` : ''} · 단위 톤${BK.hoeui.B.patch && BK.hoeui.B.patch.note ? ' · ' + BK.hoeui.B.patch.note : ''}`;
     draw();
   }
   $('pi-form').addEventListener('submit', (e) => { e.preventDefault(); start($('pi-pw').value); });
