@@ -25,8 +25,8 @@
   // 12/20 사용자 '왜 11월밖에 없노 · 이전 건 안 나오게 되어 있나' — 회의 시트 달 묶음(16칸: 생산 판생 · RP · 경영 · 실적/계획(+3) … 판매 … 실적/계획(+10) … 재고 계획 · 실적/전망(+15)) 전부.
   //   '26.1~11월 = 실적(고칠 수 없음, 11월은 12/02 판 기준 계획 · 전망), 12월부터 = 계획(고침). '26년 묶음 시작 = HH(216) + 16 × (달 − 1), '27년 = RS(487) + 16 × (달 − 1)
   const ALLMON = [];
-  for (let m = 1; m <= 12; m++) { const S = 216 + 16 * (m - 1); ALLMON.push([`'26.${m}월`, colName(S + 3), colName(S + 10), colName(S + 15), m === 12 ? 'BJ' : null, m <= 10 ? 'act' : m === 11 ? 'fc' : 'plan']); }
-  for (let m = 1; m <= 12; m++) { const S = 487 + 16 * (m - 1); ALLMON.push([`'27.${m}월`, colName(S + 3), colName(S + 10), colName(S + 15), m === 1 ? 'BS' : null, 'plan']); }
+  for (let m = 1; m <= 12; m++) { const S = 216 + 16 * (m - 1); ALLMON.push([`'26.${m}월`, colName(S + 3), colName(S + 10), colName(S + 15), null, m <= 10 ? 'act' : m === 11 ? 'fc' : 'plan']); }
+  for (let m = 1; m <= 12; m++) { const S = 487 + 16 * (m - 1); ALLMON.push([`'27.${m}월`, colName(S + 3), colName(S + 10), colName(S + 15), null, 'plan']); }
   let MR = [9, 13];   // 보는 달(ALLMON 번호): 기본 '26.10월 ~ '27.2월
   try { const x = JSON.parse(localStorage.getItem('cgl-pi-mon') || 'null'); if (Array.isArray(x) && x.length === 2 && x[0] >= 0 && x[1] < ALLMON.length && x[0] <= x[1]) MR = x; } catch (e) { /* 기본 */ }
   let MON = ALLMON.slice(MR[0], MR[1] + 1);
@@ -276,7 +276,7 @@
     monSel(); pushLinks(); BK.hoeui.SAVED = Object.assign({}, BK.hoeui.ED);   // 처음 이음 값 = 저장된 세부판매계획 그대로(고친 칸으로 세지 않음)
     $('pi-lock').hidden = true; $('pi-main').hidden = false;
     const L = [BK.hoeui.VERS[0], BK.sebu.VERS[0]].filter(Boolean).sort((x, y) => (x.at < y.at ? 1 : -1))[0];
-    $('pi-meta').textContent = `${[...new Set([BK.hoeui.B.src, BK.sebu.B.src])].join(' · ')} 회의 · 세부판매계획${L ? ` · 마지막 저장 ${kst(L.at)}${L.who ? ' ' + L.who : ''}` : ''} · 단위 톤${BK.hoeui.B.patch && BK.hoeui.B.patch.note ? ' · ' + BK.hoeui.B.patch.note : ''}`;
+    $('pi-meta').textContent = `${BK.hoeui.B.src} 회의${L ? ` · 마지막 저장 ${kst(L.at)}${L.who ? ' ' + L.who : ''}` : ''} · 단위 톤${BK.hoeui.B.patch && BK.hoeui.B.patch.note ? ' · ' + BK.hoeui.B.patch.note : ''}`;
     draw();
   }
   $('pi-form').addEventListener('submit', (e) => { e.preventDefault(); start($('pi-pw').value); });

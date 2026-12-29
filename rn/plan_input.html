@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>선행관리 · 세부판매 시트 · 가동포털</title>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>선행관리 · 가동포털</title>
 <link rel="stylesheet" href="rn.css?v=1798431978">
 <style>
 /* 선행관리 · 세부판매 시트 — 이 화면에만 쓰는 모양 */
@@ -59,7 +59,7 @@ table.pt { border-collapse: separate; border-spacing: 0; width: 100%; table-layo
 @media (max-width: 1420px) { .pt .c0 { width: 132px; } table.pt { font-size: 12.5px; } .pt th, .pt td { padding: 0 2px; } .ks > div { padding: 12px 10px 11px 12px; } .ks .v b { font-size: 21px; } .ks .v em { font-size: 13.5px; } .ks .s { font-size: 13px; } .pt tr.g th i { display: none; } .pt td .lk i { margin-left: 1px; } .bar { gap: 7px; padding: 10px 12px; } }
 </style></head><body>
 <main class="page" id="pg"></main>
-<script src="rn.js?v=1798432295"></script><script src="viz.js?v=1798431978"></script><script src="bridge.js?v=1229o"></script>
+<script src="rn.js?v=1798432295"></script><script src="viz.js?v=1798431978"></script><script src="bridge.js?v=1229p"></script>
 <script>
 (async function () {
   const { $, $$, esc, num, T } = RN, CUR = 'plan_input.html';
@@ -108,10 +108,10 @@ table.pt { border-collapse: separate; border-spacing: 0; width: 100%; table-layo
       return '<tr class="' + cls + '" style="--e:var(--' + E + ')"><th class="c0">' + (r.pl ? '<i>' + esc(r.pl) + '</i>' : '') + esc(r.n) + '</th>' + tds + '</tr>'; }).join('');
     const opt = (sel) => S.mon.map((m) => '<option value="' + esc(m.v) + '"' + (m.v === sel ? ' selected' : '') + '>' + esc(m.t) + '</option>').join('');
     const hist = S.hist ? '<table class="ht"><thead><tr>' + S.hist.head.map((h) => '<th>' + esc(h) + '</th>').join('') + '</tr></thead><tbody>' + S.hist.rows.map((r) => '<tr>' + r.map((c) => '<td>' + esc(c) + '</td>').join('') + '</tr>').join('') + '</tbody></table>' : '<p>' + esc(S.idle) + '</p>';
-    pg.innerHTML = '<div class="ph' + (first ? ' en' : '') + '"><h1>선행관리 · 세부판매 시트</h1><span class="as">' + (SD ? '업데이트 <b>' + esc(SD.date) + '</b> · ' : '') + esc(S.meta) + (SD ? ' · 주기 ' + esc(SD.cycle) : '') + '</span><span class="sp"></span><a class="btn" href="../sheetbook.html#hoeui">엑셀 · 회의</a><a class="btn" href="../sheetbook.html#sebu">엑셀 · 세부판매계획</a></div>'
+    pg.innerHTML = '<div class="ph' + (first ? ' en' : '') + '"><h1>선행관리</h1><span class="as">' + (SD ? '업데이트 <b>' + esc(SD.date) + '</b> · ' : '') + esc(S.meta) + (SD ? ' · 주기 ' + esc(SD.cycle) : '') + '</span><span class="sp"></span><a class="btn" href="../sheetbook.html#hoeui">엑셀 · 회의</a></div>'
       + RN.tabs(NAV, gi, CUR) + lg + ks
       + '<section class="card sh' + (first ? ' en' : '') + '" style="--i:2"><div class="bar"><span class="lb">보는 달</span><select id="m0" aria-label="처음 달">' + opt(S.m0) + '</select><span class="lb">~</span><select id="m1" aria-label="끝 달">' + opt(S.m1) + '</select><span class="chg">' + esc(S.chg) + '</span><input type="text" id="note" maxlength="60" placeholder="메모" aria-label="저장 메모" value="' + esc(S.note) + '"><button class="btn pri" type="button" id="save"' + (S.saveOff ? ' disabled' : '') + '>저장</button><button class="btn" type="button" id="undo"' + (S.undoOff ? ' disabled' : '') + '>되돌리기</button>' + (S.msg ? '<span class="msg">' + esc(S.msg) + '</span>' : '')
-      + '<div class="lgd"><span><i></i>입력 칸</span><span><i style="border-style:dashed;border-color:var(--warn);background:var(--warn-soft)"></i>세부판매계획 연결</span><span><i style="background:color-mix(in srgb, var(--ink) 5%, var(--card))"></i>실적 · 전망</span></div></div>'
+      + '<div class="lgd"><span><i></i>입력 칸</span><span><i style="background:color-mix(in srgb, var(--ink) 5%, var(--card))"></i>실적 · 전망</span></div></div>'
       + '<div class="fx"><span class="ad" id="fa">' + esc(FX[0]) + '</span><span class="fl">fx</span><span class="fi" id="fi">' + esc(FX[1]) + '</span><span class="rd" id="fr">' + esc(FX[2]) + '</span></div>'
       + '<table class="pt"><thead>' + head + '</thead><tbody>' + body + '</tbody></table></section>'
       + '<section class="card hist' + (first ? ' en' : '') + '" style="--i:3"><h2>조정 이력</h2>' + hist + '</section>';
