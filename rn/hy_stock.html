@@ -89,7 +89,7 @@ table.xt { border-collapse: separate; border-spacing: 0; width: 100%; font-size:
 </style></head><body>
 <main class="page" id="pg"></main>
 <script src="../engine/crypto.js"></script>
-<script src="rn.js?v=1798432295"></script><script src="bridge.js?v=1229x"></script><script src="viz.js?v=1798431978"></script>
+<script src="rn.js?v=1798432295"></script><script src="bridge.js?v=1229y"></script><script src="viz.js?v=1798431978"></script>
 <script>
 const K = (function () {
   const esc = RN.esc, $ = RN.$, $$ = RN.$$;
@@ -262,7 +262,7 @@ const X = (function () {
   $('#pg').innerHTML = '<div class="ph en"><h1>재고 현황</h1><span class="as">' + esc(String(V.as).split(' + ')[0].replace('실제', '실적')).replace(/(\d+\/\d+)/, '<b>$1</b>') + '</span><span class="sp"></span>' + K.segH('ent', ['전체', '도금', '컬러']) + K.xlb('#s-stock .xbtn') + '</div>'
     + RN.tabs(NAV, gi, CUR)
     + vtop + (MODE === 'ship' ? K.pn('출하', '끝 = 월 계획 · 세로선 = 오늘까지 기준' + (V.c3 ? ' · ' + V.c3 : ''), '<div class="gw">' + shipT + '</div>', { i: 2, unit: '톤' }) : K.pn('제품 재고', '계 = 선행관리 적정재고 대비 · 그룹 = 목표 일수 × 하루 판매 대비 · 띠 = 정상 90~130%' + (V.c3s ? ' · ' + V.c3s : ''), '<div class="gw">' + stockT + '</div>', { i: 1, unit: '톤' }))
-    + fold('기준·사양', R.sum, '<h3>재고 기준</h3><ul class="ul">' + R.ul.map((l) => '<li>' + l + '</li>').join('') + V.notes.map((n) => '<li>' + esc(n) + '</li>').filter((x, i, a) => a.indexOf(x) === i).join('') + '</ul><h3>상한 · 목표 일수<small>' + esc(R.n1) + '</small></h3><div class="gw">' + K.T(R.t1) + '</div><h3>계획재 사양표<small>' + esc(R.specSum) + '</small></h3><div class="gw mx" style="--mx:420px">' + K.T(R.spec, { sum: (r) => /ref-g/.test(r.c || '') }) + '</div><h3>일별 배치 기준</h3><div class="gw">' + K.T(R.rule, { cc: (c, ci) => ci === 2 ? 'wr' : '' }) + '</div><h3>추가 필요 자료</h3><div class="gw">' + K.T(R.need, { cc: (c, ci) => ci >= 1 ? 'wr' : '' }) + '</div>');
+    + fold('기준·사양', R.sum, '<h3>재고 기준</h3><ul class="ul">' + R.ul.filter((l) => !/재계획|주말|상한|계획 출고|예상/.test(l)).map((l) => '<li>' + l + '</li>').join('') + V.notes.filter((n) => !/재계획|주말|상한|계획 출고|예상/.test(n)).map((n) => '<li>' + esc(n) + '</li>').filter((x, i, a) => a.indexOf(x) === i).join('') + '</ul><h3>상한 · 목표 일수<small>' + esc(R.n1) + '</small></h3><div class="gw">' + K.T(R.t1) + '</div><h3>계획재 사양표<small>' + esc(R.specSum) + '</small></h3><div class="gw mx" style="--mx:420px">' + K.T(R.spec, { sum: (r) => /ref-g/.test(r.c || '') }) + '</div><h3>일별 배치 기준</h3><div class="gw">' + K.T(R.rule, { cc: (c, ci) => ci === 2 ? 'wr' : '' }) + '</div><h3>추가 필요 자료</h3><div class="gw">' + K.T(R.need, { cc: (c, ci) => ci >= 1 ? 'wr' : '' }) + '</div>');
   let kind = MODE, ent = '전체';
   const paint = () => { apply(); };
   const apply = () => { const e = ent === '도금' ? 'G' : ent === '컬러' ? 'C' : ''; $$('[data-e]').forEach((x) => { x.hidden = !!e && x.dataset.e !== e && !(x.dataset.e === '' && x.tagName === 'TR' && false); }); $$('tr[data-e=""]').forEach((x) => { x.hidden = !!e; });
