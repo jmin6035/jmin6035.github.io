@@ -198,7 +198,7 @@
   /* 주차 미정 주문(12/28 검수 17:05 틀림: 같은 주문을 3~5주차마다 다시 세어 합 7,613톤, 실제 5,218톤): 가까운 주차의 부족부터 채움 — 한 주문은 한 주차에만. 화면은 '부족 중 주문 있음 / 없음' 두 칸으로(12/29 읽기 시험: 주차 미정 주문 한 칸은 뜻을 모름) */
   window.WSELM_SHEET = (i) => { const pool = new Map(), k = (gk, l, pk) => gk + '|' + l + '|' + pk; let out;
     D.orders.forEach((o) => { if (!wOf(o)) pool.set(k(gkO(o), o.l, o.pk), (pool.get(k(gkO(o), o.l, o.pk)) || 0) + tg(o)); });
-    for (let j = 0; j <= i; j++) { const z = SH(j); if (!CLOSED.has(D.weeks[j].k)) z.G.forEach((l) => l.gs.forEach((g) => g.rows.forEach((r) => { const q = k(r.gk, r.l, r.pk), u = Math.min(Math.round(pool.get(q) || 0), r.lack); if (u > 0) { if (j === i) r.f = u; pool.set(q, pool.get(q) - u); } }))); if (j === i) out = z; }
+    for (let j = 0; j <= i; j++) { const z = SH(j); if (!CLOSED.has(D.weeks[j].k)) z.G.forEach((l) => l.gs.forEach((g) => g.rows.forEach((r) => { const q = k(r.gk, r.l, r.pk), u = Math.min(Math.round(pool.get(q) || 0), r.lack); if (j === i) r.av = Math.round(pool.get(q) || 0); if (u > 0) { if (j === i) r.f = u; pool.set(q, pool.get(q) - u); } }))); if (j === i) out = z; }
     return out; };
   window.WSELM_PAST = () => { const L = Object.values(HIST).filter((h) => !D.weeks.some((w) => w.k === h.a)).map((h) => ({ k: h.a, h })); D.weeks.forEach((w, i) => { if (CLOSED.has(w.k)) L.push({ k: w.k, i }); });
     return L.filter((x) => x.i != null || !D.weeks.some((w) => w.k === x.k) || CLOSED.has(x.k)).sort((a, b) => (a.k < b.k ? 1 : -1)).map((x) => { const i = D.weeks.findIndex((w) => w.k === x.k), t = x.h ? x.h.rows : null, w = x.h || D.weeks[i];
