@@ -58,3 +58,4 @@ dialog.d-wide .d-wh { display: flex; justify-content: space-between; align-items
 .d-scr { border: 1px solid var(--line); background: #fff; border-radius: 8px; height: 30px; padding: 0 10px; font: inherit; font-size: 13px; color: var(--ink2); cursor: pointer; margin-left: 10px; }
 .d-scr.bad b:last-child { color: var(--bad); }
 .d-t td i.sm { display: block; font-style: normal; font-size: 11.5px; color: var(--bad); font-weight: 650; }
+.d-t td i.sv { display: block; font-style: normal; font-size: 11.5px; color: var(--ink2); font-weight: 600; }
