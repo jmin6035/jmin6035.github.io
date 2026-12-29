@@ -72,7 +72,7 @@
     const ps = (list || []).map((x) => S.po[x]).filter(Boolean); if (!ps.length) return null;
     const ord = ps.reduce((a, p) => a + (p.ordT || 0), 0), got = ps.reduce((a, p) => a + (p.gotT || 0), 0);
     if (ps.every((p) => p.done)) return { t: '입고 완료', s: '소재 매치 전', k: 'pt', in: 1 };   // 12/29 사용자 '입고완료/소재 매치 전 으로'
-    if (got > 0.05) return { t: `입고 ${n1(got)} / 발주 ${n1(ord)}톤`, k: 'pt' };
+    if (got > 0.05) return { t: `입고 ${n1(got)} / 발주 ${n1(ord)}톤`, k: 'pt', got: 1 };
     const p = ps.filter((x) => !x.done).sort((a, b) => String(a.dle || '9').localeCompare(String(b.dle || '9')))[0], a0 = (p.arr || [])[0] || [];
     const stg = p.cls === 'POSCO' && a0[2] ? `포스코 ${a0[2]}` : `${String(p.sup || '발주').replace(/\(주\)|주식회사/g, '').trim()} 미입고`;
     const today = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10), late = p.dle && p.dle < today, ds = (p.arr || []).map((x) => x[0]).filter(Boolean).sort();
@@ -80,20 +80,23 @@
   }
   function mat(o) {
     if (o.mch >= req(o) - 0.05) return { t: '매치', k: 'ok' };
-    const c = S.cx[o.id.replace(/-(?=[^-]*$)/, '|')] || {}, pg = !!c.pg, part = o.mch > 0.05 ? `${n0(o.mch)}톤 매치` : '', w = (r) => (part ? Object.assign({}, r, { s: r.in ? part : part + (r.s ? ' · ' + r.s : '') }) : r);
-    if (pg) {
-      if ((S.grem || {})[c.pg] != null && S.grem[c.pg] <= 0.5) {
-        if (part || pgLeft(o, c)) return { t: '도금 완료', s: part || '입고 대기', k: 'pt' };
-        const x = DT[o.id.replace(/-(?=[^-]*$)/, '|')] || []; return x[7] ? w({ t: '자가재 생산 대기', k: 'pt' }) : { t: '소재 발주번호 없음', k: 'no' };   // 12/29 사용자 '도금 지시 예정일 지워라'
+    const key = o.id.replace(/-(?=[^-]*$)/, '|'), c = S.cx[key] || {}, part = o.mch > 0.05 ? `${n0(o.mch)}톤 매치` : '', w = (r) => (part ? Object.assign({}, r, { s: r.in ? part : part + (r.s ? ' · ' + r.s : '') }) : r);
+    // 12/29 사용자 'PGC 맞냐': PGCX 계약은 도금 → 컬러가 같은 계약번호(MES 도금 · 컬러 미결 주문 표 둘 다에 있음) — 자가재 = 같은 계약의 도금 단계, 도금 소재(F/H) 발주는 그 도금 계약에 걸림
+    const pgk = c.pg || (/^PG/.test(o.id) && (S.gx[key] || (S.grem || {})[key] != null) ? key : '');
+    if (pgk) {
+      if ((S.grem || {})[pgk] != null && S.grem[pgk] <= 0.5) {
+        if (part || pgLeft(o, Object.assign({}, c, { pg: pgk }))) return { t: '도금 완료', s: part || '입고 대기', k: 'pt' };
+        const x = DT[key] || []; return x[7] ? w({ t: '자가재 생산 대기', k: 'pt' }) : { t: '소재 발주번호 없음', k: 'no' };   // 12/29 사용자 '도금 지시 예정일 지워라'
       }
-      const st = poSt((S.gx[c.pg] || {}).po);
-      if (st && !st.in) return w(Object.assign({}, st, { t: '도금 소재 ' + st.t }));
-      return w({ t: '자가재 생산 대기', k: 'pt' });
+      const st = poSt((S.gx[pgk] || {}).po);
+      if (st && !st.in && !st.got) return w(Object.assign({}, st, { t: '도금 소재 ' + st.t }));   // F/H 가 아직 하나도 안 들어옴
+      return w({ t: '자가재 생산 대기', s: st && st.got ? 'F/H ' + st.t : '', k: 'pt' });          // 12/29 사용자 'f/h 로 들어왔으면 자가재 생산 대기'
     }
     const st = poSt(c.po);
     if (st) return w(st);
-    if (c.a1) return w({ t: '자가재', s: `소재 발주 ${c.a1} · 도금 계약 연결 없음`, k: 'pt' });   // 자사 도금 발주(A1)인데 같은 번호의 도금 계약을 못 찾음
-    if (c.pno) return w({ t: `소재 발주 ${c.pno}`, s: '진행 중 발주 없음', k: 'pt' });             // 발주번호는 있으나 미결 발주 표에 없음(닫힌 발주)
+    // 12/29 사용자 'P2ZZ 이건 뭔지 · 진행 중 발주 없음은 뭔지 알 수가 있어야지': 발주번호 · 내부 말을 적지 않음
+    if (c.a1) return w({ t: '자가재 생산 대기', k: 'pt' });                                      // 컬러 소재가 자사 도금 제품(A1 발주) — 아직 컬러에 매치 전
+    if (c.pno) return w({ t: '입고 완료', s: '소재 매치 전', k: 'pt', in: 1 });                  // 발주가 미결 발주 표에서 빠짐 = 발주 종결(다 들어옴)
     return part ? { t: part, k: 'pt' } : { t: '소재 발주번호 없음', k: 'no' };
   }
   window.WSELM_MATALL = () => D.orders.map((o) => [o.id, o.l, wOf(o) || '', mat(o)]);   // 검사용(읽기만)
