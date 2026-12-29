@@ -188,7 +188,7 @@
         g += dl.map((d) => `<text x="${X(d)}" y="${H - 9}" text-anchor="middle" font-size="11.5" fill="var(--ink-3)">${md(d)}</text>`).join(''); }
       if (today > d0 && today < dEnd) g += `<line x1="${X(today)}" x2="${X(today)}" y1="${T}" y2="${H - B}" stroke="var(--brand-2)" opacity=".6"/><text x="${X(today) + 4}" y="${T - 7}" font-size="11" fill="var(--brand-2)">오늘</text>`;
       const MX = pl === 'C' ? (O.stockMax || {})['컬러 제품'] : null;   // 공장 월말 최대('27 판생그룹 목표): 도금은 판매재만 기준이라 선 대신 글로
-      if (MX && MX <= sc.hi) g += `<line x1="${L}" x2="${Wd - R}" y1="${Y(MX)}" y2="${Y(MX)}" stroke="var(--bad)" stroke-width="1.4" stroke-dasharray="6 4"/><text x="${(L + Wd - R) / 2}" y="${Y(MX) + 15}" text-anchor="middle" font-size="11.5" fill="var(--bad)" stroke="var(--surface)" stroke-width="3" paint-order="stroke">월말 최대 ${n0(MX)}t('27 목표)</text>`;
+      if (MX && MX <= sc.hi) g += `<line x1="${L}" x2="${Wd - R}" y1="${Y(MX)}" y2="${Y(MX)}" stroke="var(--bad)" stroke-width="1.4" stroke-dasharray="6 4"/><text x="${(L + Wd - R) / 2}" y="${Y(MX) + 15}" text-anchor="middle" font-size="11.5" fill="var(--bad)" stroke="var(--surface)" stroke-width="3" paint-order="stroke">적정재고 ${n0(MX)}t(선행관리)</text>`;
       g += `<path class="li" d="M${plan.map(([d, v]) => `${X(d).toFixed(1)},${Y(v).toFixed(1)}`).join('L')}" fill="none" stroke="var(--brand)" stroke-width="2.4" stroke-linejoin="round"/>`;
       g += plan.slice(1).map(([d, v]) => `<circle data-s="p" cx="${X(d).toFixed(1)}" cy="${Y(v).toFixed(1)}" r="2.6" fill="var(--brand)"><title>${md(d)} 주말 계획 ${n0(v)}t</title></circle>`).join('');
       const LB = (x, y, t, c) => `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="middle" font-size="12.5" font-weight="700" fill="${c}" stroke="var(--surface)" stroke-width="3.5" paint-order="stroke">${t}</text>`;
@@ -202,7 +202,7 @@
       const tot = pl === 'G' ? (AD[a[0]] || {})['도금 제품(판매재)'] != null ? AD[a[0]]['도금 제품(판매재)'] + (AD[a[0]]['도금 제품(자가재)'] || 0) : null : (AD[a[0]] || {})['컬러 제품'], un = tot != null ? tot - a[1] : 0;
       g += LB(X(a[0]), Y(a[1]) + 18, k1(a[1]), 'var(--s3)');                     // 실제 마지막 값
       return `<div class="st-chart"><h3>${K.nm} <small style="font-weight:500;color:var(--ink-3)">${K.sub}</small></h3>
-        <div class="st-s" style="margin:2px 0 4px"><b class="st-n">${n0(tot != null ? tot : a[1])}t</b> 실제 ${md(a[0])} 말${Math.abs(un) >= 0.5 ? ` · 그룹 합 ${n0(a[1])}t ${un >= 0 ? '+' : '−'} 그룹 미지정 ${n0(Math.abs(un))}t` : ''} (그룹 합 ${md(d0)} 대비 ${a[1] >= ad[0][1] ? '+' : ''}${n0(a[1] - ad[0][1])}t)${pl === 'G' && (O.stockMax || {})['도금 제품(판매재)'] ? ` · 판매재 재고 상한 ${n0(O.stockMax['도금 제품(판매재)'])}t` : ''}</div>
+        <div class="st-s" style="margin:2px 0 4px"><b class="st-n">${n0(tot != null ? tot : a[1])}t</b> 실제 ${md(a[0])} 말${Math.abs(un) >= 0.5 ? ` · 그룹 합 ${n0(a[1])}t ${un >= 0 ? '+' : '−'} 그룹 미지정 ${n0(Math.abs(un))}t` : ''} (그룹 합 ${md(d0)} 대비 ${a[1] >= ad[0][1] ? '+' : ''}${n0(a[1] - ad[0][1])}t)${pl === 'G' && (O.stockMax || {})['도금 제품(판매재)'] ? ` · 판매재 적정재고 ${n0(O.stockMax['도금 제품(판매재)'])}t` : ''}</div>
         <svg viewBox="0 0 ${Wd} ${H}" class="cv" role="img" aria-label="${K.nm} 전체 재고 추이">${g}</svg></div>`;
     };
     const plants = ['G', 'C'].filter((pl) => inS(pl)).map(plant).join('');
@@ -489,7 +489,7 @@
     const ks = Object.keys(D);
     return `<h3 class="ref-h">재고 기준</h3><ul class="iv-ul">
       <li><b>목표(점선)</b> = TF 목표 일수 × 다음 달 하루 판매 · <b>정상 범위</b> = 목표의 90%~상한 · <b>상한 초과</b> = 상한 일수를 넘는 재고 · <b>안전재고(붉은 점선)</b> 아래 = 부족 위험</li>
-      <li><b>제품 재고 목표</b> = '27 판생그룹 월말 최대(${Object.entries(MX).map(([k, v]) => `${esc(k)} ${n0(v)}t`).join(' · ')})</li>
+      <li><b>제품 재고 목표</b> = 선행관리 적정재고(${Object.entries(MX).map(([k, v]) => `${esc(k)} ${n0(v)}t`).join(' · ')})</li>
       <li><b>제품 재고</b> = 매일 갱신: 전일 말 실제 재고(판매생산속보 원천 표) + 아침 재계획 생산 − 계획 출고(가동 캘린더 재고와 같은 값). 실제(초록 선) = 판매생산속보 원천 표 부서별 날짜별 합계</li>
       <li><b>자가재</b> = 기초재고(재고현황 월말) + 도금 입고 − 컬러 출고(생산일 8일 전) · 목표 없음(부족해지지 않게) · 속보에 강종별 값이 없어 실제 선은 합계만</li>
       <li>구매 소재(F/H · 컬러 소재) 재고·입고·발주 = <a href="matcal.html">소재 관제</a> · <a href="procure.html">발주</a></li></ul>
