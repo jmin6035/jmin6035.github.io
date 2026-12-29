@@ -45,7 +45,7 @@
 @media (max-width: 1420px) { .vk b { font-size: 20px; } .vk { gap: 16px; } .hmg { grid-template-columns: 52px repeat(var(--n), 1fr) 66px; gap: 2px; } }
 </style></head><body>
 <main class="page" id="pg"></main><div class="tip" id="tip"></div>
-<script src="rn.js?v=1798432295"></script><script src="bridge.js?v=1229i"></script>
+<script src="rn.js?v=1798432295"></script><script src="bridge.js?v=1229l"></script>
 <script>
 (async function () {
   const { $, $$, esc, num, T } = RN, CUR = 'home.html';
@@ -94,7 +94,7 @@
     if (o.target) s += '<line class="tg" x1="' + PL + '" x2="' + (W - PR) + '" y1="' + Y(o.target) + '" y2="' + Y(o.target) + '"/><text class="tgt" x="' + (W - PR + 8) + '" y="' + (Y(o.target) - 6) + '">판생 계획</text><text class="tgt" x="' + (W - PR + 8) + '" y="' + (Y(o.target) + 10) + '">' + nf(o.target) + '</text>';
     if (o.target) s += '<line class="pace" x1="' + PL + '" y1="' + Y(0) + '" x2="' + X(n - 1) + '" y2="' + Y(o.target) + '"/>';
     if (la >= 0) { const d = P(0, la), len = Math.round(iw * 1.6); s += '<path class="area fade" d="' + d + 'L' + X(la) + ' ' + Y(0) + 'L' + X(0) + ' ' + Y(0) + 'Z"/><path class="ln draw" style="--len:' + len + '" d="' + d + '"/>'; }
-    if (la >= 0) s += '<line class="td" x1="' + X(la) + '" x2="' + X(la) + '" y1="' + PT + '" y2="' + (PT + H1 + GAP + H2) + '"/><circle class="dot fade" cx="' + X(la) + '" cy="' + Y(cum[la]) + '" r="4.5"/><text class="now fade" x="' + (X(la) - 8) + '" y="' + (Y(cum[la]) - 10) + '" text-anchor="end">' + nf(cum[la]) + '</text>';
+    if (la >= 0) s += '<line class="td" x1="' + X(la) + '" x2="' + X(la) + '" y1="' + PT + '" y2="' + (PT + H1 + GAP + H2) + '"/><circle class="dot fade" cx="' + X(la) + '" cy="' + Y(cum[la]) + '" r="4.5"/><text class="now fade" x="' + (X(la) - 8) + '" y="' + (Y(cum[la]) - 10) + '" text-anchor="end">' + nf(o.total || cum[la]) + '</text>';
     const B0 = PT + H1 + GAP + H2; s += '<line class="ax" x1="' + PL + '" x2="' + (W - PR) + '" y1="' + B0 + '" y2="' + B0 + '"/>';
     act.forEach((v, i) => { if (i > la) return; const h = v / dmax * H2; s += '<rect class="bar ' + (i <= la ? 'ba' : 'bp') + '" style="animation-delay:' + (i * 14 + 200) + 'ms" x="' + (X(i) - bw * .34) + '" y="' + (B0 - h) + '" width="' + (bw * .68) + '" height="' + Math.max(h, v ? 1.5 : 0) + '" rx="2"/>'; });
     o.days.forEach((d, i) => { if (i % 3 === 0 || i === n - 1) s += '<text x="' + X(i) + '" y="' + (B0 + 15) + '" text-anchor="middle"' + (d.we ? ' style="fill:var(--bad)"' : '') + '>' + d.d + '</text>'; });
@@ -126,14 +126,14 @@
         + '</section>'; };
     const chk = G.chk, kd = (l) => G.kpi.find((k) => k.l === l), MON = parseInt(H.title) || '';
     const panTg = (p) => p ? num((p.cap[1] || '').replace(/^[^\d]*/, '')) : 0;
-    const panGap = (key, p) => { const c = G.cal; if (!c || !p) return null; const d = c.tot[key] || [], tg = panTg(p); if (!tg || c.la < 0) return null; return d.slice(0, c.la + 1).reduce((a, v) => a + v, 0) - tg * (c.la + 1) / d.length; };
-    const vcard = (k, nm, key, kp, i) => { const c = G.cal, d = c.tot[key] || [], la = c.la, act = d.slice(0, la + 1).reduce((a, v) => a + v, 0), ps = (st.find((s) => s.name === '생산') || {})[k], tg = panTg(ps), gap = panGap(key, ps), bad = gap != null && gap < 0;
+    const panGap = (key, p) => { const c = G.cal; if (!c || !p) return null; const d = c.tot[key] || [], tg = panTg(p); if (!tg || c.la < 0) return null; return (num(p.val) || d.slice(0, c.la + 1).reduce((a, v) => a + v, 0)) - tg * (c.la + 1) / d.length; };
+    const vcard = (k, nm, key, kp, i) => { const c = G.cal, d = c.tot[key] || [], la = c.la, ps = (st.find((s) => s.name === '생산') || {})[k], act = (ps && num(ps.val)) || d.slice(0, la + 1).reduce((a, v) => a + v, 0),   /* 12/29: 실적 누계 = 아래 생산 칸과 같은 값(코일 톤 합 한 번 반올림 = 속보) — 일별 정수 합은 1톤 어긋남 */ tg = panTg(ps), gap = panGap(key, ps), bad = gap != null && gap < 0;
       return '<section class="card vc ' + (k === 'g' ? 'G' : 'C') + ' en" style="--i:' + i + '"><div class="vh"><h2>' + nm + ' 누계 생산<small>톤</small></h2><div class="vlg"><span><i></i>실적</span><span><i class="t"></i>판생 계획 균등</span><span><i class="g"></i>판생 계획</span></div></div>'
         + '<div class="vk"><div><span>실적 누계</span><b>' + nf(act) + '<small>톤</small></b></div><div><span>판생 계획</span><b>' + (tg ? nf(tg) : '–') + '<small>톤</small></b></div><div><span>진도율</span><b>' + (tg ? Math.round(act / tg * 100) : '–') + '<small>%</small></b></div><div class="' + (bad ? 'bad' : 'ok') + '"><span>판생 계획 균등 대비</span><b>' + (gap == null ? '–' : (gap >= 0 ? '+' : '−') + nf(Math.abs(gap))) + '<small>톤</small></b></div></div>'
-        + '<div class="chost" data-k="' + key + '" data-nm="' + nm + '" data-t="' + tg + '" data-l="' + la + '"></div></section>'; };
+        + '<div class="chost" data-k="' + key + '" data-nm="' + nm + '" data-t="' + tg + '" data-l="' + la + '" data-a="' + act + '"></div></section>'; };
     const viz = () => '<div class="viz">' + vcard('g', '도금', '도금 합계', kd('도금 생산'), 2) + vcard('c', '컬러', '컬러 합계', kd('컬러 생산'), 2) + '</div>';
     const heat = (c) => { let h = '<section class="card hm en" style="--i:3"><div class="vh"><h2>라인별 일 생산<small>톤 · 진할수록 많음</small></h2><div class="vlg"><span style="display:inline-flex;align-items:center;gap:6px"><b style="width:16px;height:12px;border-radius:3px;background:var(--ink2);display:inline-block"></b>실적</span><span style="display:inline-flex;align-items:center;gap:6px"><b style="width:16px;height:12px;border-radius:3px;background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--ink) 16%,transparent) 0 5px,transparent 5px 10px);display:inline-block"></b>정지</span></div></div><div class="hmg" style="--n:' + c.days.length + '"><span></span>' + c.days.map((d) => '<span class="hd' + (d.we ? ' we' : '') + (d.tdy ? ' tdy' : '') + '">' + d.d + '</span>').join('') + '<span></span>';
-      c.order.forEach((ln) => { const L = c.lines[ln], mx = Math.max(...L.v, 1), sum = L.v.slice(0, c.la + 1).reduce((a, v) => a + v, 0), cls = /CGL/.test(ln) ? 'G' : 'C';
+      c.order.forEach((ln) => { const L = c.lines[ln], mx = Math.max(...L.v, 1), psL = ((st.find((x) => x.name === '생산') || {})[/CGL/.test(ln) ? 'g' : 'c'] || { subs: [] }).subs.find((r) => r.n === ln), sum = (psL && num(String(psL.v).split('/')[0])) || L.v.slice(0, c.la + 1).reduce((a, v) => a + v, 0), cls = /CGL/.test(ln) ? 'G' : 'C';
         h += '<span class="hl">' + esc(ln) + '</span>' + L.v.map((v0, i) => { const pl = i > c.la, v = pl ? 0 : v0, z = !v; if (pl) return '<span class="hc ' + cls + ' z" style="--d:' + i + ';--o:0"></span>'; return '<span class="hc ' + cls + (z ? ' z' : pl ? ' pl' : '') + (c.days[i].tdy ? ' tdy' : '') + '" style="--d:' + i + ';--o:' + (z ? (L.z[i] ? 1 : .35) : (.22 + .78 * v / mx).toFixed(2)) + '" data-tip="' + esc(ln) + ' · ' + MON + '/' + c.days[i].d + ' ' + (z ? (L.z[i] ? '정지' : '생산 없음') : '실적') + '|' + (z ? '–' : nf(v) + '톤') + '"></span>'; }).join('') + '<span class="ht">' + nf(sum) + '<small>톤</small></span>'; });
       return h + '</div></section>'; };
     pg.innerHTML = '<div class="ph' + (first ? ' en' : '') + '"><h1>' + esc(H.title) + '</h1><span class="as">' + esc(H.asof).replace(/(\d+\/\d+)/, '<b>$1</b>') + '</span><span class="sp"></span><div class="seg" id="mon">' + H.months.map((m) => '<button data-mi="' + esc(m.mi) + '" aria-pressed="' + m.on + '">' + esc(m.t) + '</button>').join('') + '</div></div>'
@@ -143,7 +143,7 @@
       + ent('g', '도금', '1CGL · 2CGL', kd('도금 생산'), 4) + ent('c', '컬러', '1 ~ 4CCL', kd('컬러 생산'), 5)
       + '<div class="lg en" style="--i:4"><span><i></i>판생 계획 균등(오늘까지)</span><span><i class="r"></i>판생 계획</span><span><i class="r"></i>재고 상한</span><span class="bd">빨강 = 상한 초과 · 7일치 미만</span></div>';
     RN.ink(); RN.seg($('#mon')); RN.count(pg);
-    $$('.chost').forEach((h) => chart(h, { name: h.dataset.nm, mon: MON, days: G.cal.days, daily: G.cal.tot[h.dataset.k] || [], last: +h.dataset.l, target: +h.dataset.t }));
+    $$('.chost').forEach((h) => chart(h, { name: h.dataset.nm, mon: MON, days: G.cal.days, daily: G.cal.tot[h.dataset.k] || [], last: +h.dataset.l, target: +h.dataset.t, total: +h.dataset.a || 0 }));
     const tip = $('#tip'); $$('.hc').forEach((c) => { c.addEventListener('mousemove', (e) => { const [a, b] = c.dataset.tip.split('|'); tip.innerHTML = '<span>' + esc(a) + '</span><b>' + esc(b) + '</b>'; tip.classList.add('on'); tip.style.left = Math.min(innerWidth - tip.offsetWidth - 12, e.clientX + 14) + 'px'; tip.style.top = (e.clientY + 16) + 'px'; }); c.addEventListener('mouseleave', () => tip.classList.remove('on')); });
     requestAnimationFrame(() => setTimeout(() => $$('.ring .fg, .sring .fg').forEach((c) => { c.style.strokeDashoffset = c.dataset.to; }), 250));
     $('#mon').addEventListener('click', async (e) => { const b = e.target.closest('button'); if (!b || busy) return; busy = true; pg.style.opacity = '.55'; await hy.click('.hy-tabs button[data-mi="' + b.dataset.mi + '"]'); pg.style.opacity = ''; busy = false; render(readHy(hy.doc), G, false); });
