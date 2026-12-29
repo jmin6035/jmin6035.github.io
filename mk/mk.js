@@ -77,6 +77,7 @@
   let HAND = { weeks: [], open: [] };
   const due13 = (w) => new Date(w.k + 'T00:00:00+09:00').getTime() - 11 * 3600e3, past = (w) => Date.now() >= due13(w);
   function shut() { const c = new Set(D.weeks.filter((w) => (past(w) || HAND.weeks.includes(w.k)) && !HAND.open.includes(w.k)).map((w) => w.k)), ch = c.size !== CLOSED.size || [...c].some((k) => !CLOSED.has(k)); CLOSED = c; return ch; }
+  const LK = (k) => !ADM && CLOSED.has(k);   // 12/29 사용자: 관리자는 마감된 주차도 넣기 · 해제 · 다른 주차로 옮기기 가능(담당자는 그대로 잠김)
   const nc = () => { let i = 0; while (i < D.weeks.length - 1 && past(D.weeks[i])) i++; return i; }, wn = (i) => (i < nc() ? '확정' : `${Math.floor((new Date(new Date(D.weeks[i].a + 'T00:00:00Z').getTime() + 3 * 864e5).getUTCDate() - 1) / 7) + 1}주차`);   // 12/28 검수 틀림: 번호 = 그 주가 든 달의 몇째 주(12/31~1/6 = 1주차, 1/7~1/13 = 2주차). 전엔 마감이 지나면 다음 주가 다시 1주차가 돼 메일의 '2주차'와 어긋남
   async function load() {
     const e = await (await fetch('../published/wsel.enc.json?t=' + Date.now(), { cache: 'no-store' })).json();
@@ -102,7 +103,7 @@
         if (v < 0 || v === 2) { busy = false; return draw(true); }
         if (v === 1) cf.forEach(([id]) => { DIRTY.delete(id); if (BASE[id]) SEL[id] = { ...BASE[id] }; else delete SEL[id]; });
       }
-      const lk = [...DIRTY].filter((id) => !same(SEL[id], BASE[id]) && [SEL[id], BASE[id]].some((x) => x && CLOSED.has(x.w)));   // 고치는 사이 마감된 주
+      const lk = [...DIRTY].filter((id) => !same(SEL[id], BASE[id]) && [SEL[id], BASE[id]].some((x) => x && LK(x.w)));   // 고치는 사이 마감된 주
       lk.forEach((id) => { DIRTY.delete(id); if (BASE[id]) SEL[id] = { ...BASE[id] }; else delete SEL[id]; });
       const ch = [...DIRTY].filter((id) => !same(SEL[id], BASE[id])).map((id) => [id, BASE[id] || null, SEL[id] || null]);
       if (ch.length) await post({ who: 'mk', skey: SK, state: 'log', payload: await seal({ who: ME, ch }) });
@@ -113,7 +114,7 @@
   }
   // 12/23 사용자 '이미 저장된 건 어쩔 수 없고 방금 저장한 걸 취소 · 체크해 놓은 것도 해제': 초기화 = 체크 + 저장 안 한 변경만 마지막 저장 상태로 / 저장 취소 = 내가 마지막으로 저장한 것만 저장 전으로
   async function reset() { const n = DIRTY.size; if (n && (await ask(`<h3>저장 안 한 변경 ${n}건을 취소할까요?</h3><p class="dt">${checked.size ? `체크 ${checked.size}건도 풀리고, ` : ''}마지막으로 저장한 상태로 돌아갑니다. 이미 저장한 것은 그대로입니다.</p>`, ['초기화', '닫기'])) !== 0) return; DIRTY.forEach((id) => { if (BASE[id]) SEL[id] = { ...BASE[id] }; else delete SEL[id]; }); DIRTY = new Set(); CONF = new Map(); UNDO = []; checked = new Set(); draw(true); }
-  const stop = (c) => { const now = BASE[c[0]]; return !D.ord[c[0]] ? '주문 종결' : !same(now, c[2]) ? '이후 변경' : [c[1], c[2]].some((x) => x && CLOSED.has(x.w)) ? '마감' : DIRTY.has(c[0]) ? '수정 중' : ''; };   // 되돌릴 수 없는 까닭
+  const stop = (c) => { const now = BASE[c[0]]; return !D.ord[c[0]] ? '주문 종결' : !same(now, c[2]) ? '이후 변경' : [c[1], c[2]].some((x) => x && LK(x.w)) ? '마감' : DIRTY.has(c[0]) ? '수정 중' : ''; };   // 되돌릴 수 없는 까닭
   const undo = async (ent, cs) => { await logs(10); const ok = cs.filter((c) => !stop(c)); if (ok.length) await post({ who: 'mk', skey: SK, state: 'log', payload: await seal({ who: ME, rv: ent.id, ch: ok.map((c) => [c[0], c[2], c[1]]) }) }); await logs(10); };
   const lastMine = () => { for (let i = LOG.length - 1; i >= 0; i--) if (LOG[i].who === ME && !LOG[i].rv) { const e = LOG[i]; return Date.now() - new Date(e.at) < 12 * 3600e3 && e.ch.some((c) => !stop(c)) ? e : null; } return null; };
   async function unsave() {
@@ -151,7 +152,7 @@
     if (!cur.w && cur.q == null) delete SEL[id]; else SEL[id] = cur;
     DIRTY.add(id);
   }
-  const locked = (o) => CLOSED.has(wOf(o));
+  const locked = (o) => LK(wOf(o));
   // Ctrl+Z(12/23 사용자 '입력 후 컨트롤 z') = 저장 전 입력을 한 번씩 거꾸로. 여러 건을 한꺼번에 넣은 것은 한 번에. 저장 · 초기화하면 비움(저장한 것은 '저장 취소')
   let UNDO = [];
   const mark = (ids) => { UNDO.push(ids.map((id) => [id, DIRTY.has(id), SEL[id] ? { ...SEL[id] } : null])); if (UNDO.length > 200) UNDO.shift(); };
@@ -210,8 +211,8 @@
   function bulkH(R) {
     const W = D.weeks, wkK = W[week].k, ck = R.filter((o) => checked.has(o.id)), ckT = ck.reduce((a, o) => a + req(o), 0);
     return `<div class="mk-bulk${ck.length ? ' on' : ''}"><b>${ck.length ? `체크 ${n0(ck.length)}건 ${n1(ckT)}톤` : '체크한 주문 없음'}</b>
-      <button id="mk-apply" class="mk-pri" data-w="${wkK}"${ck.length && !CLOSED.has(wkK) ? '' : ' disabled'}>${CLOSED.has(wkK) ? '마감된 주차' : wn(week) + '에 넣기'}</button>
-      <select id="mk-bw"${ck.length ? '' : ' disabled'}><option value="">다른 주차</option>${W.map((w, i) => (i === week ? '' : `<option value="${w.k}"${CLOSED.has(w.k) ? ' disabled' : ''}>${wn(i)} ${w.lab}</option>`)).join('')}</select>
+      <button id="mk-apply" class="mk-pri" data-w="${wkK}"${ck.length && !LK(wkK) ? '' : ' disabled'}>${LK(wkK) ? '마감된 주차' : wn(week) + '에 넣기'}</button>
+      <select id="mk-bw"${ck.length ? '' : ' disabled'}><option value="">다른 주차</option>${W.map((w, i) => (i === week ? '' : `<option value="${w.k}"${LK(w.k) ? ' disabled' : ''}>${wn(i)} ${w.lab}</option>`)).join('')}</select>
       <button id="mk-unw"${ck.some((o) => wOf(o) && !locked(o)) ? '' : ' disabled'} title="체크한 주문의 주차를 미정으로">주차 해제</button><span class="mk-sp"></span>
       <span class="mk-cnt">조회 <b>${n0(R.length)}</b>건 <b>${n1(R.reduce((a, o) => a + req(o), 0))}</b>톤</span></div>`;
   }
@@ -229,7 +230,7 @@
     const opt = (k, lab) => {                                            // 고를 값 = 다른 필터까지 적용했을 때 남는 주문의 값만
       const keep_ = F[k]; F[k] = ''; const vs = k === 'tw' ? [...new Set(rowsNow().sort((a, b) => SK_.tw(b) - SK_.tw(a)).map(twT))] : [...new Set(rowsNow().map((o) => o[k]).filter(Boolean))].sort((a, b) => String(a).localeCompare(String(b), 'ko')); F[k] = keep_; if (keep_ && !vs.includes(keep_)) vs.unshift(keep_);
       return `<select data-f="${k}" aria-label="${lab}" class="${F[k] ? 'on' : ''}"><option value="">${lab}</option>${vs.map((v) => `<option${F[k] === v ? ' selected' : ''}>${esc(v)}</option>`).join('')}</select>`; };
-    const wsel = (o) => `<select data-id="${esc(o.id)}" class="w${wOf(o) ? ' set' : ''}"${locked(o) ? ' disabled' : ''}><option value="">미정</option>${W.map((w, i) => `<option value="${w.k}"${wOf(o) === w.k ? ' selected' : ''}${CLOSED.has(w.k) && wOf(o) !== w.k ? ' disabled' : ''}>${wn(i)}</option>`).join('')}</select>`;
+    const wsel = (o) => `<select data-id="${esc(o.id)}" class="w${wOf(o) ? ' set' : ''}"${locked(o) ? ' disabled' : ''}><option value="">미정</option>${W.map((w, i) => `<option value="${w.k}"${wOf(o) === w.k ? ' selected' : ''}${LK(w.k) && wOf(o) !== w.k ? ' disabled' : ''}>${wn(i)}</option>`).join('')}</select>`;
     const any = pick || F.none || F.q || ['grp', 'man', 'cus', 'lc', 'dst', 'p', 'tw', 'top'].some((k) => F[k]);
     let h = `<div class="mk-f">${opt('grp', '그룹')}${opt('man', '담당자')}${opt('cus', '고객사')}${opt('lc', '최종고객사')}${opt('dst', '목적지')}${pick ? `<button id="mk-unpick" class="on" title="품명 필터 풀기">${esc(pick.p)} ×</button>` : opt('p', '품명')}${opt('tw', '두께×폭')}${opt('top', '상도코드')}
       <input type="text" id="mk-q" placeholder="계약번호, 고객사 찾기" value="${esc(F.q)}">
@@ -293,7 +294,7 @@
     $$('.mk-o tbody tr').forEach((t) => { if (!t.classList.contains('lock')) t.draggable = true; });
   }
   document.addEventListener('dragstart', (e) => { const t = e.target.closest && e.target.closest('.mk-o tbody tr'); if (!t) return; const id = t.dataset.id; if (!checked.has(id)) checked.add(id); cur = id; touch(); drag = true; const R = rowsNow().filter((o) => checked.has(o.id)), g = document.createElement('div'); g.className = 'fl gh'; g.textContent = `${R.length}건 ${n1(R.reduce((a, o) => a + req(o), 0))}톤`; document.body.appendChild(g); e.dataTransfer.setData('text/plain', id); e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setDragImage(g, 40, 20); setTimeout(() => g.remove(), 0); document.body.classList.add('dg'); });
-  document.addEventListener('dragover', (e) => { if (!drag) return; const c = e.target.closest('.cb'); $$('.cb.ov').forEach((x) => x !== c && x.classList.remove('ov')); if (c && !CLOSED.has(c.dataset.drop)) { e.preventDefault(); c.classList.add('ov'); } });
+  document.addEventListener('dragover', (e) => { if (!drag) return; const c = e.target.closest('.cb'); $$('.cb.ov').forEach((x) => x !== c && x.classList.remove('ov')); if (c && !LK(c.dataset.drop)) { e.preventDefault(); c.classList.add('ov'); } });
   document.addEventListener('drop', (e) => { const c = drag && e.target.closest('.cb'); if (!c) return; e.preventDefault(); week = +c.dataset.wi; applyW(c.dataset.drop); });
   document.addEventListener('dragend', () => { drag = null; document.body.classList.remove('dg'); $$('.cb.ov').forEach((x) => x.classList.remove('ov')); });
   // 요청량 · 주차 칸을 누를 때는 끌기가 끼어들지 않게
@@ -394,7 +395,7 @@
       if (e.shiftKey && !locked(R[i])) checked.add(R[i].id);
       return touch();
     }
-    if (e.key === 'Enter' && checked.size && !CLOSED.has(D.weeks[week].k)) { e.preventDefault(); return applyW(D.weeks[week].k); }
+    if (e.key === 'Enter' && checked.size && !LK(D.weeks[week].k)) { e.preventDefault(); return applyW(D.weeks[week].k); }
     if (e.key === 'Escape' && checked.size) { checked = new Set(); return touch(); }
   });
   document.addEventListener('change', async (e) => {
