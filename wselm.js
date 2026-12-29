@@ -75,7 +75,7 @@
   function poSt(list) {
     const ps = (list || []).map((x) => S.po[x]).filter(Boolean); if (!ps.length) return null;
     const ord = ps.reduce((a, p) => a + (p.ordT || 0), 0), got = ps.reduce((a, p) => a + (p.gotT || 0), 0);
-    if (ps.every((p) => p.done)) return { t: '입고 완료', k: 'pt', in: 1 };
+    if (ps.every((p) => p.done)) return { t: '입고 완료', s: '소재 매치 전', k: 'pt', in: 1 };   // 12/29 사용자 '입고완료/소재 매치 전 으로'
     if (got > 0.05) return { t: `입고 ${n1(got)} / 발주 ${n1(ord)}톤`, k: 'pt' };
     const p = ps.filter((x) => !x.done).sort((a, b) => String(a.dle || '9').localeCompare(String(b.dle || '9')))[0], a0 = (p.arr || [])[0] || [];
     const stg = p.cls === 'POSCO' && a0[2] ? `포스코 ${a0[2]}` : `${String(p.sup || '발주').replace(/\(주\)|주식회사/g, '').trim()} 미입고`;
@@ -84,7 +84,7 @@
   }
   function mat(o) {
     if (o.mch >= req(o) - 0.05) return { t: '매치', k: 'ok' };
-    const c = S.cx[o.id.replace(/-(?=[^-]*$)/, '|')] || {}, pg = !!c.pg, part = o.mch > 0.05 ? `${n0(o.mch)}톤 매치` : '', w = (r) => (part ? Object.assign({}, r, { s: part + (r.s ? ' · ' + r.s : '') }) : r);
+    const c = S.cx[o.id.replace(/-(?=[^-]*$)/, '|')] || {}, pg = !!c.pg, part = o.mch > 0.05 ? `${n0(o.mch)}톤 매치` : '', w = (r) => (part ? Object.assign({}, r, { s: r.in ? part : part + (r.s ? ' · ' + r.s : '') }) : r);
     if (pg) {
       if ((S.grem || {})[c.pg] != null && S.grem[c.pg] <= 0.5) {
         if (part || pgLeft(o, c)) return { t: '도금 완료', s: part || '입고 대기', k: 'pt' };
