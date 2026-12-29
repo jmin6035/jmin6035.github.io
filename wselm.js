@@ -88,12 +88,11 @@
     if (pg) {
       if ((S.grem || {})[c.pg] != null && S.grem[c.pg] <= 0.5) {
         if (part || pgLeft(o, c)) return { t: '도금 완료', s: part || '입고 대기', k: 'pt' };
-        const x = DT[o.id.replace(/-(?=[^-]*$)/, '|')] || []; return x[7] ? w(Object.assign(cgWait(x), { t: '자가재 생산 대기' })) : { t: '소재 발주번호 없음', k: 'no' };
+        const x = DT[o.id.replace(/-(?=[^-]*$)/, '|')] || []; return x[7] ? w({ t: '자가재 생산 대기', k: 'pt' }) : { t: '소재 발주번호 없음', k: 'no' };   // 12/29 사용자 '도금 지시 예정일 지워라'
       }
       const st = poSt((S.gx[c.pg] || {}).po);
       if (st && !st.in) return w(Object.assign({}, st, { t: '도금 소재 ' + st.t }));
-      const x = DT[o.id.replace(/-(?=[^-]*$)/, '|')] || [], gw = (S.gwo || {})[c.pg], cw = x[7] ? cgWait(x) : gw ? { t: `도금 지시 ${md(gw[1])}`, s: gw[2] || '', d: gw[1] } : cgWait(x);
-      return w({ t: '자가재 생산 대기', s: cw.t + (cw.s ? ' · ' + cw.s : ''), k: 'pt', d: cw.d });
+      return w({ t: '자가재 생산 대기', k: 'pt' });
     }
     const st = poSt(c.po);
     if (st) return w(st);
