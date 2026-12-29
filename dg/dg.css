@@ -53,3 +53,5 @@ dialog.d-wide .d-wh { display: flex; justify-content: space-between; align-items
 .d-t th.elc { width: 16%; } .d-t th.eld { width: 11%; }
 /* 검수 16:49 어긋남: 생산량 칸은 1421px 부터 보임(주문량은 1641px 부터) */
 .d-t .nw2 { display: none; } @media (min-width: 1421px) { .d-t .nw2 { display: table-cell; } } @media (max-width: 1640px) { .d-t .nw2 { border-left: 2px solid var(--sep); } }
+
+.d-t td i.pc { font-style: normal; font-size: 11.5px; color: var(--ink3); margin-left: 4px; }
