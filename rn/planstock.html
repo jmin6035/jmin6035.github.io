@@ -111,7 +111,7 @@ table.xt { border-collapse: separate; border-spacing: 0; width: 100%; font-size:
 @media (max-width: 1420px) { .mx2 { grid-template-columns: 170px 1fr; } .v2 { grid-template-columns: 1fr 1.6fr; } }
 </style></head><body>
 <main class="page" id="pg"></main>
-<script src="rn.js?v=1798432295"></script><script src="bridge.js?v=1229e"></script><script src="viz.js?v=1798431978"></script>
+<script src="rn.js?v=1798432295"></script><script src="bridge.js?v=1229f"></script><script src="viz.js?v=1798431978"></script>
 <script>
 const K = (function () {
   const esc = RN.esc, $ = RN.$, $$ = RN.$$;
@@ -246,7 +246,7 @@ const X = (function () {
     const hd = qa('#ps-trend .ps-head > span').map(T), n = (s) => (s.match(/([\d,]+)t/g) || []).map((a) => +a.replace(/[,t]/g, '')), pcx = (s) => (s.match(/(\d+)%/) || [0, ''])[1];
     const ch = X.chart(q('#ps-trend svg.cv'), 64); ch.R = 118; ch.L = 52; const act = [], plan = [];
     qa('#ps-trend svg.cv rect.hit').forEach((r) => { const tip = (r.dataset.tip || '').replace(/<br>/g, ' · ').replace(/<[^>]+>/g, ''), m = tip.match(/재고 ([\d,]+)t/); if (!m) return; const p = [ch.F(+r.getAttribute('x') + (+r.getAttribute('width')) / 2), +m[1].replace(/,/g, ''), tip]; if (/예상/.test(tip)) plan.push(p.concat([''])); else act.push(p); });
-    if (act.length) { ch.act = act; ch.plan = []; } ch.lab = (ch.lab || []).filter((t) => t.k !== 'plan' && !/월말|예상/.test(t.t || ''));
+    if (act.length) { ch.act = act; ch.plan = []; } { const lf = act.length ? act[act.length - 1][0] : 1; ch.lab = (ch.lab || []).filter((t) => t.k === 'cap' || (t.k !== 'plan' && !/월말|예상/.test(t.t || '') && !(t.f > lf + 1e-6))); }   // 실적 마지막 날 뒤의 글자(지운 월말 예상 값)는 그리지 않음
     const trend = { now: n(hd[0])[0], nowL: (hd[0].match(/t (.*?) ·/) || [0, ''])[1], tgt: n(hd[0])[1], pct: pcx(hd[0]), mon: hd[1].split(' ')[0], prodA: n(hd[1])[0], prodE: n(hd[1])[1], shipA: n(hd[1])[2], shipE: n(hd[1])[3], end: n(hd[2])[0], endPct: pcx(hd[2]), endL: hd[2].split(' ')[0] + ' 예상', lg: qa('#ps-trend .legend span').map(T), c: ch };
     const share = X.table(q('#ps-share table')), det = {};
     qa('#ps-share tr.ps-sdet').forEach((tr) => { det[tr.id] = qa('.ps-shd > div', tr).map((dv) => ({ h: T(q('h4', dv)), chips: qa('.ps-chip', dv).map((c) => { const b = q('b', c); return [T(b), b.nextSibling ? String(b.nextSibling.nodeValue || '').trim() : '', T(q('em', c))]; }) })); });
