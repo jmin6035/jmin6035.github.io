@@ -57,7 +57,7 @@ table.w-tb { border-collapse: separate; border-spacing: 0; width: 100%; font-siz
 </style></head>
 <body>
 <main class="page wp" id="pg"></main><div class="tip" id="tip"></div>
-<script src="rn.js?v=1798432295"></script><script src="viz.js?v=1798431978"></script><script src="../engine/crypto.js"></script><script src="bridge.js?v=1229b"></script>
+<script src="rn.js?v=1798432295"></script><script src="viz.js?v=1798431978"></script><script src="../engine/crypto.js"></script><script src="bridge.js?v=1229d"></script>
 <script>
 /* 컬러 주차별 생산 실적(12/28 사용자 '주차별 목표는 얼만데 실제는 어느 그룹에 몇 톤 · 전체 월로 보이라고 · 주차는 서브'). 자료 = published/wk_prog.enc.json(tools/wk_prog.py, 2시간 갱신) */
 window.WKP = function (D, TABS) {
@@ -74,7 +74,7 @@ window.WKP = function (D, TABS) {
   let ALL = false; let mon = W[now].m;                                                // 보는 달. 첫 화면 = 그 달 전체(12/28 사용자 '주차는 서브, 전체 월로 보이라고')
   const MS = [...new Set(W.map((w) => w.m))];
   const wkH = () => `<div class="w-seg">${MS.map((m) => `<button data-m="${m}" aria-pressed="${m === mon}">${m}월</button>`).join('')}</div><button class="all" data-w="-1" aria-pressed="${cur < 0}"><b>${mon}월 전체</b></button>` + W.filter((x) => x.m === mon).map((x) => { const p = pct(x.ac, x.tg), sp = pct(x.rq, x.tg); return `<button data-w="${x.i}" aria-pressed="${x.i === cur}" class="${x.el ? '' : 'w-fut'}"><b>${x.no}주차${x.el > 0 && x.el < 7 ? '<span class="w-now">진행</span>' : ''}</b><small>${x.lab}</small></button>`; }).join('');
-  const topH = () => `<div class="w-top"><h1>컬러 주차별 생산 실적</h1><span>${cur < 0 ? `판생 계획 = 판생속보 월차(그룹 = 컬러진도율 월차)` : `가동계획 = 수주섹션 가동계획(${D.planAt.slice(5, 10).replace('-', '/')} 파일)`} · 신청 = 생산 대상재 사이트 · 실적 = MES 생산 ~${md(D.upto)} · 단위 톤</span></div><div class="w-wks">${wkH()}</div>`;
+  const topH = () => `<div class="w-top"><h1>컬러 주차별 생산 실적</h1><span>${cur < 0 ? `판생 계획 = ${((D.pan || {})[mon] || {}).src || '없음'}` : `가동계획 = 수주섹션 가동계획(${D.planAt.slice(5, 10).replace('-', '/')} 파일)`} · 신청 = 생산 대상재 사이트 · 실적 = MES 생산 ~${md(D.upto)} · 단위 톤</span></div><div class="w-wks">${wkH()}</div>`;
   // 월 전체: 월 목표 · 신청 · 실적이 주인공, 주차는 오른쪽에 작게
   function drawAll() {
     // 12/29 사용자 '컬러건재 목표 1,874 는 우리 계획 — 판생 계획 기준으로 전체 다': 월 목표 = 판생 계획(D.pan), 실적 = 달력 월 누계. 주차 칸은 실적(지난 주) · 신청(앞 주) 톤만
@@ -83,10 +83,10 @@ window.WKP = function (D, TABS) {
     const f = (pr, ps, tgv, acv) => { const o = { tg: tgv || 0, ac: acv, rq: 0, mn: 0, wk: [] }; WS.forEach((x) => { const rs = x.rs.filter(pr), sl = x.sl.filter(ps), ac = sum(rs, (r) => r[5]), rq = sum(sl, (r) => r[4]); o.rq += rq; o.wk.push({ x, ac, rq }); }); return o; };
     const er = PM.el / PM.days;
     const wc = (c) => { const x = c.x, fu = !x.el, a = fu ? c.rq : c.ac;
-      if (!a) return `<td class="wk e${x.i === now ? ' cu' : ''}" data-w="${x.i}">-</td>`;
+      if (!a) return `<td class="wk e${x.i === now ? ' cu' : ''}" data-w="${x.i}"></td>`;
       return `<td class="wk ${fu ? 'rq' : ''}${x.i === now ? ' cu' : ''}" data-w="${x.i}"><b>${n0(a)}</b></td>`; };
     const row = (th, v, cls) => { const p = pct(v.ac, v.tg), lo = st && v.tg > 0 && v.ac / v.tg < er - 0.1;
-      return `<tr class="${cls || ''}">${th}<td class="n">${v.tg ? n0(v.tg) : '-'}</td>${anyS ? `<td class="n">${v.rq ? n0(v.rq) : '-'}</td>` : ''}${st ? `<td class="n b">${n0(v.ac)}</td><td class="n ${lo || (endAll && v.ac < v.tg) ? 'neg' : ''}">${v.tg ? sg(v.ac - v.tg) : '-'}</td><td class="pc big ${lo ? 'lo' : ''}">${P(p)}</td><td class="br"><span class="w-bar">${v.tg ? `<i class="${lo ? 'lo' : ''}" style="width:${Math.min(100, v.ac / v.tg * 100)}%"></i>` : ''}${v.tg && !endAll ? `<u style="left:${er * 100}%"></u>` : ''}</span></td>` : ''}${v.wk.map((c, k) => wc(c).replace('class="wk', `class="wk${k ? '' : ' sp'}`)).join('')}</tr>`; };
+      return `<tr class="${cls || ''}">${th}<td class="n">${v.tg ? n0(v.tg) : ''}</td>${anyS ? `<td class="n">${v.rq ? n0(v.rq) : '-'}</td>` : ''}${st ? `<td class="n b">${n0(v.ac)}</td><td class="n ${lo || (endAll && v.ac < v.tg) ? 'neg' : ''}">${v.tg ? sg(v.ac - v.tg) : ''}</td><td class="pc big ${lo ? 'lo' : ''}">${v.tg ? P(p) : ''}</td><td class="br">${v.tg ? `<span class="w-bar"><i class="${lo ? 'lo' : ''}" style="width:${Math.min(100, v.ac / v.tg * 100)}%"></i>${!endAll ? `<u style="left:${er * 100}%"></u>` : ''}</span>` : ''}</td>` : ''}${v.wk.map((c, k) => wc(c).replace('class="wk', `class="wk${k ? '' : ' sp'}`)).join('')}</tr>`; };
     const head = `<thead><tr><th rowspan="2"></th><th colspan="${1 + (anyS ? 1 : 0) + (st ? 4 : 0)}">${mon}월 전체</th><th colspan="${WS.length}" class="sp">주차별 실적 · 신청</th></tr><tr><th>판생 계획</th>${anyS ? '<th>신청</th>' : ''}${st ? '<th>실적</th><th>과부족</th><th>진도율</th><th>판생 계획 대비 실적</th>' : ''}${WS.map((x, k) => `<th data-w="${x.i}" class="wk${k ? '' : ' sp'}${x.i === now ? ' cu' : ''}">${x.no}주차<small>${x.lab}</small></th>`).join('')}</tr></thead>`;
     const gs = GO.filter((g) => PM.grp[g] || mac(null, g) || WS.some((x) => x.sl.some((r) => r[2] === g)));
     const T = f(() => true, () => true, PM.tot, mac());
