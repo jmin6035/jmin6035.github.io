@@ -150,13 +150,14 @@
     let body = '';
     BLOCK.forEach(([r0, r1, nm, pl]) => {
       const rows = rowsOf(r0, r1); if (!hasAny(rows)) return;
-      body += `<tbody class="blk">${line({ r: r1, nm }, 'pi-g', `<span class="pl">${pl}</span>`)}`;
+      // 12/29 사용자 '맥이 밑으로 가 있는데 닌 맥이 맨 위에 있잖아': 회의 시트 · 메일 표와 같이 강종 계 줄을 묶음 맨 아래로
+      body += '<tbody class="blk">';
       rows.forEach((x) => { body += line(x); if (OPEN.has(x.r) && LINK[x.r]) body += detail(x.r); });
-      body += '</tbody>';
+      body += `${line({ r: r1, nm }, 'pi-g', `<span class="pl">${pl}</span>`)}</tbody>`;
       if (r1 === 48 && !hasAny(rowsOf(49, 59))) body += `<tbody>${line({ r: 60, nm: '도금 계' }, 'pi-tt')}</tbody>`;
       if (r1 === 59) body += `<tbody>${line({ r: 60, nm: '도금 계' }, 'pi-tt')}</tbody>`;
     });
-    body += `<tbody>${line({ r: 78, nm: '도금 · 컬러 합계' }, 'pi-tt')}</tbody>`;
+    body += `<tbody>${line({ r: 75, nm: '내수', sum: true })}${line({ r: 76, nm: '수출', sum: true })}${line({ r: 77, nm: '자가', sum: true })}${line({ r: 78, nm: '생산(판매)량 합계' }, 'pi-tt')}</tbody>`;
     $('pi-tbl').innerHTML = `${colg}<thead>${head1}${head2}</thead>${body}`;
     $('pi-tbl').style.width = cols.reduce((a, k) => a + (CW[k] || dw(k)), 0) + 'px';
     const nH = Object.keys(H.ED).filter((a) => changed(H, a) && !isLinkCell(a)).length, nS = Object.keys(S.ED).filter((a) => changed(S, a)).length;
