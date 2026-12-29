@@ -276,7 +276,7 @@
     monSel(); pushLinks(); BK.hoeui.SAVED = Object.assign({}, BK.hoeui.ED);   // 처음 이음 값 = 저장된 세부판매계획 그대로(고친 칸으로 세지 않음)
     $('pi-lock').hidden = true; $('pi-main').hidden = false;
     const L = [BK.hoeui.VERS[0], BK.sebu.VERS[0]].filter(Boolean).sort((x, y) => (x.at < y.at ? 1 : -1))[0];
-    $('pi-meta').textContent = `${BK.hoeui.B.src} 회의${L ? ` · 마지막 저장 ${kst(L.at)}${L.who ? ' ' + L.who : ''}` : ''} · 단위 톤${BK.hoeui.B.patch && BK.hoeui.B.patch.note ? ' · ' + BK.hoeui.B.patch.note : ''}`;
+    $('pi-meta').textContent = `${BK.hoeui.B.src} '회의' 시트${L ? ` · 마지막 저장 ${kst(L.at)}${L.who ? ' ' + L.who : ''}` : ''} · 단위 톤${BK.hoeui.B.patch && BK.hoeui.B.patch.note ? ' · ' + BK.hoeui.B.patch.note : ''}`;
     draw();
   }
   $('pi-form').addEventListener('submit', (e) => { e.preventDefault(); start($('pi-pw').value); });

@@ -120,15 +120,15 @@
       `실적 ${T(lact)} / 일정 누계 ${T(lsch)}t<br>${LN.filter((l) => l.ach != null && (l.ach < 90 || l.ach > 110)).map((l) => `${l.line} ${pct(l.ach)}`).join(' · ') || '라인 모두 90~110%'}`, `판매생산속보 일정 누계 대비 · 실적 ${md(D.asOf)}까지`);
     const k3 = kpi(`소재 결품 위험 ${B(st3)}`, toneOf(st3), `경고 ${mw.length}<small>· 주의 ${mo.length}</small>`,
       `${mw.concat(mo).map((x) => `<b>${esc(x.name)}</b> 월말 ${x.days}일분(${T(x.end)}t)`).join('<br>') || '모든 소재 월말 7일분 이상'}`, '월말 재고 7일분 미만 주의 · 5일분 미만 경고');
-    const k4 = kpi(`창고 재고 ${B(st4)}`, toneOf(st4), `${T(whCur)}<small>t</small>`, `상한 ${T(whCap)}t의 <b class="${r4 > 1 ? 'neg' : ''}">${Math.round(r4 * 100)}%</b>`,
-      `상한 = '27 판생 월말 최대(계획 규칙) · 판생속보 ${wh.map((x) => x.parts.map((p) => `${p[0]} ${kt(p[1])}`).join(' · ')).join(' / ')}`);
+    const k4 = kpi(`창고 재고 ${B(st4)}`, toneOf(st4), `${T(whCur)}<small>t</small>`, `적정재고 ${T(whCap)}t의 <b class="${r4 > 1 ? 'neg' : ''}">${Math.round(r4 * 100)}%</b>`,
+      `적정재고 = 선행관리 적정재고(소재 + 제품) · 판생속보 ${wh.map((x) => x.parts.map((p) => `${p[0]} ${kt(p[1])}`).join(' · ')).join(' / ')}`);
     const spec = fold('fd', `<h3>신호등 기준</h3>` + tbl(['지표', '산식', '정상', '주의', '경고'], D.cfg.signals.map((s) => `<tr><td class="nm">${esc(s.name)}</td><td class="wrap">${esc(s.calc)}</td><td class="pos">${esc(s.ok)}</td><td class="wrn">${esc(s.warn)}</td><td class="neg">${esc(s.bad)}</td></tr>`))
       + `<h3>용어·산식</h3>` + defs([['기준선', `오늘까지 주문이 확정돼 있어야 할 양 = 이달 1일 ~ ${md(D.cut)}(지난 수요일 마감으로 확정되는 다음 생산주의 끝) 일별가동계획 편성량`],
         ['확정 주문', `이달 생산 실적 + ${md(D.cut)}까지 만들 잔량 중 소재 매치(도금 = 소재 입고·생산 중) · 숫자에 마우스 = 소재 매치 전 포함 등록 주문`],
-        ['생산 계획·실적', `생산 기준(출하 아님) · 계획 = 이달 초 게시 계획의 1일부터 ${md(D.asOf)}까지 합 · 그룹별 판생 계획이 없어 엔진 계획 대비(위 KPI·생산 화면은 판생 일정 누계 기준)`],
+        ['생산 실적', `생산 기준(출하 아님) · 1일부터 ${md(D.asOf)}까지 MES 생산(판매생산속보와 같은 셈)`],
         ['합으로 판정', '컬러수출 3그룹(수주·생산)·컬러건재 주문재+계획재(생산)는 계획판·실적·주문의 세부 분류가 서로 달라 묶음 합으로 판정: 표에서 한 칸으로 합쳐 표시'],
         ['재고', `${md(D.asOf)} 실재고 + 남은 편성 − 남은 판매(재고 화면과 같은 값) · 안전재고 밑 = 부족 · 상한 초과 = 과다`],
-        ['창고 상한', `'27 판생 월말 최대(계획 규칙): 컬러 ${kt(D.wh.C.cap)} · 도금 ${kt(D.wh.G.cap)}(도금 자가재는 상한 항목이 없어 제외)`],
+        ['창고 적정재고', `선행관리 적정재고(소재 + 제품): 컬러 ${kt(D.wh.C.cap)} · 도금 ${kt(D.wh.G.cap)}(도금 자가재는 적정재고 항목이 없어 제외)`],
         ['주문 확보율 150% 초과', "'확인': 확정 주문이 계획 편성보다 훨씬 많음(주문이 계획에 미반영)"]]));
     // 11/11 사용자: 월간 운영일정 맨 위 · 조치 필요는 맨 밑
     const lk = (h, k) => `<a class="sj-kl" href="${h}" title="누르면 자세히">${k}</a>`;   // 11/11 회의 '경고를 눌러도 아무것도 안 나온다' → 카드마다 해당 탭으로
@@ -207,7 +207,8 @@
         P += `<td class="${e ? 'y' : ''}" title="${md(r.d)}${e ? ' ' + esc(e) : ''} 계획 ${n0(r.p)}t${past ? ` · 실적 ${r.a == null ? '-' : n0(r.a)}t` : ''}">${r.p > 0.5 ? nf(r.p) : ''}</td>`;
         Q += past && r.a != null && r.a > 0.5 ? `<td class="${r.a + 0.5 < r.p ? 'lo' : ''}">${nf(r.a)}</td>` : '<td></td>'; }
       // 11/13 사용자 '모든 화면 같은 값': 계획 줄 계 = 월 계획(지난 날 실적 + 앞날 계획 = 01 계·02 현황과 같은 값)
-      const mp = R.reduce((s_, r) => s_ + ((r.d <= D.asOf ? r.a : r.p) || 0), 0), cp = R.reduce((s_, r) => s_ + (r.d <= D.asOf ? r.p0 || 0 : 0), 0), ca = R.reduce((s_, r) => s_ + (r.a || 0), 0);
+      const mp = R.reduce((s_, r) => s_ + ((r.d <= D.asOf ? r.a : r.p) || 0), 0), cp = R.reduce((s_, r) => s_ + (r.d <= D.asOf ? r.p0 || 0 : 0), 0), ca0 = R.reduce((s_, r) => s_ + (r.a || 0), 0), LA = (ls) => { const v = (D.lines || []).filter((x) => ls(x.line) && x.actual != null); return v.length ? v.reduce((s_, x) => s_ + x.actual, 0) : null; },
+        caL = kind === 'ln' ? LA((l) => l === ln) : kind === 'sum' ? LA((l) => (/^도금/.test(nm) ? /CGL$/ : /CCL$/).test(l)) : null, ca = caL != null ? caL : ca0;   // 12/29 검수: 라인 · 합계 실적 = 현황 · 속보와 같은 값(날짜 칸을 더하지 않고 한 번 반올림한 라인 실적)
       const tt = ` title="${sub ? esc(sub) + ' · ' : ''}월 계획 ${n0(mp)}t · 1일부터 ${md(D.asOf)}까지 계획 ${n0(cp)}t → 실적 ${n0(ca)}t"`;
       const c0 = kind === 'sum' ? 'c0' : kind === 'ln' ? `c0 ${/CGL$/.test(ln) ? 'lnG' : 'lnC'} le` : 'c0 le';
       return `<tr class="${kind === 'sum' ? 'sum s1' : ''}"><th class="${c0}" rowspan="2"${tt.replace('title="', `title="${esc(nm)} · `)}>${esc(OPT.short(nm))}</th><th class="c1">계획</th>${P}<td class="tot">${n0(mp)}</td></tr>`
@@ -273,15 +274,15 @@
     const k3 = kc('#mat', '소재 결품 위험', rl.length ? 'bad' : 'ok', `${rl.length}<small>건</small>`, rl.length ? `${esc(rl.slice(0, 2).join(' · '))}${rl.length > 2 ? ` 외 ${rl.length - 2}건` : ''}` : '결품 위험 소재 없음',
       `월말 재고 5일분 미만(${mw.map((x) => `${x.name} ${x.days}일분`).join(' · ') || '없음'}) + 발주 지연 중 이달 부족 시작: 02 현황과 같은 목록 · 주의(7일분 미만) ${mo.length}건`);
     const BRG = (D.bridge || []).filter((b) => inPl(b.eng[0])), whMat = ['G', 'C'].filter(inPl).reduce((a, p) => a + ((D.wh[p].parts || [])[0] || [0, 0])[1], 0), whPrd = ['G', 'C'].filter(inPl).reduce((a, p) => a + ((D.wh[p].parts || [])[1] || [0, 0])[1], 0), whAll = whMat + whPrd, r4b = whCap ? whAll / whCap : 0;
-    const k4 = kc('#stock', '창고 재고', r4b > 1 ? 'bad' : r4b > 0.9 ? 'warn' : 'ok', `${T(whAll)}<small>t</small>`, `소재 ${T(whMat)} + 제품 ${T(whPrd)} · 상한 ${T(whCap)}t의 ${Math.round(r4b * 100)}%`,
-      `판생 재고 기준(소재 + 제품, 도금 자가재 제외: 상한과 같은 범위) · 상한 = '27 판생 월말 최대 · 02 현황 소재는 MES 코드별이라 값이 다를 수 있음`);
+    const k4 = kc('#stock', '창고 재고', r4b > 1 ? 'bad' : r4b > 0.9 ? 'warn' : 'ok', `${T(whAll)}<small>t</small>`, `소재 ${T(whMat)} + 제품 ${T(whPrd)} · 적정재고 ${T(whCap)}t의 ${Math.round(r4b * 100)}%`,
+      `판생 재고 기준(소재 + 제품, 도금 자가재 제외: 적정재고와 같은 범위) · 적정재고 = 선행관리 · 02 현황 소재는 MES 코드별이라 값이 다를 수 있음`);
     const spec = fold('fd', `<h3>신호등 기준</h3>` + tbl(['지표', '산식', '정상', '주의', '경고'], D.cfg.signals.map((s) => `<tr><td class="nm">${esc(s.name)}</td><td class="wrap">${esc(s.calc)}</td><td class="pos">${esc(s.ok)}</td><td class="wrn">${esc(s.warn)}</td><td class="neg">${esc(s.bad)}</td></tr>`))
       + `<h3>용어·산식</h3>` + defs([['기준선', `오늘까지 주문이 확정돼 있어야 할 양 = 이달 1일 ~ ${md(D.cut)}(지난 수요일 마감으로 확정되는 다음 생산주의 끝) 일별가동계획 편성량`],
         ['확정 주문', `이달 생산 실적 + ${md(D.cut)}까지 만들 잔량 중 소재 매치(도금 = 소재 입고·생산 중) · 숫자에 마우스 = 소재 매치 전 포함 등록 주문`],
         ['생산 계획·실적', `생산 기준(출하 아님) · 월 계획 = 그룹 월 계획(판매 + 목표 − 기초) · 진도 = 실적 ÷ 월 계획, 색 = 오늘까지 계획 위치 대비(±5%p 정상 · ±10%p 주의)`],
         ['합 줄', '컬러수출 3그룹(수주·생산·출하·재고)·컬러건재 주문재+계획재(생산·출하)는 계획판·실적·주문의 세부 분류가 서로 달라 묶음 합으로 판정: 그룹 줄에는 그룹 자기 값만, 합으로만 있는 값은 아래 합 줄에'],
         ['재고', `${md(D.asOf)} 실재고 + 남은 편성 − 남은 판매(재고 화면과 같은 값) · 안전재고 밑 = 부족 · 상한 초과 = 과다`],
-        ['창고 상한', `'27 판생 월말 최대(계획 규칙): 컬러 ${kt(D.wh.C.cap)} · 도금 ${kt(D.wh.G.cap)}(도금 자가재는 상한 항목이 없어 제외)`],
+        ['창고 적정재고', `선행관리 적정재고(소재 + 제품): 컬러 ${kt(D.wh.C.cap)} · 도금 ${kt(D.wh.G.cap)}(도금 자가재는 적정재고 항목이 없어 제외)`],
         ['주문 확보율 150% 초과', "'확인': 확정 주문이 계획 편성보다 훨씬 많음(주문이 계획에 미반영)"]]));
     return schV2() + `<div class="ct-kpis sj-k4 sj2-k">${k1}${k2}${k3}${k4}</div>` + matrixV2(G) + calendar() + actionsV2() + spec;
   }
@@ -346,7 +347,7 @@
         + '</tr>'; };
     // 11/13: 소계 확정 = 그룹마다 기준선까지만 더함(기준선 넘는 주문이 다른 그룹 부족을 가리지 않게: 컬러 소계 87.9% 인데 부족 5,283t 이던 것) → 기준선 − 확정 = 부족
     const sub = (nm, L, cls) => { const s = (k) => L.reduce((a, g) => a + (g[k] || 0), 0), dm = L.filter((g) => g.base != null), b = dm.reduce((a, g) => a + g.base, 0), o = dm.reduce((a, g) => a + Math.min(g.orders, g.base), 0), oX = dm.reduce((a, g) => a + Math.max(0, g.orders - g.base), 0), gp = dm.reduce((a, g) => a + (g.gap || 0), 0);
-      const GX = UI.grpMon(D, L.map((g) => g.key)), pv = b ? o / b * 100 : null, a = GX.act;
+      const GX = UI.grpMon(D, L.map((g) => g.key)), pv = b ? o / b * 100 : null, hyA = /컬러/.test(nm) && D.hy && D.hy.C && D.hy.C.prod ? D.hy.C.prod.act : null, a = hyA != null ? hyA : GX.act;   // 12/29 검수: 컬러 소계 = 현황 컬러 실적(그룹별로 반올림해 더하면 1톤 어긋남)
       const pmS = GX.mon, shU = [...new Map(L.filter((g) => g.shipMon != null).map((g) => [g.shipGrp || g.key, g])).values()], shM = shU.reduce((x, g) => x + g.shipMon, 0), shA = shU.reduce((x, g) => x + g.shipAct, 0);
       return `<tr class="sj2-sub ${cls}"><td class="nm">${nm}</td>${nb(s('sales'), 'bk')}${nb(o, '', `그룹별 기준선까지 확정 합${oX >= 0.5 ? ` · 기준선 넘는 확정 ${T(oX)}t 제외(전체 확정 ${T(o + oX)}t)` : ''}`)}${nb(gp, gp > 0 ? 'xr' : '')}${pc(pv, pv != null && pv < 90 ? 'xr' : '', '확정(그룹별 기준선까지) ÷ 기준선 = 1 − 부족 ÷ 기준선')}`
         + `${nb(a, 'bk')}${nb(shM, 'bk')}${nb(shA)}${pc(shM ? shA / shM * 100 : null, '', '출하 실적 ÷ 월 계획')}</tr>`; };
@@ -590,7 +591,7 @@
     const c4 = card(4, 't/시간 실적 vs 기준', '편차 초록 = 5% 이상 빠름 · 노랑 5~10% 느림 · 빨강 10% 넘게 느림',
       `<div class="ct-wrap"><table class="ct-t sj-thr"><thead><tr><th>라인</th><th>강종·품명</th><th class="r">평균 두께(mm)</th><th class="r">생산(t)</th><th class="r">실적 t/시간</th><th class="r">기준 t/시간</th><th class="r">편차</th></tr></thead><tbody>${tb}</tbody></table></div>`);
     const spec = fold('fp', '<h3>라인 사양</h3>' + tbl(['라인', '공장', '주력 품목', ['판생 월차(t)', 'r'], ['작업률', 'r']], L.map((l) => `<tr><td><b>${l.line}</b></td><td>${PN(l.pl)}</td><td>${esc(LSPEC[l.line] || '')}</td><td class="r">${T(l.month)}</td><td class="r">${l.run == null ? '–' : l.run + '%'}</td></tr>`))
-      + '<h3>기준</h3>' + defs([['생산 달성', '큰 숫자 = 실적 ÷ 월 계획(지금 계획의 이달 합계) · 판정 = 실적 누계 ÷ 전일까지 월차(이달 첫 계획) 누계 · 95~105% 정상 · 90~110% 주의 · 그 밖 경고(초과는 주황) · 판생속보 월차는 참고(라인 사양 표)'], ['실적', L.some((l) => l.src === 'MES') ? 'MES 코일' : '판생속보'],
+      + '<h3>기준</h3>' + defs([['생산 달성', '실적 ÷ 판생 계획(선행관리 생산 계획) · 도금 라인 값은 선행관리 강종 계를 도금 가동계획의 라인별 AL 비율로 나눈 것'], ['실적', L.some((l) => l.src === 'MES') ? 'MES 코일' : '판생속보'],
         ['계획 일평균', '현재 통합 계획의 잔여일 평균 · 남은 가동일 = 생산이 잡힌 날'], ['작업 편성', '현재 계획의 다음 생산주 품목(그룹·품명별 20t 이상)'],
         ['도금 기준 t/시간', `도금 속도표(${esc(D.thrGStd || '')} 코일 실적, 라인·강종·두께대·폭대): 이달 만든 코일을 그 표 속도로 만들었을 때 시간으로 나눈 값(두께·폭 구성 차이 제거)`],
         ['컬러 기준 t/시간', "컬러 품목별 단위생산량('25.8~'26.7 실적, 품명·라인 평균) · 두께×폭이 섞여 참고만"]]));
@@ -662,7 +663,7 @@
       + '<h3>판정·산식</h3>' + defs([['상태', '예상 월말 < 안전재고 = 부족 · 재고일수 ≤ 상한 정상 · 상한 +5일까지 주의 · 그 위 경고'], ['재고일수', '예상 월말 재고 ÷ 이달 판매계획 하루 평균'],
         ['실재고', '판생속보 그룹 재고(장기재고 포함: 컬러건재 일수가 높게 보임)'], ['남은 생산', '통합 계획 일별 편성(엔진 월 물량과 다를 수 있음)'],
         ['남은 판매', '판매계획 − 이달 출고(월초 실재고 + 생산 − 오늘 실재고) · MES 출하는 선적일 기준이라 도금수출이 크게 작음(마우스)'],
-        ['상한(일)', '계획 규칙 TF 목표 일수: 컬러수출 = 건재·가전수출 값, 컬러건재 = 주문재 값, 자동차 = AL-STS 값'], ['창고 상한', `'27 판생 월말 최대(계획 규칙): 컬러 ${kt(D.wh.C.cap)} · 도금 ${kt(D.wh.G.cap)} · 도금 자가재 제외`],
+        ['상한(일)', '계획 규칙 TF 목표 일수: 컬러수출 = 건재·가전수출 값, 컬러건재 = 주문재 값, 자동차 = AL-STS 값'], ['창고 적정재고', `선행관리 적정재고(소재 + 제품): 컬러 ${kt(D.wh.C.cap)} · 도금 ${kt(D.wh.G.cap)} · 도금 자가재 제외`],
         ['일별 그래프', '출고 = 남은 판매를 엔진 선적·납기일 모양대로 · 도금국내·자동차는 잔여일 균등 · 자가재·수요개발은 일별 자료 없음'],
         ['그룹 단위', '엔진 7개 그룹: 컬러수출 3그룹·컬러건재 주문재/계획재는 합쳐 계산'], ['출하 예정 없는 재고', '재고↔출하오더 연결 조회 추가 후 표시']]));
     return `<div class="ct-kpis sj-k4">${k1}${k2}${whk}</div>` + c1 + cm + c4 + spec;

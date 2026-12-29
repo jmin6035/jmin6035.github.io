@@ -46,7 +46,7 @@
  .fcl { font-size: 13.5px; color: var(--ink2); margin-top: 6px; } .fcl b { font-weight: 640; color: var(--ink); }
 </style></head><body>
 <main class="page" id="pg"></main><div class="tip" id="tip"></div>
-<script src="rn.js?v=1798432295"></script><script src="bridge.js?v=1229w"></script>
+<script src="rn.js?v=1798432295"></script><script src="bridge.js?v=1229x"></script>
 <script>
 (async function () {
   const { $, $$, esc, num, T } = RN, CUR = 'home.html';
@@ -142,7 +142,7 @@
       + (cur && chk.length ? '<section class="card chk en" style="--i:1;--n:' + chk.length + '"><div class="h"><span>확인할 것</span><b>' + chk.length + '</b></div>' + chk.map((a) => '<a class="' + a.lv + '" href="' + esc(RN.href(a.href)) + '"><span class="t">' + esc(a.t) + '</span><span class="v">' + esc(a.b) + '</span><span class="d">' + esc(a.d) + '</span><span class="go">→</span></a>').join('') + '</section>' : '')
       + (cur && G.cal ? viz(G) : '')
       + ent('g', '도금', '1CGL · 2CGL', kd('도금 생산'), 4) + ent('c', '컬러', '1 ~ 4CCL', kd('컬러 생산'), 5)
-      + '<div class="lg en" style="--i:4"><span><i></i>판생 계획 균등(오늘까지)</span><span><i class="r"></i>판생 계획</span><span><i class="r"></i>적정재고</span><span class="bd">빨강 = 적정재고 초과 · 7일치 미만</span></div>';
+      + '<div class="lg en" style="--i:4"><span><i></i>판생 계획 균등(오늘까지)</span><span><i class="r"></i>판생 계획</span><span>판생 계획 = 선행관리 생산 계획 · 도금 라인은 강종 계를 가동계획 AL 비율로 나눔</span><span><i class="r"></i>적정재고</span><span class="bd">빨강 = 적정재고 초과 · 7일치 미만</span></div>';
     RN.ink(); RN.seg($('#mon')); RN.count(pg);
     $$('.chost').forEach((h) => chart(h, { name: h.dataset.nm, mon: MON, days: G.cal.days, daily: G.cal.tot[h.dataset.k] || [], last: +h.dataset.l, target: +h.dataset.t, total: +h.dataset.a || 0 }));
     const tip = $('#tip'); $$('.hc').forEach((c) => { c.addEventListener('mousemove', (e) => { const [a, b] = c.dataset.tip.split('|'); tip.innerHTML = '<span>' + esc(a) + '</span><b>' + esc(b) + '</b>'; tip.classList.add('on'); tip.style.left = Math.min(innerWidth - tip.offsetWidth - 12, e.clientX + 14) + 'px'; tip.style.top = (e.clientY + 16) + 'px'; }); c.addEventListener('mouseleave', () => tip.classList.remove('on')); });
