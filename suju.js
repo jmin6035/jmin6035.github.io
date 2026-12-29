@@ -265,9 +265,9 @@
       `(소재 ON + 소재 OFF) ÷ 판매계획: 02 현황과 같은 값 · 소재 ON(확정) ${T(on)}t · OFF ${T(off)}t · 기준선(${md(D.cut)}까지 편성) ${T(sb)}t 대비 확정 ${pct(prog)}`);
     const PMx = UI.prodMon(D, ['1CGL', '2CGL', '1CCL', '2CCL', '3CCL', '4CCL'].filter((l) => inPl(/CGL/.test(l) ? 'G' : 'C')));
     const p0 = PMx && PMx.pct0 != null ? Math.round(PMx.pct0) : null;
-    const PANM = D.lines.filter((l) => inPl(l.pl)).reduce((a, l) => a + (l.month || 0), 0);   // 12/29: 판생 계획 = 판생속보 라인별 월차 합
+    const PANM = D.lines.filter((l) => inPl(l.pl)).reduce((a, l) => a + (l.month || 0), 0);   // 12/29: 판생 계획 = 선행관리 생산 계획(라인 합)
     const k2 = kc('#prod', '생산 달성', '', PMx && PANM ? pctK(PMx.act / PANM * 100) : '–', PMx && PANM ? `실적 ${T(PMx.act)} / 판생 계획 ${T(PANM)}t · ${md(D.asOf)}까지` : '',
-      `1일부터 ${md(D.asOf)}까지 실적 ÷ 판생 계획(판매생산속보 생산 월차계획)`);
+      `1일부터 ${md(D.asOf)}까지 실적 ÷ 판생 계획(선행관리 생산 계획)`);
     const rl = []; if (D.mats) for (const x of D.mats.filter((y) => inPl(y.plant) && y.st === '경고')) rl.push(CT.matNm(x.name));
     for (const it of ((D.matLate || {}).items || [])) { if (!inPl(it.plant)) continue; const f = it.first || (it.sizes || []).map((z) => z[3]).filter(Boolean).sort()[0]; if (f && f.slice(0, 7) === D.month) rl.push(it.name); }
     const k3 = kc('#mat', '소재 결품 위험', rl.length ? 'bad' : 'ok', `${rl.length}<small>건</small>`, rl.length ? `${esc(rl.slice(0, 2).join(' · '))}${rl.length > 2 ? ` 외 ${rl.length - 2}건` : ''}` : '결품 위험 소재 없음',

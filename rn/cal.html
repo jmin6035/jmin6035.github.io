@@ -2,7 +2,7 @@
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>일별 가동계획 · 가동포털</title>
 <link rel="stylesheet" href="rn.css?v=1798431978"></head><body>
 <main class="page" id="pg"></main><div class="tip" id="tip"></div>
-<script src="rn.js?v=1798432295"></script><script src="../engine/crypto.js"></script><script src="bridge.js?v=1229p"></script>
+<script src="rn.js?v=1798432295"></script><script src="../engine/crypto.js"></script><script src="bridge.js?v=1229q"></script>
 <script>
 (async function () {
   const { $, $$, esc, num, T } = RN, CUR = 'cal.html';
@@ -13,6 +13,7 @@
   async function loadRun() { try { const r = await fetch('../published/wk_prog.enc.json?t=' + Math.floor(Date.now() / 6e4), { cache: 'no-store' }); if (!r.ok) return; const pw = localStorage.getItem('cgl-analysis-pw'); if (!pw) return; const D = await window.GP.decryptJSON(await r.json(), pw); RUN = { day: D.runDay || {}, miss: new Set((D.runMiss || []).map((x) => x.split(' ')[0])), upto: D.upto, at: (D.planAt || '').slice(5, 10).replace('-', '/'), dg: {}, dgAt: '', lineAct: (() => { const o = {}, P = (D.pan || {})[String(+D.upto.slice(5, 7))]; if (P && P.acLine) return P.acLine; if (P) Object.entries(P.ac || {}).forEach(([k, v]) => { const l = k.split('|')[0]; o[l] = (o[l] || 0) + v; }); return o; })() }; } catch (e) { RUN = null; }
     // 도금 앞날 칸 = 판생 도금 가동계획(도금관리 파일 '도금가동계획' 시트, published/pan_dg_gado.enc.json) 날짜 · 라인 · 강종별 톤 — 12월 합 41,690 = 속보 월차
     try { if (!RUN) return; const r = await fetch('../published/pan_dg_gado.enc.json?t=' + Math.floor(Date.now() / 6e4), { cache: 'no-store' }); if (!r.ok) return; const G = await window.GP.decryptJSON(await r.json(), localStorage.getItem('cgl-analysis-pw'));
+      try { const rb = await fetch('../published/sunhaeng_base.enc.json?t=' + Math.floor(Date.now() / 6e4), { cache: 'no-store' }); if (rb.ok) RUN.base = (await window.GP.decryptJSON(await rb.json(), localStorage.getItem('cgl-analysis-pw'))).months || {}; } catch (e) { /* 없으면 파일 합 */ }
       (G.blocks || []).forEach((b) => (b.days || []).forEach((d) => { const o = {}; ['1CGL', '2CGL'].forEach((l) => Object.keys(d[l] || {}).forEach((k) => { if (typeof d[l][k] === 'number' && k !== 'h' && d[l][k] > 0) o[l + '|' + k] = d[l][k]; })); if (Object.keys(o).length) RUN.dg[d.d] = o; }));
       RUN.dgAt = (G.date || '').slice(5).replace('-', '/').replace(/^0/, ''); } catch (e) {} }
   function read(doc) {
@@ -43,6 +44,10 @@
     const tds = r.cells.map((c) => {
       if (c.tag === 'TH') { const span = (c.rs > 1 ? ' rowspan="' + c.rs + '"' : '') + (c.cs > 1 ? ' colspan="' + c.cs + '"' : ''); return '<th class="' + esc(c.cls.replace('lnG', /CCL/.test(c.t) ? 'lnC' : 'lnG')) + (/c0/.test(c.cls) && /CCL/.test(c.t) ? ' lnC' : '') + '"' + span + '>' + esc(c.t) + '</th>'; }
       if (/tot/.test(c.cls)) { const kx = TD >= 0 && isSum ? (C.kpi.find((k) => k.l === (/^도금/.test(first.t) ? '도금 생산' : '컬러 생산')) || {}).v : null, lx = TD >= 0 && RUN && !isSum && lab.t === '생산' && RUN.lineAct[line] != null ? Math.round(RUN.lineAct[line]).toLocaleString('ko-KR') : null;
+        // 12/29 사용자 '선행관리로 맞춰라': 앞달 월 계 = 선행관리 생산(도금 · 컬러 계, 강종 계). AL 은 선행관리 라인 값(가동계획 AL 비율로 나눈 것) − AZ / MAC
+        const BM = futAll && RUN.base && isProd ? RUN.base[dkey(0).slice(0, 7)] : null, BL = BM && BM.line;
+        const bv = !BM ? null : rkey === '도금 합계' ? BM.prod['도금 계'] : rkey === '컬러 합계 CCL' ? BM.prod['컬러 계'] : rkey === '1CGL|AZ' ? BM.prod.AZ : rkey === '2CGL|MAC' ? BM.prod.MAC : BL && rkey === '1CGL|AL' ? BL['1CGL'] - BM.prod.AZ : BL && rkey === '2CGL|AL' ? BL['2CGL'] - BM.prod.MAC : null;
+        if (bv != null && !isHrs) return '<td class="tot" style="color:var(--ink3);font-weight:500" title="선행관리 월 계">' + Math.round(bv).toLocaleString('ko-KR') + '</td>';
         return '<td class="tot"' + (!act && pls ? ' style="color:var(--ink3);font-weight:500"' : '') + '>' + (isHrs ? esc(c.t === '-' ? '' : c.t) : kx || lx || (act ? Math.round(act).toLocaleString('ko-KR') : futAll && pls ? Math.round(pls).toLocaleString('ko-KR') : '')) + '</td>'; }
       const d = C.days[col]; const dc = d ? (d.we ? ' we' : '') + (d.tdy ? ' tdy' : '') : ''; const from = col; col += c.cs;
       const at = ' data-col="' + from + '" data-line="' + esc(line) + '" data-k="' + esc(lab.t) + '"';
@@ -60,7 +65,7 @@
   pg.innerHTML = '<div class="ph' + (first ? ' en' : '') + '"><h1>일별 가동계획</h1><span class="as">실적 <b>' + esc(FR.act) + '</b>까지</span><span class="sp"></span><div class="seg" id="mon">' + C.mon.map((m) => '<button data-m="' + esc(m.m) + '" aria-pressed="' + m.on + '">' + esc(m.t) + '</button>').join('') + '</div><button class="btn" id="xl"><svg viewBox="0 0 24 24"><path d="M12 4v11M7.5 11 12 15.5 16.5 11M5 19.5h14"/></svg>엑셀</button><button class="btn" id="pr">인쇄</button></div>'
     + RN.tabs(NAV, gi, CUR)
     + '<section class="card kp en" style="--i:1">' + kp + '</section>'
-    + '<section class="card calc en" style="--i:2"><div class="calh"><h2>' + esc(MT) + '<small>톤</small></h2><span class="sp"></span><div class="legend"><span><i style="background:var(--az)"></i>AZ</span><span><i style="background:var(--al)"></i>AL</span><span><i style="background:var(--mac)"></i>MAC</span><span><i style="background:var(--cc)"></i>컬러</span><span><b style="font-weight:720">굵게</b> = 실적</span>' + (RUN ? '<span style="color:var(--ink3)">옅게 = 가동계획(도금 ' + esc(RUN.dgAt) + ' 파일 · 컬러 ' + esc(RUN.at) + ' 파일)</span>' : '') + '</div></div>'
+    + '<section class="card calc en" style="--i:2"><div class="calh"><h2>' + esc(MT) + '<small>톤</small></h2><span class="sp"></span><div class="legend"><span><i style="background:var(--az)"></i>AZ</span><span><i style="background:var(--al)"></i>AL</span><span><i style="background:var(--mac)"></i>MAC</span><span><i style="background:var(--cc)"></i>컬러</span><span><b style="font-weight:720">굵게</b> = 실적</span>' + (RUN ? '<span style="color:var(--ink3)">옅게 = 가동계획(도금 ' + esc(RUN.dgAt) + ' 파일 · 컬러 ' + esc(RUN.at) + ' 파일) · 앞달 월 계 = 선행관리</span>' : '') + '</div></div>'
     + '<div class="gw"><table class="gt"><thead>' + head + '</thead><tbody>' + body + '</tbody></table></div></section>';
   RN.ink(); RN.seg($('#mon')); RN.count($('#pg'));
   const go = async (sel) => { if (busy) return; busy = true; pg.style.opacity = '.55'; await old.click(sel, '#gk-plan'); pg.style.opacity = ''; busy = false; render(read(old.doc), false); };
