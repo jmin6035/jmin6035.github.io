@@ -138,7 +138,7 @@ details.wkt { border-top: 1px solid var(--line); } details.wkt > summary { curso
 @media (max-width: 1420px) { .wks .wn small { font-size: 12px; letter-spacing: -.03em; } .wks .wv { font-size: 12.5px; letter-spacing: -.02em; } .wks .wd { font-size: 12.5px; } .wkk b { font-size: 24px; } }
 </style></head><body>
 <main class="page" id="pg"></main>
-<script src="rn.js?v=1798432295"></script><script src="viz.js?v=1798431978"></script><script src="bridge.js?v=1229v"></script>
+<script src="rn.js?v=1798432295"></script><script src="viz.js?v=1798431978"></script><script src="bridge.js?v=1229w"></script>
 <script>
 (async function () {
   const { $, $$, esc, num, T } = RN, CUR = 'wselm.html';
@@ -338,7 +338,7 @@ details.wkt { border-top: 1px solid var(--line); } details.wkt > summary { curso
     const n = nW = W.weeks.length;
     const lines = []; let cur = null; V.t.body.forEach((r) => { const f = r.x[0]; if (/\bln\b/.test(f.c || '')) { cur = { n: f.t }; lines.push(cur); } const lab = (r.x.find((c) => /\brh\b/.test(c.c || '')) || {}).t, last = r.x[r.x.length - 1].t; const arr = r.x.filter((c) => !/\b(ln|rh)\b/.test(c.c || '')).map((c) => c.t); if (lab === '가동계획') { cur.plan = last; cur.planA = arr; } if (lab === '선정') { cur.sel = last; cur.selA = arr; } });
     const tl = lines.find((l) => l.n === '전 라인') || { plan: tot[0][n], sel: tot[1][n] }, pcOf = (l) => num(l.plan) ? num(l.sel) / num(l.plan) * 100 : 0, VZ = RN.viz;
-    TOP = { n, tot, lines: lines.filter((l) => l.n !== '전 라인') }; }
+    TOP = { n, tot, lines: lines.filter((l) => l.n !== '전 라인') }; AUTO = autoWk(); if (LW == null) LW = AUTO; }
   /* 12/29 사용자 '주차별인데 맨 위가 전부 한 달 · 계획 몇 톤에 선정 몇 톤이 안 보인다 · 처음부터 다시 설계 · 날짜에 따라 그 주차로': 위쪽 = 주차 줄(주차마다 선정 / 가동계획 · 과부족) + 고른 주차의 가동계획 · 선정 · 과부족 · 라인별 */
   let TOP = null;
   const pcT = (a, b) => (b > 0 ? Math.floor(a / b * 100 + 1e-6) : 0);
@@ -377,7 +377,7 @@ details.wkt { border-top: 1px solid var(--line); } details.wkt > summary { curso
       + '<div class="wtop en" id="wkc" style="--i:1"></div>'
       + '<div id="wr"></div><section class="card calc en" style="--i:2" id="bd"></section><div id="pw"></div><details class="base" id="base"><summary>기준</summary><p></p></details>';
     RN.ink(); RN.seg($('#tab')); draw(); RN.viz.bind(pg);
-    AUTO = autoWk(); LW = AUTO; setTimeout(() => { const b = $('#tab button[data-t="' + (isC(AUTO) ? 'con' : 'wk') + '"]'); if (b) b.click(); }, 0);   // 12/29 사용자 '날짜에 따라 자동으로 해당 주차로'
+    setTimeout(() => { const b = $('#tab button[data-t="' + (isC(AUTO) ? 'con' : 'wk') + '"]'); if (b) b.click(); }, 0);   // 12/29 사용자 '날짜에 따라 자동으로 해당 주차로'
     setInterval(quick, 30 * 1000); $('#rf').addEventListener('click', (e) => manual(e.currentTarget)); stamp();
     setInterval(refresh, 5 * 60 * 1000); document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - last > 5 * 60 * 1000) refresh(); });
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { RN.ink(); reseg(); });

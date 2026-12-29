@@ -64,7 +64,7 @@
     if (!D || dBusy || document.hidden || Date.now() - dAt < 5 * 60e3 || !idle()) return; dBusy = true; dAt = Date.now();
     try {
       const e = await (await fetch('../published/wsel.enc.json?t=' + Date.now(), { cache: 'no-store' })).json(); if ((e.created || e.ct) === DSTAMP) return;
-      const d = await GP.decryptJSON(e, PW), ap = sessionStorage.getItem('mk-apw'); let adm = null;
+      const d = addPast(await GP.decryptJSON(e, PW)), ap = sessionStorage.getItem('mk-apw'); let adm = null;
       if (ADM && ap) try { adm = await GP.decryptJSON(await (await fetch('../published/wsel_admin.enc.json?t=' + Date.now(), { cache: 'no-store' })).json(), ap); } catch (x) { /* 있던 것으로 */ }
       if (!idle()) { dAt = 0; return; }                                 // 받는 사이 누르기 시작했으면 다음 번에
       const wk0 = D.weeks[week] && D.weeks[week].k; d.ord = Object.fromEntries(d.orders.map((o) => [o.id, o])); D = d; DSTAMP = e.created || e.ct; if (adm) ADM = adm;
@@ -79,9 +79,12 @@
   function shut() { const c = new Set(D.weeks.filter((w) => (past(w) || HAND.weeks.includes(w.k)) && !HAND.open.includes(w.k)).map((w) => w.k)), ch = c.size !== CLOSED.size || [...c].some((k) => !CLOSED.has(k)); CLOSED = c; return ch; }
   const LK = (k) => !ADM && CLOSED.has(k);   // 12/29 사용자: 관리자는 마감된 주차도 넣기 · 해제 · 다른 주차로 옮기기 가능(담당자는 그대로 잠김)
   const nc = () => { let i = 0; while (i < D.weeks.length - 1 && past(D.weeks[i])) i++; return i; }, wn = (i) => (i < nc() ? '확정' : `${Math.floor((new Date(new Date(D.weeks[i].a + 'T00:00:00Z').getTime() + 3 * 864e5).getUTCDate() - 1) / 7) + 1}주차`);   // 12/28 검수 틀림: 번호 = 그 주가 든 달의 몇째 주(12/31~1/6 = 1주차, 1/7~1/13 = 2주차). 전엔 마감이 지나면 다음 주가 다시 1주차가 돼 메일의 '2주차'와 어긋남
+  // 12/29 사용자 '관리자 사이트에서는 이미 지난 주차도 보이게': 관리자일 때만 지난 주차(D.past)를 주차 목록 앞에 붙임 — 주차별 가동계획 톤 · 일수도 같이
+  function addPast(d) { const P = d.past; if (!ADM || !P || !P.weeks || !P.weeks.length || d.weeks.some((w) => w.k === P.weeks[0].k)) return d; const n = P.weeks.length, m = d.weeks.length, key = (t) => t.l + '|' + t.g + '|' + t.pk, M = new Map((P.targets || []).map((t) => [key(t), t])), z = (k) => Array(k).fill(0);
+    d.targets.forEach((t) => { const q = M.get(key(t)); t.w = (q ? q.w : z(n)).concat(t.w); t.d = (q ? q.d : z(n)).concat(t.d || z(m)); M.delete(key(t)); }); M.forEach((q) => d.targets.push(Object.assign({}, q, { w: q.w.concat(z(m)), d: q.d.concat(z(m)) }))); d.weeks = P.weeks.concat(d.weeks); return d; }
   async function load() {
     const e = await (await fetch('../published/wsel.enc.json?t=' + Date.now(), { cache: 'no-store' })).json();
-    DSTAMP = e.created || e.ct; D = await GP.decryptJSON(e, PW); D.ord = Object.fromEntries(D.orders.map((o) => [o.id, o]));
+    DSTAMP = e.created || e.ct; D = addPast(await GP.decryptJSON(e, PW)); D.ord = Object.fromEntries(D.orders.map((o) => [o.id, o]));
     const [s] = await Promise.all([pull(SK), closes()]); BASE = (s && s.d && s.d.sel) || {}; SEL = JSON.parse(JSON.stringify(BASE)); SAVED = s ? { at: s.at, who: s.who } : null;
     await logs(); PRE.clear(); week = nc(); while (week < D.weeks.length - 1 && CLOSED.has(D.weeks[week].k)) week++;   // 12/28: 손으로 마감한 주는 건너뛰고 입력 중인 첫 주를 골라 둠
   }
@@ -230,7 +233,7 @@
     const opt = (k, lab) => {                                            // 고를 값 = 다른 필터까지 적용했을 때 남는 주문의 값만
       const keep_ = F[k]; F[k] = ''; const vs = k === 'tw' ? [...new Set(rowsNow().sort((a, b) => SK_.tw(b) - SK_.tw(a)).map(twT))] : [...new Set(rowsNow().map((o) => o[k]).filter(Boolean))].sort((a, b) => String(a).localeCompare(String(b), 'ko')); F[k] = keep_; if (keep_ && !vs.includes(keep_)) vs.unshift(keep_);
       return `<select data-f="${k}" aria-label="${lab}" class="${F[k] ? 'on' : ''}"><option value="">${lab}</option>${vs.map((v) => `<option${F[k] === v ? ' selected' : ''}>${esc(v)}</option>`).join('')}</select>`; };
-    const wsel = (o) => `<select data-id="${esc(o.id)}" class="w${wOf(o) ? ' set' : ''}"${locked(o) ? ' disabled' : ''}><option value="">미정</option>${W.map((w, i) => `<option value="${w.k}"${wOf(o) === w.k ? ' selected' : ''}${LK(w.k) && wOf(o) !== w.k ? ' disabled' : ''}>${wn(i)}</option>`).join('')}</select>`;
+    const wsel = (o) => `<select data-id="${esc(o.id)}" class="w${wOf(o) ? ' set' : ''}"${locked(o) ? ' disabled' : ''}><option value="">미정</option>${W.map((w, i) => `<option value="${w.k}"${wOf(o) === w.k ? ' selected' : ''}${LK(w.k) && wOf(o) !== w.k ? ' disabled' : ''}>${wn(i) === '확정' ? w.lab + ' 확정' : wn(i)}</option>`).join('')}</select>`;
     const any = pick || F.none || F.q || ['grp', 'man', 'cus', 'lc', 'dst', 'p', 'tw', 'top'].some((k) => F[k]);
     let h = `<div class="mk-f">${opt('grp', '그룹')}${opt('man', '담당자')}${opt('cus', '고객사')}${opt('lc', '최종고객사')}${opt('dst', '목적지')}${pick ? `<button id="mk-unpick" class="on" title="품명 필터 풀기">${esc(pick.p)} ×</button>` : opt('p', '품명')}${opt('tw', '두께×폭')}${opt('top', '상도코드')}
       <input type="text" id="mk-q" placeholder="계약번호, 고객사 찾기" value="${esc(F.q)}">
