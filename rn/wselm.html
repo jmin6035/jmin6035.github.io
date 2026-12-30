@@ -42,6 +42,8 @@ table.xt { border-collapse: separate; border-spacing: 0; width: 100%; font-size:
 .xt tbody tr:hover > td:not(.ln) { background-image: linear-gradient(color-mix(in srgb, var(--c) 9%, transparent), color-mix(in srgb, var(--c) 9%, transparent)); }
 .xt tr.ov td { background: var(--warn-soft); color: var(--warn); font-weight: 700; height: 28px; }
 .xt td.cn { font-weight: 720; color: var(--ink); letter-spacing: -.01em; } .xt td.m-no { color: var(--warn); font-weight: 650; }
+.xt td.p-ok { color: var(--ok, #0b6e61); font-weight: 760; } .xt td.p-ing { color: var(--ink); font-weight: 720; } .xt td.p-no { color: var(--warn); font-weight: 720; } .xt td.p-ok small, .xt td.p-ing small, .xt td.p-no small { display: block; font-size: 12px; color: var(--ink2); font-weight: 500; }
+.xt tr.gn > td { background: color-mix(in srgb, var(--ink) 3%, var(--card)); } .xt tr.ov.gn > td { font-weight: 700; color: var(--ink); text-align: center; background: color-mix(in srgb, var(--ink) 9%, var(--card)); }
 .xt tfoot td { background: color-mix(in srgb, var(--ink) 5%, var(--card)); font-weight: 740; border-top: 2px solid var(--sep); border-bottom: 0; }
 .xt tr.fx > td { background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--ink) 8%, var(--card)) 0 8px, color-mix(in srgb, var(--ink) 14%, var(--card)) 8px 16px); color: var(--ink); font-weight: 700; height: 34px; } .xt tr.fx td.fxn { text-align: center; } .xt tr.fx td.fxn b { font-weight: 800; font-size: 15px; color: var(--ink); margin: 0 14px; } .xt tr.fx td.fxn em { font-style: normal; font-size: 12.5px; color: var(--warn); font-weight: 700; margin-left: 10px; }
 .xt tr.fx label { font-size: 12.5px; color: var(--ink3); margin-right: 12px; font-weight: 600; } .xt tr.fx input { height: 24px; border: 1px solid var(--line); border-radius: 6px; background: var(--card); color: var(--ink); font: inherit; font-size: 12.5px; padding: 0 6px; } .xt tr.fx input[type=number] { width: 66px; text-align: right; }
@@ -139,7 +141,7 @@ details.wkt { border-top: 1px solid var(--line); } details.wkt > summary { curso
 @media (max-width: 1420px) { .wks .wn small { font-size: 12px; letter-spacing: -.03em; } .wks .wv { font-size: 12.5px; letter-spacing: -.02em; } .wks .wd { font-size: 12.5px; } .wkk b { font-size: 24px; } }
 </style></head><body>
 <main class="page" id="pg"></main>
-<script src="rn.js?v=1798432295"></script><script src="viz.js?v=1798431978"></script><script src="bridge.js?v=1230a"></script>
+<script src="rn.js?v=1798432295"></script><script src="viz.js?v=1798431978"></script><script src="bridge.js?v=1230b"></script>
 <script>
 (async function () {
   const { $, $$, esc, num, T } = RN, CUR = 'wselm.html';
@@ -172,7 +174,8 @@ details.wkt { border-top: 1px solid var(--line); } details.wkt > summary { curso
   function conTable(t, M) { const A = adm();
     const hd = '<tr>' + (A ? '<th class="ctl">선택 · 이동</th>' : '') + t.head[0].x.map((c) => cell(c, 'th')).join('') + '</tr>';
     const body = t.body.map((r, i) => { const m = M[i] || {}, ov = /\bov\b/.test(r.c);
-      if (ov) return '<tr class="ov">' + r.x.map((c) => cell(Object.assign({}, c, { cs: (c.cs || 1) + (A ? 1 : 0) }), 'td')).join('') + '</tr>';
+      if (ov) return '<tr class="' + esc(r.c) + '">' + r.x.map((c) => cell(Object.assign({}, c, { cs: (c.cs || 1) + (A ? 1 : 0) }), 'td')).join('') + '</tr>';
+      if (m.k === 'g') return '<tr class="gn">' + (A ? '<td class="ctl"></td>' : '') + r.x.map((c) => cell(c, 'td')).join('') + '</tr>';
       if (m.k === 'b') { const ctl = A ? '<td class="ctl"><span class="grip" title="같은 날 안에서 끌어 옮기기">⠿</span><button type="button" class="ib x" data-fxdel="' + esc(m.id) + '" title="이 정지 빼기">✕</button></td>' : '';
         return '<tr class="fx ' + esc(r.c.replace('fx', '')) + '" data-k="b" data-id="' + esc(m.id) + '" data-d="' + esc(m.d) + '"' + (A ? ' draggable="true"' : '') + '>' + ctl + r.x.map((c) => { if (!/\bfxn\b/.test(c.c || '')) return cell(c, 'td');
           return '<td class="fxn"' + (c.cs ? ' colspan="' + c.cs + '"' : '') + '><b>' + esc(m.txt || c.t) + '</b>' + (A ? '<label>시작 <input type="time" value="' + esc(m.st) + '" data-fx="st" data-id="' + esc(m.id) + '"></label><label>길이 <input type="number" min="10" max="1440" step="10" value="' + esc(m.min) + '" data-fx="min" data-id="' + esc(m.id) + '"> 분</label>' : '') + (m.after ? '<em>주문 뒤 고정</em>' : '') + (m.add === '1' ? '<em>추가한 정지</em>' : '') + '</td>'; }).join('') + '</tr>'; }
