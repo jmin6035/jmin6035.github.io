@@ -337,7 +337,7 @@
     try {
       const f = async (n) => { const e = await GP.latest(n); if (!e) throw new Error('자료 없음: ' + n); return e; };
       const [k, w, c, s] = await Promise.all(['wsel_key.enc.json', 'wsel.enc.json', 'capcalc.enc.json', 'sched.enc.json'].map(f));
-      MK = (await GP.decryptJSON(k, pw)).k; [D, B, S] = await Promise.all([GP.decryptJSON(w, MK), GP.decryptJSON(c, pw), GP.decryptJSON(s, pw)]); C.setB(B); C.setChg(true);
+      MK = (await GP.decryptJSON(k, pw)).k; [D, B, S] = await Promise.all([GP.decryptJSON(w, MK), GP.decryptJSON(c, pw), GP.decryptJSON(s, pw)]); D.weeks = D.weeks.filter((x) => !x.np);   /* 12/30: 다음 달 선신청 주(가동계획 미정)는 가동계획이 나온 뒤에 이 화면에 들어옴 */ C.setB(B); C.setChg(true);
       try {
         const opt = async (n) => { try { const e = await GP.fetchPublished(['published/' + n]); return e ? await GP.decryptJSON(e, pw) : null; } catch (x) { return null; } };   // 12/28: 소재 판정은 계약 전체가 필요 — latest 는 주문 자료를 걸러 1,759줄 가운데 1,022줄만 줌
         const [dt, cg, cc] = await Promise.all(['sched_dt.enc.json', 'cg_order_progress.enc.json', 'cc_order_progress.enc.json'].map(opt)), key = (v) => String(v).replace(/-(?=[^-]*$)/, '|');
