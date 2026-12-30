@@ -93,7 +93,7 @@
       .filter((g) => (tg[g] || 0) > 0.5 || inM.some((o) => GRP(o) === g)).filter((g) => !SEE || [...inM, ...D.orders].some((o) => GRP(o) === g));
     if (!names.length) return '';
     const cw = (g) => sum(inW.filter((o) => GRP(o) === g), req), cm = (g) => sum(inM.filter((o) => GRP(o) === g), req);
-    return `<div class="d-gp" title="목표 = 선행관리 ${mo}월 ${w.f} 생산 계획(강종 · 그룹). 누계 = ${mo}월 ${w.f} 모든 차수(두 라인) 신청 톤"><div class="gh"><b>강종 ${w.f} · ${w.n} 그룹별 신청</b><small>막대 = ${mo}월 ${w.f} 신청 누계 / ${mo}월 목표</small><small>${mo}월 ${w.f} 목표 계 ${n0(sum(T, (g) => g[1]))}톤(선행관리)</small></div>${names.map((g) => { const t = tg[g] || 0, m = cm(g), pc = t > 0.5 ? Math.round(m / t * 100) : null;
+    return `<div class="d-gp" title="목표 = 선행관리 ${mo}월 ${w.f} 생산 계획(강종 · 그룹). 누계 = ${mo}월 ${w.f} 모든 차수(두 라인) 신청 톤"><div class="gh"><b>${mo}월 그룹별 생산량</b></div>${names.map((g) => { const t = tg[g] || 0, m = cm(g), pc = t > 0.5 ? Math.round(m / t * 100) : null;
       return `<div class="gi" style="--g:${GCL[g] || '#5b6b80'}"><span class="gn"><i></i>${esc(g)}</span><b><span data-k="g${esc(w.k + g)}" data-v="${cw(g)}">${n0(cw(g))}</span><small>톤</small></b><span class="gb"><u data-b="${esc(w.k + g)}" data-p="${pc == null ? 0 : Math.min(100, pc) / 100}" style="transform:scaleX(${pc == null ? 0 : Math.min(100, pc) / 100})"></u></span><span class="gm">${mo}월 ${n0(m)} / ${t > 0.5 ? n0(t) : '목표 없음'}${pc == null ? '' : ` <em>${pc}%</em>`}</span></div>`; }).join('')}</div>`;
   }
   // 12/30 지휘 방 15:42 급: 그룹별 생산량은 바로 게시, 움직임은 시안 확인 뒤 — 그전에는 주소 끝 ?fx=1 일 때만 움직임 · 끌어다 놓기
