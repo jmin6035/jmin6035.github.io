@@ -70,7 +70,7 @@
   if (CLOSED.has(wk)) { const w2 = D.weeks.find((w) => w.l === line && !CLOSED.has(w.k)); if (w2) wk = w2.k; }   // 처음 열 때는 받는 중인 차수부터
   const LK = (k) => !X.adm && !!k && CLOSED.has(k);
   const guard = (ids, k) => { const ok = ids.filter((i) => !LK(SEL[i]) && !(k && LK(k))); if (ok.length < ids.length) say(`마감된 차수라 ${ids.length - ok.length}건은 고치지 않았습니다`); return ok; };
-  const dl = (w) => { const v = DEAD[w.a]; if (!v || v === 'now') return ''; const t = new Date(Date.parse(v) + 9 * 3600e3); return `${t.getUTCMonth() + 1}/${t.getUTCDate()} ${String(t.getUTCHours()).padStart(2, '0')}:${String(t.getUTCMinutes()).padStart(2, '0')} 마감`; };
+  const dl = (w) => { const v = DEAD[w.a]; if (!v || v === 'now') return ''; const t = new Date(Date.parse(v) + 9 * 3600e3); return `${t.getUTCMonth() + 1}/${t.getUTCDate()} ${String(t.getUTCHours()).padStart(2, '0')}:${String(t.getUTCMinutes()).padStart(2, '0')} 신청 마감`; };
   const say = (t) => { $$('.d-toast').forEach((x) => x.remove()); const e = document.createElement('div'); e.className = 'd-toast'; e.textContent = t; document.body.appendChild(e); setTimeout(() => e.remove(), 2200); };
   const ask = (h, p, yes) => new Promise((ok) => { const g = document.createElement('dialog'); g.className = 'd-dlg'; g.innerHTML = `<h3>${h}</h3><p>${p}</p><div><button class="d-btn" value="0">취소</button><button class="d-btn pri" value="1">${yes}</button></div>`; document.body.appendChild(g); g.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { g.close(); g.remove(); ok(b.value === '1'); } }); g.addEventListener('cancel', () => { g.remove(); ok(false); }); g.showModal(); });
   // 줄 순서 · 목록은 차수 · 걸러 보기를 바꿀 때만 다시 만든다 — 날짜나 차수를 넣는 도중에 줄이 튀지 않게(12/28)
@@ -81,6 +81,45 @@
   const SD = Object.fromEntries(((D.scr && D.scr.diff) || []).map((x) => [x.id, x]));   // 12/29 MES 화면 대조가 다른 계약은 소재 입고 칸에 MES 화면 톤을 같이 적음
   function stm(o, st) { let h = st(o); const d = SD[o.id.split(' (')[0]]; return d ? h.replace(/<\/td>\s*$/, `<i class="sm" title="MES 작업지시 대상 선정 화면(${esc(D.scr.at)})에 걸린 소재 코일 합 — 사이트(입고 − 생산 − 지시) ${n1(d.site)}톤과 다름">MES 화면 소재 ${n1(d.scr)}톤</i></td>`) : h; }
   function elsewhere() { const q = F.q.trim().toUpperCase(); if (!q) return ''; const m = {}; D.orders.forEach((o) => { if ((o.id + ' ' + o.cus + ' ' + o.lc).toUpperCase().includes(q) && !(inLine(o) && fam(o.f) === WK[wk].f)) { const k = `${o.l === '공용' ? '공용' : o.l} ${fam(o.f)}`; m[k] = (m[k] || 0) + 1; } }); const v = Object.entries(m); return v.length ? ` — 다른 라인 · 강종에 있음: ${v.map(([k, n]) => `${esc(k)} ${n}건`).join(', ')}` : ''; }
+  // 12/30 사용자 '도금 대상재 사이트에 그룹별 생산량 표시 · 컬러는 애니메이션 기능 넣어서 좋아 보이는데 도금은 왜 없노'(지휘 방 15:15 넘김):
+  //   ① 그룹 띠 = 고른 차수의 그룹별 신청 톤 + 그 강종 그 달 신청 누계 ÷ 선행관리 월 생산 계획(D.tg — 가동포털 차수별 대상재 · 도금과 같은 셈 · 같은 그룹 묶음)
+  //   ② 움직임 = 숫자 올라감 · 진도 막대 · 차수 링, 넣으면 체크한 줄이 차수 카드로 날아감, 줄을 끌어다 차수 카드에 놓기. 움직임 줄이기 설정이면 끔
+  const GM = { 도금수출그룹: '도금수출', 도금판매그룹: '도금판매', 자동차부품개발그룹: '자동차', 컬러수출그룹: '자가', 컬러건재판매그룹: '자가', 수요개발그룹: '수요개발' }, GRP = (o) => GM[o.grp] || String(o.grp || '').replace(/그룹$/, '');
+  const GCL = { 도금판매: '#1d4ed8', 자동차: '#7a4bd1', 수요개발: '#c26a00', 'RM섹션 · 임가공': '#4b5b70', 도금수출: '#00796b', 자가: '#8a5a2b' }, ymK = (k) => String(k).split('|')[1] || '';
+  function gband(w) {
+    const ym = ymK(w.k), mo = +ym.slice(5), T = ((D.tg || {})[ym] || {})[w.f] || [], vis = (o) => !SEE || SEE.has(o.grp) || o.man === X.me;
+    const inW = ALL.filter((o) => SEL[o.id] === w.k && vis(o)), inM = ALL.filter((o) => { const x = WK[SEL[o.id]]; return x && x.f === w.f && ymK(x.k) === ym && vis(o); });
+    const tg = Object.fromEntries(T), names = [...T.map((g) => g[0]), ...new Set([...inW, ...inM].map(GRP))].filter((g, i, a) => a.indexOf(g) === i)
+      .filter((g) => (tg[g] || 0) > 0.5 || inM.some((o) => GRP(o) === g)).filter((g) => !SEE || [...inM, ...D.orders].some((o) => GRP(o) === g));
+    if (!names.length) return '';
+    const cw = (g) => sum(inW.filter((o) => GRP(o) === g), req), cm = (g) => sum(inM.filter((o) => GRP(o) === g), req);
+    return `<div class="d-gp" title="목표 = 선행관리 ${mo}월 ${w.f} 생산 계획(강종 · 그룹). 누계 = ${mo}월 ${w.f} 모든 차수(두 라인) 신청 톤"><div class="gh"><b>강종 ${w.f} · ${w.n} 그룹별 신청</b><small>막대 = ${mo}월 ${w.f} 신청 누계 / ${mo}월 목표</small><small>${mo}월 ${w.f} 목표 계 ${n0(sum(T, (g) => g[1]))}톤(선행관리)</small></div>${names.map((g) => { const t = tg[g] || 0, m = cm(g), pc = t > 0.5 ? Math.round(m / t * 100) : null;
+      return `<div class="gi" style="--g:${GCL[g] || '#5b6b80'}"><span class="gn"><i></i>${esc(g)}</span><b><span data-k="g${esc(w.k + g)}" data-v="${cw(g)}">${n0(cw(g))}</span><small>톤</small></b><span class="gb"><u data-b="${esc(w.k + g)}" data-p="${pc == null ? 0 : Math.min(100, pc) / 100}" style="transform:scaleX(${pc == null ? 0 : Math.min(100, pc) / 100})"></u></span><span class="gm">${mo}월 ${n0(m)} / ${t > 0.5 ? n0(t) : '목표 없음'}${pc == null ? '' : ` <em>${pc}%</em>`}</span></div>`; }).join('')}</div>`;
+  }
+  const RM = matchMedia('(prefers-reduced-motion: reduce)').matches, PV = {}, ease = (t) => 1 - Math.pow(1 - t, 3.2); let FLY = null, fxFirst = true;
+  const tween = (ms, f) => { if (RM || document.hidden) return f(1); const t0 = performance.now(), st = (t) => { const q = Math.min(1, (t - t0) / ms); f(ease(q)); if (q < 1) requestAnimationFrame(st); }; f(0); requestAnimationFrame(st); };
+  function flyPre(ids, k) { if (RM) return; const b = $('.d-wrap') && $('.d-wrap').getBoundingClientRect(); if (!b) return; FLY = { k, r: ids.map((i) => document.querySelector(`.d-t tbody tr[data-id="${CSS.escape(i)}"]`)).filter(Boolean).map((t) => t.getBoundingClientRect()).filter((r) => r.top > b.top - 10 && r.bottom < b.bottom + 20).slice(0, 10) }; }
+  function fx() {
+    const ns = $$('#app [data-k][data-v]'), bs = $$('#app [data-b][data-p]'), rs = $$('#app .ring[data-r]'), from = {}, to = {};
+    ns.forEach((e) => { const k = 'n' + e.dataset.k; from[k] = k in PV ? PV[k] : 0; to[k] = +e.dataset.v; }); bs.forEach((e) => { const k = 'b' + e.dataset.b; from[k] = k in PV ? PV[k] : 0; to[k] = +e.dataset.p; }); rs.forEach((e) => { const k = 'r' + e.dataset.r; from[k] = k in PV ? PV[k] : 0; to[k] = +e.dataset.p; });
+    const ch = Object.keys(to).some((k) => Math.abs(to[k] - from[k]) > 1e-6); Object.assign(PV, to); if (!ch) return;
+    const paint = (q) => { ns.forEach((e) => { const k = 'n' + e.dataset.k; e.textContent = n0(from[k] + (to[k] - from[k]) * q); }); bs.forEach((e) => { const k = 'b' + e.dataset.b; e.style.transform = `scaleX(${from[k] + (to[k] - from[k]) * q})`; }); rs.forEach((e) => { const k = 'r' + e.dataset.r, v = from[k] + (to[k] - from[k]) * q; e.style.setProperty('--p', v); }); };
+    const fl = FLY; FLY = null; let wait = 0;
+    if (fl && fl.r.length) { const card = document.querySelector(`.d-wk[data-w="${CSS.escape(fl.k)}"]`); if (card) { const c = card.getBoundingClientRect(); wait = 380;
+      fl.r.forEach((r, i) => { const d = document.createElement('div'); d.className = 'd-fly'; Object.assign(d.style, { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px' }); document.body.appendChild(d);
+        d.animate([{ transform: 'translate(0,0) scale(1)', opacity: 0.9 }, { transform: `translate(${c.left + c.width / 2 - r.left - r.width / 2}px,${c.top + c.height / 2 - r.top - r.height / 2}px) scale(${Math.max(0.04, 60 / r.width)},0.4)`, opacity: 0.15 }], { duration: 420, delay: i * 25, easing: 'cubic-bezier(.5,0,.2,1)' }).onfinish = () => d.remove(); });
+      card.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.03)' }, { transform: 'scale(1)' }], { duration: 300, delay: 360 }); } }
+    paint(0); setTimeout(() => tween(fxFirst ? 900 : 620, paint), wait); fxFirst = false;
+  }
+  // 끌어다 놓기: 줄(체크돼 있으면 체크한 줄 전부)을 차수 카드에 놓으면 그 차수에 넣음. 입력 칸을 누를 때는 끌지 않음(글자 고르기가 되게)
+  let DRAG = null;
+  $('#app').addEventListener('mousedown', (e) => { const tr = e.target.closest('.d-t tbody tr[data-id]'); if (tr) tr.draggable = !e.target.closest('input,select,button,textarea,label'); });
+  $('#app').addEventListener('dragstart', (e) => { const tr = e.target.closest && e.target.closest('.d-t tbody tr[data-id]'); if (!tr) return; const id = tr.dataset.id; DRAG = ck.has(id) ? [...ck] : [id]; e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', DRAG.length + '건'); document.body.classList.add('d-drag'); });
+  $('#app').addEventListener('dragend', () => { DRAG = null; document.body.classList.remove('d-drag'); $$('.d-wk.drop').forEach((b) => b.classList.remove('drop')); });
+  $('#app').addEventListener('dragover', (e) => { const b = DRAG && e.target.closest('.d-wk'); if (!b) return; e.preventDefault(); $$('.d-wk.drop').forEach((x) => x !== b && x.classList.remove('drop')); b.classList.add('drop'); });
+  $('#app').addEventListener('drop', (e) => { const b = DRAG && e.target.closest('.d-wk'); if (!b) return; e.preventDefault(); const k = b.dataset.w, ids = DRAG; DRAG = null; b.classList.remove('drop');
+    if (LK(k)) { say(`${WK[k].f} ${WK[k].n}는 마감된 차수입니다`); return; } if (fam(OD[ids[0]] && OD[ids[0]].f) !== WK[k].f) { say(`${WK[k].f} 차수에는 ${WK[k].f} 주문만 넣을 수 있습니다`); return; }
+    flyPre(ids, k); const n = setW(ids.filter((i) => fam(OD[i].f) === WK[k].f), k); ck = new Set(); if (n) say(`${n}건을 ${WK[k].f} ${WK[k].n}에 넣었습니다`); draw(true); });
   function draw(keep) {
     dirty = dirtyIds().length;
     const sc = keep && $('.d-wrap') ? $('.d-wrap').scrollTop : 0, ws = D.weeks.filter((w) => w.l === line), w = WK[wk], pool = D.orders.filter((o) => inLine(o) && fam(o.f) === w.f), list = rows(), vis = new Set(list.map((o) => o.id)); ck = new Set([...ck].filter((i) => vis.has(i)));
@@ -100,7 +139,8 @@
     $('#app').innerHTML = `<div class="d-top"><h1>도금 차수별 대상재 선정</h1><p class="d-asof${dgOld() >= 5 ? ' old' : ''}" title="MES 에서 받은 시각(주문진도 화면). 그 뒤에 바뀐 주문 · 작업지시 · 생산은 다음 자료부터 보입니다. 가동 일정 ${D.weeks.length ? md2(D.weeks.map((x) => x.a).sort()[0]) + '~' + md2(D.weeks.map((x) => x.b).sort().pop()) : '-'}">MES <b>${dgAt().slice(5).replace('-', '/')}</b> 기준${dgOld() >= 5 ? ` <i>${dgOld() >= 48 ? Math.floor(dgOld() / 24) + '일' : dgOld() + '시간'} 전 자료</i>` : ''}${D.s6 && D.s6.at ? '<em class="sv">화면 값</em>' : '<em class="sv no" title="MES 주문진도 화면을 아직 못 읽어 주문 · 생산 자료로 계산한 값입니다. MES 와 다를 수 있습니다.">계산값 · 화면 대조 전</em>'}</p><span class="sp"></span><span class="d-me">${X.saved ? `<i>마지막 저장 ${esc(X.saved)}</i>` : ''}<b>${esc(X.me)}</b>${SEE ? `<i>${[...SEE].map((g) => esc(g.replace('그룹', ''))).join(' · ')}</i>` : ''}<button class="d-link" id="out">나가기</button></span>${X.adm ? '<button class="d-btn" id="stat">입력 현황</button>' : ''}${X.adm ? '<button class="d-btn" id="cls">차수 마감</button>' : ''}<button class="d-btn" id="hist">조정 이력</button><button class="d-btn" id="xls">엑셀 받기</button><button class="d-btn pri" id="save"${dirty ? '' : ' disabled'}>저장${dirty ? ` ${dirty}건` : ''}</button></div>
       <div class="d-seg">${LN.map((l) => `<button data-l="${l}" aria-pressed="${l === line}">${l}<small>미정 ${D.orders.filter((o) => (o.l === l || o.l === '공용') && !SEL[o.id]).length}건</small></button>`).join('')}</div>
       <div class="d-wks" style="--n:${ws.length}">${ws.map((x) => { const s = ALL.filter((o) => SEL[o.id] === x.k), t = sum(s, req), p = x.cap ? Math.round(t / x.cap * 100) : 0;
-        return `<button class="d-wk ${x.f}" data-w="${x.k}" aria-pressed="${x.k === wk}"><span class="ring" style="--p:${Math.min(100, p)}"><b>${p}%</b></span><span><h3><i>${x.f}</i>${x.n}${CLOSED.has(x.k) ? '<em class="clo">마감</em>' : x.now ? '<em class="nowt">진행 중</em>' : dl(x) ? `<em class="dl">${dl(x)}</em>` : ''}</h3><p>${x.lab} · 가동 ${x.days}일 ${n0(x.h)}시간</p><div class="v">${n0(t)} <small>/ ${n0(x.cap)}톤</small>${t > x.cap ? `<em class="ov">초과 ${n0(t - x.cap)}</em>` : `<em>여유 ${n0(x.cap - t)}</em>`}</div><p>신청 ${s.length}건</p></span></button>`; }).join('')}</div>
+        return `<button class="d-wk ${x.f}" data-w="${x.k}" aria-pressed="${x.k === wk}"><span class="ring" data-r="${esc(x.k)}" data-p="${Math.min(100, p)}" style="--p:${Math.min(100, p)}"><b>${p}%</b></span><span><h3><i>${x.f}</i>${x.n}${CLOSED.has(x.k) ? '<em class="clo">신청 마감</em>' : x.now ? '<em class="nowt">진행 중</em>' : dl(x) ? `<em class="dl">${dl(x)}</em>` : ''}</h3><p>${x.lab} · 가동 ${x.days}일 ${n0(x.h)}시간</p><div class="v"><span data-k="w${esc(x.k)}" data-v="${t}">${n0(t)}</span> <small>/ 가능 ${n0(x.cap)}톤</small>${t > x.cap ? `<em class="ov">초과 ${n0(t - x.cap)}</em>` : `<em>여유 ${n0(x.cap - t)}</em>`}</div><p>신청 ${s.length}건</p></span></button>`; }).join('')}</div>
+      ${gband(w)}
       <div class="d-fl">${opt('grp', '그룹 전체')}${opt('man', '담당자 전체')}${opt('dst', '목적지 전체')}<input type="search" id="q" placeholder="계약번호 · 고객사" size="18" value="${esc(F.q)}">
         <div class="d-tg">${[['all', '전체'], ['sel', '이 차수 신청분'], ['none', '차수 미정'], ['nodt', '날짜 미입력']].map(([k, t]) => `<button data-v="${k}" aria-pressed="${F.view === k}">${t}</button>`).join('')}</div>
         <span class="sp"></span><span class="cnt">${w.f} ${list.length}건 · 미지시량 ${n0(sum(list, (o) => o.tgt))}톤</span><button class="d-btn warn" id="clrW"${nSel ? '' : ' disabled'}>전체 차수 해제</button><button class="d-btn warn" id="clrD"${nDt ? '' : ' disabled'}>전체 날짜 해제</button></div>
@@ -109,6 +149,7 @@
       <p class="d-note">입항일 · 출하일(컬러 출하일 포함): 수출은 입항일, 내수는 출하일, 컬러로 가는 자가재는 컬러 출하일. 날짜는 연-월-일로 보이고 키보드로 칩니다(0120 · 1/20 · 20270120 모두 됨, Enter 는 아래 줄로). 줄을 누르면 체크, Shift 를 누른 채 누르면 사이 줄까지 체크됩니다. 키: Space 체크 · ↑↓ 줄 이동 · Shift+↑↓ 지나가며 체크 · Enter 고른 차수에 넣기 · Ctrl+Z 입력 취소 · Esc 체크 풀기.</p>
       ${ck.size ? `<div class="d-bar">체크 ${ck.size}건 ${n1(cT)}톤<button class="pri" id="put">${w.f} ${w.n}에 넣기</button><button id="oth">다른 차수 ⌄</button><button id="unw">차수 해제</button><i></i><label>${list.filter((o) => ck.has(o.id)).every((o) => o.exp) ? '입항일' : list.filter((o) => ck.has(o.id)).every((o) => !o.exp) ? '출하일' : '입항일 · 출하일'}</label><input type="text" id="bd" placeholder="연-월-일" maxlength="10" inputmode="numeric" autocomplete="off"><button class="cal" id="bcal" title="달력에서 고르기">▾</button><button id="setd">날짜 넣기</button><button id="und">날짜 해제</button><i></i><button id="unck">체크 풀기</button></div>` : ''}`;
     if (keep && $('.d-wrap')) $('.d-wrap').scrollTop = sc;
+    fx();
   }
   const wide = (h, body) => { const g = document.createElement('dialog'); g.className = 'd-dlg d-wide'; g.innerHTML = `<div class="d-wh"><h3>${h}</h3><button class="d-btn" value="x">닫기</button></div><div class="d-wb">${body}</div>`; document.body.appendChild(g); g.addEventListener('click', (e) => { if (e.target.closest('button[value=x]') || e.target === g) { g.close(); g.remove(); } }); g.addEventListener('cancel', () => g.remove()); g.showModal(); return g; };
   const sum = (a, f) => a.reduce((x, y) => x + f(y), 0), touch = () => {}; let NEXT = null;
@@ -125,7 +166,7 @@
     const b = t.closest('.d-wk'); if (b) { CACHE = null; const f0 = WK[wk].f; wk = b.dataset.w; if (WK[wk].f !== f0) { ck = new Set(); F.grp = F.man = F.dst = ''; } return draw(); }
     const v = t.closest('.d-tg button'); if (v) { CACHE = null; F.view = v.dataset.v; return draw(); }
     const ids = [...ck];
-    if (t.id === 'put') { if (LK(wk)) { say(`${WK[wk].f} ${WK[wk].n}는 마감된 차수입니다`); return; } const n = setW(ids, wk); ck = new Set(); if (n) say(`${n}건을 ${WK[wk].f} ${WK[wk].n}에 넣었습니다`); return draw(true); }
+    if (t.id === 'put') { if (LK(wk)) { say(`${WK[wk].f} ${WK[wk].n}는 마감된 차수입니다`); return; } flyPre(ids, wk); const n = setW(ids, wk); ck = new Set(); if (n) say(`${n}건을 ${WK[wk].f} ${WK[wk].n}에 넣었습니다`); return draw(true); }
     if (t.id === 'unw') { const n = setW(ids, ''); ck = new Set(); if (n) say(`${n}건 차수 해제`); return draw(true); }
     if (t.id === 'und') { const n = setD(ids, ''); if (n) say(`${n}건 날짜 해제`); return draw(true); }
     if (t.id === 'setd') { const d = norm($('#bd').value); if (!d) return say('날짜를 연-월-일로 넣으세요(예: 2027-01-20 또는 0120)'); const n = setD(ids, d); if (n) say(`${n}건에 ${+d.slice(5, 7)}/${+d.slice(8)} 넣음`); return draw(true); }
