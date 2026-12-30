@@ -46,7 +46,7 @@
  .fcl { font-size: 13.5px; color: var(--ink2); margin-top: 6px; } .fcl b { font-weight: 640; color: var(--ink); }
 </style></head><body>
 <main class="page" id="pg"></main><div class="tip" id="tip"></div>
-<script src="rn.js?v=1798432295"></script><script src="bridge.js?v=1230j"></script>
+<script src="rn.js?v=1798432295"></script><script src="bridge.js?v=1230k"></script>
 <script>
 (async function () {
   const { $, $$, esc, num, T } = RN, CUR = 'home.html';
@@ -93,7 +93,6 @@
     for (let v = 0; v <= max; v += step) g += '<line class="gl" x1="' + PL + '" x2="' + (W - PR) + '" y1="' + Y(v) + '" y2="' + Y(v) + '"/><text x="' + (PL - 8) + '" y="' + (Y(v) + 4) + '" text-anchor="end">' + (v ? v / 1000 + '천' : '0') + '</text>';
     let s = '<svg class="ch" viewBox="0 0 ' + W + ' ' + H + '" height="' + H + '">' + g;
     if (o.target) s += '<line class="tg" x1="' + PL + '" x2="' + (W - PR) + '" y1="' + Y(o.target) + '" y2="' + Y(o.target) + '"/><text class="tgt" x="' + (W - PR + 8) + '" y="' + (Y(o.target) - 6) + '">판생 계획</text><text class="tgt" x="' + (W - PR + 8) + '" y="' + (Y(o.target) + 10) + '">' + nf(o.target) + '</text>';
-    if (o.target) s += '<line class="pace" x1="' + PL + '" y1="' + Y(0) + '" x2="' + X(n - 1) + '" y2="' + Y(o.target) + '"/>';
     if (la >= 0) { const d = P(0, la), len = Math.round(iw * 1.6); s += '<path class="area fade" d="' + d + 'L' + X(la) + ' ' + Y(0) + 'L' + X(0) + ' ' + Y(0) + 'Z"/><path class="ln draw" style="--len:' + len + '" d="' + d + '"/>'; }
     if (la >= 0) s += '<line class="td" x1="' + X(la) + '" x2="' + X(la) + '" y1="' + PT + '" y2="' + (PT + H1 + GAP + H2) + '"/><circle class="dot fade" cx="' + X(la) + '" cy="' + Y(cum[la]) + '" r="4.5"/><text class="now fade" x="' + (X(la) - 8) + '" y="' + (Y(cum[la]) - 10) + '" text-anchor="end">' + nf(o.total || cum[la]) + '</text>';
     const B0 = PT + H1 + GAP + H2; s += '<line class="ax" x1="' + PL + '" x2="' + (W - PR) + '" y1="' + B0 + '" y2="' + B0 + '"/>';
@@ -109,17 +108,17 @@
       tip.style.left = Math.min(innerWidth - tip.offsetWidth - 12, e.clientX + 14) + 'px'; tip.style.top = (e.clientY + 16) + 'px'; });
     svg.querySelector('.hit').addEventListener('mouseleave', () => { cx.style.opacity = 0; cd.style.opacity = 0; tip.classList.remove('on'); });
   }
-  const bar = (x) => '<div class="trk">' + '<i style="width:' + (x.fill || '0%') + '"></i>' + (x.td ? '<u style="left:' + x.td + '"></u>' : '') + (x.tg ? '<u class="tg" style="left:' + x.tg + '"></u>' : '') + '</div>';
+  const bar = (x) => '<div class="trk">' + '<i style="width:' + (x.fill || '0%') + '"></i>' + (x.tg ? '<u class="tg" style="left:' + x.tg + '"></u>' : '') + '</div>';
   function render(H, G, first) {
     const st = H.st, cur = !!(H.months[0] && H.months[0].on);
     const stage = (s, k) => { const x = s[k];
       return '<div class="stg"><div class="l">' + esc(s.name) + '<small>' + esc(s.sub) + '</small></div>'
         + '<div class="n"><b data-n="' + num(x.val) + '">' + esc(x.val || '–') + '</b><small>톤</small>' + (x.pct ? '<span class="sring"><svg viewBox="0 0 50 50"><circle class="bg" cx="25" cy="25" r="21"/><circle class="fg" cx="25" cy="25" r="21" stroke-dasharray="131.95" stroke-dashoffset="131.95" data-to="' + (131.95 * (1 - Math.min(100, pcn(x.pct)) / 100)) + '"/></svg><em>' + pcn(x.pct) + '%</em></span>' : '') + '</div>' + bar(x)
         + '<div class="cap"><span class="up">' + esc(x.d1) + '</span><span>' + esc(/예상/.test(x.cap[1] || x.cap[0] || '') ? '' : (x.cap[1] || x.cap[0] || '')) + '</span></div>'
-        + (x.subs.length ? '<div class="subs">' + x.subs.map((r) => { const m = r.v.match(/^(.*?)\s*\((.*?)\)$/) || [0, r.v, '']; const low = r.td && pcn(r.fill) < pcn(r.td) - 5; return '<div class="sr' + (low ? ' low' : '') + '"><span class="sn">' + esc(r.n) + '</span>' + bar(r) + '<span class="sv">' + esc(m[1].replace('톤', '')) + ' <b>' + esc(m[2]) + '</b></span></div>'; }).join('') + '</div>' : '') + '</div>'; };
+        + (x.subs.length ? '<div class="subs">' + x.subs.map((r) => { const m = r.v.match(/^(.*?)\s*\((.*?)\)$/) || [0, r.v, '']; const low = false; return '<div class="sr' + (low ? ' low' : '') + '"><span class="sn">' + esc(r.n) + '</span>' + bar(r) + '<span class="sv">' + esc(m[1].replace('톤', '')) + ' <b>' + esc(m[2]) + '</b></span></div>'; }).join('') + '</div>' : '') + '</div>'; };
     const ent = (k, nm, lines, kp, i) => { const ps = st.find((s) => s.name === '생산') || st[0]; if (!ps) return ''; const p = ps[k], pct = pcn(p.pct), td = pcn(p.subs[0] && p.subs[0].td) || 0, R = 56, C = 2 * Math.PI * R, pv = panGap(k === 'g' ? '도금 합계' : '컬러 합계', p), bad = pv != null && pv < 0;
       return '<section class="card ent ' + (k === 'g' ? 'G' : 'C') + ' en" style="--i:' + i + '"><div class="who"><h2>' + nm + '<small>' + lines + '</small></h2>'
-        + '<div class="ring"><svg viewBox="0 0 132 132"><circle class="bg" cx="66" cy="66" r="' + R + '"/><circle class="fg" cx="66" cy="66" r="' + R + '" stroke-dasharray="' + C + '" stroke-dashoffset="' + C + '" data-to="' + (C * (1 - Math.min(100, pct) / 100)) + '"/>' + (td ? '<circle class="tk" cx="66" cy="66" r="' + R + '" stroke-dasharray="2 ' + (C - 2) + '" stroke-dashoffset="' + (-C * td / 100) + '"/>' : '') + '</svg><div class="in"><b>' + pct + '<small>%</small></b><span>생산 진도</span></div></div>'
+        + '<div class="ring"><svg viewBox="0 0 132 132"><circle class="bg" cx="66" cy="66" r="' + R + '"/><circle class="fg" cx="66" cy="66" r="' + R + '" stroke-dasharray="' + C + '" stroke-dashoffset="' + C + '" data-to="' + (C * (1 - Math.min(100, pct) / 100)) + '"/>' + '</svg><div class="in"><b>' + pct + '<small>%</small></b><span>생산 진도</span></div></div>'
         + '</div>'
         + st.map((s) => stage(s, k)).join('')
         + H.stock.map((t) => { const x = t[k]; return '<div class="stk"><div class="l">' + esc(t.name) + '<small>' + esc(x.cap.split(' · 월말 전망 ')[0]) + (x.mn ? ' · ' + esc(x.mn) : '') + '</small></div>' + x.rows.filter((r) => !/월말/.test(r.l)).map((r) => '<div class="kr' + (r.bad ? ' bad' : '') + '"><span class="kl">' + esc(r.l) + '</span><div class="kb"><i style="width:' + r.in + '%"></i>' + (r.ov ? '<i class="ov" style="left:' + r.in + '%;width:' + r.ov + '%"></i>' : '') + '<u style="left:' + x.xc + '%"></u></div><span class="kv"><b>' + esc(r.v) + '</b> <em>' + esc(r.pct) + '</em></span></div>').join('') + (/월말 전망/.test(x.cap) ? '<div class="fcl">선행관리 월말 전망 <b>' + esc(x.cap.split(' · 월말 전망 ')[1]) + '</b></div>' : '') + '<div class="cap"><span class="up">' + esc((x.rows[0] || {}).d1 || '') + '</span><span></span></div></div>'; }).join('')
@@ -129,7 +128,7 @@
     const panTg = (p) => p ? num((p.cap[1] || '').replace(/^[^\d]*/, '')) : 0;
     const panGap = (key, p) => { const c = G.cal; if (!c || !p) return null; const d = c.tot[key] || [], tg = panTg(p); if (!tg || c.la < 0) return null; return (num(p.val) || d.slice(0, c.la + 1).reduce((a, v) => a + v, 0)) - tg * (c.la + 1) / d.length; };
     const vcard = (k, nm, key, kp, i) => { const c = G.cal, d = c.tot[key] || [], la = c.la, ps = (st.find((s) => s.name === '생산') || {})[k], act = (ps && num(ps.val)) || d.slice(0, la + 1).reduce((a, v) => a + v, 0),   /* 12/29: 실적 누계 = 아래 생산 칸과 같은 값(코일 톤 합 한 번 반올림 = 속보) — 일별 정수 합은 1톤 어긋남 */ tg = panTg(ps), gap = panGap(key, ps), bad = gap != null && gap < 0;
-      return '<section class="card vc ' + (k === 'g' ? 'G' : 'C') + ' en" style="--i:' + i + '"><div class="vh"><h2>' + nm + ' 누계 생산<small>톤</small></h2><div class="vlg"><span><i></i>실적</span><span><i class="t"></i>판생 계획 균등</span><span><i class="g"></i>판생 계획</span></div></div>'
+      return '<section class="card vc ' + (k === 'g' ? 'G' : 'C') + ' en" style="--i:' + i + '"><div class="vh"><h2>' + nm + ' 누계 생산<small>톤</small></h2><div class="vlg"><span><i></i>실적</span><span><i class="g"></i>판생 계획</span></div></div>'
         + '<div class="vk"><div><span>실적 누계</span><b>' + nf(act) + '<small>톤</small></b></div><div><span>판생 계획</span><b>' + (tg ? nf(tg) : '–') + '<small>톤</small></b></div><div><span>진도율</span><b>' + (tg ? Math.round(act / tg * 100) : '–') + '<small>%</small></b></div></div>'
         + '<div class="chost" data-k="' + key + '" data-nm="' + nm + '" data-t="' + tg + '" data-l="' + la + '" data-a="' + act + '"></div></section>'; };
     const viz = () => '<div class="viz">' + vcard('g', '도금', '도금 합계', kd('도금 생산'), 2) + vcard('c', '컬러', '컬러 합계', kd('컬러 생산'), 2) + '</div>';
@@ -142,7 +141,7 @@
       + (cur && chk.length ? '<section class="card chk en" style="--i:1;--n:' + chk.length + '"><div class="h"><span>확인할 것</span><b>' + chk.length + '</b></div>' + chk.map((a) => '<a class="' + a.lv + '" href="' + esc(RN.href(a.href)) + '"><span class="t">' + esc(a.t) + '</span><span class="v">' + esc(a.b) + '</span><span class="d">' + esc(a.d) + '</span><span class="go">→</span></a>').join('') + '</section>' : '')
       + (cur && G.cal ? viz(G) : '')
       + ent('g', '도금', '1CGL · 2CGL', kd('도금 생산'), 4) + ent('c', '컬러', '1 ~ 4CCL', kd('컬러 생산'), 5)
-      + '<div class="lg en" style="--i:4"><span><i></i>판생 계획 균등(오늘까지)</span><span><i class="r"></i>판생 계획</span><span>판생 계획 = 선행관리 생산 계획 · 도금 라인은 강종 계를 가동계획 AL 비율로 나눔</span><span><i class="r"></i>적정재고</span><span class="bd">빨강 = 적정재고 초과 · 7일치 미만</span></div>';
+      + '<div class="lg en" style="--i:4"><span><i class="r"></i>판생 계획</span><span>판생 계획 = 선행관리 생산 계획 · 도금 라인은 강종 계를 가동계획 AL 비율로 나눔</span><span><i class="r"></i>적정재고</span><span class="bd">빨강 = 적정재고 초과 · 7일치 미만</span></div>';
     RN.ink(); RN.seg($('#mon')); RN.count(pg);
     $$('.chost').forEach((h) => chart(h, { name: h.dataset.nm, mon: MON, days: G.cal.days, daily: G.cal.tot[h.dataset.k] || [], last: +h.dataset.l, target: +h.dataset.t, total: +h.dataset.a || 0 }));
     const tip = $('#tip'); $$('.hc').forEach((c) => { c.addEventListener('mousemove', (e) => { const [a, b] = c.dataset.tip.split('|'); tip.innerHTML = '<span>' + esc(a) + '</span><b>' + esc(b) + '</b>'; tip.classList.add('on'); tip.style.left = Math.min(innerWidth - tip.offsetWidth - 12, e.clientX + 14) + 'px'; tip.style.top = (e.clientY + 16) + 'px'; }); c.addEventListener('mouseleave', () => tip.classList.remove('on')); });

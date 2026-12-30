@@ -218,8 +218,8 @@
     const H = D && D.HY; if (!H || mon !== D.ms[0] || !H.G || !H.C) return '';
     const td = H.day / H.nDays, PS = ['G', 'C'], S = (f) => PS.reduce((a, p) => a + (+f(H[p]) || 0), 0);
     const mat = (p) => (NW && NW[p] ? { act: Math.round(NW[p].act), plan: Math.round(NW[p].plan) } : H[p].mat || {});
-    const tile = (l, v, tg, tgName, full, fullName, href, cap, calm) => { const d = v - tg, bad = !calm && (cap ? d > 0 : d < 0 && -d > tg * 0.02);
-      return `<a class="hb-w${bad ? ' hot' : ''}" href="${href}"><span class="l">${l}</span><span class="n"><span>${n0(v)}<span class="u">톤</span></span><b class="${bad ? 'bd' : d >= 0 && !cap ? 'ok' : ''}">${cap ? (d > 0 ? '초과 ' : '여유 ') + n0(Math.abs(d)) : calm && d < 0 ? '부족 ' + n0(-d) : sg(d)}</b></span>
+    const tile = (l, v, tg, tgName, full, fullName, href, cap, calm) => { const ev = /균등/.test(tgName || ''); if (ev) tg = full; const d = v - tg, bad = !ev && !calm && (cap ? d > 0 : d < 0 && -d > tg * 0.02);
+      return `<a class="hb-w${bad ? ' hot' : ''}" href="${href}"><span class="l">${l}</span><span class="n"><span>${n0(v)}<span class="u">톤</span></span>${ev ? '' : `<b class="${bad ? 'bd' : d >= 0 && !cap ? 'ok' : ''}">${cap ? (d > 0 ? '초과 ' : '여유 ') + n0(Math.abs(d)) : calm && d < 0 ? '부족 ' + n0(-d) : sg(d)}</b>`}</span>
         ${tg !== full ? `<span class="tl">${tgName} ${n0(tg)}톤</span>` : ''}
         <span class="tb"><i style="width:${Math.min(100, full ? v / full * 100 : 0).toFixed(1)}%"></i>${tg !== full ? `<u style="left:${(full ? tg / full * 100 : 0).toFixed(1)}%"></u>` : ''}</span>
         <span class="s2">${fullName} ${n0(full)}톤 · ${full ? Math.round(v / full * 100) : 0}%</span></a>`; };
@@ -236,12 +236,9 @@
     w += tile('소재 입고', mA, mP * td, '오늘까지 입고 계획 균등', mP, '입고 계획', 'matcal.html') + '</div>';
     // 확인할 것: 규칙에 걸린 것만(출하 · 생산 늦음 5% 넘게, 재고 상한 초과, 작업 가능 7일 미만, 소재 입고 늦음 5% 넘게)
     const C = [];
-    for (const p of PS) { const v = H[p].ship, t = v.plan * td, d = v.act - t; if (t && d < -t * 0.05) C.push([1, `${PN[p]} 출하`, `${n0(v.act)} / 판매계획 균등 ${n0(t)}톤`, `${sg(d)}톤`, 'integrated.html', '출하 화면']); }
-    for (const p of PS) { const t = prP(p) * td, d = prA(p) - t; if (t && d < -t * 0.05) C.push([1, `${PN[p]} 생산`, `${n0(prA(p))} / 판생 계획 균등 ${n0(t)}톤`, `${sg(d)}톤`, p === 'G' ? 'plating_actual.html' : 'color_actual.html', '실적 화면']); }
     for (const p of PS) for (const [k, nm, hf] of [['stockMat', '소재 재고', 'matcal.html'], ['stockPdt', '제품 재고', 'integrated.html']]) { const x = H[p][k]; if (x && x.cap && x.now > x.cap) C.push([2, `${PN[p]} ${nm}`, `${n0(x.now)} / 적정재고 ${n0(x.cap)}톤`, `초과 ${n0(x.now - x.cap)}톤`, hf, nm.replace(' 재고', '') + ' 화면']); }
     const cov = PS.flatMap((p) => (H[p].cover || []).map((x) => (WDY && WDY[x.line] ? Object.assign({}, x, { days: WDY[x.line].days }) : x))).filter((x) => x.days != null && x.days < 7);
     if (cov.length) C.push([2, `${cov.map((x) => x.line).join(' · ')} 작업 가능 주문`, `${cov.map((x) => x.days).join(' · ')}일치 / 기준 7일`, '부족', 'pyeonseong.html', '편성 화면']);
-    for (const p of PS) { const m = mat(p), t = (m.plan || 0) * td, d = (m.act || 0) - t; if (t && d < -t * 0.05) C.push([3, `${PN[p]} 소재 입고`, `${n0(m.act)} / 입고 계획 균등 ${n0(t)}톤`, `${sg(d)}톤`, 'matcal.html', '발주 화면']); }
     const chk = C.length ? `<div class="hb-chk" style="--n:${C.length}"><b class="hb-h">확인할 것 ${C.length}</b><div class="hb-cs">${C.map(([lv, t, d1, d2, hf, go]) => `<a class="hb-c l${lv}" href="${hf}"><span class="t">${t}</span><span class="d1">${d1}</span><span class="rw"><b>${d2}</b><span class="go">${go} →</span></span></a>`).join('')}</div></div>` : '';
     return w + chk;
   }
@@ -257,11 +254,11 @@
     const mat = (p) => (NW && NW[p] ? { act: Math.round(NW[p].act), plan: Math.round(NW[p].plan) } : H[p].mat || {});
     const pg = (p) => { const col = p === 'G' ? '#2563c9' : '#1e8e57';
       return [['주문', H[p].sales, 'hy.html'], ['생산', H[p].prod, p === 'G' ? 'plating_actual.html' : 'color_actual.html'], ['소재 입고', mat(p), 'matcal.html'], ['출하', H[p].ship, 'integrated.html']].map(([n, v, hf]) => {
-        const a = (v && v.act) || 0, pl = (v && v.plan) || 0, tg = pl * td, late = n !== '주문' && pl && a < tg * 0.95, mx = Math.max(pl, a) || 1;
-        return `<a class="hl-p" href="${hf}"><span>${n}</span><span class="hl-b"><i style="width:${(a / mx * 100).toFixed(1)}%;background:${late ? '#d4572a' : col}"></i>${n === '주문' ? '' : `<u style="left:${(tg / mx * 100).toFixed(1)}%"></u>`}</span><span class="hl-v"><b${late ? ' class="bd"' : ''}>${n0(a)}</b> / ${n0(pl)}</span></a>`; }).join(''); };
+        const a = (v && v.act) || 0, pl = (v && v.plan) || 0, tg = pl * td, late = false, mx = Math.max(pl, a) || 1;
+        return `<a class="hl-p" href="${hf}"><span>${n}</span><span class="hl-b"><i style="width:${(a / mx * 100).toFixed(1)}%;background:${late ? '#d4572a' : col}"></i></span><span class="hl-v"><b${late ? ' class="bd"' : ''}>${n0(a)}</b> / ${n0(pl)}</span></a>`; }).join(''); };
     return `<div class="hl"><div class="hl-c"><h3>${lab} 라인별<small>톤 · 작업 가능 주문(기준 7일)</small></h3>${rows}</div>
-      <div class="hl-c"><h3>도금<small>막대 = 실적 · 끝 = 월 계획 · 선 = 오늘까지 판생 계획 균등</small></h3>${pg('G')}</div>
-      <div class="hl-c"><h3>컬러<small>막대 = 실적 · 끝 = 월 계획 · 선 = 오늘까지 판생 계획 균등</small></h3>${pg('C')}</div></div>`;
+      <div class="hl-c"><h3>도금<small>막대 = 실적 · 끝 = 월 계획</small></h3>${pg('G')}</div>
+      <div class="hl-c"><h3>컬러<small>막대 = 실적 · 끝 = 월 계획</small></h3>${pg('C')}</div></div>`;
   }
 
   function render() {
