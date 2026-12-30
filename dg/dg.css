@@ -81,3 +81,4 @@ dialog.d-wide .d-wh { display: flex; justify-content: space-between; align-items
 .d-t thead tr.h2 th,.d-t td.mc{box-sizing:border-box}.d-t thead tr.h2 th:nth-child(1),.d-t thead tr.h2 th:nth-child(2){min-width:84px}.d-t thead tr.h2 th:nth-child(3){min-width:66px}.d-t thead tr.h2 th:nth-child(4){min-width:104px}
 .d-t td.mc{white-space:nowrap}.d-t td.mc small{white-space:nowrap}.d-t th.elc{width:15%!important}.d-t th.eld{width:10%!important}
 @media (max-width:1420px){.d-t thead tr.h2 th:nth-child(1),.d-t thead tr.h2 th:nth-child(2){min-width:74px}.d-t thead tr.h2 th:nth-child(3){min-width:58px}.d-t thead tr.h2 th:nth-child(4){min-width:94px}.d-t th.elc{width:11%!important}.d-t th.eld{width:9%!important}}
+.d-t tbody tr.cur td { box-shadow: inset 0 1px 0 var(--e), inset 0 -1px 0 var(--e); } .d-t tbody tr.cur td:first-child { box-shadow: inset 3px 0 0 var(--e), inset 0 1px 0 var(--e), inset 0 -1px 0 var(--e); }
