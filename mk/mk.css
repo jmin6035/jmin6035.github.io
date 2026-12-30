@@ -160,3 +160,6 @@ td.lf{color:var(--bad,#c5341c);font-weight:700}
 .mk-o td.tx{word-break:keep-all!important;overflow-wrap:anywhere}.mk-o select.w{max-width:60px!important;padding:0 13px 0 4px!important;background-position:right 3px center!important}
 @media (min-width:1421px) and (max-width:1700px){.mk-o td.tx{max-width:104px!important}}
 @media (max-width:1420px){.mk-o td.tx{max-width:86px!important}.mk-o th,.mk-o td{padding:0 2px!important}}
+
+/* 12/30 주차별 색(고른 주차 구분) */
+.mk-o select.w.set.wc0{color:#2a5be8;border-color:#2a5be8}[data-v=fx] .mk-o select.w.set.wc0{background-color:#2a5be8;color:#fff;border-color:#2a5be8}.mk-o select.w.set.wc1{color:#0d8a7e;border-color:#0d8a7e}[data-v=fx] .mk-o select.w.set.wc1{background-color:#0d8a7e;color:#fff;border-color:#0d8a7e}.mk-o select.w.set.wc2{color:#7a4bd1;border-color:#7a4bd1}[data-v=fx] .mk-o select.w.set.wc2{background-color:#7a4bd1;color:#fff;border-color:#7a4bd1}.mk-o select.w.set.wc3{color:#c46a12;border-color:#c46a12}[data-v=fx] .mk-o select.w.set.wc3{background-color:#c46a12;color:#fff;border-color:#c46a12}.mk-o select.w.set.wc4{color:#2f8f3a;border-color:#2f8f3a}[data-v=fx] .mk-o select.w.set.wc4{background-color:#2f8f3a;color:#fff;border-color:#2f8f3a}.mk-o select.w.set.wc5{color:#c03a74;border-color:#c03a74}[data-v=fx] .mk-o select.w.set.wc5{background-color:#c03a74;color:#fff;border-color:#c03a74}
