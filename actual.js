@@ -138,7 +138,7 @@
   const monLabel = (m) => `${+m.slice(5)}월${O.from && O.from.slice(0, 7) === m && +O.from.slice(8) > 1 ? `<small class="muted">(${+O.from.slice(8)}일~)</small>` : ''}`;
   function monthly() {
     const D = O.dept, nm = (k) => (/^\d+$/.test(k) ? `기타(${k})` : k.replace(/그룹$/, '').replace(/^자동차강판(판매)?$/, '자동차').replace(/^도금판매$/, '도금국내').replace(/^컬러건재판매$/, '컬러건재'));
-    return card('ca-mon', '월별 생산', `라인별 · 부서별 · 월 단위 (${+O.asOf.slice(5, 7)}월은 ${md(O.asOf)}까지 누계)`, '단위: 톤', `<div class="grid2" style="grid-template-columns:${PLANT === 'G' ? 'auto minmax(0,1fr)' : ''}"><div class="scroll"><table class="t big"><thead><tr><th class="l">월</th>${L.map((l) => `<th>${l}</th>`).join('')}<th>합계</th></tr></thead><tbody>${O.monthly.map((m) => `<tr><td class="l">${monLabel(m.m)}</td>${L.map((l) => `<td>${n0(m[l])}</td>`).join('')}<td><b>${n0(L.reduce((a, l) => a + m[l], 0))}</b></td></tr>`).join('')}</tbody></table></div>
+    return card('ca-mon', '월별 생산', `라인별 · 부서별 · 월 단위 (${+O.asOf.slice(5, 7)}월은 ${md(O.asOf)}까지 누계)`, '단위: 톤', `<div class="grid2" style="grid-template-columns:${PLANT === 'G' ? 'auto minmax(0,1fr)' : ''}"><div class="scroll"><table class="t big"><thead><tr><th class="l">월</th>${L.map((l) => `<th>${l}</th>`).join('')}<th>합계</th></tr></thead><tbody>${O.monthly.map((m) => `<tr><td class="l">${monLabel(m.m)}</td>${L.map((l) => `<td>${n0(m[l])}</td>`).join('')}<td><b>${n0(m._tot != null ? m._tot : L.reduce((a, l) => a + m[l], 0))}</b></td></tr>`).join('')}</tbody></table></div>
       <div class="scroll"><table class="t big"><thead><tr><th class="l">월</th>${D.names.map((k) => `<th>${esc(nm(k))}</th>`).join('')}</tr></thead><tbody>${D.rows.map((m) => `<tr><td class="l">${monLabel(m.m)}</td>${D.names.map((k) => `<td>${n0(m[k])}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div>`);
   }
   // 11/17 검토: 이달 라인 실적 = 02 현황·통합 관제와 같은 값(suju daily 실적 = 01 일별 가동계획 칸 정수의 합, 11/13 사용자 규칙).
@@ -149,8 +149,11 @@
     if (!last || S.asOf !== last) return;
     const A = {}; for (const l of L) { const r = (S.daily[l] || []).filter((x) => x[0] <= S.asOf && x[3] != null); if (r.length) A[l] = r.reduce((a, x) => a + (+x[3] || 0), 0); }
     if (!Object.keys(A).length) return;
-    for (const m of O.month.rows) if (A[m.line] != null) { if (m.mesActual == null) m.mesActual = m.actual; m.actual = A[m.line]; }
-    const mo = (O.monthly || []).find((m) => m.m === S.month); if (mo) for (const l of L) if (A[l] != null) mo[l] = A[l];
+    const SOK = O.month.rows.some((m) => m.src === '속보');   // 12/30: 월 실적이 속보 값이면 그대로 둠(일별 칸 합으로 덮으면 라인 합 ≠ 계)
+    if (!SOK) for (const m of O.month.rows) if (A[m.line] != null) { if (m.mesActual == null) m.mesActual = m.actual; m.actual = A[m.line]; }
+    const mo = (O.monthly || []).find((m) => m.m === S.month);
+    if (mo && SOK) { for (const m of O.month.rows) { if (L.includes(m.line)) mo[m.line] = m.actual; else if (/ 계$/.test(m.line)) mo._tot = m.actual; } }
+    else if (mo) for (const l of L) if (A[l] != null) mo[l] = A[l];
   }
   function render() {
     syncSJ();

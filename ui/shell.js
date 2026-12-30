@@ -378,7 +378,13 @@
       past.forEach((r) => ds.add(r[0]));
       const x = { act: past.reduce((a, r) => a + R(r[3]), 0), due0: past.reduce((a, r) => a + R(r[1]), 0),
         mon0: cur.reduce((a, r) => a + R(r[1]), 0), mon: cur.reduce((a, r) => a + R(r[0] <= asOf ? r[3] : r[2]), 0) };
+      const sl = !d0 && !d1 && (S.lines || []).find((z) => z.line === l);   // 12/30: 월 실적 = 속보 값 그대로(사용자 12/29 '보이는 건 무조건 속보와 똑같은 숫자') — 일별 칸 합이 아니라 lines[].actual
+      if (sl && sl.actual != null) x.act = sl.actual;
       by[l] = x; for (const k of ['act', 'mon', 'due0', 'mon0']) o[k] += x[k];
+    }
+    if (!d0 && !d1 && S.hy) for (const [p, ls] of [['G', ['1CGL', '2CGL']], ['C', ['1CCL', '2CCL', '3CCL', '4CCL']]]) {
+      const t = ((S.hy[p] || {}).prod || {}).act;
+      if (t != null && ls.every((l) => by[l])) o.act += t - ls.reduce((a, l) => a + by[l].act, 0);
     }
     const pc = (a, b) => (b ? a / b * 100 : null);
     for (const x of [o, ...Object.values(by)]) { x.pct = pc(x.act, x.mon); x.pct0 = pc(x.act, x.due0); }
