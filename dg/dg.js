@@ -76,7 +76,7 @@
     const stage = (o) => o.stg || `${(o.sup || '발주').replace(/\(주\)|주식회사/g, '').trim()} 미입고`, st = (o) => { const late = o.dle && o.dle < D.today, dl = o.dle ? `인도납기 ${md2(o.dle)}${late ? ' 지남' : ''}` : '인도납기 없음';
       // 12/28 사용자 '연산강철 하나만 적혀 있으면 어쩌라는 건데 · 생산 중은 뭐가 생산인데': 이 칸은 소재 입고만 — 발주 없음 = 미발주, 다 들어옴 = 입고 완료, 일부 = 입고량 / 발주량, 안 들어옴 = 공정(없으면 업체명 미입고) / 인도납기
       if (!(o.pur > 0.05)) return `<td class="gs late" colspan="4" title="MES 주문 줄 · 소재 발주 표에 이 계약의 소재 발주번호가 없음">소재 발주번호 없음</td>`;
-      const m = o.mp || {}, d8 = (d) => (+d.slice(4, 6)) + '/' + (+d.slice(6, 8)), done = o.ent > 0.05 && (o.pu || !(o.ri > 0.05)), ing = done ? 0 : Math.max(0, o.pur - o.ent), ed = (m.ed || []).slice(-2);
+      const m = o.mp || {}, d8 = (d) => (+d.slice(4, 6)) + '/' + (+d.slice(6, 8)), done = o.ent > 0.05 && !(o.ri > 0.05), ing = done ? 0 : o.pu ? (o.ri || 0) : Math.max(0, o.pur - o.ent), ed = (m.ed || []).slice(-2);
       return `<td class="gs mc">${o.pu ? '-' : `<b>${n1(o.pur)}</b>`}${m.od ? `<small>${d8(m.od)} 발주</small>` : ''}</td>`
         + `<td class="mc${ing > 0.05 ? ' ing' : ' mu'}">${ing > 0.05 ? `<b>${n1(ing)}</b>${o.stg ? `<small>${esc(o.stg)}</small>` : ''}` : '-'}</td>`
         + `<td class="mc${late && !done ? ' late' : ''}">${o.dle ? md2(o.dle) + (late && !done ? '<small>지남</small>' : '') : '-'}</td>`
