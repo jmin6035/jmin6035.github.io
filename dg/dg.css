@@ -74,3 +74,6 @@ dialog.d-wide .d-wh { display: flex; justify-content: space-between; align-items
 /* 12/30 사용자 '고객사랑 목적지가 다 짤리는데' · '소재정보는 구분되게 선': 잘림 대신 줄바꿈, 소재 입고 앞 굵은 선 */
 .d-t td.el{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;line-height:1.2;word-break:keep-all;overflow-wrap:anywhere}
 .d-t td.b+td.mc,.d-t td.b+td.gs,.d-t thead th.mh,.d-t thead tr.h2 th:first-child{border-left:2px solid #3d4657!important}
+.d-wk h3 em.clo { font-style: normal; font-size: 12px; font-weight: 700; color: #fff; background: var(--bad); border-radius: 6px; padding: 1px 6px; margin-left: 6px; }
+.d-wk h3 em.dl { font-style: normal; font-size: 12px; font-weight: 650; color: var(--bad); margin-left: 6px; }
+.d-t td input:disabled, .d-t td button.cal:disabled { opacity: .45; cursor: not-allowed; }
