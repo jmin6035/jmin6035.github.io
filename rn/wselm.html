@@ -141,7 +141,7 @@ details.wkt { border-top: 1px solid var(--line); } details.wkt > summary { curso
 @media (max-width: 1420px) { .wks .wn small { font-size: 12px; letter-spacing: -.03em; } .wks .wv { font-size: 12.5px; letter-spacing: -.02em; } .wks .wd { font-size: 12.5px; } .wkk b { font-size: 24px; } }
 </style></head><body>
 <main class="page" id="pg"></main>
-<script src="rn.js?v=1798432295"></script><script src="viz.js?v=1798431978"></script><script src="bridge.js?v=1230d"></script>
+<script src="rn.js?v=1798432295"></script><script src="viz.js?v=1798431978"></script><script src="bridge.js?v=1230e"></script>
 <script>
 (async function () {
   const { $, $$, esc, num, T } = RN, CUR = 'wselm.html';
@@ -380,7 +380,7 @@ details.wkt { border-top: 1px solid var(--line); } details.wkt > summary { curso
   async function manual(b) { if (busy) return; b.disabled = true; b.classList.add('on'); try { const ok = (await soft()) || (await refresh()); stamp(ok); } finally { b.disabled = false; b.classList.remove('on'); } }
   try {
     await open();
-    pg.innerHTML = '<div class="ph en"><h1>주차별 대상재</h1><span class="seg" style="margin-right:4px"><button type="button" aria-pressed="true" style="background:var(--card);border-radius:8px;box-shadow:0 1px 2px rgba(11,18,32,.14)">컬러</button><button type="button" aria-pressed="false" onclick="location.href=\'dgselm.html\'">도금</button></span><span class="as">' + asH() + '</span><span class="sp"></span><span id="rf-t" style="font-size:13.5px;color:var(--ink3);white-space:nowrap"></span><button type="button" class="btn" id="rf" title="마케팅 저장값 새로 받기"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 5v6h-6"/></svg>새로 받기</button><div class="seg" id="tab"><button data-t="all" aria-pressed="true">전체</button><button data-t="wk" aria-pressed="false">주간</button><button data-t="con" aria-pressed="false">주차별 계약번호</button></div></div>'
+    pg.innerHTML = '<div class="ph en"><h1>주차별 대상재</h1><span class="as">' + asH() + '</span><span class="sp"></span><span id="rf-t" style="font-size:13.5px;color:var(--ink3);white-space:nowrap"></span><button type="button" class="btn" id="rf" title="마케팅 저장값 새로 받기"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 5v6h-6"/></svg>새로 받기</button><div class="seg" id="tab"><button data-t="all" aria-pressed="true">전체</button><button data-t="wk" aria-pressed="false">주간</button><button data-t="con" aria-pressed="false">주차별 계약번호</button></div></div>'
       + RN.tabs(NAV, gi, CUR)
       + '<div class="wtop en" id="wkc" style="--i:1"></div>'
       + '<div id="wr"></div><section class="card calc en" style="--i:2" id="bd"></section><div id="pw"></div><details class="base" id="base"><summary>기준</summary><p></p></details>';
