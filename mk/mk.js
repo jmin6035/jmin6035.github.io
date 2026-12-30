@@ -218,7 +218,7 @@
     return `<div class="mk-bulk${ck.length ? ' on' : ''}"><b>${ck.length ? `체크 ${n0(ck.length)}건 ${n1(ckT)}톤` : '체크한 주문 없음'}</b>
       <button id="mk-apply" class="mk-pri" data-w="${wkK}"${ck.length && !LK(wkK) ? '' : ' disabled'}>${LK(wkK) ? '마감된 주차' : wn(week) + '에 넣기'}</button>
       <select id="mk-bw"${ck.length ? '' : ' disabled'}><option value="">다른 주차</option>${W.map((w, i) => (i === week ? '' : `<option value="${w.k}"${LK(w.k) ? ' disabled' : ''}>${wn(i)} ${w.lab}</option>`)).join('')}</select>
-      <button id="mk-unw"${ck.some((o) => wOf(o) && !locked(o)) ? '' : ' disabled'} title="체크한 주문의 주차를 미정으로">주차 해제</button><span class="mk-sp"></span>
+      <button id="mk-unw"${ck.some((o) => wOf(o) && !locked(o)) ? '' : ' disabled'} title="체크한 주문의 주차를 미정으로">주차 해제</button><i class="mk-bsep"></i><label for="mk-bd">입항일 · 출하일</label><input type="date" id="mk-bd" value="${BD}"${ck.length ? '' : ' disabled'}><button id="mk-setd"${ck.some((o) => !locked(o)) ? '' : ' disabled'} title="체크한 주문에 이 날짜를 한 번에">날짜 넣기</button><button id="mk-und"${ck.some((o) => dOf(o) && !locked(o)) ? '' : ' disabled'} title="체크한 주문의 날짜를 비움">날짜 해제</button><span class="mk-sp"></span>
       <span class="mk-cnt">조회 <b>${n0(R.length)}</b>건 <b>${n1(R.reduce((a, o) => a + req(o), 0))}</b>톤</span></div>`;
   }
   const footT = (R) => { const ck = R.filter((o) => checked.has(o.id)); return ck.length ? `체크 ${n0(ck.length)}건: 요청량 ${n1(ck.reduce((x, o) => x + req(o), 0))}, 주문량 ${n1(ck.reduce((x, o) => x + o.ord, 0))}, 주문잔여량 ${n1(ck.reduce((x, o) => x + o.rem, 0))}` : ''; };
@@ -364,6 +364,7 @@
     const m = [...new Set(os.map((o) => o.man).filter((x) => x && x !== ME && !OKMAN.has(x)))]; if (!m.length) return true;
     const v = await ask(`<h3>다른 담당자의 주문입니다</h3><p class="dt">${m.map(esc).join(', ')} 담당 주문을 바꿀까요?</p>`, ['바꾸기', '취소']); if (v === 0) m.forEach((x) => OKMAN.add(x)); return v === 0;
   }
+  let BD = ''; const applyD = async (d) => { const os = rowsNow().filter((o) => checked.has(o.id) && !locked(o)); if (!os.length || !(await mine(os))) return; mark(os.map((o) => o.id)); os.forEach((o) => setSel(o.id, { d })); draw(true); };
   const applyW = async (w) => { const os = rowsNow().filter((o) => checked.has(o.id) && !locked(o)); if (!(await mine(os))) return; fxPre(w); mark(os.map((o) => o.id)); os.forEach((o) => setSel(o.id, { w: w === '-' ? '' : w })); checked = new Set(); draw(true); };
   document.addEventListener('click', (e) => {
     const t = e.target;
@@ -386,6 +387,8 @@
     if (t.id === 'mk-f0') { F0(); pick = null; checked = new Set(); return draw(true); }
     if (t.id === 'mk-apply') return applyW(t.dataset.w);
     if (t.id === 'mk-unw') return applyW('-');
+    if (t.id === 'mk-setd') { const v = $('#mk-bd').value; if (!/^\d{4}-\d{2}-\d{2}$/.test(v)) { $('#mk-bd').focus(); return; } BD = v; return applyD(v); }
+    if (t.id === 'mk-und') return applyD('');
     const tr = t.closest('.mk-o tbody tr');                              // 줄 아무 곳이나 누르면 체크(주차 · 요청량 칸은 빼고), Shift+클릭 = 앞서 누른 줄부터 여기까지
     if (tr && !t.closest('select, input.q, input.dt')) {
       if (String(window.getSelection && window.getSelection()).trim()) return;   // 글자를 끌어 고르는 중이면 체크를 바꾸지 않음(12/22 사용자 '계약번호 등 드래그해서 복사하게')
@@ -423,6 +426,7 @@
   document.addEventListener('change', async (e) => {
     const t = e.target; if (!D || t.closest('dialog')) return;
     if (t.id === 'mk-bw') { if (t.value) applyW(t.value); return; }
+    if (t.id === 'mk-bd') { BD = t.value; return; }
     if (t.dataset.f) { F[t.dataset.f] = t.value; checked = new Set(); return draw(true); }
     if (t.id === 'mk-none') { F.none = t.checked; checked = new Set(); return draw(true); }
     if (t.classList.contains('w')) { if (await mine([D.ord[t.dataset.id]])) { mark([t.dataset.id]); setSel(t.dataset.id, { w: t.value }); } return draw(true); }
