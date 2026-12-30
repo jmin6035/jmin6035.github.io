@@ -139,9 +139,18 @@ details.wkt { border-top: 1px solid var(--line); } details.wkt > summary { curso
 .wkk { display: grid; grid-template-columns: .8fr repeat(4, 1fr); gap: 12px; align-items: end; } .wkk > div { display: flex; flex-direction: column; gap: 2px; } .wkk span { font-size: 13.5px; color: var(--ink3); } .wkk b { font-size: 28px; font-weight: 740; letter-spacing: -.02em; font-variant-numeric: tabular-nums; } .wkk b small { font-size: 13.5px; font-weight: 500; color: var(--ink3); margin-left: 3px; } .wkk .t b { font-size: 22px; }
 .wkl { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; padding-top: 12px; margin-top: 12px; border-top: 1px solid var(--line); } .wkl > div { display: flex; flex-direction: column; gap: 5px; min-width: 0; } .wkl > div.off { opacity: .55; } .wkl > div > b { font-size: 15px; font-weight: 700; } .wkl .v { font-size: 13.5px; color: var(--ink2); font-variant-numeric: tabular-nums; white-space: nowrap; } .wkl .v b { color: var(--ink); font-weight: 700; } .wkl .tk { display: block; height: 6px; border-radius: 99px; background: var(--c-soft); overflow: hidden; } .wkl .tk u { display: block; height: 100%; background: var(--c); border-radius: 99px; } .wkl .d { font-size: 13.5px; font-weight: 650; font-variant-numeric: tabular-nums; }
 @media (max-width: 1420px) { .wks .wn small { font-size: 12px; letter-spacing: -.03em; } .wks .wv { font-size: 12.5px; letter-spacing: -.02em; } .wks .wd { font-size: 12.5px; } .wkk b { font-size: 24px; } }
+
+/* 소재 입고 네 열(12/30) — 컬러 대상재 사이트와 같은 칸 */
+.xt.con thead th.mh { height: 22px; border-bottom: 1px solid var(--cell); } .xt.con thead tr.h2 th { top: 78px; height: 22px; font-size: 12.5px; } .xt.con thead tr:first-child th[rowspan] { height: 44px; }
+.xt.con td.mc { padding: 2px 4px; line-height: 1.25; white-space: nowrap; font-variant-numeric: tabular-nums; } .xt.con td.mc b { font-weight: 740; } .xt.con td.mc small { display: block; font-size: 12px; color: var(--ink3); font-weight: 500; line-height: 1.3; }
+.xt.con td.mc em { font-style: normal; font-size: 12px; font-weight: 700; margin-left: 4px; color: var(--ok); } .xt.con td.mc em.sf { margin: 0 4px 0 0; color: #5b3fa8; background: #efeafb; border-radius: 4px; padding: 0 4px; }
+.xt.con td.mc.ing b { color: #3e5f95; } .xt.con td.mc.ok b { color: var(--ok); } .xt.con td.mc.mu, .xt.con td.mc .mu { color: var(--ink3); } .xt.con td.mc.late, .xt.con td.mc.late small { color: var(--bad); font-weight: 650; }
+@media (max-width: 1700px) { .xt.con th, .xt.con td { padding: 0 2px !important; font-size: 12.5px !important; letter-spacing: -.02em; } .xt.con td.mc { padding: 2px 2px !important; } .xt.con td.mc small { font-size: 12px; letter-spacing: -.03em; } .xt.con td.mc em.sf { padding: 0 2px; margin-right: 2px; } }
+@media (max-width: 1420px) { .xt.con th, .xt.con td { padding: 0 1px !important; font-size: 12px !important; letter-spacing: -.035em; } .xt.con thead th small { font-size: 12px; } }
+.xt.con td.mm.no { color: var(--ink3); } .xt.con td.mm { font-weight: 650; } .xt.con th.mh, .xt.con tr.h2 th:first-child, .xt.con td.mc:not(.mc ~ .mc) { border-left: 2px solid var(--ink3); }
 </style></head><body>
 <main class="page" id="pg"></main>
-<script src="rn.js?v=1798432295"></script><script src="viz.js?v=1798431978"></script><script src="bridge.js?v=1230f"></script>
+<script src="rn.js?v=1798432295"></script><script src="viz.js?v=1798431978"></script><script src="bridge.js?v=1230g"></script>
 <script>
 (async function () {
   const { $, $$, esc, num, T } = RN, CUR = 'wselm.html';
@@ -150,7 +159,7 @@ details.wkt { border-top: 1px solid var(--line); } details.wkt > summary { curso
   const DROP = /고객사/;   // 12/23 사용자: 계약번호 조회에 담당자 · 주문량 열
   /* 옛 화면 표 읽기: 칸 글 · 묶음 · 작은 글 */
   function readTbl(t) { if (!t) return null; const hd = [...t.querySelectorAll('thead tr:first-child > *')], drop = new Set(); hd.forEach((c, i) => { if (DROP.test(c.textContent)) drop.add(i); });
-    const rows = (sel) => [...t.querySelectorAll(sel)].map((r) => { let col = 0; const x = []; [...r.children].forEach((c) => { const cs0 = c.colSpan || 1, from = col; col += cs0; let cut = 0; drop.forEach((d) => { if (d >= from && d < from + cs0) cut++; }); if (cs0 === 1 && cut) return; const o = { t: T(c) }; if (c.className) o.c = c.className; if (c.rowSpan > 1) o.rs = c.rowSpan; if (cs0 - cut > 1) o.cs = cs0 - cut; const sm = c.querySelector('small'); if (sm) { const a = c.cloneNode(true); a.querySelector('small').remove(); o.h = T(a) + '|' + sm.textContent.replace(/\s+/g, ' '); } x.push(o); }); return { c: r.className, x }; });
+    const rows = (sel) => [...t.querySelectorAll(sel)].map((r) => { let col = 0; const x = []; [...r.children].forEach((c) => { const cs0 = c.colSpan || 1, from = col; col += cs0; let cut = 0; drop.forEach((d) => { if (d >= from && d < from + cs0) cut++; }); if (cs0 === 1 && cut) return; const o = { t: T(c) }; if (c.className) o.c = c.className; if (/\bmc\b/.test(c.className)) o.html = c.innerHTML; if (c.rowSpan > 1) o.rs = c.rowSpan; if (cs0 - cut > 1) o.cs = cs0 - cut; const sm = c.querySelector('small'); if (sm) { const a = c.cloneNode(true); a.querySelector('small').remove(); o.h = T(a) + '|' + sm.textContent.replace(/\s+/g, ' '); } x.push(o); }); return { c: r.className, x }; });
     return { head: rows('thead tr'), body: rows('tbody tr'), foot: rows('tfoot tr') }; }
   function readView(doc) { const b = doc.querySelector('.wm-b'), t = b && b.querySelector('table');
     return { tab: (doc.querySelector('[data-tab].on') || {}).dataset ? doc.querySelector('[data-tab].on').dataset.tab : 'all', wk: +((doc.querySelector('[data-wk].on') || { dataset: {} }).dataset.wk || 0),
@@ -161,7 +170,7 @@ details.wkt { border-top: 1px solid var(--line); } details.wkt > summary { curso
   let old, W, V, busy = false, last = Date.now();
   const term = (s) => String(s).replace(/미지시량/g, '주문잔여량');
   const sgn = (s) => term(s).replace(/^-/, '−');
-  const cell = (c, tag, extra) => { const h = c.h ? c.h.split('|') : null; const inner = h ? (tag === 'th' ? esc(term(h[0])) + '<small>' + esc(term(h[1])) + '</small>' : '<b>' + esc(h[0]) + '</b><small>' + esc(h[1]) + '</small>') : esc(sgn(c.t)); return '<' + tag + ' class="' + esc((c.c || '') + (extra || '')) + '"' + (c.rs ? ' rowspan="' + c.rs + '"' : '') + (c.cs ? ' colspan="' + c.cs + '"' : '') + '>' + inner + '</' + tag + '>'; };
+  const cell = (c, tag, extra) => { const h = c.h ? c.h.split('|') : null; const inner = c.html != null ? c.html : h ? (tag === 'th' ? esc(term(h[0])) + '<small>' + esc(term(h[1])) + '</small>' : '<b>' + esc(h[0]) + '</b><small>' + esc(h[1]) + '</small>') : esc(sgn(c.t)); return '<' + tag + ' class="' + esc((c.c || '') + (extra || '')) + '"' + (c.rs ? ' rowspan="' + c.rs + '"' : '') + (c.cs ? ' colspan="' + c.cs + '"' : '') + '>' + inner + '</' + tag + '>'; };
   const table = (t, kind) => { let inTot = false;
     const body = t.body.map((r) => { const f = r.x[0], isLn = /\bln\b/.test(f.c || ''); if (isLn) inTot = f.t === '전 라인';
       const sumr = /wsum/.test(r.c) || inTot, none = r.x.some((c) => c.cs > 4 && !/wsum/.test(r.c));
@@ -172,7 +181,7 @@ details.wkt { border-top: 1px solid var(--line); } details.wkt > summary { curso
   const ED = () => (old && old.win && old.win.WSELM_ED) || null, adm = () => UI.edit;   // 12/24 사용자 '관리자 암호는 저장할 때만': 편집 칸은 '순서 편집'을 누르면 누구나, 암호는 저장 때
   let SELD = new Set(), UI = { edit: false, pw: false, add: false, del: false, msg: '' };
   function conTable(t, M) { const A = adm();
-    const hd = '<tr>' + (A ? '<th class="ctl">선택 · 이동</th>' : '') + t.head[0].x.map((c) => cell(c, 'th')).join('') + '</tr>';
+    const hd = t.head.map((r, i) => '<tr class="' + esc(r.c || '') + '">' + (A && !i ? '<th class="ctl" rowspan="' + t.head.length + '">선택 · 이동</th>' : '') + r.x.map((c) => cell(c, 'th')).join('') + '</tr>').join('');
     const body = t.body.map((r, i) => { const m = M[i] || {}, ov = /\bov\b/.test(r.c);
       if (ov) return '<tr class="' + esc(r.c) + '">' + r.x.map((c) => cell(Object.assign({}, c, { cs: (c.cs || 1) + (A ? 1 : 0) }), 'td')).join('') + '</tr>';
       if (m.k === 'g') return '<tr class="gn">' + (A ? '<td class="ctl"></td>' : '') + r.x.map((c) => cell(c, 'td')).join('') + '</tr>';
