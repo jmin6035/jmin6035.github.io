@@ -97,8 +97,8 @@
     return `<div class="d-gp" title="목표 = 선행관리 ${mo}월 ${w.f} 생산 계획(강종 · 그룹). 누계 = ${mo}월 ${w.f} 모든 차수(두 라인) 신청 톤"><div class="gh"><b>${mo}월 그룹별 생산량</b></div>${names.map((g) => { const t = tg[g] || 0, m = cm(g), pc = t > 0.5 ? Math.round(m / t * 100) : null;
       return `<div class="gi" style="--g:${GCL[g] || '#5b6b80'}"><span class="gn"><i></i>${esc(g)}</span><b><span data-k="g${esc(w.k + g)}" data-v="${cw(g)}">${n0(cw(g))}</span><small>톤</small></b><span class="gb"><u data-b="${esc(w.k + g)}" data-p="${pc == null ? 0 : Math.min(100, pc) / 100}" style="transform:scaleX(${pc == null ? 0 : Math.min(100, pc) / 100})"></u></span><span class="gm">${mo}월 ${n0(m)} / ${t > 0.5 ? n0(t) : '목표 없음'}${pc == null ? '' : ` <em>${pc}%</em>`}</span></div>`; }).join('')}</div>`;
   }
-  // 12/30 지휘 방 15:42 급: 그룹별 생산량은 바로 게시, 움직임은 시안 확인 뒤 — 그전에는 주소 끝 ?fx=1 일 때만 움직임 · 끌어다 놓기
-  const FX = /[?&]fx=1/.test(location.search), RM = !FX || matchMedia('(prefers-reduced-motion: reduce)').matches, PV = {}, ease = (t) => 1 - Math.pow(1 - t, 3.2); let FLY = null, fxFirst = true;
+  // 12/30 사용자 '시안대로 올리기': 움직임 · 끌어다 놓기 켬(움직임 줄이기 설정이면 끔)
+  const FX = true, RM = matchMedia('(prefers-reduced-motion: reduce)').matches, PV = {}, ease = (t) => 1 - Math.pow(1 - t, 3.2); let FLY = null, fxFirst = true;
   const tween = (ms, f) => { if (RM || document.hidden) return f(1); const t0 = performance.now(), st = (t) => { const q = Math.min(1, (t - t0) / ms); f(ease(q)); if (q < 1) requestAnimationFrame(st); }; f(0); requestAnimationFrame(st); };
   function flyPre(ids, k) { if (RM) return; const b = $('.d-wrap') && $('.d-wrap').getBoundingClientRect(); if (!b) return; FLY = { k, r: ids.map((i) => document.querySelector(`.d-t tbody tr[data-id="${CSS.escape(i)}"]`)).filter(Boolean).map((t) => t.getBoundingClientRect()).filter((r) => r.top > b.top - 10 && r.bottom < b.bottom + 20).slice(0, 10) }; }
   function fx() {
