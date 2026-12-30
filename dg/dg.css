@@ -77,3 +77,7 @@ dialog.d-wide .d-wh { display: flex; justify-content: space-between; align-items
 .d-wk h3 em.clo { font-style: normal; font-size: 12px; font-weight: 700; color: #fff; background: var(--bad); border-radius: 6px; padding: 1px 6px; margin-left: 6px; }
 .d-wk h3 em.dl { font-style: normal; font-size: 12px; font-weight: 650; color: var(--bad); margin-left: 6px; }
 .d-t td input:disabled, .d-t td button.cal:disabled { opacity: .45; cursor: not-allowed; }
+/* 12/30 사용자 '소재입고 칸 너비 조정 다시': 네 칸 폭을 같은 값으로 고정(발주 · 진행 중 · 인도납기 · 입고) — 글 길이에 따라 라인 · 줄마다 달라지던 것. 고객사 · 목적지 폭을 줄여 자리를 냄 */
+.d-t thead tr.h2 th,.d-t td.mc{box-sizing:border-box}.d-t thead tr.h2 th:nth-child(1),.d-t thead tr.h2 th:nth-child(2){min-width:84px}.d-t thead tr.h2 th:nth-child(3){min-width:66px}.d-t thead tr.h2 th:nth-child(4){min-width:104px}
+.d-t td.mc{white-space:nowrap}.d-t td.mc small{white-space:nowrap}.d-t th.elc{width:15%!important}.d-t th.eld{width:10%!important}
+@media (max-width:1420px){.d-t thead tr.h2 th:nth-child(1),.d-t thead tr.h2 th:nth-child(2){min-width:74px}.d-t thead tr.h2 th:nth-child(3){min-width:58px}.d-t thead tr.h2 th:nth-child(4){min-width:94px}.d-t th.elc{width:11%!important}.d-t th.eld{width:9%!important}}
