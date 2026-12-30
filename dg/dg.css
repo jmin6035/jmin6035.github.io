@@ -64,3 +64,13 @@ dialog.d-wide .d-wh { display: flex; justify-content: space-between; align-items
 
 .d-asof{margin:1px 0 0 14px;font-size:19px;color:var(--ink,#111);font-weight:500;white-space:nowrap}.d-asof b{font-size:21px;font-weight:700}.d-asof.old,.d-asof.old b{color:var(--bad,#c5341c)}.d-asof i{font-style:normal;font-weight:700;margin-left:4px}.d-asof .sv{font-style:normal;font-size:13.5px;font-weight:600;margin-left:8px;padding:2px 8px;border-radius:6px;background:#e3f3ea;color:#17663a;vertical-align:2px}.d-asof .sv.no{background:#fdecd2;color:#8a4b00}.d-btn.bad{color:var(--bad,#c5341c)}
 @media (max-width:1440px){.d-asof{font-size:16px;margin-left:6px}.d-asof b{font-size:18px}}
+
+/* 소재 입고 여섯 열(12/30) */
+.d-t thead tr.h2 th{font-size:12.5px;font-weight:650;padding:0 3px;white-space:nowrap;top:28px;height:26px}.d-t thead th.mh{border-bottom:1px solid var(--line,#d5dbe6);height:28px;padding:0}
+.d-t td.mc{text-align:center;white-space:nowrap;font-variant-numeric:tabular-nums;padding:2px 3px;font-size:12.5px}.d-t td.mc small{display:block;font-size:12px;color:#6b7689;font-weight:500;line-height:1.3}.d-t td.mc b{font-weight:740}.d-t td.mc em{font-style:normal;font-size:12px;font-weight:700;margin-left:4px;color:#0b6e61}
+.d-t td.mc.ing b{color:#3e5f95}.d-t td.mc.late,.d-t td.mc.late small{color:#c8371d;font-weight:650}.d-t td.mc.ok b,.d-t td.mc.ok small{color:#0b6e61}.d-t td.mc.mu,.d-t td.mc .mu{color:#9aa1ad}
+.d-t th.elc{width:19%!important}.d-t th.eld{width:15%!important}@media (max-width:1700px){.d-t th,.d-t td{padding:0 2px!important}.d-t td input.q{width:54px!important}.d-t td.dt input{width:84px!important}}.d-t td.dt{padding:0 2px!important}.d-t td.mc{padding:2px 2px!important}.d-t td.mc small{white-space:nowrap}
+@media (max-width:1420px){table.d-t{font-size:12px!important}.d-t td.mc{font-size:12px}.d-t td.mc small{font-size:11.5px}.d-t td.dt input{width:76px!important}.d-t td input.q{width:46px!important}.d-t th small{display:none}}
+/* 12/30 사용자 '고객사랑 목적지가 다 짤리는데' · '소재정보는 구분되게 선': 잘림 대신 줄바꿈, 소재 입고 앞 굵은 선 */
+.d-t td.el{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;line-height:1.2;word-break:keep-all;overflow-wrap:anywhere}
+.d-t td.b+td.mc,.d-t td.b+td.gs,.d-t thead th.mh,.d-t thead tr.h2 th:first-child{border-left:2px solid #3d4657!important}

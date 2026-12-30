@@ -230,6 +230,19 @@
     const ft = $('.mk-o tfoot td.ft'); if (ft) ft.textContent = footT(R);
     const cr = cur && $('.mk-o tr.cur'); if (cr && b) { const hd = 30, t = cr.offsetTop, bt = t + cr.offsetHeight + 30; if (t - hd < b.scrollTop) b.scrollTop = t - hd; else if (bt > b.scrollTop + b.clientHeight) b.scrollTop = bt - b.clientHeight; }
   }
+  // 소재 입고 네 열(12/30): 구매 소재 = 소재 발주 기준 · 자가재 = 이어진 도금 계약 기준(발주 = 도금 주문량 · 진행 중 = 도금 미생산 · 인도납기 = 도금 생산 예정 · 입고 = 도금 생산)
+  const d8 = (d) => (d && d.length >= 8 ? (+d.slice(4, 6)) + '/' + (+d.slice(6, 8)) : '-'), T8 = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10).replace(/-/g, '');
+  const edT = (ed) => (ed.length <= 2 ? ed.map(([d, v]) => `<small>${d8(d)} ${n1(v)}</small>`).join('') : `<small>${d8(ed[0][0])}~${d8(ed[ed.length - 1][0])}</small><small>${ed.length}회 입고</small>`);
+  function mpT(o) {
+    const m = o.mp;
+    if (!m) return '<td class="mc late" colspan="4">소재 발주번호 없음</td>';
+    if (m.x) return `<td class="mc late" colspan="4">${m.sf ? '<em class="sf">자가재</em>' + esc(m.sf) + (m.x === 2 ? ' 도금 주문량 미등록' : ' 도금 주문 원장에 없음') : '발주번호 ' + esc(m.po) + ' 발주 내역 없음'}</td>`;
+    const ing = m.sf ? (m.ig || 0) : m.dn ? 0 : Math.max(0, m.pu - m.en), late = !m.dn && m.dl && m.dl < T8;
+    return `<td class="mc"${m.sf ? ` title="도금 계약 ${esc(m.sf)}"` : ''}>${m.sf || m.a1 ? '<em class="sf">자가재</em>' : ''}<b>${n1(m.pu)}</b>${m.sf ? '' : `<small>${m.od ? d8(m.od) + ' 발주' : ''}</small>`}</td>`
+      + `<td class="mc${ing > 0.05 ? ' ing' : ' mu'}">${ing > 0.05 ? `<b>${n1(ing)}</b>${m.sf ? `<small>도금 미생산</small>${m.sg ? `<small class="wr" title="${esc(m.sg)}">${esc(m.sg.replace(/^도금 /, '').replace(/ [\d.,]+ \/ [\d.,]+$/, ''))}</small>` : ''}` : ''}` : '-'}</td>`
+      + `<td class="mc${late ? ' late' : ''}">${m.dl ? d8(m.dl) + (late ? '<small>지남</small>' : m.dn_ ? `<small>${esc(m.dn_)}</small>` : '') : m.dw ? `${esc(m.dw)}<small>${esc(m.dn_ || '')}</small>` : '-'}</td>`
+      + `<td class="mc${m.dn ? ' ok' : ''}">${m.en > 0.05 ? `<b>${n1(m.en)}</b>${m.dn ? `<em>${m.sf ? '도금 완료' : '완료'}</em>` : ''}${edT(m.ed || [])}` : '<span class="mu">-</span>'}</td>`;
+  }
   function list() {
     topSet(); const R = rowsNow(), W = D.weeks, wkK = W[week].k;
     const opt = (k, lab) => {                                            // 고를 값 = 다른 필터까지 적용했을 때 남는 주문의 값만
@@ -243,16 +256,16 @@
       ${any ? '<button id="mk-f0" class="mk-link">필터 초기화</button>' : ''}<span class="mk-sp"></span><button id="mk-off"${checked.size ? '' : ' disabled'} title="체크한 줄을 모두 풀기(정한 주차는 그대로)">체크 일괄 해제</button><button id="mk-rst"${DIRTY.size || checked.size ? '' : ' disabled'} title="체크를 풀고, 저장 안 한 변경을 마지막 저장 상태로">초기화</button></div>`;
     h += bulkH(R);
     if (!R.length) return `<section class="mk-right">${h}<div class="mk-empty">${F.man && !pick && !F.q ? `${line}에는 ${esc(F.man)} 담당 주문이 없습니다. 다른 라인을 고르거나 필터를 초기화해 주세요.` : '조건에 맞는 주문이 없습니다.'}</div></section>`;
-    h += `<div class="mk-scroll"><table class="mk-t mk-o"><thead><tr><th></th>${[['w', '주차'], ['q', '요청량'], ['cn', '계약번호'], ['sq', '행번'], ['man', '담당자'], ['tw', '두께×폭'], ['top', '상도코드'], ['p', '품명'], ['cus', '고객사'], ['lc', '최종고객사'], ['dst', '목적지'], ['due', '납기'], ['arr', '입항일'], ['ord', '주문량'], ['wo', '지시량'], ['prod', '생산량'], ['rem', '주문잔여량'], ['mch', '소재']].map(([k, n]) => `<th class="so${sort && sort.k === k ? ' on' : ''}" data-so="${k}" title="${TIP[k] || '누르면 정렬'}">${n}<i>${sort && sort.k === k ? (sort.d > 0 ? '▲' : '▼') : ''}</i></th>`).join('')}</tr></thead><tbody>`;
+    h += `<div class="mk-scroll"><table class="mk-t mk-o"><thead><tr><th rowspan="2"></th>${[['w', '주차'], ['arr', '입항일 · 출하일'], ['q', '요청량'], ['cn', '계약번호'], ['sq', '행번'], ['man', '담당자'], ['tw', '두께×폭'], ['top', '상도코드'], ['p', '품명'], ['cus', '고객사'], ['lc', '최종고객사'], ['dst', '목적지'], ['ord', '주문량'], ['rem', '주문잔여량']].map(([k, n]) => `<th rowspan="2" class="so${sort && sort.k === k ? ' on' : ''}" data-so="${k}" title="${TIP[k] || '누르면 정렬'}">${n}<i>${sort && sort.k === k ? (sort.d > 0 ? '▲' : '▼') : ''}</i></th>`).join('')}<th colspan="5" class="mh">소재 입고</th></tr><tr class="h2"><th>발주</th><th>진행 중</th><th>인도납기</th><th>입고</th><th class="so${sort && sort.k === 'mch' ? ' on' : ''}" data-so="mch" title="${TIP.mch}">매치<i>${sort && sort.k === 'mch' ? (sort.d > 0 ? '▲' : '▼') : ''}</i></th></tr></thead><tbody>`;
     const nTop = R.filter((o) => TOP.has(o.id)).length, last = nTop && nTop < R.length ? R[nTop - 1].id : '';
     for (const o of R) {
       const q = req(o), ov = q > tg(o) + 0.05, m = o.mch >= o.rem - 0.05;
       h += `<tr data-id="${esc(o.id)}" class="${checked.has(o.id) ? 'sel' : ''}${locked(o) ? ' lock' : ''}${cur === o.id ? ' cur' : ''}${o.id === last ? ' te' : ''}"><td><input type="checkbox" class="ck" data-id="${esc(o.id)}"${checked.has(o.id) ? ' checked' : ''}${locked(o) ? ' disabled' : ''}></td>
-        <td>${wsel(o)}</td><td><input class="q${ov ? ' ov' : ''}" data-id="${esc(o.id)}" value="${Math.round(q * 10) / 10}"${locked(o) ? ' disabled' : ''} title="${ov ? '주문잔여량 − 지시량보다 많음' : ''}"></td>
-        <td class="cn">${esc(o.id.slice(0, o.id.lastIndexOf('-')))}</td><td class="cn">${esc(o.id.slice(o.id.lastIndexOf('-') + 1))}</td><td>${esc(o.man)}</td><td>${twT(o)}</td><td>${esc(o.top || '-')}</td><td><b>${esc(o.p)}</b></td><td class="tx" title="${esc(o.cus)}">${esc(cn(o.cus))}</td><td class="tx" title="${esc(o.lc)}">${esc(cn(o.lc) || '-')}</td><td class="tx" title="${esc(o.dst)}">${esc(o.dst || '-')}</td><td>${md(o.due)}</td><td><input type="date" class="dt${dOf(o) ? ' set' : ''}" data-id="${esc(o.id)}" value="${dOf(o)}"${locked(o) ? ' disabled' : ''} title="수출 = 입항일 · 내수 = 출하일"></td>
-        <td>${n1(o.ord)}</td><td class="mu">${n1(o.wo || 0)}</td><td class="mu">${n1(o.prod || 0)}</td><td class="tg">${n1(o.rem)}</td><td><span class="mk-m ${m ? 'ok' : o.mch > 0.05 ? 'pt' : 'no'}">${o.mch > 0.05 ? n0(Math.min(o.mch, o.rem)) + '톤 매치' : '미매치'}</span></td></tr>`;
+        <td>${wsel(o)}</td><td><input type="date" class="dt${dOf(o) ? ' set' : ''}" data-id="${esc(o.id)}" value="${dOf(o)}"${locked(o) ? ' disabled' : ''} title="납기 ${md(o.due)} · 수출 = 입항일 · 내수 = 출하일"></td><td><input class="q${ov ? ' ov' : ''}" data-id="${esc(o.id)}" value="${Math.round(q * 10) / 10}"${locked(o) ? ' disabled' : ''} title="${ov ? '주문잔여량 − 지시량보다 많음' : ''}"></td>
+        <td class="cn">${esc(o.id.slice(0, o.id.lastIndexOf('-')))}</td><td class="cn">${esc(o.id.slice(o.id.lastIndexOf('-') + 1))}</td><td>${esc(o.man)}</td><td>${twT(o)}</td><td>${esc(o.top || '-')}</td><td><b>${esc(o.p)}</b></td><td class="tx" title="${esc(o.cus)}">${esc(cn(o.cus))}</td><td class="tx" title="${esc(o.lc)}">${esc(cn(o.lc) || '-')}</td><td class="tx" title="${esc(o.dst)}">${esc(o.dst || '-')}</td>
+        <td>${n1(o.ord)}</td><td class="tg" title="지시량 ${n1(o.wo || 0)} · 생산량 ${n1(o.prod || 0)}">${n1(o.rem)}</td>${mpT(o)}<td><span class="mk-m ${m ? 'ok' : o.mch > 0.05 ? 'pt' : 'no'}">${o.mch > 0.05 ? n1(Math.min(o.mch, o.rem)) : '미매치'}</span></td></tr>`;
     }
-    return `<section class="mk-right">${h}</tbody><tfoot><tr><td colspan="2">합계 ${n0(R.length)}건</td><td>${n1(R.reduce((x, o) => x + req(o), 0))}</td><td colspan="11" class="ft">${esc(footT(R))}</td><td>${n1(R.reduce((x, o) => x + o.ord, 0))}</td><td>${n1(R.reduce((x, o) => x + (o.wo || 0), 0))}</td><td>${n1(R.reduce((x, o) => x + (o.prod || 0), 0))}</td><td>${n1(R.reduce((x, o) => x + o.rem, 0))}</td><td>${n1(R.reduce((x, o) => x + Math.min(o.mch, o.rem), 0))}</td></tr></tfoot></table></div></section>`;
+    return `<section class="mk-right">${h}</tbody><tfoot><tr><td colspan="3">합계 ${n0(R.length)}건</td><td>${n1(R.reduce((x, o) => x + req(o), 0))}</td><td colspan="9" class="ft">${esc(footT(R))}</td><td>${n1(R.reduce((x, o) => x + o.ord, 0))}</td><td>${n1(R.reduce((x, o) => x + o.rem, 0))}</td><td colspan="4"></td><td>${n1(R.reduce((x, o) => x + Math.min(o.mch, o.rem), 0))}</td></tr></tfoot></table></div></section>`;
   }
   // ---------- 주차 도넛(12/22 사용자 '도넛 차트' · 9번 승인): 찬 색 = 고른 톤(그룹별), 주문을 끌어다 주차에 놓으면 날아가 들어감 ----------
   const RM = matchMedia('(prefers-reduced-motion:reduce)').matches, GC = { 건재: '#1d4ed8', 수출: '#00796b', 수요: '#c26a00' }   /* 12/23 사용자 '그룹 색 · 주 목표량 숫자 진하게' */;
