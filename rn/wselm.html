@@ -183,7 +183,7 @@ details.wkt { border-top: 1px solid var(--line); } details.wkt > summary { curso
 .room .rt.mt thead th:first-child, .room .rt.mt tbody th { width: 21%; } .room .rside .n small { display: block; font-size: 12px; font-weight: 600; color: var(--ink3); }
 </style></head><body>
 <main class="page" id="pg"></main>
-<script src="rn.js?v=1798432295"></script><script src="viz.js?v=1798431978"></script><script src="bridge.js?v=1230n"></script>
+<script src="rn.js?v=1798432295"></script><script src="viz.js?v=1798431978"></script><script src="bridge.js?v=1230o"></script>
 <script>
 (async function () {
   const { $, $$, esc, num, T } = RN, CUR = 'wselm.html';
@@ -217,7 +217,8 @@ details.wkt { border-top: 1px solid var(--line); } details.wkt > summary { curso
     const hd = t.head.map((r, i) => '<tr class="' + esc(r.c || '') + '">' + (A && !i ? '<th class="ctl" rowspan="' + t.head.length + '">선택 · 이동</th>' : '') + r.x.map((c) => cell(c, 'th')).join('') + '</tr>').join('');
     const body = t.body.map((r, i) => { const m = M[i] || {}, ov = /\bov\b/.test(r.c);
       if (ov) return '<tr class="' + esc(r.c) + '">' + r.x.map((c) => cell(Object.assign({}, c, { cs: (c.cs || 1) + (A ? 1 : 0) }), 'td')).join('') + '</tr>';
-      if (m.k === 'g') return '<tr class="gn">' + (A ? '<td class="ctl"></td>' : '') + r.x.map((c) => cell(c, 'td')).join('') + '</tr>';
+      if (m.k === 'g') { const z0 = r.x.some((c) => /\bz0\b/.test(c.c || ''));   // 12/31 사용자: 요청량 0 줄도 체크해서 삭제 · 다음 주차로
+        return '<tr class="gn' + (z0 && SELD.has(m.id) ? ' pk' : '') + '"' + (z0 ? ' data-k="z" data-id="' + esc(m.id) + '"' : '') + '>' + (A ? '<td class="ctl">' + (z0 ? '<input type="checkbox" data-sel="' + esc(m.id) + '"' + (SELD.has(m.id) ? ' checked' : '') + ' aria-label="선택">' : '') + '</td>' : '') + r.x.map((c) => cell(c, 'td')).join('') + '</tr>'; }
       if (m.k === 'b') { const ctl = A ? '<td class="ctl"><span class="grip" title="같은 날 안에서 끌어 옮기기">⠿</span><button type="button" class="ib x" data-fxdel="' + esc(m.id) + '" title="이 정지 빼기">✕</button></td>' : '';
         return '<tr class="fx ' + esc(r.c.replace('fx', '')) + '" data-k="b" data-id="' + esc(m.id) + '" data-d="' + esc(m.d) + '"' + (A ? ' draggable="true"' : '') + '>' + ctl + r.x.map((c) => { if (!/\bfxn\b/.test(c.c || '')) return cell(c, 'td');
           return '<td class="fxn"' + (c.cs ? ' colspan="' + c.cs + '"' : '') + '><b>' + esc(m.txt || c.t) + '</b>' + (A ? '<label>시작 <input type="time" value="' + esc(m.st) + '" data-fx="st" data-id="' + esc(m.id) + '"></label><label>길이 <input type="number" min="10" max="1440" step="10" value="' + esc(m.min) + '" data-fx="min" data-id="' + esc(m.id) + '"> 분</label>' : '') + (m.after ? '<em>주문 뒤 고정</em>' : '') + (m.add === '1' ? '<em>추가한 정지</em>' : '') + '</td>'; }).join('') + '</tr>'; }
@@ -241,7 +242,7 @@ details.wkt { border-top: 1px solid var(--line); } details.wkt > summary { curso
     if (UI.pst) { const m = UI.pm, nh = m ? m.hit.length : 0, nr = m ? m.rest.length : 0;
       h += '<form class="edf pst" id="ed-pstf"><b>엑셀 붙여넣기</b><textarea id="ed-pt" rows="3" aria-label="엑셀에서 복사한 줄" placeholder="엑셀에서 줄을 복사해 붙여넣기(계약번호 · 행번 칸 포함, 여러 라인 가능)">' + esc(UI.pt || '') + '</textarea>'
         + '<span class="pr">' + (!m ? '붙여넣으면 ' + esc(w.n) + ' 선정과 맞춰 봅니다' : esc(w.n) + ' 선정 <b>' + nh + '건</b> 일치' + (m.lines.length ? '(' + m.lines.map((x) => x[0] + ' ' + x[1]).join(' · ') + ')' : '') + (m.other ? ' · 다른 주차 · 미선정 ' + m.other + '건' : '') + (m.unk ? ' · 없는 계약번호 ' + m.unk + '건' : '')) + '</span>'
-        + '<button class="btn' + (nh ? ' danger' : '') + '" type="button" data-ed="pdel"' + (nh ? '' : ' disabled') + '>붙여넣은 ' + nh + '건 삭제</button><button class="btn" type="button" data-ed="pkeep"' + (nh && nr ? '' : ' disabled') + ' title="붙여넣은 주문이 있는 라인에서만">붙여넣은 건만 남기고 ' + nr + '건 삭제</button><button class="btn" type="button" data-ed="pstx">취소</button></form>'; }
+        + '<button class="btn' + (nh ? ' danger' : '') + '" type="button" data-ed="pdel"' + (nh ? '' : ' disabled') + '>붙여넣은 ' + nh + '건 삭제</button><button class="btn" type="button" data-ed="pnext"' + (nh && nx ? '' : ' disabled') + ' title="붙여넣은 주문을 다음 주차로 넘깁니다">붙여넣은 ' + nh + '건 ' + esc(nx || '다음 주차') + '로</button><button class="btn" type="button" data-ed="pkeep"' + (nh && nr ? '' : ' disabled') + ' title="붙여넣은 주문이 있는 라인에서만">붙여넣은 건만 남기고 ' + nr + '건 삭제</button><button class="btn" type="button" data-ed="pstx">취소</button></form>'; }
     if (UI.addp) h += addH(w);
     if (UI.plan) h += planH(w);
     if (UI.msg) h += '<div class="edf msg">' + esc(UI.msg) + '</div>';
@@ -488,6 +489,7 @@ details.wkt { border-top: 1px solid var(--line); } details.wkt > summary { curso
       if (d.ed === 'edit') { UI.edit = true; return reread(); } if (d.ed === 'editx') { UI.edit = false; UI.pw = UI.add = UI.pst = UI.addp = UI.cal = UI.plan = false; return reread(); } if (d.ed === 'pwx') { UI.pw = false; return reread(); }
       if (d.ed === 'rule') return act((E) => E.rule()); if (d.ed === 'add') { UI.add = !UI.add; return reread(); } if (d.ed === 'addx') { UI.add = false; return reread(); }
       if (d.ed === 'pst') { UI.pst = !UI.pst; UI.pt = ''; UI.pm = null; reread(); const i = $('#ed-pt'); if (i) i.focus(); return; } if (d.ed === 'pstx') { UI.pst = false; UI.pt = ''; UI.pm = null; return reread(); }
+      if (d.ed === 'pnext') { const m = ED().match(UI.pt || ''), ids = m.hit, nm = ED().info().next; UI.pst = false; UI.pt = ''; UI.pm = null; UI.msg = '붙여넣은 ' + ids.length + '건을 ' + nm + '로 넘겼습니다. 저장해야 마케팅 사이트에도 반영됩니다.'; return act((E) => E.next(ids)); }   // 12/31 사용자 '엑셀 붙여넣어도 주차 변경되게'
       if (d.ed === 'pdel' || d.ed === 'pkeep') { const m = ED().match(UI.pt || ''), ids = d.ed === 'pdel' ? m.hit : m.rest; UI.pst = false; UI.pt = ''; UI.pm = null; UI.msg = '삭제 ' + ids.length + '건을 표에서 뺐습니다. 저장해야 마케팅 사이트에서도 주차가 해제됩니다.'; return act((E) => E.del(ids)); }
       if (d.ed === 'addp') { UI.addp = !UI.addp; UI.at = ''; UI.am = null; ASEL = new Set(); return reread(); } if (d.ed === 'addpx') { UI.addp = false; return reread(); }
       if (d.ed === 'apaste') { const m = ED().addMatch(UI.at || ''); UI.at = ''; UI.am = null; UI.msg = '추가 ' + m.hit.length + '건을 표에 넣었습니다. 저장해야 마케팅 사이트에도 반영됩니다.'; return act((E) => E.add(m.hit)); }
