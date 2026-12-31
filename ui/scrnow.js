@@ -16,7 +16,9 @@
     + '.scrnow button{font:inherit;font-size:13.5px;font-weight:600;height:30px;padding:0 12px;border-radius:7px;border:1px solid #c9d3df;background:#fff;color:#1d3b5c;cursor:pointer}'
     + '.scrnow button:hover:not(:disabled){background:#eef3f9}.scrnow button:disabled{color:#8a96a3;cursor:default;background:#f4f6f8}'
     + '.scrnow button i{font-style:normal}'
-    + '@media (max-width:1440px){.scrnow{margin-left:6px}.scrnow button{padding:0 9px}.scrnow button i{display:none}}';   // 1366 창: 컬러 사이트 머리 단추들이 두 줄로 밀리지 않게 '지금' 을 빼고 좁게
+    + '@media (max-width:1440px){.scrnow{margin-left:6px}.scrnow button{padding:0 9px}.scrnow button i{display:none}'
+    // 12/31 검수 1148 틀림 1: 도금 사이트 관리자 1366 창에서 이 단추만큼 머리 줄이 넘쳐 '저장' 이 둘째 줄로 밀림 → 컬러 · 도금 사이트는 'MES … 기준' 글 아래 둘째 줄에 작게(머리 줄 폭을 늘리지 않음)
+    + '.d-asof .scrnow,.mk-asof .scrnow{display:flex;margin:2px 0 0}.d-asof .scrnow button,.mk-asof .scrnow button{height:22px;font-size:12.5px;padding:0 8px;border-radius:6px}}';
   document.head.appendChild(css);
 
   async function read() {                                  // 마지막 요청 시각(모든 사람 것)
@@ -50,19 +52,20 @@
     } catch (e) { alert(e.message); }
     asked = false; paint();
   }
+  const inner = (el) => el.matches('.d-asof, .mk-asof');   // 컬러 · 도금 사이트: 기준 글 안에(좁은 창에서 둘째 줄로 내려감) · 가동포털: 기준 글 옆
+  const has = (el) => inner(el) ? !!el.querySelector(':scope > .scrnow') : !!(el.nextElementSibling && el.nextElementSibling.classList.contains('scrnow'));
   function mount() {
     document.querySelectorAll(SEL).forEach((el) => {
-      if (el.nextElementSibling && el.nextElementSibling.classList.contains('scrnow')) return;
-      if (!/기준|주문 자료|MES/.test(el.textContent)) return;
+      if (has(el) || !/기준|주문 자료|MES/.test(el.textContent)) return;
       const w = document.createElement('span');
       w.className = 'scrnow';
       w.innerHTML = '<button type="button"></button>';
       w.querySelector('button').onclick = ask;
-      el.after(w);
+      if (inner(el)) el.appendChild(w); else el.after(w);
     });
     paint();
   }
-  new MutationObserver(() => { if (document.querySelector(SEL) && [...document.querySelectorAll(SEL)].some((el) => !(el.nextElementSibling && el.nextElementSibling.classList.contains('scrnow')))) mount(); })
+  new MutationObserver(() => { if ([...document.querySelectorAll(SEL)].some((el) => !has(el) && /기준|주문 자료|MES/.test(el.textContent))) mount(); })
     .observe(document.documentElement, { childList: true, subtree: true });
   read();
   setInterval(read, 60e3);

@@ -531,5 +531,5 @@ details.wkt { border-top: 1px solid var(--line); } details.wkt > summary { curso
       if (e.target.closest('#cp')) { const txt = $$('#bd td.cn').map((td) => td.textContent).join('\n'); if (navigator.clipboard) navigator.clipboard.writeText(txt).catch(() => {}); const bt = $('#cp'); bt.textContent = '복사됨 ' + $$('#bd td.cn').length + '건'; setTimeout(() => { if ($('#cp')) $('#cp').textContent = '계약번호 복사'; }, 1400); } });
   } catch (e) { RN.fail(pg, e); }
 })();
-</script><script src="../ui/scrnow.js?v=1231b"></script>
+</script><script src="../ui/scrnow.js?v=1231c"></script>
 </body></html>
