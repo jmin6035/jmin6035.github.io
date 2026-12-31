@@ -7,6 +7,7 @@
 .pan h2 { margin: 0 0 12px; font-size: 16px; font-weight: 740; letter-spacing: -.02em; display: flex; align-items: baseline; gap: 10px; white-space: nowrap; } .pan h2 small { font-size: 13.5px; font-weight: 500; color: var(--ink3); }
 .pan textarea { flex: 1; min-height: 148px; resize: vertical; padding: 11px 13px; border: 1px dashed var(--cell); border-radius: 10px; background: var(--card2); font: inherit; font-size: 13.5px; line-height: 1.55; color: var(--ink); outline: none; transition: border-color .15s, box-shadow .15s; white-space: pre; overflow: auto; }
 .pan textarea:focus, .inp:focus { border-color: var(--g); border-style: solid; box-shadow: 0 0 0 3px color-mix(in srgb, var(--g) 18%, transparent); } .pan textarea::placeholder { color: var(--ink3); white-space: pre-wrap; }
+.cols { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin: 8px 0 0; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; font-size: 13.5px; color: var(--ink); } .cols b { font-weight: 760; } .cols label { display: inline-flex; align-items: center; gap: 5px; font-weight: 650; } .cols select { font: inherit; font-weight: 600; max-width: 150px; height: 28px; padding: 0 6px; border: 1px solid var(--cell); border-radius: 7px; background: var(--card); color: var(--ink); } .cols label.pk select { border-color: var(--g); } .cols span { flex-basis: 100%; color: var(--ink2); }
 .rd { min-height: 20px; margin: 7px 0 0; font-size: 13.5px; font-weight: 600; color: var(--g); }
 .brow { display: flex; gap: 8px; align-items: center; margin-top: 8px; flex-wrap: wrap; }
 .btn.pri { background: var(--ink); color: var(--card); border-color: var(--ink); } .btn.pri:hover { opacity: .9; border-color: var(--ink); }
@@ -78,7 +79,7 @@ details.base p { margin: 10px 2px 0; line-height: 1.6; max-width: 1100px; }
 @media (max-width: 1420px) { .top3 { grid-template-columns: 318px minmax(0, .86fr) minmax(0, 1.5fr); gap: 12px; } .pan { padding: 14px 14px 16px; } .ans .big { font-size: 62px; } .sv h2 { padding: 14px 14px 0; } table.xt { font-size: 12px; } .xt th, .xt td { padding: 0 4px; } .sv .xt td.act { padding: 0 3px; } .btn.sm { padding: 0 6px; font-size: 12px; } .lk div { padding: 10px 13px; } .lk b { font-size: 18px; } .lk em { padding: 0 12px; font-size: 12.5px; } .seq td.col { font-size: 12px; } .xt select.sel { font-size: 12px; padding: 0 20px 0 6px; } .seq .chip { font-size: 12px; padding: 0 6px; } .brow { gap: 6px; } .brow .btn { padding: 0 10px; } }
 </style></head><body>
 <main class="page" id="pg"></main>
-<script src="rn.js?v=1798432295"></script><script src="viz.js?v=1798431978"></script><script src="bridge.js?v=1230q"></script>
+<script src="rn.js?v=1798432295"></script><script src="viz.js?v=1798431978"></script><script src="bridge.js?v=1230r"></script>
 <script>
 (async function () {
   const { $, $$, esc, T } = RN, CUR = 'capcalc.html';
@@ -90,7 +91,7 @@ details.base p { margin: 10px 2px 0; line-height: 1.6; max-width: 1100px; }
   const isC = (s) => /컬러|건재/.test(s), dl = '<svg viewBox="0 0 24 24"><path d="M12 4v11M7.5 11 12 15.5 16.5 11M5 19.5h14"/></svg>';
   /* 옛 생산 가능일 계산 화면에서 읽기 */
   function read() { const d = old.doc, q = (s, r) => (r || d).querySelector(s), qq = (s, r) => [...(r || d).querySelectorAll(s)];
-    const o = { ph: q('#cc-in').placeholder, note: T(q('.cc-in .note')).split(' · ')[0], rd: T(q('#cc-read')), err: T(q('#cc-err')), smsg: T(q('#cc-smsg')), name: q('#cc-name').value, chg: q('#cc-chg').checked, hasTx: !!q('#cc-in').value.trim(),
+    const o = { ph: q('#cc-in').placeholder, note: T(q('.cc-in .note')).split(' · ')[0], rd: T(q('#cc-read')), err: T(q('#cc-err')), smsg: T(q('#cc-smsg')), name: q('#cc-name').value, chg: q('#cc-chg').checked, hasTx: !!q('#cc-in').value.trim(), cols: q('#cc-cols') && !q('#cc-cols').hidden ? qq('#cc-cols select').map((x) => ({ k: x.dataset.k, lab: T(x.parentNode.firstChild), v: x.value, pk: /\bpk\b/.test(x.parentNode.className), opts: [...x.options].map((p) => [p.value, p.textContent]) })) : [], colnote: T(q('#cc-cols span')),
       saves: qq('#cc-slist li').filter((l) => q('.ld', l)).map((l) => { const p = T(q('.ld small', l)).split(' · '); return { k: q('.ld', l).dataset.k, on: /\bon\b|\bcur\b/.test(l.className), n: T(q('.ld b', l)), at: p[0] || '', cnt: p[1] || '', ton: p[2] || '', day: p[3] || '' }; }),
       bats: q('#cc-batw') && !q('#cc-batw').hidden ? qq('#cc-bats li').map((l) => ({ id: q('[data-bon]', l).dataset.bon, on: q('[data-bon]', l).checked, n: q('.bn', l).value, s: T(q('small', l)) })) : [], res: null };
     const a = q('#cc-ans'); if (!a || a.hidden || q('#cc-res').hidden || !q('.ans-n', a)) return o;
@@ -144,7 +145,9 @@ details.base p { margin: 10px 2px 0; line-height: 1.6; max-width: 1100px; }
     $('#svb').innerHTML = g.map(([gn, k, list]) => list.map((s, j) => '<tr data-k="' + esc(s.k) + '" class="' + (j ? '' : 'gr ') + (s.on ? 'on' : '') + '">' + (j ? '' : '<th class="g0 ' + k + '" rowspan="' + list.length + '">' + gn + '</th>') + '<td class="n0">' + esc(noName(s.n)) + '</td><td>' + esc(s.at) + '</td><td>' + esc(s.cnt) + '</td><td>' + esc(s.ton.replace('t', '')) + '</td><td class="dy" data-tip="' + esc(noName(s.n)) + '|' + esc(s.day) + '|' + esc(s.cnt) + ' · ' + esc(s.ton.replace('t', '톤')) + '"><i style="width:' + ((parseFloat(s.day) || 0) / dmx * 100).toFixed(0) + '%;background:var(--' + k.toLowerCase() + ')"></i><b>' + esc(s.day) + '</b></td><td class="act"><button class="btn sm" type="button" data-act="adb">묶음으로 넣기</button><button class="btn sm del" type="button" data-act="del">삭제</button></td></tr>').join('')).join('');
     $('#svn').textContent = C.saves.length + '건';
     const a = $('#ans'), col = r && r.lines[0] && /컬러/.test(r.lines[0].h); a.className = 'card pan ans' + (r ? '' : ' wait'); a.style.setProperty('--ln', 'var(--' + (col ? 'c' : 'g') + ')'); a.innerHTML = r ? ans(r) : ansWait;
-    $('#rd').textContent = C.rd.split('(')[0]; $('#rd').className = 'rd'; $('#er').textContent = noName(C.err).slice(0, 140); $('#er').hidden = !C.err; $('#sm').textContent = noName(C.smsg).split(' — ')[0].split(': 고친')[0]; $('#sm').hidden = !C.smsg;
+    $('#rd').textContent = C.rd.split('(')[0]; $('#rd').className = 'rd';
+    { const cb = $('#cols'), L = C.cols || [];   /* 12/31 사용자 '담당자마다 관리하는 말이 다 달라서 숫자를 잘 못 읽는다': 읽은 칸 — 수량 · 두께 · 폭 · 계약번호 · 행번을 어느 칸으로 읽었는지, 틀리면 고름(검수 11:38 어긋남 — 옛 화면에만 있던 것을 여기에) */
+      cb.hidden = !L.length; cb.innerHTML = L.length ? '<b>읽은 칸</b>' + L.map((c) => '<label' + (c.pk ? ' class="pk"' : '') + '>' + esc(c.lab) + '<select data-ck="' + esc(c.k) + '" aria-label="' + esc(c.lab) + ' 칸">' + c.opts.map((o) => '<option value="' + esc(o[0]) + '"' + (o[0] === c.v ? ' selected' : '') + '>' + esc(o[1]) + '</option>').join('') + '</select></label>').join('') + '<span>' + esc(C.colnote) + '</span>' : ''; } $('#er').textContent = noName(C.err).slice(0, 140); $('#er').hidden = !C.err; $('#sm').textContent = noName(C.smsg).split(' — ')[0].split(': 고친')[0]; $('#sm').hidden = !C.smsg;
     $('#bats').hidden = !C.bats.length; $('#bats ul').innerHTML = C.bats.map((b) => '<li class="' + (b.on ? '' : 'off') + '"><label class="sw" style="margin:0"><input type="checkbox" data-bon="' + esc(b.id) + '"' + (b.on ? ' checked' : '') + ' aria-label="계산에 넣기"><i></i></label><span>' + esc(noName(b.n)) + '</span><small>' + esc(b.s) + '</small><button class="btn sm del" type="button" data-bdel="' + esc(b.id) + '">빼기</button></li>').join('');
     $('#chg').checked = C.chg; if (document.activeElement !== $('#nm')) $('#nm').value = noName(C.name);
     if (!txDirty) $('#tx').value = r && C.hasTx ? r.lines.map((l) => { const k = l.head.findIndex((h) => /계약번호/.test(h)), q = l.head.findIndex((h) => /요청량/.test(h)); return l.rows.map((x) => x.x[k].t + '  ' + x.x[q].t).join('\n'); }).join('\n') : '';
@@ -158,7 +161,7 @@ details.base p { margin: 10px 2px 0; line-height: 1.6; max-width: 1100px; }
     RN.setFresh(RN.frame(old.doc, { nav: NAV, fresh: null }).fresh); C = read();
     pg.innerHTML = '<div class="ph en"><h1>생산 가능일 계산</h1><span class="as">' + esc(C.note) + '</span><span class="sp"></span><button class="btn" type="button" id="cal">캘린더 창</button></div>'
       + RN.tabs(NAV, gi, CUR)
-      + '<div class="top3"><section class="card pan en" style="--i:1"><h2>주문 표 붙여 넣기</h2><textarea id="tx" spellcheck="false" placeholder="' + esc(C.ph) + '" aria-label="주문 표"></textarea><p class="rd" id="rd"></p><p class="rd err" id="er" style="min-height:0;margin-top:2px;font-weight:500" hidden></p>'
+      + '<div class="top3"><section class="card pan en" style="--i:1"><h2>주문 표 붙여 넣기</h2><textarea id="tx" spellcheck="false" placeholder="' + esc(C.ph) + '" aria-label="주문 표"></textarea><p class="rd" id="rd"></p><div class="cols" id="cols" hidden></div><p class="rd err" id="er" style="min-height:0;margin-top:2px;font-weight:500" hidden></p>'
       + '<div class="brow"><button class="btn pri" type="button" id="calc">계산</button><button class="btn" type="button" id="addb">묶음에 추가</button><button class="btn" type="button" id="clr">지우기</button><label class="sw"><input type="checkbox" id="chg"><i></i>전환 휴지 넣기</label></div>'
       + '<div class="bats" id="bats" hidden><h3>넣은 묶음</h3><ul></ul></div>'
       + '<div class="brow"><input class="inp" id="nm" maxlength="60" placeholder="저장 이름(예: 12월 3라인 컬러수출)" aria-label="저장 이름"><button class="btn" type="button" id="save">저장</button><button class="btn" type="button" id="saveas">새로 저장</button></div><p class="sm" id="sm" hidden></p></section>'
@@ -171,6 +174,7 @@ details.base p { margin: 10px 2px 0; line-height: 1.6; max-width: 1100px; }
     $('#calc').addEventListener('click', () => go(async () => { pushTx(); await old.click('#cc-go'); }, 1));
     $('#addb').addEventListener('click', () => go(async () => { pushTx(); await old.click('#cc-add'); txDirty = false; }));
     $('#clr').addEventListener('click', () => go(async () => { txDirty = false; curLine = 0; await old.click('#cc-clear'); }));
+    $('#cols').addEventListener('change', (e) => { const k = e.target.dataset.ck; if (!k) return; const v = e.target.value; go(async () => { pushTx(); setV(OQ('#cc-cols select[data-k="' + k + '"]'), v); }); });
     $('#chg').addEventListener('change', (e) => { const v = e.target.checked; go(async () => { const c = OQ('#cc-chg'); c.checked = v; c.dispatchEvent(new Event('change', { bubbles: true })); }); });
     $('#cal').addEventListener('click', () => { const b = OQ('#cc-cal'); if (b) b.click(); });
     const sv = (id) => go(async () => { pushTx(); OQ('#cc-name').value = $('#nm').value; await old.click(id); await new Promise((r) => setTimeout(r, 1500)); });
