@@ -43,7 +43,7 @@ table.xt { border-collapse: separate; border-spacing: 0; width: 100%; font-size:
 .xt tr.ov td { background: var(--warn-soft); color: var(--warn); font-weight: 700; height: 28px; }
 .xt td.cn { font-weight: 720; color: var(--ink); letter-spacing: -.01em; } .xt td.m-no { color: var(--warn); font-weight: 650; }
 .xt td.p-ok { color: var(--ok, #0b6e61); font-weight: 760; } .xt td.p-ing { color: var(--ink); font-weight: 720; } .xt td.p-no { color: var(--warn); font-weight: 720; } .xt td.p-ok small, .xt td.p-ing small, .xt td.p-no small { display: block; font-size: 12px; color: var(--ink2); font-weight: 500; }
-.xt tr.gn > td { background: color-mix(in srgb, var(--ink) 3%, var(--card)); } .xt tr.ov.gn > td { font-weight: 700; color: var(--ink); text-align: center; background: color-mix(in srgb, var(--ink) 9%, var(--card)); }
+.xt tr.gn > td { background: color-mix(in srgb, var(--ink) 3%, var(--card)); } .xt tr.gn > td.z0 { background: var(--bad); color: #fff; font-weight: 760; } .xt tr.ov.gn > td { font-weight: 700; color: var(--ink); text-align: center; background: color-mix(in srgb, var(--ink) 9%, var(--card)); }
 .xt tfoot td { background: color-mix(in srgb, var(--ink) 5%, var(--card)); font-weight: 740; border-top: 2px solid var(--sep); border-bottom: 0; }
 .xt tr.fx > td { background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--ink) 8%, var(--card)) 0 8px, color-mix(in srgb, var(--ink) 14%, var(--card)) 8px 16px); color: var(--ink); font-weight: 700; height: 34px; } .xt tr.fx td.fxn { text-align: center; } .xt tr.fx td.fxn b { font-weight: 800; font-size: 15px; color: var(--ink); margin: 0 14px; } .xt tr.fx td.fxn em { font-style: normal; font-size: 12.5px; color: var(--warn); font-weight: 700; margin-left: 10px; }
 .xt tr.fx label { font-size: 12.5px; color: var(--ink3); margin-right: 12px; font-weight: 600; } .xt tr.fx input { height: 24px; border: 1px solid var(--line); border-radius: 6px; background: var(--card); color: var(--ink); font: inherit; font-size: 12.5px; padding: 0 6px; } .xt tr.fx input[type=number] { width: 66px; text-align: right; }
@@ -183,7 +183,7 @@ details.wkt { border-top: 1px solid var(--line); } details.wkt > summary { curso
 .room .rt.mt thead th:first-child, .room .rt.mt tbody th { width: 21%; } .room .rside .n small { display: block; font-size: 12px; font-weight: 600; color: var(--ink3); }
 </style></head><body>
 <main class="page" id="pg"></main>
-<script src="rn.js?v=1798432295"></script><script src="viz.js?v=1798431978"></script><script src="bridge.js?v=1230m"></script>
+<script src="rn.js?v=1798432295"></script><script src="viz.js?v=1798431978"></script><script src="bridge.js?v=1230n"></script>
 <script>
 (async function () {
   const { $, $$, esc, num, T } = RN, CUR = 'wselm.html';
