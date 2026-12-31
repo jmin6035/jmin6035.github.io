@@ -52,7 +52,7 @@
   }
   /* 12/21 사용자 '주문량이랑 요청량이 다르다 · 요청량으로': 수량 칸 = 요청량 > 주문잔량 > 주문량. 요청량 이름이 표마다 달라('요청량' · '생산요청량' · '요청량(t)' · 도금수출 '생산대상량') 모두 요청량으로 읽음 — 전엔 '생산대상량'을 못 읽어 주문량(또는 MES 잔량)으로 셈 */
   const COLS = [['con', /계약|CON_NO/i], ['ln', /행번|SEQ/i], ['thk', /두께|THK/i], ['wdt', /^폭|폭$|WDT/i], ['top', /TOP|상도|앞면/i], ['back', /BACK|이면|뒷면/i], ['zn', /^Zn|도금량|강종/i],
-    ['req', /요청량|생산요청(?!일)|대상량|편성량/], ['rem', /잔량/], ['ord', /주문량/], ['wgt', /중량|WGT|톤/i], ['man', /담당/], ['grp', /그룹|부서/], ['pf', /필름|PF|P\/F/i], ['sl', /SLEEVE|슬리브/i], ['spec', /규격/], ['aft', /후처리|AFT/i], ['oil', /도유|OIL/i], ['usg', /용도|USG/i]];
+    ['req', /요청량|생산요청(?!일)|대상량|대상재|편성량/], ['rem', /잔량/], ['ord', /주문량/], ['wgt', /중량|WGT|톤/i], ['man', /담당/], ['grp', /그룹|부서/], ['pf', /필름|PF|P\/F/i], ['sl', /SLEEVE|슬리브/i], ['spec', /규격/], ['aft', /후처리|AFT/i], ['oil', /도유|OIL/i], ['usg', /용도|USG/i]];
   const find = (M, o) => M[`${o.con}|${o.ln || ''}`] || Object.entries(M).find(([k]) => k.startsWith(o.con + '|'))?.[1];
   let ASCC = false;   // 12/24: 도금 · 컬러 주문 양쪽에 있는 계약(PGC… 연속 계약)을 컬러로 읽는 중
   function fill(o) { o.mesX = [B.ord, B.cgord].some((M) => M && M[`${o.con}|${o.ln || ''}`]); fill0(o); }   // mesX = 계약번호-행번이 MES 주문에 그대로 있음(mes 는 같은 계약 다른 행번으로 채운 것도 참)
@@ -87,6 +87,9 @@
     for (const m of txt.matchAll(/(^|[^\d])([1-4](?:\s*[,·.\/]\s*[1-4])*)\s*라인\s*생산\s*대상/g)) { if (pos < 0 || m.index < pos) ln = m[2].match(/[1-4]/g).map((d) => `${d}CCL`).join(','); }   // '1,2 라인 생산대상재' = 1 · 2라인 둘 다
     return ln;
   };
+  /* 12/31 사용자 '담당자마다 관리하는 말이 다 달라서 숫자를 잘 못 읽는다': 읽은 칸을 화면에 보여 주고 틀리면 그 자리에서 칸을 고름. 고른 것은 머리 줄이 같은 표에 다음부터 그대로(이 브라우저에 저장) */
+  const CMAP_K = 'cc-colmap', cmapAll = () => { try { return JSON.parse(localStorage.getItem(CMAP_K) || '{}') || {}; } catch (e) { return {}; } };
+  const cmapSet = (sig, k, name) => { const A = cmapAll(), m = A[sig] || {}; if (name) m[k] = name; else delete m[k]; if (Object.keys(m).length) A[sig] = m; else delete A[sig]; const ks = Object.keys(A); if (ks.length > 40) delete A[ks[0]]; try { localStorage.setItem(CMAP_K, JSON.stringify(A)); } catch (e) { /* 저장 못 해도 이번 계산은 됨 */ } };
   function byHeader(txt) {
     const R = cells(txt), isH = (r) => r.some((x) => /계약|CON_NO/i.test(x)) && r.some((x) => /두께|폭|THK|WDT/i.test(x));
     // 12/21: 머리 줄이 두 줄로 나뉜 표(1줄 = 고객사 · 두께 · 폭 · 주문량, 2줄 = 계약번호 · 생산요청량 — 자동차 진행 표)는 두 줄을 칸마다 합쳐 읽음
@@ -96,6 +99,8 @@
     const H0 = two ? R[hi].map((x, k) => `${x || ''}${R[hi + 1][k] || ''}`).concat(R[hi + 1].slice(R[hi].length)) : R[hi];
     const H = H0.map((h) => String(h).replace(/\s/g, '')), idx = {};
     COLS.forEach(([k, rx]) => { const i = H.findIndex((h, n) => rx.test(h) && !Object.values(idx).includes(n)); if (i >= 0) idx[k] = i; });
+    const sig = H.join('|'), ov = cmapAll()[sig] || {}, picked = {};
+    Object.entries(ov).forEach(([k, name]) => { const i = H.indexOf(name); if (i < 0) return; picked[k] = 1; if (k === 'qty') { idx.req = i; delete idx.rem; delete idx.ord; delete idx.wgt; } else idx[k] = i; });
     if (idx.wdt == null && idx.thk != null && /두께.*폭|폭.*두께/.test(H[idx.thk])) idx.wdt = idx.thk;   // '규격(두께×폭)' 한 칸
     if (idx.con == null || idx.thk == null || idx.wdt == null) return null;
     const out = [], bad = [], zero = [];
@@ -115,7 +120,8 @@
       if (!(o.thk > 0 && o.thk < 5) || !(o.wdt >= 300 && o.wdt <= 2000) || !(o.qv > 0)) { bad.push(con + (ln ? '-' + ln : '')); continue; }
       out.push(o);
     }
-    return out.length ? { out, bad, zero } : null;
+    const qk = ['req', 'rem', 'ord', 'wgt'].find((k) => idx[k] != null) || '';
+    return out.length ? { out, bad, zero, cols: { H, sig, idx: { con: idx.con, ln: idx.ln, thk: idx.thk, wdt: idx.wdt, qty: qk ? idx[qk] : null }, qk, picked } } : null;
   }
   function byToken(txt) {
     const tk = txt.replace(/["']/g, ' ').split(/[\s|;]+/).flatMap((t) => { const m = t.match(/^([A-Za-z]{3,4}[A-Za-z0-9]{5,10})-([A-Za-z]?\d{2,4})$/); if (m) return [m[1], m[2]]; const x = t.match(/^(\d*\.\d+)[x×*X](\d{3,4}(?:\.\d+)?)$/); return x ? [x[1], x[2]] : [t]; }).map((t) => (RX_CON_I.test(t) || /^[a-z]{2}\d[a-z0-9]{5}$/i.test(t) ? t.toUpperCase() : t)).filter(Boolean);
@@ -165,7 +171,7 @@
     let kg = qs.length > 0 && qs[Math.floor(qs.length / 2)] > 300;   // 메일 · 엑셀 표 = kg(22,180 = 22.2t) — 12/16 사용자 '안된다': 도금 진행 표는 톤(75 · 25 …)인데 한 줄이 300t 넘는다고 전부 kg 으로 봐 59건 12t · 0.0일 → 가운데 값으로 판단
     if (kg && qs[qs.length - 1] < 5000 && out.some((o) => !o.qvKg && o.qv > 300 && o.mesKg > 0 && o.qv * 1000 <= o.mesKg * 1.1)) kg = false;   // 12/28: 600톤 주문 한 건만 톤으로 적으면 0.6톤으로 읽던 것 — MES 주문량 안에 드는 톤이면 톤
     out.forEach((o, i) => { o.t = o.qv / (kg || o.qvKg ? 1000 : 1); o.id = i; o.ln = o.ln || ''; o.key = `${o.con}-${o.ln}`; o.tline = titleAt(c, o.con); });
-    return { rows: out, kg, bad: pick.bad, zero: pick.zero || [], how: pick === h ? '머리 줄' : '계약번호 순서' };
+    return { rows: out, kg, bad: pick.bad, zero: pick.zero || [], how: pick === h ? '머리 줄' : '계약번호 순서', cols: pick === h ? h.cols : null };
   }
 
   /* ── 품명 · 라인 · 속도 */
@@ -539,10 +545,18 @@
     if (p && !p.err) rows.push(...p.rows);
     const pd = p && !p.err ? p.rows : [];
     $('cc-read').textContent = [on.length ? `넣은 묶음 ${on.length}개 ${nb}건 · ${n1(tb)}t` : '', pd.length ? `입력 칸 ${pd.length}건 · ${n1(pd.reduce((x, o) => x + o.t, 0))}t(${p.how} 기준${pd.some((o) => o.filled && o.filled.length) ? ` · MES 주문으로 채운 줄 ${pd.filter((o) => o.filled && o.filled.length).length}건` : ''}) — [묶음에 추가]를 누르면 쌓임` : ''].filter(Boolean).join(' + ');
+    drawCols(p);
     drawBats();
     if (!rows.length) { $('cc-res').hidden = true; $('cc-ans').hidden = true; $('cc-wait').hidden = false; return; }
     ROWS = rows; Object.keys(SEARCH).forEach((k) => delete SEARCH[k]);
     render();
+  }
+  function drawCols(p) {   // 읽은 칸 줄: 수량 · 두께 · 폭 · 계약번호 · 행번을 어느 칸으로 읽었는지, 고르면 다시 계산
+    const el = $('cc-cols'); if (!el) return; const c = p && !p.err && p.cols; if (!c) { el.hidden = true; el.innerHTML = ''; return; }
+    const QN = { req: '요청량', rem: '잔량', ord: '주문량', wgt: '중량' }, opt = (cur, none) => (none ? `<option value=""${cur == null ? ' selected' : ''}>${none}</option>` : '') + c.H.map((h, i) => (h ? `<option value="${esc(h)}"${i === cur ? ' selected' : ''}>${esc(h)}</option>` : '')).join('');
+    const one = (k, lab, none) => `<label class="${c.picked[k] ? 'pk' : ''}">${lab}<select data-k="${k}" data-sig="${esc(c.sig)}" aria-label="${lab} 칸">${opt(c.idx[k], none)}</select></label>`;
+    el.innerHTML = `<b>읽은 칸</b>${one('qty', '수량', 'MES 주문에서')}${one('thk', '두께')}${one('wdt', '폭')}${one('con', '계약번호')}${one('ln', '행번', '없음')}<span>${c.qk && !c.picked.qty ? `수량은 '${esc(c.H[c.idx.qty])}' 칸(${QN[c.qk]})으로 읽음 · ` : ''}틀리면 칸을 고르세요. 같은 양식은 다음부터 그대로 읽습니다.</span>`;
+    el.hidden = false;
   }
   function addBat() {
     const txt = $('cc-in').value || ''; if (!txt.trim()) { $('cc-err').textContent = '추가할 표가 없습니다 — 입력 칸에 붙여 넣은 뒤 누르세요'; return; }
@@ -663,6 +677,7 @@
     setTimeout(() => { DEEP += 1; try { render(); } finally { DEEP = 0; bt.disabled = false; bt.textContent = '순서 더 찾기'; } }, 30);
   });
   $('cc-go').addEventListener('click', run);
+  if ($('cc-cols')) $('cc-cols').addEventListener('change', (e) => { const t = e.target; if (!t.dataset || !t.dataset.k) return; cmapSet(t.dataset.sig, t.dataset.k, t.value); DRAFT = null; run(); });
   $('cc-add').addEventListener('click', addBat);
   let itT = 0;   // 12/16 사용자 '삭제해도 생산일수 값 그대로 남아 있다': 입력 칸을 비우거나 고치면 계산을 다시(비우면 바로)
   $('cc-in').addEventListener('input', () => { if (($('cc-in').value || '') === DRAFT) return; clearTimeout(itT); itT = setTimeout(run, ($('cc-in').value || '').trim() ? 900 : 0); });

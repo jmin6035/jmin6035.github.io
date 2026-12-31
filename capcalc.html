@@ -36,6 +36,7 @@ main.wrap { max-width: none; }
 .cc-deep { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin: 0 0 12px; font-size: 14px; color: var(--ink-2); }
 .cc-line h3 small.srch { color: var(--brand-2); font-weight: 700; }
 .cc-err { color: #c00000; font-weight: 700; margin: 8px 0 0; word-break: break-all; }
+.cc-cols { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin: 8px 0 0; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; font-size: 13.5px; color: var(--ink); } .cc-cols b { font-weight: 800; } .cc-cols label { display: inline-flex; align-items: center; gap: 5px; font-weight: 700; } .cc-cols select { font: inherit; font-weight: 600; max-width: 150px; padding: 3px 6px; border: 1px solid var(--line); border-radius: 7px; background: var(--surface); color: var(--ink); } .cc-cols label.pk select { border-color: var(--brand-2); } .cc-cols span { flex-basis: 100%; color: var(--ink-2, var(--ink)); opacity: .8; }
 .cc-read { font-size: 15px; font-weight: 700; color: var(--brand-2); margin: 8px 0 0; }
 .cc-ans { display: flex; flex-direction: column; justify-content: center; text-align: center; border: 2px solid var(--brand-2); background: var(--tint-2); }
 .cc-ans.wait { border: 1px dashed var(--line); background: var(--surface); color: var(--ink-2); font-size: 16px; }
@@ -114,7 +115,7 @@ html:root body main table.dt-t select.cls { margin: 0 auto !important; } html:ro
     <div class="cc-top">
       <section class="card cc-in" data-noexport><h3>주문 표 붙여 넣기</h3>
         <textarea id="cc-in" spellcheck="false" placeholder="메일 · 엑셀 표를 머리 줄까지 그대로 붙여 넣으면 바로 계산&#10;복사가 막히면 계약번호만 한 줄씩 적어도 됨(두께 · 폭 · 도료 · 잔량은 MES 주문에서)&#10;PXCXKC26A066 110 20030&#10;PXCXKC26B058 210" aria-label="주문 표"></textarea>
-        <p class="cc-read" id="cc-read"></p><p class="cc-err" id="cc-err"></p>
+        <p class="cc-read" id="cc-read"></p><div class="cc-cols" id="cc-cols" hidden></div><p class="cc-err" id="cc-err"></p>
         <div class="cc-row"><button type="button" class="btn go" id="cc-go">계산</button><button type="button" class="btn" id="cc-add" title="입력 칸의 표를 묶음으로 쌓음 — 다음 표를 붙여 넣으면 합쳐서 계산">묶음에 추가</button><button type="button" class="btn" id="cc-cal" title="부서별 생산량 캘린더를 새 창으로 — 여기서 라인 · 부서 · 순서를 바꾸면 바로 바뀜">캘린더 창</button><button type="button" class="btn" id="cc-clear">지우기</button><label class="cc-chg" title="끄면 작업 사이 전환 휴지를 0으로 보고 순수 생산 시간만 셈"><input type="checkbox" id="cc-chg" checked> 전환 휴지 넣기</label>
           <input type="text" id="cc-name" maxlength="60" placeholder="저장 이름(예: 12월 3라인 컬러수출)" aria-label="저장 이름"><button type="button" class="btn" id="cc-save">저장</button><button type="button" class="btn" id="cc-saveas">새로 저장</button></div>
         <div class="cc-bats" id="cc-batw" hidden><h4>넣은 묶음 <small>체크를 끄면 계산에서 빠짐</small></h4><ul id="cc-bats"></ul></div>
@@ -134,6 +135,6 @@ html:root body main table.dt-t select.cls { margin: 0 auto !important; } html:ro
 </main>
 <script src="ui/shell.js?v=1274050686"></script>
 <script src="engine/crypto.js?v=1905645334"></script>
-<script src="capcalc.js?v=2827557778"></script>
+<script src="capcalc.js?v=6502773774"></script>
 </body>
 </html>
