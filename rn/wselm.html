@@ -183,7 +183,7 @@ details.wkt { border-top: 1px solid var(--line); } details.wkt > summary { curso
 .room .rt.mt thead th:first-child, .room .rt.mt tbody th { width: 21%; } .room .rside .n small { display: block; font-size: 12px; font-weight: 600; color: var(--ink3); }
 </style></head><body>
 <main class="page" id="pg"></main>
-<script src="rn.js?v=1798432295"></script><script src="viz.js?v=1798431978"></script><script src="bridge.js?v=1230o"></script>
+<script src="rn.js?v=1798432295"></script><script src="viz.js?v=1798431978"></script><script src="bridge.js?v=1230p"></script>
 <script>
 (async function () {
   const { $, $$, esc, num, T } = RN, CUR = 'wselm.html';
@@ -201,7 +201,7 @@ details.wkt { border-top: 1px solid var(--line); } details.wkt > summary { curso
       meta: [...doc.querySelectorAll('.wm-t.con tbody tr')].map((r) => Object.assign({}, r.dataset)), ed: (() => { const c = doc.querySelector('.wm-t.con'); return c ? Object.assign({}, c.dataset) : {}; })(),
       cp: !!doc.querySelector('#wm-cp'), xl: !!doc.querySelector('#wm-xl'), foot: [...doc.querySelectorAll('#wm-main p')].map(T).filter(Boolean) }; }
   let old, W, V, busy = false, last = Date.now();
-  const term = (s) => String(s).replace(/미지시량/g, '주문잔여량');
+  const term = (s) => String(s).replace(/미지시량/g, '주문잔량');
   const sgn = (s) => term(s).replace(/^-/, '−');
   const cell = (c, tag, extra) => { const h = c.h ? c.h.split('|') : null; const inner = c.html != null ? c.html : h ? (tag === 'th' ? esc(term(h[0])) + '<small>' + esc(term(h[1])) + '</small>' : '<b>' + esc(h[0]) + '</b><small>' + esc(h[1]) + '</small>') : esc(sgn(c.t)); return '<' + tag + ' class="' + esc((c.c || '') + (extra || '')) + '"' + (c.rs ? ' rowspan="' + c.rs + '"' : '') + (c.cs ? ' colspan="' + c.cs + '"' : '') + '>' + inner + '</' + tag + '>'; };
   const table = (t, kind) => { let inTot = false;
@@ -262,7 +262,7 @@ details.wkt { border-top: 1px solid var(--line); } details.wkt > summary { curso
   const candsShown = (cs) => { const q = (UI.aq || '').trim().toUpperCase(); return cs.filter((o) => (!UI.ap || o.p === UI.ap) && (!q || (o.id + ' ' + o.man + ' ' + o.dst).toUpperCase().includes(q))); };
   function addH(w) { const m = UI.am, nh = m ? m.hit.length : 0;   // 12/24 사용자 '미정 주문은 필요 없다, 안 보여도 된다': 주차 미정 주문 목록은 뺌 — 계약번호 붙여넣기만
     return '<div class="edf addp"><div class="ah"><b>주문 추가</b><span>' + esc(w.n) + '에 넣기 · 저장 전까지 이 화면에서만</span><span class="sp"></span><button class="btn" type="button" data-ed="addpx">닫기</button></div>'
-      + '<div class="a1"><textarea id="ed-at" rows="2" aria-label="추가할 계약번호" placeholder="계약번호-행번 붙여넣기(엑셀 줄 그대로, 여러 라인 가능)">' + esc(UI.at || '') + '</textarea><span class="pr">' + (!m ? '붙여넣으면 주문과 맞춰 봅니다' : '넣을 수 있는 주문 <b>' + nh + '건</b>' + (m.lines.length ? '(' + m.lines.map((x) => x[0] + ' ' + x[1]).join(' · ') + ')' : '') + (m.mv ? ' · 그중 다른 주차에서 옮김 ' + m.mv + '건' : '') + (m.same ? ' · 이미 ' + esc(w.n) + ' ' + m.same + '건' : '') + (m.none ? ' · 주문잔여량 없음 ' + m.none + '건' : '') + (m.unk ? ' · 없는 계약번호 ' + m.unk + '건' : '')) + '</span><button class="btn' + (nh ? ' pri' : '') + '" type="button" data-ed="apaste"' + (nh ? '' : ' disabled') + '>붙여넣은 ' + nh + '건 추가</button></div></div>'; }
+      + '<div class="a1"><textarea id="ed-at" rows="2" aria-label="추가할 계약번호" placeholder="계약번호-행번 붙여넣기(엑셀 줄 그대로, 여러 라인 가능)">' + esc(UI.at || '') + '</textarea><span class="pr">' + (!m ? '붙여넣으면 주문과 맞춰 봅니다' : '넣을 수 있는 주문 <b>' + nh + '건</b>' + (m.lines.length ? '(' + m.lines.map((x) => x[0] + ' ' + x[1]).join(' · ') + ')' : '') + (m.mv ? ' · 그중 다른 주차에서 옮김 ' + m.mv + '건' : '') + (m.same ? ' · 이미 ' + esc(w.n) + ' ' + m.same + '건' : '') + (m.none ? ' · 주문잔량 없음 ' + m.none + '건' : '') + (m.unk ? ' · 없는 계약번호 ' + m.unk + '건' : '')) + '</span><button class="btn' + (nh ? ' pri' : '') + '" type="button" data-ed="apaste"' + (nh ? '' : ' disabled') + '>붙여넣은 ' + nh + '건 추가</button></div></div>'; }
   let CAL = null, CSEL = null;   // CSEL = 캘린더에서 누른 [날짜, 부서, 품명]
   const gS = (g) => String(g || '').replace('컬러', '');
   function calH() { const c = CAL; if (!c) return '<div class="calm"><div class="cbox"><div class="an">캘린더 계산 중</div></div></div>';
