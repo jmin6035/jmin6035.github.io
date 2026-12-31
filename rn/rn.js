@@ -1,6 +1,6 @@
 /* 가동포털 새 판(시안) 틀: 머리 줄 · 전체 메뉴 · 화면 찾기 · 밝게/어둡게 · 탭 밑줄 · 복사 알림 */
 /* 12/31 사용자(휴대폰 캡처 '이게 맞아?'): 새 판은 1366 폭부터 맞춘 화면이라 휴대폰 폭에서는 탭 · 숫자가 겹치고 그래프가 찌그러짐 → 좁은 기기(짧은 변 900 미만)에서는 화면 폭을 1366 으로 잡아 PC 화면 그대로 줄여 보여 줌(손가락으로 넓혀 봄) */
-(function () { try { var m = document.querySelector('meta[name=viewport]'); if (m && Math.min(screen.width, screen.height) < 900) m.setAttribute('content', 'width=1366'); } catch (e) { /* 그대로 */ } })();
+(function () { try { var m = document.querySelector('meta[name=viewport]'); if (m && !document.documentElement.hasAttribute('data-phone') && Math.min(screen.width, screen.height) < 900) m.setAttribute('content', 'width=1366'); } catch (e) { /* 그대로 */ } })();
 (function () {
   const $ = (s, r) => (r || document).querySelector(s), $$ = (s, r) => [...(r || document).querySelectorAll(s)];
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));

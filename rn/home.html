@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>현황 · 가동포털</title>
+<html lang="ko" data-phone><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>현황 · 가동포털</title>
 <link rel="stylesheet" href="rn.css?v=1798431978">
 <style>
 .viz { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
@@ -44,9 +44,28 @@
 .stg .n { align-items: center; }
 @media (max-width: 1420px) { .vk b { font-size: 20px; } .vk { gap: 16px; } .hmg { grid-template-columns: 52px repeat(var(--n), 1fr) 66px; gap: 2px; } }
  .fcl { font-size: 13.5px; color: var(--ink2); margin-top: 6px; } .fcl b { font-weight: 640; color: var(--ink); }
+
+/* 12/31 사용자 '제안 ㄱ' — 현황 화면 휴대폰 배치(폭 700 이하): 한 줄에 한 덩어리, 큰 숫자 먼저. PC 배치는 그대로 */
+@media (max-width: 700px) {
+  .top { height: 52px; padding: 0 10px; gap: 2px; } .top .nav { flex: 1; min-width: 0; overflow-x: auto; scrollbar-width: none; } .top .nav::-webkit-scrollbar { display: none; } .top .nav button { padding: 0 9px; white-space: nowrap; height: 51px; }
+  .top .fresh, .top .find { display: none; } .mega { top: 52px; grid-template-columns: 1fr 1fr; gap: 4px; padding: 10px 10px 16px; max-height: 76vh; overflow: auto; } .mega .col { padding: 6px 6px 8px; }
+  .page { padding: 14px 12px 40px; }
+  .ph { flex-wrap: wrap; align-items: center; gap: 6px 10px; } .ph h1 { font-size: 21px; white-space: nowrap; } .ph .as { font-size: 13.5px; } .ph .seg { margin-left: auto; }
+  .tabs { overflow-x: auto; scrollbar-width: none; margin-left: -12px; margin-right: -12px; padding: 0 12px; } .tabs::-webkit-scrollbar { display: none; } .tabs a { flex: none; white-space: nowrap; }
+  .chk { grid-template-columns: 1fr !important; } .chk .h { flex-direction: row !important; align-items: baseline; justify-content: flex-start; gap: 10px; padding: 12px 16px 8px !important; } .chk .h b { font-size: 24px; line-height: 1; }
+  .chk a { border-left: 0 !important; border-top: 1px solid var(--line); padding-left: 18px !important; padding-right: 16px !important; } .chk a .d { white-space: normal; }
+  .viz { grid-template-columns: 1fr; gap: 12px; } .vc { padding-left: 16px !important; padding-right: 16px !important; } .vk { gap: 18px; flex-wrap: wrap; }
+  .ent { grid-template-columns: 1fr; } .ent .who { flex-direction: row; align-items: center; justify-content: space-between; border-right: 0; border-bottom: 1px solid var(--line); padding: 12px 16px 12px 20px; } .ent .who .ring { transform: scale(.72); transform-origin: right center; }
+  .ent .stg, .ent .stk { border-right: 0; border-top: 0; border-bottom: 1px solid var(--line); padding-left: 20px !important; padding-right: 16px !important; } .ent > :last-child { border-bottom: 0; }
+  .ent .who .ring { margin: -14px 0 !important; } .ent .who { min-height: 0; }
+  .top .sp { display: none; } .top .nav { flex: 1 1 auto; }
+  .top .brand b, .top .brand span { display: none; } .top .brand { font-size: 0; gap: 0; margin-right: 2px; }
+  .ent .l small, .ent .l span { white-space: normal !important; overflow: visible !important; text-overflow: clip !important; } .ent .l { flex-wrap: wrap; height: auto !important; }
+  .lg { display: block !important; } .lg > span { display: block; margin: 0 0 4px; white-space: normal; }
+}
 </style></head><body>
 <main class="page" id="pg"></main><div class="tip" id="tip"></div>
-<script src="rn.js?v=1798699011"></script><script src="bridge.js?v=1230s"></script>
+<script src="rn.js?v=1798703212"></script><script src="bridge.js?v=1230s"></script>
 <script>
 (async function () {
   const { $, $$, esc, num, T } = RN, CUR = 'home.html';
