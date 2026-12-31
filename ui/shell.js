@@ -124,6 +124,9 @@
   applyTheme(theme);
   let scope = 'all'; try { scope = localStorage.getItem(SKEY) || 'all'; } catch (e) { /* 무시 */ }
   try { const q = new URLSearchParams(location.search).get('pl'); if (q && { G: 1, C: 1, all: 1 }[q]) { scope = q; localStorage.setItem(SKEY, q); } } catch (e) { /* 무시 */ }   // 담당별 주소(?pl=G 도금 · ?pl=C 컬러, 11/5 사용자 '도금/컬러 담당이 따로')
+  // 12/31 사용자 '가동포털에 전체를 눌러도 컬러만 보인다 · 누구는 다 보이고 누구는 안 보인다': 새 판(rn/)은 옛 화면을 보이지 않는 틀로 띄워 계산하는데,
+  //   새 판엔 보기(전체 · 도금 · 컬러) 단추가 없어 예전에 고른 '컬러'(cgl-scope = C, 또는 ?pl=C 주소로 들어온 적 있음)가 브라우저에 남은 사람만 도금이 빠졌음 → 틀 안에서는 저장값을 쓰지 않고 전체(주소에 pl= 이 있을 때만 그 값)
+  try { if (window.top !== window.self && !new URLSearchParams(location.search).get('pl')) scope = 'all'; } catch (e) { scope = 'all'; }
   if (!SCN[scope]) scope = 'all';
   const subs = [];
   UI.scope = () => scope;
