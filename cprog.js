@@ -28,7 +28,7 @@
   function row(r, domCell) {
     const st = r.stock || [0, 0, 0], has = st[0] > 0.5;
     return `<tr class="${r.cls || ''}">${domCell == null ? `<td class="dom">${esc(r.dom || '')}</td>` : domCell}<td class="nm">${esc(r.nm)}</td>`
-      + `<td class="s1">${n0(r[PK])}</td><td class="act">${n1(r.act)}</td><td>${r[PK] == null ? '-' : gap(r.act - (r[PK] || 0))}</td>${pcell(r.act, r[PK])}`
+      + `<td class="s1">${(PK === 'pan' ? n1 : n0)(r[PK])}</td><td class="act">${n1(r.act)}</td><td>${r[PK] == null ? '-' : gap(r.act - (r[PK] || 0))}</td>${pcell(r.act, r[PK])}`
       + `<td class="s2 b">${has ? n1(st[0]) : '-'}</td><td class="mu">${has ? n1(st[0] - st[1]) : '-'}</td><td class="fr">${has ? n1(st[1]) : '-'}</td><td class="mu">${has ? n1(st[2]) : '-'}</td></tr>`;
   }
   function mainCard() {
@@ -49,7 +49,7 @@
     return card('cp-main', '그룹별 생산진도율', `실적 ${UP ? md(O.ym + '-01') + '~' + md(UP) : '아직 없음'} · 계획 = ${PL} · 막대 세로선 = 경과 ${(ELP * 100).toFixed(0)}%, 그보다 5%p 낮으면 빨강`,
       `<div class="scroll"><table class="cp-x"><colgroup><col class="c-dom"><col class="c-nm"><col span="3"><col class="c-pr"><col span="4"></colgroup><thead>`
       + `<tr class="cpg"><th rowspan="2" class="dom">향선</th><th rowspan="2">그룹</th><th colspan="4" class="cph cpg1">생산</th><th colspan="4" class="cph cpg2 s2">소재 재고 <small>${at}</small></th></tr>`
-      + `<tr><th>${PL} 계획</th><th>실적 <small>~${md(UP)}</small></th><th>계획 대비</th><th>진도율 <small>경과 ${(ELP * 100).toFixed(0)}%</small></th>`
+      + `<tr><th>${PL} 계획</th><th>실적 <small>${UP ? '~' + md(UP) : '아직 없음'}</small></th><th>계획 대비</th><th>진도율 <small>경과 ${(ELP * 100).toFixed(0)}%</small></th>`
       + `<th class="s2">재고</th><th>매치 완료 <small>주문 정해짐</small></th><th>미매치 <small>가능중량</small></th><th>장기 <small>90일 이상</small></th></tr></thead><tbody>${body}</tbody></table></div>`
       + `<p class="small">컬러수출그룹 = 담당자로 건재 · 가전 구분, 1급외 = 등급 1 아닌 제품(재처리 · 등급 6 · 7 제외). 소재 재고 = 소재재고List(CC) 가용소재(사용가능 · 작업지시대기 · 가공대기 · 가공대상) + 가공대상(도금 자가재 ${n1(O.stockProc)}t), 재고 = 매치 완료(소재 매치 · 작업지시로 쓸 주문이 정해진 코일) + 미매치(새 주문에 쓸 수 있는 코일)${O.stockUnk > 0.5 ? ` · 담당자 미지정 ${n1(O.stockUnk)}t 제외` : ''}</p>`);
   }
@@ -71,8 +71,8 @@
     const k = (l, v, u, b, tone) => `<div class="kpi${tone ? ' tone-' + tone : ''}"><div class="l">${l}</div><div class="v">${v}<small>${u}</small></div><div class="b">${b}</div></div>`;
     return `<div class="kpis cp-k">${k('진도율', (r * 100).toFixed(1), '%', `경과 ${(ELP * 100).toFixed(0)}%(${UP ? +UP.slice(8) : 0}일 / ${new Date(+O.ym.slice(0, 4), +O.ym.slice(5), 0).getDate()}일) 대비 ${((r - ELP) * 100 >= 0 ? '+' : '') + ((r - ELP) * 100).toFixed(1)}%p`, r < ELP - 0.05 ? 'bad' : '')}`
       + k('실적', n1(act), 't', `${UP ? md(O.ym + '-01') + '~' + md(UP) : '아직 없음'} · 1급외 포함`)
-      + k(`${PL} 계획`, n0(plan), 't', `${md(O.ym + '-01').split('/')[0]}월 그룹 합계`)
-      + k('남은 생산', n1(plan - act), 't', `${PL} 기준 · 남은 날 하루 ${n1((plan - act) / Math.max(1, new Date(+O.ym.slice(0, 4), +O.ym.slice(5), 0).getDate() - (UP ? +UP.slice(8) : 0)))}t`) + '</div>';
+      + k(`${PL} 계획`, (PK === 'pan' ? n1 : n0)(plan), 't', `${md(O.ym + '-01').split('/')[0]}월 그룹 합계`)
+      + k('남은 생산', n1(Math.max(0, plan - act)), 't', plan - act < 0 ? `${PL} 대비 초과 ${n1(act - plan)}t` : `${PL} 기준 · 남은 날 하루 ${n1((plan - act) / Math.max(1, new Date(+O.ym.slice(0, 4), +O.ym.slice(5), 0).getDate() - (UP ? +UP.slice(8) : 0)))}t`) + '</div>';
   }
   function render() {
     const dim = new Date(+O.ym.slice(0, 4), +O.ym.slice(5), 0).getDate();

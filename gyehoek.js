@@ -66,7 +66,7 @@
     const dayMin = (PA && PA.dayMin) || {}, gsd = new Set(((PA && PA.mc) || []).filter((m) => m.sd).map((m) => `${m.line}|${m.d}`));   // 도금 실적 가동 분(MES) · 실적 S/D 날
     const SW = ((R && R.P) || {}).switchDummy || {};                     // M/C 1회 정지(분): 엔진 파라미터(재계획에 쓴 값)
     if (SJ && SJ.daily && SJ.month) for (const [l, rows] of Object.entries(SJ.daily)) for (const r of rows) p0[`${l}|${r[0]}`] = +r[1] || 0;
-    const m0_ = (window.GP && GP.ARC) || today.slice(0, 7), ms = [m0_, mAdd(m0_, 1), mAdd(m0_, 2)];   // 1/1: 지난달 보관본(?arc=2026-12)을 볼 때는 그 달부터(현황 누계 그래프가 이 표를 읽음)
+    const m0_ = (new URLSearchParams(location.search).get('m') === 'hy' && SJ && SJ.month) || (window.GP && GP.ARC) || today.slice(0, 7), ms = [m0_, mAdd(m0_, 1), mAdd(m0_, 2)];   // ?m=hy = 현황(rn/home)이 띄우는 숨은 틀: 현황과 같은 달(수주 자료 달)부터 — 달 첫날 현황 12월 · 표 1월로 누계 그래프가 비던 것(검수 1/1 18:46 틀림 2)   // 1/1: 지난달 보관본(?arc=2026-12)을 볼 때는 그 달부터(현황 누계 그래프가 이 표를 읽음)
     const MATS = Object.fromEntries((((MO || {}).groups || {}).mats || []).filter((m) => m.plant === 'G').map((m) => [m.key, m]));
     D = { rcMark: ((R && R.replan) || {}).rcMark || {}, HY: SJ && SJ.hy, WK: SJ && SJ.wk8, sts: R && R.rows ? OPT.sts(R) : {}, W, pl, ev, co, BD, actG, actC, cdn, cdx, dayMin, gsd, SW, p0, m0: SJ && SJ.month, at, ms, LT, H: HI && Array.isArray(HI.vers) ? HI : null, MATS, AD: AD && AD.days ? AD : null,
       SR: PT && Array.isArray(PT.lines) ? { m: String((PT.lines.find((x) => x.asOf) || {}).asOf || '').slice(0, 7), v: Object.fromEntries(PT.lines.filter((x) => x.month > 0).map((x) => [x.line, x.month])) } : null };   // 판매생산속보 월차계획(라인별, 이번 달): 11/13 사용자 '월차 대비에 판생 월차 추가'

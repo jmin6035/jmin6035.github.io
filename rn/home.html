@@ -169,7 +169,7 @@
   }
   let hy, busy = false;
   try {
-    const [a, b] = await Promise.all([RN.old('hy.html', { ready: '.hy-g .hy-num', root: '#ct-main' }), RN.old('gyehoek.html', { ready: '.gk-wrap table', root: '#gk-plan' })]);
+    const [a, b] = await Promise.all([RN.old('hy.html', { ready: '.hy-g .hy-num', root: '#ct-main' }), RN.old('gyehoek.html?m=hy', { ready: '.gk-wrap table', root: '#gk-plan' })]);
     hy = a; RN.setFresh(RN.frame(a.doc, { nav: NAV, fresh: null }).fresh);
     let G = readGk(b.doc), sig = ''; const snap = () => JSON.stringify([readHy(a.doc), readGk(b.doc)]); render(readHy(a.doc), G, true); sig = snap();
     const again = () => { if (busy) return; const s2 = snap(); if (s2 === sig) return; sig = s2; G = readGk(b.doc); document.body.classList.add('noanim'); render(readHy(a.doc), G, false); };   /* 늦게 온 자료로 옛 화면이 다시 그려지면 따라 그린다 */

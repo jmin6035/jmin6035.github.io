@@ -62,7 +62,7 @@ details.dt .nt { padding: 0 18px 12px; font-size: 13.5px; color: var(--ink2); li
 @media (max-width: 1420px) { .tb { font-size: 13px; } .tb th, .tb td { padding: 0 5px; } .tb.dy { font-size: 12px; } .tb.dy th.c1 { width: 136px; } .tb.dy th.c0 { width: 52px; } .tb.dy .tot { width: 62px; } .tb tbody th small { margin-left: 2px; } .pr { min-width: 150px; gap: 8px; } }
 </style></head><body>
 <main class="page cp" id="pg"></main><div class="tip" id="tip"></div>
-<script src="rn.js?v=1798795427"></script><script src="viz.js?v=1798431978"></script><script src="bridge.js?v=1230s"></script>
+<script src="rn.js?v=1798795427"></script><script src="viz.js?v=1798803021"></script><script src="bridge.js?v=1230s"></script>
 <script>
 (async function () {
   const { $, $$, esc, num, T } = RN, CUR = 'cprog.html';
@@ -126,8 +126,8 @@ details.dt .nt { padding: 0 18px 12px; font-size: 13.5px; color: var(--ink2); li
   const CW = Math.max(420, Math.round((pg.clientWidth - 16) * 1.38 / 2.38) - 40);
   const kv = (v) => { const m = String(v).match(/^([\d,.]+)(.*)$/); return m ? esc(m[1]) + '<small>' + (m[2] === 't' ? '톤' : esc(m[2])) + '</small>' : esc(v); };
   const cumCard = '<section class="card vc"><div class="vh"><h2>누계 생산<small>톤</small></h2><div class="vlg"><span><i></i>실적 누계</span><span><i class="p"></i>' + esc(PLN) + ' 계획</span></div></div>'
-    + '<div class="vk"><div><span>실적</span><b>' + kv(kp('실적').v) + '</b><em>' + esc(kp('실적').b) + '</em></div><div><span>' + esc(PLN) + ' 계획</span><b>' + kv(kp(PLN + ' 계획').v) + '</b><em>' + esc(kp('월차(조정) 계획').b) + '</em></div><div><span>남은 생산</span><b>' + kv(kp('남은 생산').v) + '</b><em>' + esc(kp('남은 생산').b.replace(/(\d)t$/, '$1톤')) + '</em></div></div>'
-    + V.chart({ w: CW, h: 190, pl: 50, x: xs, we: we, dec: 1, unit: '톤', mark: la, max: Math.max(plan, acc) * 1.14, series: [{ name: '실적 누계', v: pad(cum), c: 'c', type: 'area' }], lines: plan ? [{ v: plan, t: PLN + ' 계획', c: 'ink2', dash: true }] : [] }).replace('월차(조정) 계획 ' + n1(plan) + '<', '월차(조정) 계획 ' + esc(kp('월차(조정) 계획').v.replace(/t$/, '')) + '<')
+    + '<div class="vk"><div><span>실적</span><b>' + kv(kp('실적').v) + '</b><em>' + esc(kp('실적').b) + '</em></div><div><span>' + esc(PLN) + ' 계획</span><b>' + kv(kp(PLN + ' 계획').v) + '</b><em>' + esc(kp(PLN + ' 계획').b) + '</em></div><div><span>남은 생산</span><b>' + kv(kp('남은 생산').v) + '</b><em>' + esc(kp('남은 생산').b.replace(/(\d)t$/, '$1톤')) + '</em></div></div>'
+    + V.chart({ w: CW, h: 190, pl: 50, x: xs, we: we, dec: 1, unit: '톤', mark: la, max: Math.max(plan, acc) * 1.14, series: [{ name: '실적 누계', v: pad(cum), c: 'c', type: 'area' }], lines: plan ? [{ v: plan, t: PLN + ' 계획', c: 'ink2', dash: true, below: Math.abs(acc - plan) < Math.max(plan, acc) * 0.12 }] : [] }).replace(PLN + ' 계획 ' + n1(plan) + '<', PLN + ' 계획 ' + esc(kp(PLN + ' 계획').v.replace(/t$/, '')) + '<')
     + V.chart({ w: CW, h: 112, pl: 50, x: xs, we: we, dec: 1, unit: '톤', series: [{ name: '일 생산', v: pad(dayV), c: 'c', type: 'bar' }], lines: per ? [{ v: num(per), t: '잔여일 하루', c: 'ink2', dash: true }] : [] }) + '</section>';
   /* 그룹별 진도 고리 */
   const NARROW = pg.clientWidth < 1400;
