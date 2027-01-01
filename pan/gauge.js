@@ -46,6 +46,8 @@
   function html(ctx) {
     if (!P || !window.PS) return '';
     const { L, cm, rows, dAsOf } = ctx;
+    { const sa0 = String((P.sr || {}).asOf || '').slice(0, 10), srM = sa0 ? new Date(Date.parse(sa0) - 864e5).toISOString().slice(0, 7) : '';   // 1/2 검수 08:34 틀림: 회의 시트 달(cm)과 속보 · 일일 실적 달이 다르면 섞지 않음(1월 열 없는 회의 시트 → 12월 목표에 1월 실적이 붙었음)
+      if (srM && srM !== cm) { window.__gg = { cm, V: [], off: srM }; return `<section class="pn ggw" id="gg"><header><h2>${PS.mLab(srM)} 그룹별 목표 대비 실적</h2><span class="u">판생 회의 시트에 ${PS.mLab(srM)} 없음</span></header></section>`; } }
     const V = calc(L, cm, rows), sr = P.sr || {}, ST = P.stockTrend || [], sd = ST.reduce((q, x) => (x[0] > q ? x[0] : q), '');
     window.__gg = { cm, V };
     const sAs = String(sr.asOf || '').slice(0, 10);
