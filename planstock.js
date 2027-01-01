@@ -269,7 +269,8 @@
   // ---------- 컬러건재 판매계획 · 계획재 : 주문재(12/9 사용자 '판매계획 총량을 계획재 · 주문재가 나눠 먹으면 계획재가 줄지 않나') ----------
   function mixCard() {
     const X = O.mix; if (!X || !X.ship) return '';
-    const y0 = String(O.asOf).slice(0, 4), y1 = String(+y0 + 1), M = [...Array(12).keys()];
+    const yP = Object.keys(X.plan || {}).filter((y) => (X.plan[y] || []).length).sort().pop();   // 1/2: 기준 = 판매계획이 있는 해(27년) · 실적 = 그 전해 — 전엔 실적 날짜의 해라 1/1부터 27년 실적 · 28년 계획(없음)을 찾아 판이 비고 새 화면이 깨짐
+    const y1 = yP || String(+String(O.asOf).slice(0, 4) + 1), y0 = String(+y1 - 1), M = [...Array(12).keys()];
     const ym = (y, i) => `${y}-${String(i + 1).padStart(2, '0')}`;
     const cur = String(O.asOf).slice(0, 7);
     const sh = (i) => X.ship[ym(y0, i)] || null, full = (i) => ym(y0, i) < cur && !!sh(i);

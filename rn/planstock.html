@@ -111,7 +111,7 @@ table.xt { border-collapse: separate; border-spacing: 0; width: 100%; font-size:
 @media (max-width: 1420px) { .mx2 { grid-template-columns: 170px 1fr; } .v2 { grid-template-columns: 1fr 1.6fr; } }
 </style></head><body>
 <main class="page" id="pg"></main>
-<script src="rn.js?v=1798795427"></script><script src="bridge.js?v=1230s"></script><script src="viz.js?v=1798803021"></script>
+<script src="rn.js?v=1798795427"></script><script src="bridge.js?v=1230s"></script><script src="viz.js?v=ab0985dbfe"></script>
 <script>
 const K = (function () {
   const esc = RN.esc, $ = RN.$, $$ = RN.$$;
@@ -255,7 +255,7 @@ const X = (function () {
     const ref = q('#ps-ref') || q('details.ps-ref'), rtb = qa('table', ref), lis = qa('ul li', ref), calc = (lis.length ? lis : qa(':scope > p', ref)).map(T);
     const ids = ['ps-trend', 'ps-mst', 'ps-mix', 'ps-mon', 'ps-cal', 'ps-osum', 'ps-mat', 'ps-share', 'ps9-rule', 'ps9-list', 'ps9-ord'], secs = {}, nd = {}; ids.forEach((i) => { secs[i] = sec(i); });
     ids.filter((i) => secs[i][1]).map((i) => [secs[i][0], secs[i][1]]).concat(['ps-mix', 'ps-mon', 'ps-cal', 'ps-osum', 'ps-mat', 'ps-share'].map((i) => [secs[i][0], note(i)])).forEach((x) => { if (x[1]) (nd[x[0]] = nd[x[0]] || []).push(x[1]); });
-    const more = q('details.ps9-more'), mixl = [...q('#ps-mix .ps9-bt').childNodes].map((c) => c.nodeType === 3 ? esc(c.nodeValue) : '<b' + (c.classList && c.classList.contains('neg') ? ' class="bad"' : '') + '>' + esc(c.textContent) + '</b>').join('').trim();
+    const more = q('details.ps9-more'), mixl = [...(q('#ps-mix .ps9-bt') || { childNodes: [] }).childNodes].map((c) => c.nodeType === 3 ? esc(c.nodeValue) : '<b' + (c.classList && c.classList.contains('neg') ? ' class="bad"' : '') + '>' + esc(c.textContent) + '</b>').join('').trim();
     const cal0 = readCal(doc), months = qa('#ps-cal .cal-m button').map((b) => b.dataset.m);
     return { meta, tabs: qa('nav.ps-tabs button').map((b) => [b.dataset.pt, T(b)]), secs, trend, mst: X.table(q('#ps-mst table')), mix: { line: mixl, tb: X.table(q('#ps-mix table')) }, mon: X.table(q('#ps-mon table')), cal: months.map((m) => ({ m })), cal0,
       osum: { h3: T(q('#ps-osum h3')), tb: X.table(q('#ps-osum table')) }, mat: X.table(q('#ps-mat table')), share: { tb: share, det }, rule: X.table(rt[0]), more: { sum: T(q('summary', more)), h: qa('h3', more).map(T), t1: X.table(rt[1]), t2: X.table(rt[2]) },
