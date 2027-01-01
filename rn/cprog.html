@@ -87,7 +87,7 @@ details.dt .nt { padding: 0 18px 12px; font-size: 13.5px; color: var(--ink2); li
   const rc = (c) => String(c || '').split(/\s+/).filter(Boolean).map((x) => 'r-' + x).join(' ');
   /* ① 결론: 진도율 + 그룹별 생산진도율 */
   const PLN = ((A.kpis || []).find((k) => / 계획$/.test(k.l)) || { l: '월차(조정) 계획' }).l.replace(/ 계획$/, ''), MT = (A.meta || '').match(/실적 ~?([\d/]+)/);   // 1/1: 월차가 없는 달은 '판생(가동계획)' · 실적 없는 날은 '실적 아직 없음'
-  const K = A.kpis, pct = parseFloat(K[0].v), el = K[0].b.match(/경과 (\d+)%\((\d+)일 \/ (\d+)일\) 대비 (.*)$/) || [], tk = el[2] ? +el[2] / +el[3] * 100 : 0, R = 56, C = 2 * Math.PI * R;
+  const K = A.kpis, pct = parseFloat(K[0].v), el = K[0].b.match(/()(\d+)일 \/ (\d+)일/) || [], tk = 0, R = 56, C = 2 * Math.PI * R;
   const unit = (v) => { const m = String(v).match(/^([\d,.]+)(.*)$/); return m ? esc(m[1]) + '<small>' + (m[2] === 't' ? '톤' : esc(m[2])) + '</small>' : esc(v); };
   const T0 = A.tables[0], T1 = A.tables[1];
   const hrow = (r) => '<tr>' + r.cells.map((c) => '<th class="' + (/gsep/.test(c.c || '') ? 'gsep' : '') + '"' + (c.rs ? ' rowspan="' + c.rs + '"' : '') + (c.cs ? ' colspan="' + c.cs + '"' : '') + '>' + sm(c.t) + '</th>').join('') + '</tr>';

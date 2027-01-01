@@ -241,7 +241,7 @@
       const a = g && g.ship ? g.ship.actual : mes != null ? mes : sr && sr.actual;
       const base = g && g.ship && g.ship.due != null ? g.ship.due : sr && sr.sched;   // 11/13: 오늘까지 출하 기준 = 통합 관제·관제판·출하 실적과 같은 값
       if (base && a < base) out.push(`출하 오늘까지 기준 미달 ${n0(base - a)}t`);
-      if (g && g.prod && g.prod.month && g.prod.actual > g.prod.month * pel * 1.1) out.push(`생산 진도 초과 ${n0(g.prod.actual - g.prod.month * pel)}t`);
+      // 1/2: '생산 진도 초과'(월 계획 × 경과율 비교)는 뺌 — 사용자 12/30 '균등 비교 전부 빼기'
       return out.map((w) => `${GN[key] || key} ${w}`);
     };
     const pkeys = (nm) => (/^도금/.test(nm) ? (/자가재/.test(nm) ? [] : ['G수출', 'G국내', 'G자동차']) : ['C수출', 'C건재']);
