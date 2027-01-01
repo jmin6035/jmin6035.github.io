@@ -111,9 +111,13 @@
     if (rem) rem.__src = 'remote';   // 자료 상태 화면이 '자동 갱신 · 수동 게시' 출처를 보임
     return [rem, site].filter(Boolean).sort((a, b) => (stamp(a) < stamp(b) ? 1 : -1))[0] || null;
   };
+  /* 1/1 지휘 방 · 사용자 '12월 실적은 따로 챙기고, 1월로 전면개편': 주소에 ?arc=2026-12 → 이 탭(틀 안 옛 화면 포함, sessionStorage)에서는 보관 자료(published/archive_2026-12/)를 먼저 읽음.
+     보관에 없는 파일은 지금 자료. ?arc= (빈 값) 이면 지금 자료로 돌아감 */
+  GP.ARC = (() => { try { const q = new URLSearchParams(location.search).get('arc'); if (q !== null) { if (/^\d{4}-\d{2}$/.test(q)) sessionStorage.setItem('gp-arc', q); else sessionStorage.removeItem('gp-arc'); } return sessionStorage.getItem('gp-arc') || ''; } catch (e) { return ''; } })();
   GP.latest = (name) => {
     const c = LATEST.get(name); if (c && Date.now() - c.t < 20000) return c.p;
-    const p0 = GP.REMOTE.has(name.replace(/^test\./, '')) ? remoteLatest(name) : GP.fetchPublished(['published/' + name]);
+    const pN = () => (GP.REMOTE.has(name.replace(/^test\./, '')) ? remoteLatest(name) : GP.fetchPublished(['published/' + name]));
+    const p0 = GP.ARC ? GP.fetchPublished(['published/archive_' + GP.ARC + '/' + name]).then((e) => e || pN()) : pN();
     const p = p0.then((e) => { if (e && typeof e === 'object') e.__nm = name; return e; });   // 파일 이름 표시(주문 자료 거르기용)
     LATEST.set(name, { t: Date.now(), p }); return p;
   };

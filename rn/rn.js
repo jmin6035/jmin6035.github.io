@@ -17,10 +17,16 @@
       + '<span class="fresh"><i></i><span>실적 <b>' + esc(fresh.act) + '</b>까지</span><span>자료 ' + esc(fresh.data) + '</span></span>'
       + '<button type="button" class="find" id="rn-find">' + I.find + '<span>화면 찾기</span><kbd>Ctrl K</kbd></button>'
       + '<button type="button" class="ico" id="rn-theme" aria-label="밝게 · 어둡게">' + I.moon + '</button>';
+    // 1/1 지휘 방 · 사용자 '12월 실적은 따로 챙기고, 1월로 전면개편': 지난달 마감 자료 보기(?arc=YYYY-MM → engine/crypto.js 가 published/archive_YYYY-MM/ 을 먼저 읽음)
+    const ARCS = ['2026-12'], arc = (() => { try { const q = new URLSearchParams(location.search).get('arc'); if (q !== null) { if (/^\d{4}-\d{2}$/.test(q)) sessionStorage.setItem('gp-arc', q); else sessionStorage.removeItem('gp-arc'); } return sessionStorage.getItem('gp-arc') || ''; } catch (e) { return ''; } })();
+    const mLab = (ym) => +ym.slice(5) + '월';
+    if (!arc) { const a = document.createElement('a'); a.className = 'arc-go'; a.href = '?arc=' + ARCS[0]; a.textContent = mLab(ARCS[0]) + ' 실적'; a.title = mLab(ARCS[0]) + ' 마감 자료로 보기(보관본)'; top.querySelector('.fresh').before(a); }
+    let arcBar = null; if (arc) { arcBar = document.createElement('div'); arcBar.className = 'arc-bar'; arcBar.innerHTML = '<b>' + esc(mLab(arc)) + ' 마감 자료(보관본)</b> 보는 중 — 숫자는 ' + esc(mLab(arc)) + ' 기준입니다 <a href="?arc=">지금 자료로</a>'; }
     const mega = document.createElement('div'); mega.className = 'mega';
     mega.innerHTML = nav.map((g, i) => '<div class="col" data-g="' + i + '"><h4>' + esc(g.no) + '<span>' + esc(g.name) + '</span></h4>' + g.sub.map((s) => '<a href="' + esc(RN.href(s.href)) + '" class="' + (RN.href(s.href) === cur ? 'cur' : '') + '">' + esc(s.t) + '</a>').join('') + '</div>').join('');
     const scrim = document.createElement('div'); scrim.className = 'scrim';
     document.body.prepend(scrim); document.body.prepend(mega); document.body.prepend(top);
+    if (arcBar) top.after(arcBar);
     let tm = 0;
     const open = (i) => { clearTimeout(tm); mega.classList.add('on'); scrim.classList.add('on'); $$('.col', mega).forEach((c) => c.classList.toggle('hi', +c.dataset.g === i)); $$('.nav button', top).forEach((b) => b.classList.toggle('open', +b.dataset.g === i)); };
     const close = () => { tm = setTimeout(() => { mega.classList.remove('on'); scrim.classList.remove('on'); $$('.nav button', top).forEach((b) => b.classList.remove('open')); }, 140); };
