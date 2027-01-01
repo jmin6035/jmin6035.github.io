@@ -1,1 +1,0 @@
-{"app": "cgl-plan-enc", "v": 1, "label": "pwchg", "created": "2027-01-01T04:07:46.030720Z", "kdf": "PBKDF2-SHA256", "iter": 600000, "gzip": true, "salt": "m0QFtwl3Y563KvKSa13kJA==", "iv": "6BpmwHCe/JgclMdl", "ct": "9tfehOak9Q9MkeJ/WFZzCija0TEwDUjJCLEmD/BQdaHIII3CLaV4K3NR4dmt60oQHVLWgk0phGA="}
