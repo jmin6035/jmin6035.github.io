@@ -194,10 +194,10 @@
         <tr class="k"><td class="rh">선정</td>${K.map((v) => `<td>${n0(v)}</td>`).join('')}<td>${n0(sum(K, (v) => v))}</td></tr><tr><td class="rh">지시</td>${G.map((v) => `<td>${n0(v)}</td>`).join('')}<td>${n0(sum(G, (v) => v))}</td></tr><tr><td class="rh">계획 품명 선정</td>${KP.map((v) => `<td>${n0(v)}</td>`).join('')}<td>${n0(sum(KP, (v) => v))}</td></tr><tr><td class="rh">과부족</td>${P.map((v, i) => df(K[i] - v)).join('')}${df(sum(K, (v) => v) - sum(P, (v) => v))}</tr>
         ${one ? `<tr><td class="rh">가능일수</td>${Q.map((q) => !q ? '<td class="mu">계산 중</td>' : `<td class="${q.days > q.av + 0.05 ? 'lo' : ''}">${n1(q.days)}<small> / ${n1(q.av)}일</small></td>`).join('')}<td>${Q.includes(null) ? '' : n1(sum(Q, (q) => q.days)) + '<small>일</small>'}</td></tr>` : ''}</tbody>`; };
     h += LINES.map((l) => blk(l, [l])).join('') + blk('전 라인', LINES) + '</table></section>';
-    return h + '<p class="wm-n">단위 톤. 가능일수 = 선정한 주문을 작업 순서대로 만들 때 걸리는 일수 / 그 주 가동 가능 일수(정기 휴지 뺌).</p>';
+    return h + '<p class="wm-n">단위 톤. 가능일수 = 신청한 주문을 작업 순서대로 만들 때 걸리는 일수 / 그 주 가동 가능 일수(정기 휴지 뺌).</p>';
   }
   function wkH(wk) {
-    let h = `<section class="card" data-noexport><table class="wm-t"><thead><tr><th>라인</th><th>그룹</th><th>품명</th><th>가동계획</th><th>선정</th><th>과부족</th><th>선정 주문</th><th>주차 미정 주문</th><th>가능일수<small>선정 / 가동 가능</small></th><th>지시</th></tr></thead>`;
+    let h = `<section class="card" data-noexport><table class="wm-t"><thead><tr><th>라인</th><th>그룹</th><th>품명</th><th>가동계획</th><th>선정</th><th>과부족</th><th>선정 주문</th><th>주차 미정 주문</th><th>가능일수<small>신청 / 가동 가능</small></th><th>지시</th></tr></thead>`;
     for (const l of LINES) {
       const M = new Map(), row = (g, pk, p) => { const k = g + '|' + pk; if (!M.has(k)) M.set(k, { g, pk, p, v: 0, s: 0, n: 0, f: 0, z: 0 }); return M.get(k); };
       D.targets.forEach((t) => { if (t.l === l && t.w[wk] > 0.05) row(gkT(t.g), t.pk, t.p).v += t.w[wk]; });
@@ -248,7 +248,7 @@
   const slT = (o) => (o.sl == null ? '-' : o.sl === '' || o.sl === '0' ? '없음' : o.sl), pfT = (o) => (!o.pf ? '미확인' : o.pf === '00' ? '없음' : o.pf);   // 슬리브 종류 · 보호필름 종류 코드(00 = 없음, 빈칸 = 자료 없음)
   function conH() {
     const Ls = LINES.filter((l) => picked(l, wk).length);
-    if (!Ls.length) return `<section class="card wm-e">${wn(wk)}에 선정한 주문이 없습니다.</section>`;
+    if (!Ls.length) return `<section class="card wm-e">${wn(wk)}에 신청한 주문이 없습니다.</section>`;
     if (!Ls.includes(ln)) ln = Ls[0];
     const q = seq(ln, wk), c = q.tl.map(chk), k = (t) => c.filter((x) => x.includes(t)).length;
     /* 12/30 사용자 '이미 지난 주차 계약번호 목록에 열 추가해서 생산 완료 유무': 마감된 주만 맨 끝에 '생산 완료' 열.
