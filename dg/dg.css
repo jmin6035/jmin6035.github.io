@@ -102,3 +102,4 @@ body.d-drag .d-wk { outline: 2px dashed color-mix(in srgb, var(--e) 45%, transpa
 .d-t td.dt input.ms:not(.pa) { color: #2f5597; }   /* 12/31 MES 배선 입항일 기본값(지난 날짜는 빨강 그대로) */
 
 .d-t td input.q.ov{color:var(--bad,#c9371f);border-color:var(--bad,#c9371f);font-weight:700}
+.d-t td.mc small.rm0{color:#b4531a;font-weight:600}

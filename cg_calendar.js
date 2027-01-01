@@ -34,7 +34,7 @@
      못 들어가는 칸: 강종 다름(M/C 전후) · 입고 전 소재 · 라인 정지 → 그 조각은 다음 맞는 날로 */
   const END = () => md(O.days[O.days.length - 1]);           // 창 끝(월말)
   const lnOf = (i, def) => (i.pline === '공용' || i.xline ? LINES : [def]);   // 옮길 수 있는 라인: 공용·라인 간 이동(AL) 주문은 두 라인
-  const fits = (p, c, d) => c.cap >= 1 && compat(c.fam, p.fam) && !(p.kind === '예상' && p.avail && p.avail > d) && !(p.pin && p.pin > d);
+  const fits = (p, c, d) => c.cap >= 1 && compat(c.fam, p.fam) && !(p.sts && !c.sts) && !(p.kind === '예상' && p.avail && p.avail > d) && !(p.pin && p.pin > d);
   function slice(ln, fixed, seq) {
     const cells = fixed[ln].map((c) => Object.assign({}, c, { items: c.items.slice() }));
     let rest = seq.map((p) => Object.assign({}, p));
@@ -272,6 +272,7 @@
     if (c.cap < 1) why.push('라인 정지');
     else if (c.cap - (c.conf || 0) < 0.5) why.push('이 날은 MES 작업지시 코일로 능력 소진');
     else if (!compat(c.fam, it.fam)) why.push(`${c.fam} 가동일(${it.fam} 주문은 M/C 없이 불가)`);
+    else if (it.sts && !c.sts) why.push('AL-STS 생산일 아님(재계획 AL-STS 날에만)');
     if (it.kind === '예상' && it.avail && it.avail > td) why.push(`소재 투입 ${md(it.avail)}부터`);
     if (!why.length) { const r = ruleOk(it, tl, td); if (r) why.push(`작업 규칙: ${r}`); }
     if (!why.length) return { ok: true };

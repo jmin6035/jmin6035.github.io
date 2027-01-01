@@ -71,7 +71,7 @@ window.WKP = function (D, TABS) {
     return Object.assign({}, w, { i, rs, sl, tg: sum(rs, (r) => r[4]), ac: sum(rs, (r) => r[5]), rq: sum(sl, (r) => r[4]), el, name: `${w.m}월 ${w.no}주차` }); });
   let now = W.findIndex((w) => w.el > 0 && w.el < 7); if (now < 0) now = Math.max(0, W.map((w) => w.el).lastIndexOf(7)); let cur = -1;   // -1 = 전체(12/28 사용자 '전체가 필요하다')
   const pct = (a, t) => (t > 0 ? Math.round(a / t * 100) : null), P = (p) => (p == null ? '-' : p + '%');
-  let ALL = false; let mon = W[now].m;                                                // 보는 달. 첫 화면 = 그 달 전체(12/28 사용자 '주차는 서브, 전체 월로 보이라고')
+  let ALL = false; let mon = (GP.ARC && W.some((w) => w.m === +GP.ARC.slice(5))) ? +GP.ARC.slice(5) : W[now].m;                                                // 보는 달. 첫 화면 = 그 달 전체(12/28 사용자 '주차는 서브, 전체 월로 보이라고')
   const MS = [...new Set(W.map((w) => w.m))];
   const wkH = () => `<div class="w-seg">${MS.map((m) => `<button data-m="${m}" aria-pressed="${m === mon}">${m}월</button>`).join('')}</div><button class="all" data-w="-1" aria-pressed="${cur < 0}"><b>${mon}월 전체</b></button>` + W.filter((x) => x.m === mon).map((x) => { const p = pct(x.ac, x.tg), sp = pct(x.rq, x.tg); return `<button data-w="${x.i}" aria-pressed="${x.i === cur}" class="${x.el ? '' : 'w-fut'}"><b>${x.no}주차${x.el > 0 && x.el < 7 ? '<span class="w-now">진행</span>' : ''}</b><small>${x.lab}</small></button>`; }).join('');
   const topH = () => `<div class="w-top"><h1>컬러 주차별 생산 실적</h1><span>${cur < 0 ? `판생 계획 = ${((D.pan || {})[mon] || {}).src || '없음'}` : `가동계획 = 수주섹션 가동계획(${D.planAt.slice(5, 10).replace('-', '/')} 파일)`} · 신청 = 생산 대상재 사이트 · 실적 = MES 생산 ~${md(D.upto)} · 단위 톤</span></div><div class="w-wks">${wkH()}</div>`;
@@ -89,10 +89,11 @@ window.WKP = function (D, TABS) {
       return `<tr class="${cls || ''}">${th}<td class="n">${v.tg ? n0(v.tg) : ''}</td>${anyS ? `<td class="n">${v.rq ? n0(v.rq) : '-'}</td>` : ''}${st ? `<td class="n b">${n0(v.ac)}</td><td class="n ${lo || (endAll && v.ac < v.tg) ? 'neg' : ''}">${v.tg ? sg(v.ac - v.tg) : ''}</td><td class="pc big ${lo ? 'lo' : ''}">${v.tg ? P(p) : ''}</td><td class="br">${v.tg ? `<span class="w-bar"><i class="${lo ? 'lo' : ''}" style="width:${Math.min(100, v.ac / v.tg * 100)}%"></i>${!endAll ? `<u style="left:${er * 100}%"></u>` : ''}</span>` : ''}</td>` : ''}${v.wk.map((c, k) => wc(c).replace('class="wk', `class="wk${k ? '' : ' sp'}`)).join('')}</tr>`; };
     const head = `<thead><tr><th rowspan="2"></th><th colspan="${1 + (anyS ? 1 : 0) + (st ? 4 : 0)}">${mon}월 전체</th><th colspan="${WS.length}" class="sp">주차별 실적 · 신청</th></tr><tr><th>판생 계획</th>${anyS ? '<th>신청</th>' : ''}${st ? '<th>실적</th><th>과부족</th><th>진도율</th><th>판생 계획 대비 실적</th>' : ''}${WS.map((x, k) => `<th data-w="${x.i}" class="wk${k ? '' : ' sp'}${x.i === now ? ' cu' : ''}">${x.no}주차<small>${x.lab}</small></th>`).join('')}</tr></thead>`;
     const gs = GO.filter((g) => PM.grp[g] || mac(null, g) || WS.some((x) => x.sl.some((r) => r[2] === g)));
-    const T = f(() => true, () => true, PM.tot, mac());
+    const SOK = PM.acSrc === '속보' && PM.acLine, lac = (l) => (SOK ? (PM.acLine[l] || 0) : mac(l));   // 1/2 검수 12/29_1414: 라인 · 계 실적 = 속보(현황 · 홈과 같은 값), 그룹 = MES
+    const T = f(() => true, () => true, PM.tot, SOK ? LN.reduce((a, l) => a + (PM.acLine[l] || 0), 0) : mac());
     const t1 = `<table class="w-tb w-m">${head}<tbody>${gs.map((g, i) => row(`<th class="nm">${gl(g, ' ')}<small>${(GN[g] || [0, 0, ''])[2]}</small></th>`, f((r) => r[2] === g, (r) => r[2] === g, PM.grp[g], mac(null, g)), i && (GN[g] || [])[2] !== (GN[gs[i - 1]] || [])[2] ? 'gs' : '')).join('')}${row('<th class="nm c">계</th>', T, 'tot')}</tbody></table>`;
     const t2 = `<table class="w-tb w-m">${head}<tbody>${LN.map((l) => { const lg = gs.filter((g) => mac(l, g) || WS.some((x) => x.sl.some((r) => r[1] === l && r[2] === g))); if (!lg.length && !PM.line[l]) return '';
-      return row(`<th class="nm l">${l}</th>`, f((r) => r[1] === l, (r) => r[1] === l, PM.line[l], mac(l)), 'lh') + lg.map((g) => row(`<th class="nm s">${gl(g, ' ')}</th>`, f((r) => r[1] === l && r[2] === g, (r) => r[1] === l && r[2] === g, 0, mac(l, g)))).join(''); }).join('')}</tbody></table>`;
+      return row(`<th class="nm l">${l}</th>`, f((r) => r[1] === l, (r) => r[1] === l, PM.line[l], lac(l)), 'lh') + lg.map((g) => row(`<th class="nm s">${gl(g, ' ')}</th>`, f((r) => r[1] === l && r[2] === g, (r) => r[1] === l && r[2] === g, 0, mac(l, g)))).join(''); }).join('')}</tbody></table>`;
     const off = LN.filter((l) => !PM.line[l] && !mac(l) && !WS.some((x) => x.sl.some((r) => r[1] === l)));
     $('#pg').innerHTML = `${TABS}${topH()}
       <section class="card w-sum"><div class="w-lt"><h2>${mon}월 전체<small>${mon}/1~${mon}/${PM.days}</small></h2><div class="w-big"><b>${st && T.tg ? P(pct(T.ac, T.tg)) : '-'}</b><span>${!T.tg ? `${mon}월 판생 계획 없음` : st ? `진도율${endAll ? ' · 마감' : ` · 경과율 ${Math.round(er * 100)}%`}` : '시작 전'}</span></div>
@@ -150,8 +151,9 @@ window.WKP = function (D, TABS) {
   const NAV = (await (await fetch('nav.json')).json()).nav, gi = RN.shell(NAV, CUR, { act: '–', data: '–' });
   const pg = $('#pg'); RN.loading(pg);
   try {
-    const r = await fetch('../published/wk_prog.enc.json?t=' + Math.floor(Date.now() / 6e4), { cache: 'no-store' }); if (!r.ok) throw new Error('주차별 생산 실적 자료 없음');
-    const env = await r.json(); let D = null;
+    const gj = (u) => fetch(u + '?t=' + Math.floor(Date.now() / 6e4), { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+    const env = (GP.ARC && await gj('../published/archive_' + GP.ARC + '/wk_prog.enc.json')) || await gj('../published/wk_prog.enc.json'); if (!env) throw new Error('주차별 생산 실적 자료 없음');   // 1/2: 보관본(?arc=2026-12) 먼저
+    let D = null;
     for (let i = 0; i < 4 && !D; i++) { let pw = null; try { pw = localStorage.getItem('cgl-analysis-pw'); } catch (e) {} if (!pw) { await RN.lock(i ? '암호가 틀렸습니다' : ''); continue; }
       try { D = await window.GP.decryptJSON(env, pw); } catch (e) { try { localStorage.removeItem('cgl-analysis-pw'); } catch (x) {} } }
     if (!D) throw new Error('암호를 확인하지 못했습니다');
